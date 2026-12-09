@@ -6,6 +6,8 @@ import type { QuestionReport, SurveyQuestion, SurveyReport } from '@/lib/surveys
 
 const CARD = 'rounded-xl border border-border bg-card p-4';
 
+const fmtDay = (d: string) => d.split('-').reverse().join('/');
+
 function Bar({ pct, tone = 'bg-primary' }: { pct: number; tone?: string }) {
   return <div className="h-2.5 overflow-hidden rounded-full bg-muted"><div className={`h-full ${tone}`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></div>;
 }
@@ -70,14 +72,15 @@ export function ReportView({ report, questions }: { report: SurveyReport; questi
       {days.length > 0 && (
         <section className={CARD}>
           <h2 className="mb-3 text-sm font-bold">Respostas por dia</h2>
-          <div className="flex h-28 items-end gap-1.5" role="img" aria-label={`Respostas por dia: ${days.map(([d, n]) => `${d}: ${n}`).join(', ')}`}>
+          <div className="flex h-28 items-end gap-2 border-b border-border" role="img" aria-label={`Respostas por dia: ${days.map(([d, n]) => `${d}: ${n}`).join(', ')}`}>
             {days.map(([d, n]) => (
-              <div key={d} className="flex h-full flex-1 flex-col justify-end" title={`${d}: ${n}`}>
-                <div className="w-full rounded-t bg-primary" style={{ height: `${Math.max(4, (n / maxDay) * 100)}%` }} />
+              <div key={d} className="flex h-full w-full max-w-12 flex-1 flex-col items-center justify-end gap-1" title={`${d}: ${n}`}>
+                <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">{n}</span>
+                <div className="w-full rounded-t bg-primary" style={{ height: `${Math.max(4, (n / maxDay) * 80)}%` }} />
               </div>
             ))}
           </div>
-          <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>{days[0][0]}</span><span>{days[days.length - 1][0]}</span></div>
+          <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>{fmtDay(days[0][0])}</span>{days.length > 1 && <span>{fmtDay(days[days.length - 1][0])}</span>}</div>
         </section>
       )}
 

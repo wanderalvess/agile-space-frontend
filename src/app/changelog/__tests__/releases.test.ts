@@ -42,9 +42,9 @@ describe('parseReleaseDate', () => {
     expect(formatLongDate(null)).toBe('Data não informada');
     expect(formatLongDate('2026-10-14')).toBe('14 de outubro de 2026');
   });
-  it('todas as 230 versões do arquivo têm data legível', () => {
+  it('todas as 231 versões do arquivo têm data legível', () => {
     const list = releasesFromFile(rawVersions as RawVersion[]).map(toEntry);
-    expect(list).toHaveLength(230);
+    expect(list).toHaveLength(231);
     expect(list.filter((e) => !e.iso)).toEqual([]);
   });
 });

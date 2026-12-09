@@ -1,5 +1,15 @@
 [
   {
+    "tag": "v4.32.1",
+    "date": "9 de Dezembro, 2026",
+    "title": "Pesquisas: tela de criação mais compacta",
+    "description": "Ajustes de layout nas Pesquisas e feedbacks, sem mudar o que a ferramenta faz.",
+    "changes": [
+      "Criar pesquisa: perguntas à esquerda e configurações (assunto, modo de identificação, prazo, quem vê o relatório) em uma coluna à direita, com campos menores que cabem na tela sem cortar.",
+      "Relatório: a barra de respostas por dia deixou de ocupar a largura inteira quando só há um dia, e agora mostra a quantidade e a data no formato dia/mês/ano."
+    ]
+  },
+  {
     "tag": "v4.32.0",
     "date": "9 de Dezembro, 2026",
     "title": "Pesquisas e feedbacks",

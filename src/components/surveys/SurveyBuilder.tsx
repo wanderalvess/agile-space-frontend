@@ -10,9 +10,10 @@ import {
 } from '@/lib/survey-form';
 import type { Identification, SubjectKind, SurveyInput, SurveyQuestion } from '@/lib/surveys-api';
 
-const FIELD = 'h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const FIELD = 'h-9 max-sm:h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const LABEL = 'text-xs font-semibold text-muted-foreground';
 const CARD = 'rounded-xl border border-border bg-card p-4';
+const HEAD = 'text-[13px] font-bold';
 
 function Segment<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   return (
@@ -24,7 +25,7 @@ function Segment<T extends string>({ value, options, onChange, label }: { value:
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
           className={cn(
-            'min-h-11 rounded-lg border px-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'min-h-9 max-sm:min-h-11 rounded-lg border px-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             value === o.id ? 'border-primary bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border bg-background hover:bg-accent',
           )}
         >
@@ -41,26 +42,26 @@ function QuestionRow({ q, index, total, error, onChange, onMove, onRemove }: {
 }) {
   const setType = (type: SurveyQuestion['type']) => onChange({ ...q, type, options: needsOptions(type) ? (q.options.length >= 2 ? q.options : ['', '']) : [] });
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3">
+    <li className="flex flex-col gap-2 rounded-lg border border-border bg-background p-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="w-6 text-sm font-bold text-muted-foreground">{index + 1}</span>
+        <span className="w-5 text-center text-xs font-bold text-muted-foreground">{index + 1}</span>
         <input
           aria-label={`Pergunta ${index + 1}`}
           value={q.title}
           onChange={(e) => onChange({ ...q, title: e.target.value })}
           placeholder="Escreva a pergunta"
           maxLength={255}
-          className={cn(FIELD, 'min-w-0 flex-1 basis-64')}
+          className={cn(FIELD, 'min-w-0 flex-1 basis-56')}
         />
         <select
           aria-label={`Tipo da pergunta ${index + 1}`}
           value={q.type}
           onChange={(e) => setType(e.target.value as SurveyQuestion['type'])}
-          className={cn(FIELD, 'w-44')}
+          className={cn(FIELD, 'w-40 max-sm:w-full')}
         >
           {QUESTION_TYPES.map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}
         </select>
-        <label className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
+        <label className="flex min-h-9 items-center gap-1.5 text-xs text-muted-foreground max-sm:min-h-11">
           <input type="checkbox" checked={q.required} onChange={(e) => onChange({ ...q, required: e.target.checked })} className="h-4 w-4" />
           Obrigatória
         </label>
@@ -71,7 +72,7 @@ function QuestionRow({ q, index, total, error, onChange, onMove, onRemove }: {
         </div>
       </div>
       {needsOptions(q.type) && (
-        <div className="ml-8 flex flex-col gap-2">
+        <div className="ml-7 flex flex-col gap-1.5">
           {q.options.map((o, i) => (
             <div key={i} className="flex gap-2">
               <input
@@ -92,7 +93,7 @@ function QuestionRow({ q, index, total, error, onChange, onMove, onRemove }: {
           )}
         </div>
       )}
-      {error && <p role="alert" className="ml-8 text-xs font-medium text-destructive">{error}</p>}
+      {error && <p role="alert" className="ml-7 text-xs font-medium text-destructive">{error}</p>}
     </li>
   );
 }
@@ -119,7 +120,7 @@ export function ViewersField({ emails, onChange, error }: { emails: string[]; on
           placeholder="email@totvs.com.br (pode colar vários)"
           className={cn(FIELD, 'min-w-0 flex-1 basis-64')}
         />
-        <Button type="button" variant="outline" size="lg" onClick={add}>Adicionar</Button>
+        <Button type="button" variant="outline" className="h-9 max-sm:h-11" onClick={add}>Adicionar</Button>
       </div>
       {bad.length > 0 && <p role="alert" className="text-xs font-medium text-destructive">E-mail inválido: {bad.join(', ')}</p>}
       {error && <p role="alert" className="text-xs font-medium text-destructive">{error}</p>}
@@ -147,98 +148,105 @@ export function SurveyBuilder({ value, onChange, errors, locked }: { value: Surv
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className={cn(CARD, 'grid gap-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]')}>
-        <div className="flex flex-col gap-2">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <section className={cn(CARD, 'flex flex-col gap-2')}>
           <label htmlFor="sv-title" className={LABEL}>Título da pesquisa</label>
           <input id="sv-title" value={value.title} maxLength={255} onChange={(e) => set('title', e.target.value)} placeholder="Ex.: O que você achou do Jolt Sandbox?" className={FIELD} />
           {errors.title && <p role="alert" className="text-xs font-medium text-destructive">{errors.title}</p>}
           <label htmlFor="sv-intro" className={cn(LABEL, 'mt-1')}>Texto de abertura (quem responde lê antes)</label>
           <textarea id="sv-intro" rows={2} maxLength={2000} value={value.intro} onChange={(e) => set('intro', e.target.value)} placeholder="Leva 2 minutos. Sua resposta ajuda a decidir o que melhorar." className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-        </div>
-        <div className="flex flex-col gap-2">
-          <span className={LABEL}>Sobre o quê é a pesquisa</span>
+        </section>
+
+        <section className={cn(CARD, 'flex flex-col gap-3')}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className={HEAD}>Perguntas <span className="font-medium text-muted-foreground">({value.questions.length} de {MAX_QUESTIONS})</span></h2>
+            {!locked && (
+              <Button type="button" size="sm" className="max-sm:h-11" disabled={value.questions.length >= MAX_QUESTIONS} onClick={() => set('questions', [...value.questions, newQuestion('scale5')])}><Plus /> Pergunta</Button>
+            )}
+          </div>
+          {errors.questions && <p role="alert" className="text-xs font-medium text-destructive">{errors.questions}</p>}
+          <ol className="flex list-none flex-col gap-2 p-0">
+            {value.questions.map((q, i) => (
+              locked ? (
+                <li key={q.key} className="rounded-lg border border-border bg-background px-3 py-2 text-sm"><span className="mr-2 font-bold text-muted-foreground">{i + 1}</span>{q.title}</li>
+              ) : (
+                <QuestionRow key={q.key} q={q} index={i} total={value.questions.length} error={errors.byQuestion[q.key]}
+                  onChange={(nq) => setQuestion(i, nq)} onMove={(d) => move(i, d)} onRemove={() => set('questions', value.questions.filter((_, j) => j !== i))} />
+              )
+            ))}
+          </ol>
+          <p className="text-xs text-muted-foreground">Dica: pergunte sobre a entrega (&quot;o Espaço Ágil melhora sua produtividade?&quot;), não sobre a pessoa.</p>
+        </section>
+      </div>
+
+      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
+        <section className={cn(CARD, 'flex flex-col gap-2')}>
+          <h2 className={HEAD}>Sobre o quê é a pesquisa</h2>
           <Segment<SubjectKind> label="Sobre o quê" value={value.subjectKind} onChange={(v) => set('subjectKind', v)}
             options={(Object.keys(SUBJECT_LABEL) as SubjectKind[]).map((id) => ({ id, label: SUBJECT_LABEL[id] }))} />
           {value.subjectKind !== 'squad' && value.subjectKind !== 'free' && (
-            <div className="grid grid-cols-2 gap-2">
+            <>
               <input aria-label="Nome da ferramenta ou entrega" value={value.subjectName} maxLength={255} onChange={(e) => set('subjectName', e.target.value)} placeholder="Nome" className={FIELD} />
-              <input aria-label="Criado por" value={value.subjectOwner} maxLength={255} onChange={(e) => set('subjectOwner', e.target.value)} placeholder="Criado por" className={FIELD} />
-            </div>
+              <input aria-label="Criado por" value={value.subjectOwner} maxLength={255} onChange={(e) => set('subjectOwner', e.target.value)} placeholder="Criado por (quem recebe o crédito)" className={FIELD} />
+            </>
           )}
-        </div>
-      </section>
+        </section>
 
-      <section className={cn(CARD, 'flex flex-col gap-3')}>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-bold">Como as pessoas aparecem no resultado</h2>
-          <span className="text-xs text-muted-foreground">{locked ? 'Já há respostas: o modo não muda mais.' : 'Quem responde vê esta escolha antes de enviar.'}</span>
-        </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          {(['anonymous', 'confidential', 'identified'] as Identification[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              disabled={locked}
-              aria-pressed={value.identification === m}
-              onClick={() => set('identification', m)}
-              className={cn(
-                'flex min-h-24 flex-col gap-1.5 rounded-xl border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
-                value.identification === m ? 'border-primary bg-primary/10' : 'border-border bg-background hover:bg-accent',
-              )}
-            >
-              <span className="text-sm font-bold">{IDENTIFICATION_LABEL[m]}</span>
-              <span className="text-xs leading-snug text-muted-foreground">{IDENTIFICATION_HELP[m]}</span>
-            </button>
-          ))}
-        </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          <label className="flex flex-col gap-1.5 text-xs font-semibold text-muted-foreground">
+        <section className={cn(CARD, 'flex flex-col gap-2')}>
+          <h2 className={HEAD}>Como as pessoas aparecem</h2>
+          <p className="text-xs text-muted-foreground">{locked ? 'Já há respostas: o modo não muda mais.' : 'Quem responde vê esta escolha antes de enviar.'}</p>
+          <div role="radiogroup" aria-label="Modo de identificação" className="flex flex-col gap-1.5">
+            {(['anonymous', 'confidential', 'identified'] as Identification[]).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={value.identification === m}
+                disabled={locked}
+                onClick={() => set('identification', m)}
+                className={cn(
+                  'flex flex-col gap-0.5 rounded-lg border-2 px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 max-sm:min-h-11',
+                  value.identification === m ? 'border-primary bg-primary/10' : 'border-border bg-background hover:bg-accent',
+                )}
+              >
+                <span className="text-[13px] font-bold">{IDENTIFICATION_LABEL[m]}</span>
+                <span className="text-[11px] leading-snug text-muted-foreground">{IDENTIFICATION_HELP[m]}</span>
+              </button>
+            ))}
+          </div>
+          {value.identification === 'anonymous' && (
+            <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300">
+              Com poucas respostas, anônimo deixa de ser anônimo, por isso o relatório só aparece depois do mínimo.
+            </p>
+          )}
+        </section>
+
+        <section className={cn(CARD, 'flex flex-col gap-3')}>
+          <h2 className={HEAD}>Prazo e relatório</h2>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
             Fica aberta até (opcional)
             <input type="date" value={value.closesAt ? value.closesAt.slice(0, 10) : ''} onChange={(e) => set('closesAt', e.target.value || null)} className={FIELD} />
           </label>
-          <label className="flex flex-col gap-1.5 text-xs font-semibold text-muted-foreground">
-            Mínimo de respostas para mostrar o relatório
-            <input type="number" min={0} max={1000} value={value.minResponses} onChange={(e) => set('minResponses', Math.max(0, Math.min(1000, Number(e.target.value) || 0)))} className={FIELD} />
-          </label>
-          <label className="flex flex-col gap-1.5 text-xs font-semibold text-muted-foreground">
-            Quantas pessoas você convidou (opcional)
-            <input type="number" min={1} value={value.invitedCount ?? ''} onChange={(e) => set('invitedCount', e.target.value ? Math.max(1, Number(e.target.value)) : null)} placeholder="Para calcular a adesão" className={FIELD} />
-          </label>
-        </div>
-        {value.identification === 'anonymous' && (
-          <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-            Com poucas respostas, anônimo deixa de ser anônimo, por isso o relatório só aparece depois do mínimo escolhido.
-          </p>
-        )}
-      </section>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+              Mínimo para ver
+              <input type="number" min={0} max={1000} value={value.minResponses} onChange={(e) => set('minResponses', Math.max(0, Math.min(1000, Number(e.target.value) || 0)))} className={FIELD} />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+              Convidados
+              <input type="number" min={1} value={value.invitedCount ?? ''} onChange={(e) => set('invitedCount', e.target.value ? Math.max(1, Number(e.target.value)) : null)} placeholder="Opcional" className={FIELD} />
+            </label>
+          </div>
+          <p className="text-[11px] leading-snug text-muted-foreground">O relatório só aparece depois do mínimo de respostas. Informe os convidados para calcular a adesão.</p>
+        </section>
 
-      <section className={cn(CARD, 'flex flex-col gap-2')}>
-        <h2 className="text-sm font-bold">Quem vê o relatório</h2>
-        <p className="text-xs text-muted-foreground">Você e os administradores sempre veem. Adicione o gestor ou outras pessoas do portal pelo e-mail.</p>
-        <ViewersField emails={value.reportViewerEmails} onChange={(e) => set('reportViewerEmails', e)} />
-      </section>
-
-      <section className={cn(CARD, 'flex flex-col gap-3')}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold">Perguntas <span className="font-medium text-muted-foreground">({value.questions.length} de {MAX_QUESTIONS})</span></h2>
-          {!locked && (
-            <Button type="button" size="sm" className="max-sm:h-11" disabled={value.questions.length >= MAX_QUESTIONS} onClick={() => set('questions', [...value.questions, newQuestion('scale5')])}><Plus /> Pergunta</Button>
-          )}
-        </div>
-        {errors.questions && <p role="alert" className="text-xs font-medium text-destructive">{errors.questions}</p>}
-        <ol className="flex list-none flex-col gap-2 p-0">
-          {value.questions.map((q, i) => (
-            locked ? (
-              <li key={q.key} className="rounded-lg border border-border bg-background px-3 py-2 text-sm"><span className="mr-2 font-bold text-muted-foreground">{i + 1}</span>{q.title}</li>
-            ) : (
-              <QuestionRow key={q.key} q={q} index={i} total={value.questions.length} error={errors.byQuestion[q.key]}
-                onChange={(nq) => setQuestion(i, nq)} onMove={(d) => move(i, d)} onRemove={() => set('questions', value.questions.filter((_, j) => j !== i))} />
-            )
-          ))}
-        </ol>
-        <p className="text-xs text-muted-foreground">Dica: pergunte sobre a entrega (&quot;o Espaço Ágil melhora sua produtividade?&quot;), não sobre a pessoa.</p>
-      </section>
+        <section className={cn(CARD, 'flex flex-col gap-2')}>
+          <h2 className={HEAD}>Quem vê o relatório</h2>
+          <p className="text-xs text-muted-foreground">Você e os administradores sempre veem. Adicione o gestor ou outras pessoas do portal pelo e-mail.</p>
+          <ViewersField emails={value.reportViewerEmails} onChange={(e) => set('reportViewerEmails', e)} />
+        </section>
+      </aside>
     </div>
   );
 }

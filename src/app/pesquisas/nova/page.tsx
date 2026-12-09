@@ -31,7 +31,7 @@ export default function NewSurveyPage() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs text-muted-foreground">Pesquisas / Nova pesquisa</p>
