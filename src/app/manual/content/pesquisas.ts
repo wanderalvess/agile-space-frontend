@@ -3,10 +3,10 @@ import type { ManualBlock } from './types';
 export const PESQUISAS_CONTENT: ManualBlock[] = [
   {
     kind: 'idea',
-    text: 'Pesquisas e feedbacks servem para perguntar o que as pessoas acharam de uma ferramenta, de uma entrega ou do clima da squad, e mostrar o resultado a quem decide. Você escolhe as perguntas, o tipo de cada uma e se quem responde aparece ou não.',
+    text: 'A pesquisa livre, dentro do Radar de clima, serve para perguntar o que as pessoas acharam de uma ferramenta, de uma entrega ou do clima da squad, e mostrar o resultado a quem decide. Você escolhe as perguntas, o tipo de cada uma e se quem responde aparece ou não.',
   },
   { kind: 'h2', text: 'Como usar' },
-  { kind: 'step', title: 'Crie a pesquisa', text: 'Dê um título, diga sobre o quê é (uma ferramenta, uma entrega ou projeto, o clima da squad ou um tema livre) e escreva as perguntas.' },
+  { kind: 'step', title: 'Crie a pesquisa', text: 'No Radar de clima, clique em Nova pesquisa e escolha Pesquisa livre. Dê um título, diga sobre o quê é (uma ferramenta, uma entrega ou projeto, o clima da squad ou um tema livre) e escreva as perguntas.' },
   { kind: 'step', title: 'Escolha como as pessoas aparecem', text: 'Anônima, confidencial ou com nome. Quem responde lê essa escolha antes de enviar.' },
   { kind: 'step', title: 'Mande o link', text: 'Ao criar, você recebe o link para responder. Quem tem o link na pesquisa anônima responde sem precisar de conta.' },
   { kind: 'step', title: 'Veja o relatório', text: 'Ele mostra quantas pessoas responderam, a adesão, a nota média, o NPS, a porcentagem de sim, as respostas por dia e os comentários. Serve para provar que a ferramenta foi testada e usada.' },
@@ -24,6 +24,6 @@ export const PESQUISAS_CONTENT: ManualBlock[] = [
   { kind: 'warn', text: 'Na pesquisa anônima, quem limpa os dados do navegador ou usa outro aparelho consegue responder de novo, porque o sistema não sabe quem é. E depois de enviar não dá para trocar as respostas.' },
   { kind: 'h2', text: 'Dúvidas comuns' },
   { kind: 'faq', q: 'Posso perguntar sobre uma pessoa?', a: 'Pergunte sobre o que a pessoa fez, como uma ferramenta ou uma entrega ("o Espaço Ágil melhora sua produtividade?"). A pesquisa mostra o nome de quem criou só como crédito.' },
-  { kind: 'faq', q: 'Qual a diferença para o Radar de clima?', a: 'O Radar de clima é a pesquisa da squad na hora da cerimônia, sempre anônima e com escalas fixas. Pesquisas e feedbacks tem perguntas e tipos livres e pode ficar aberta por dias.' },
+  { kind: 'faq', q: 'Qual a diferença para o Radar de clima?', a: 'São dois tipos no mesmo lugar: em Radar de clima, Nova pesquisa, você escolhe. O Clima da squad é feito na hora da cerimônia, sempre anônimo e com escalas fixas. A Pesquisa livre tem perguntas e tipos livres e pode ficar aberta por dias.' },
   { kind: 'faq', q: 'Quem pode ver o relatório?', a: 'Quem criou a pesquisa e um administrador.' },
 ];

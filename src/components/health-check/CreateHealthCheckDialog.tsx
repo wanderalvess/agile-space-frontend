@@ -13,7 +13,9 @@ import {
   ListChecks,
   Lock,
   Meh,
+  MessageSquareText,
   Plus,
+  Radar,
   RotateCcw,
   Smile,
   TrafficCone,
@@ -50,7 +52,10 @@ import {
 import { squadChoices } from '@/lib/health-check-lobby';
 import { HEALTH_CHECK_TEMPLATES } from '@/lib/health-check-templates';
 import { moduleIcon } from '@/lib/modules-registry';
+import { cleanSurvey, emptySurvey, hasErrors, validateSurvey, type SurveyErrors } from '@/lib/survey-form';
+import type { SurveyInput } from '@/lib/surveys-api';
 import type { HealthCheckDimension, HealthCheckScaleType } from '@/lib/types';
+import { FreeSurveyAbout, FreeSurveyQuestions } from './FreeSurveyFields';
 import { cn } from '@/lib/utils';
 
 export interface CreateHealthCheckInput {
@@ -67,12 +72,58 @@ interface CreateHealthCheckDialogProps {
   /** Cria o radar; deve lançar erro se falhar (o diálogo mostra a falha e mantém o que foi digitado). */
   onCreateBoard: (input: CreateHealthCheckInput) => Promise<void>;
   isCreating: boolean;
+  /** Cria a pesquisa livre (sobre uma ferramenta, entrega ou tema); deve lançar erro se falhar. */
+  onCreateFree?: (input: SurveyInput) => Promise<void>;
+  /** Tipo que já vem marcado ao abrir. */
+  initialKind?: SurveyKind;
+}
+
+export type SurveyKind = 'climate' | 'free';
+
+const KINDS: { id: SurveyKind; name: string; desc: string; icon: LucideIcon }[] = [
+  { id: 'climate', name: 'Clima da squad', desc: 'Radar com dimensões e escala única. Anônimo, por squad, encerrado pelo facilitador.', icon: Radar },
+  { id: 'free', name: 'Pesquisa livre', desc: 'Sobre uma ferramenta, uma entrega ou um tema. Suas perguntas, anônima ou com nome, com relatório.', icon: MessageSquareText },
+];
+
+/** Escolha do tipo, no topo da primeira aba: o mesmo diálogo cria as duas pesquisas. */
+function KindChooser({ value, onChange }: { value: SurveyKind; onChange: (k: SurveyKind) => void }) {
+  return (
+    <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+      <legend className="mb-1 p-0 text-[13px] font-semibold text-muted-foreground">Tipo de pesquisa</legend>
+      <div role="radiogroup" aria-label="Tipo de pesquisa" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {KINDS.map((k) => {
+          const on = value === k.id;
+          return (
+            <button
+              key={k.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(k.id)}
+              className={cn(
+                'flex items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors duration-base',
+                on ? 'border-primary/60 bg-primary/10 dark:bg-primary/15' : 'border-border hover:bg-accent/50',
+                FOCUS_RING
+              )}
+            >
+              <k.icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm font-bold">{k.name}</span>
+                <span className="text-xs leading-snug text-muted-foreground">{k.desc}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
 }
 
 /** Mesma chave de antes: as perguntas padrão já salvas continuam valendo. */
 const CUSTOM_DIMENSIONS_KEY = 'custom-health-check-dimensions';
 const MINE = 'mine';
 const LABEL = 'text-[13px] font-semibold text-foreground';
+const MAX_QUESTIONS_FREE = 30;
 
 const SCALES: { id: HealthCheckScaleType; name: string; desc: string; icon: LucideIcon }[] = [
   { id: 'traffic_light', name: 'Semáforo', desc: 'Verde, amarelo e vermelho: ótimo, atenção, ruim.', icon: TrafficCone },
@@ -123,7 +174,7 @@ function readStoredDimensions(): HealthCheckDimension[] | null {
  * Nova pesquisa do Radar de clima (Modal G em duas abas): modelo e escala; perguntas. A squad é a do vínculo
  * (nunca texto livre), o título é obrigatório e as falhas aparecem aqui dentro, com o que foi digitado mantido.
  */
-export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isCreating }: CreateHealthCheckDialogProps) {
+export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isCreating, onCreateFree, initialKind = 'climate' }: CreateHealthCheckDialogProps) {
   const { toast } = useToast();
   const { squadId: activeSquadId, squadName: activeSquadName } = useActiveSquad();
   const { memberships } = useMyMemberships();
@@ -147,6 +198,11 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [kind, setKind] = useState<SurveyKind>('climate');
+  const [free, setFree] = useState<SurveyInput>(emptySurvey);
+  const [freeErrors, setFreeErrors] = useState<SurveyErrors>({ byQuestion: {} });
+  const [freeTitleError, setFreeTitleError] = useState(false);
+  const isFree = kind === 'free' && !!onCreateFree;
 
   // Ao abrir: as perguntas padrão deste navegador (se houver) ou as do modelo clássico.
   useEffect(() => {
@@ -159,6 +215,10 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
     setImporting(false);
     setBulkText('');
     setSaveAsDefault(false);
+    setKind(initialKind);
+    setFree(emptySurvey());
+    setFreeErrors({ byQuestion: {} });
+    setFreeTitleError(false);
     if (saved) {
       setTemplateId(MINE);
       setDimensions(saved);
@@ -167,7 +227,7 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
       setDimensions(DEFAULT_HEALTH_CHECK_DIMENSIONS);
     }
     setScaleType('traffic_light');
-  }, [open]);
+  }, [open, initialKind]);
 
   // A squad do cabeçalho é a sugerida; mudar de squad com a janela aberta não pisa na escolha da pessoa.
   useEffect(() => {
@@ -242,7 +302,36 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
 
   const errors = validateForm(title, dimensions);
 
+  const changeFree = (v: SurveyInput) => {
+    setFree(v);
+    if (freeTitleError && v.title.trim()) setFreeTitleError(false);
+    if (hasErrors(freeErrors)) setFreeErrors(validateSurvey(v));
+  };
+
+  const submitFree = async () => {
+    if (isCreating || !onCreateFree) return;
+    setFailure(null);
+    const found = validateSurvey(free);
+    setFreeErrors(found);
+    if (found.title) {
+      setFreeTitleError(true);
+      setTab('model');
+      return;
+    }
+    if (hasErrors(found)) {
+      setTab('questions');
+      return;
+    }
+    try {
+      await onCreateFree(cleanSurvey(free));
+    } catch (e) {
+      console.error('Erro ao criar a pesquisa livre', e);
+      setFailure(errorMessage(e, 'Não foi possível criar a pesquisa agora.'));
+    }
+  };
+
   const submit = async () => {
+    if (isFree) return submitFree();
     if (isCreating) return;
     setFailure(null);
     if (errors.title) {
@@ -267,10 +356,21 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
     }
   };
 
-  const tabs: TabBarItem<'model' | 'questions'>[] = [
-    { id: 'model', label: 'Modelo e escala' },
-    { id: 'questions', label: `Perguntas (${dimensions.length})` },
-  ];
+  const tabs: TabBarItem<'model' | 'questions'>[] = isFree
+    ? [
+        { id: 'model', label: 'Sobre e privacidade' },
+        { id: 'questions', label: `Perguntas (${free.questions.length})` },
+      ]
+    : [
+        { id: 'model', label: 'Modelo e escala' },
+        { id: 'questions', label: `Perguntas (${dimensions.length})` },
+      ];
+  const failureBox = failure && (
+    <p role="alert" className="m-0 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-[13px] text-red-700 dark:text-red-300">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+      <span><strong>Não foi possível criar a pesquisa agora.</strong> {failure} O que você digitou foi mantido.</span>
+    </p>
+  );
   const noSquad = squads.length === 0;
 
   return (
@@ -282,7 +382,11 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
         icon={moduleIcon('health')}
         title="Nova pesquisa"
         description={
-          tab === 'questions' && importing
+          isFree
+            ? tab === 'questions'
+              ? `Escreva as perguntas e escolha o tipo de resposta de cada uma. No máximo ${MAX_QUESTIONS_FREE}.`
+              : 'Mande o link: quem responde não precisa de login na anônima. O relatório sai agregado.'
+            : tab === 'questions' && importing
             ? 'Importação em massa de perguntas.'
             : tab === 'questions'
               ? `Edite títulos e perguntas, adicione as suas ou cole uma lista. No máximo ${MAX_DIMENSIONS}.`
@@ -311,14 +415,28 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
               </ModalButton>
             )}
             <ModalButton variant="primary" className="gap-2" onClick={submit} disabled={isCreating}>
-              {isCreating ? 'Criando…' : 'Iniciar pesquisa'}
+              {isCreating ? 'Criando…' : isFree ? 'Criar pesquisa' : 'Iniciar pesquisa'}
               {!isCreating && <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
             </ModalButton>
           </>
         }
       >
-        {tab === 'model' ? (
+        {isFree ? (
+          tab === 'model' ? (
+            <div role="tabpanel" id="health-create-panel-model" aria-labelledby="health-create-tab-model" className="flex flex-col gap-5">
+              <KindChooser value={kind} onChange={setKind} />
+              <FreeSurveyAbout value={free} onChange={changeFree} errors={freeErrors} titleError={freeTitleError} onSubmit={() => void submit()} />
+              {failureBox}
+            </div>
+          ) : (
+            <div role="tabpanel" id="health-create-panel-questions" aria-labelledby="health-create-tab-questions" className="flex flex-col gap-4">
+              <FreeSurveyQuestions value={free} onChange={changeFree} errors={freeErrors} />
+              {failureBox}
+            </div>
+          )
+        ) : tab === 'model' ? (
           <div role="tabpanel" id="health-create-panel-model" aria-labelledby="health-create-tab-model" className="flex flex-col gap-5">
+            {onCreateFree && <KindChooser value={kind} onChange={setKind} />}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="health-template" className={LABEL}>Modelo</label>

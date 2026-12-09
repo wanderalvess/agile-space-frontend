@@ -33,14 +33,14 @@ describe('relatório da pesquisa', () => {
     expect(screen.getByText('86%')).toBeTruthy();
     expect(screen.getByText('4,3')).toBeTruthy();
     expect(screen.getByText('+38')).toBeTruthy();
-    expect(screen.getByRole('img', { name: /Respostas por dia: 2026-12-12: 3, 2026-12-13: 8/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Respostas por dia: 12/12/2026: 3, 13/12/2026: 8' })).toBeTruthy();
     expect(screen.getByText(/Spec grande demora/)).toBeTruthy();
     expect(screen.getAllByText('Sim').length).toBeGreaterThan(0);
   });
 
   it('abaixo do mínimo só mostra quantas respostas faltam, sem números', () => {
     render(<ReportView report={report({ hidden: true, responses: 2, minResponses: 5, questions: [], perDay: {} })} questions={questions} />);
-    expect(screen.getByText('Relatório ainda indisponível')).toBeTruthy();
+    expect(screen.getByText('Resultado ainda oculto')).toBeTruthy();
     expect(screen.getByText(/2 de 5 respostas/)).toBeTruthy();
     expect(screen.queryByText('Respostas por dia')).toBeNull();
   });

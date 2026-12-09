@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.32.3",
+    "date": "9 de Dezembro, 2026",
+    "title": "Pesquisa livre dentro da Nova pesquisa do Radar de clima",
+    "description": "A pesquisa livre agora é criada e vista no mesmo padrão do Radar de clima, em vez de telas separadas.",
+    "changes": [
+      "Radar de clima > Nova pesquisa: no topo você escolhe entre Clima da squad e Pesquisa livre. A livre abre as abas Sobre e privacidade e Perguntas, no mesmo diálogo.",
+      "As pesquisas livres que você criou aparecem numa lista no próprio Radar de clima, e o relatório abre com cabeçalho, cartões e números no mesmo visual do Radar.",
+      "Os endereços antigos (/pesquisas) levam ao Radar de clima, então os links já enviados continuam funcionando."
+    ]
+  },
+  {
     "tag": "v4.32.2",
     "date": "9 de Dezembro, 2026",
     "title": "Pesquisas livres agora ficam no Radar de clima",

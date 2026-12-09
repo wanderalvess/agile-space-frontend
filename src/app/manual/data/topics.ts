@@ -80,9 +80,9 @@ const DEFS: TopicDef[] = [
     related: ['retro', 'action-plan'],
   },
   {
-    id: 'pesquisas', module: 'health', category: 'ceremonies', updatedIn: 'v4.32.2', isNew: true,
+    id: 'pesquisas', module: 'health', category: 'ceremonies', updatedIn: 'v4.32.3', isNew: true,
     summary: 'Pergunte o que acharam de uma ferramenta ou entrega e mostre o resultado em relatório.',
-    actionUrl: '/pesquisas', actionLabel: 'Abrir as pesquisas livres',
+    actionUrl: '/health-check', actionLabel: 'Abrir o Radar de clima',
     keywords: ['pesquisa', 'feedback', 'formulário', 'nps', 'anônimo', 'enquete', 'relatório'],
     related: ['health', 'retro'],
   },

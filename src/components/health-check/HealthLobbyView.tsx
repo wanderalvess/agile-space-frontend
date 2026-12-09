@@ -13,6 +13,7 @@ import {
   History,
   Info,
   LineChart as LineChartIcon,
+  MessageSquareText,
   Plus,
   Radar as RadarIcon,
   Target,
@@ -28,6 +29,8 @@ import { BRAND_TEXT, ConfirmDialog, FOCUS_RING, IconTile, ModalButton, StatusChi
 import { HEALTH_LOBBY_FILTERS, HEALTH_STATUS_LABELS, evolutionDelta, evolutionPoints, filterHealthRows, formatDelta, parseJoinInput, summaryOfBoard, type HealthLobbyFilter, type HealthRow } from '@/lib/health-check-lobby';
 import { formatScore, scaleLabel } from '@/lib/health-check-rules';
 import { moduleIcon } from '@/lib/modules-registry';
+import { IDENTIFICATION_LABEL } from '@/lib/survey-form';
+import type { SurveyView } from '@/lib/surveys-api';
 import { cn } from '@/lib/utils';
 
 export type HealthHubState = 'loading' | 'ready' | 'error' | 'no-squad';
@@ -44,6 +47,12 @@ export interface HealthLobbyViewProps {
   currentUserId?: string;
   /** Apaga o radar (só o criador); deve lançar erro se falhar. */
   onDelete: (id: string) => Promise<void>;
+  /** Pesquisas livres que você criou (null enquanto carrega). */
+  freeSurveys?: SurveyView[] | null;
+  freeFailed?: boolean;
+  onOpenFree?: (id: string) => void;
+  /** Abre o diálogo de nova pesquisa já em "Pesquisa livre". */
+  onNewFree?: () => void;
   /** Janelas (nova pesquisa) montadas pela página, dentro do mesmo esqueleto. */
   children?: React.ReactNode;
 }
@@ -111,7 +120,7 @@ function StartCard({ onNew, onJoin, isCreating }: Pick<HealthLobbyViewProps, 'on
         <IconTile icon={Icon} size="md" />
         <div className="flex min-w-0 flex-col">
           <h2 className="m-0 text-base font-bold leading-tight">Comece por aqui</h2>
-          <span className="text-[13px] text-muted-foreground">Crie uma pesquisa nova ou entre numa que já existe com o ID ou o link.</span>
+          <span className="text-[13px] text-muted-foreground">Clima da squad ou pesquisa livre sobre uma ferramenta ou entrega. Ou entre numa que já existe pelo ID ou link.</span>
         </div>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
@@ -150,16 +159,6 @@ function StartCard({ onNew, onJoin, isCreating }: Pick<HealthLobbyViewProps, 'on
           'Cole o ID ou o link da pesquisa. Maiúsculas e minúsculas contam.'
         )}
       </p>
-      <Link
-        href="/pesquisas"
-        className={cn('flex min-h-11 items-center justify-between gap-3 rounded-xl border border-dashed border-border px-3.5 py-2 text-left text-[13px] transition-colors hover:bg-accent', FOCUS_RING)}
-      >
-        <span className="min-w-0">
-          <span className="block font-semibold">Pesquisa livre: perguntar sobre uma ferramenta ou entrega</span>
-          <span className="block text-xs text-muted-foreground">Suas perguntas, anônima ou com nome, e relatório para o gestor.</span>
-        </span>
-        <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      </Link>
     </section>
   );
 }
@@ -412,11 +411,63 @@ function SurveysCard({ rows, onOpen, currentUserId, onAskDelete }: { rows: Healt
   );
 }
 
+/** Pesquisas livres que você criou: mesma lista da squad, com o modo e as respostas. */
+function FreeSurveysCard({ items, failed, onOpen, onNew }: { items: SurveyView[] | null; failed?: boolean; onOpen: (id: string) => void; onNew?: () => void }) {
+  return (
+    <section aria-label="Pesquisas livres" className={cn(CARD, 'flex flex-col gap-4')}>
+      <CardTitle
+        icon={MessageSquareText}
+        title="Pesquisas livres"
+        hint="Sobre uma ferramenta, uma entrega ou um tema"
+        aside={items && items.length > 0 ? <StatusChip tone="neutral">{items.length} {items.length === 1 ? 'pesquisa' : 'pesquisas'}</StatusChip> : undefined}
+      />
+      {failed ? (
+        <p role="alert" className="m-0 rounded-xl border border-dashed border-border px-5 py-6 text-center text-sm text-muted-foreground">Não foi possível carregar as pesquisas livres.</p>
+      ) : items === null ? (
+        <p className="m-0 px-1 text-sm text-muted-foreground">Carregando…</p>
+      ) : items.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-5 py-7 text-center">
+          <p className="m-0 max-w-md text-sm text-muted-foreground">Pergunte o que acharam de uma ferramenta ou entrega, com as suas perguntas, e mostre o resultado ao gestor.</p>
+          {onNew && (
+            <ModalButton className="gap-1.5" onClick={onNew}>
+              <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Nova pesquisa livre
+            </ModalButton>
+          )}
+        </div>
+      ) : (
+        <ul className="m-0 list-none p-0">
+          {items.map((sv) => (
+            <li key={sv.id} className="border-b border-border last:border-b-0">
+              <Link
+                href={`/health-check/livre/${encodeURIComponent(sv.id)}`}
+                onClick={(e) => { e.preventDefault(); onOpen(sv.id); }}
+                className={cn('grid min-w-0 grid-cols-2 items-center gap-x-3 gap-y-1.5 rounded-lg px-3 py-3 transition-colors hover:bg-accent/40 md:grid-cols-[minmax(0,2fr)_7rem_6.5rem_5.5rem_7rem_7.5rem]', FOCUS_RING)}
+              >
+                <span className="col-span-2 flex min-w-0 flex-col md:col-span-1">
+                  <span className="truncate text-sm font-bold" title={sv.title}>{sv.title}</span>
+                  <span className="truncate text-xs text-muted-foreground">{sv.subjectName ? `${sv.subjectName}${sv.subjectOwner ? ` · por ${sv.subjectOwner}` : ''}` : `${sv.questions.length} ${sv.questions.length === 1 ? 'pergunta' : 'perguntas'}`}</span>
+                </span>
+                <span><StatusChip tone="neutral">{IDENTIFICATION_LABEL[sv.identification]}</StatusChip></span>
+                <span><StatusChip tone={sv.status === 'open' ? 'brand' : 'success'}>{sv.status === 'open' ? 'Aberta' : 'Encerrada'}</StatusChip></span>
+                <span className="text-[13px] tabular-nums"><span className="text-muted-foreground md:hidden">Respostas: </span>{sv.responseCount}</span>
+                <span className="text-[13px] text-muted-foreground">{ago(sv.createdAt)}</span>
+                <span className={cn('flex items-center justify-end gap-1 text-[13px] font-semibold', BRAND_TEXT)}>
+                  Ver relatório <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /**
  * Lobby do Radar de clima (PageShell + cabeçalho da página): começar, última pesquisa, como funciona, dicas,
  * evolução do clima e as pesquisas da squad. A página só busca os dados e liga os callbacks.
  */
-export function HealthLobbyView({ rows, state, onRetry, onNew, isCreating, onJoin, onOpen, currentUserId, onDelete, children }: HealthLobbyViewProps) {
+export function HealthLobbyView({ rows, state, onRetry, onNew, isCreating, onJoin, onOpen, currentUserId, onDelete, freeSurveys, freeFailed, onOpenFree, onNewFree, children }: HealthLobbyViewProps) {
   const router = useRouter();
   const [toDelete, setToDelete] = useState<HealthRow | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -443,7 +494,7 @@ export function HealthLobbyView({ rows, state, onRetry, onNew, isCreating, onJoi
         title="Radar de clima"
         module="health"
         breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Radar de clima' }]}
-        subtitle="Pesquisa rápida e anônima para medir o clima da squad: confiança técnica, processos e ritmo. Cada pessoa responde sozinha; o resultado só aparece quando o facilitador encerra."
+        subtitle="Pesquisa rápida e anônima para medir o clima da squad, ou pesquisa livre para saber o que acharam de uma ferramenta ou entrega. O resultado sai agregado, sem expor quem respondeu."
       />
 
       {state === 'loading' ? (
@@ -490,6 +541,12 @@ export function HealthLobbyView({ rows, state, onRetry, onNew, isCreating, onJoi
                 <SurveysCard rows={rows} onOpen={onOpen} currentUserId={currentUserId} onAskDelete={(r) => { setDeleteFailed(false); setToDelete(r); }} />
               </div>
             </>
+          )}
+
+          {onOpenFree && (
+            <div className="lg:col-span-12">
+              <FreeSurveysCard items={freeSurveys ?? null} failed={freeFailed} onOpen={onOpenFree} onNew={onNewFree} />
+            </div>
           )}
         </div>
       )}

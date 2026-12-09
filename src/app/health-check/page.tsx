@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CreateHealthCheckDialog, type CreateHealthCheckInput } from '@/components/health-check/CreateHealthCheckDialog';
+import { CreateHealthCheckDialog, type CreateHealthCheckInput, type SurveyKind } from '@/components/health-check/CreateHealthCheckDialog';
 import { HealthLobbyView, type HealthHubState } from '@/components/health-check/HealthLobbyView';
 import { useToast } from '@/hooks/use-toast';
 import { useToolHistory } from '@/hooks/useToolHistory';
@@ -12,6 +12,7 @@ import { answersFromSummary, mergeHealthRows, removeLocalRoomMeta } from '@/lib/
 import { ritualsApi } from '@/lib/home-api';
 import { healthCheckApi } from './api';
 import type { HealthCheckBoard } from '@/lib/types';
+import { surveysApi, type SurveyInput, type SurveyView } from '@/lib/surveys-api';
 
 const ROOMS_META_KEY = 'agileSpace_rooms_meta';
 /** Quantos radares recentes a lista busca (a contagem de respostas vem do histórico da Home). */
@@ -30,6 +31,25 @@ export default function HealthCheckHubPage() {
   const [answers, setAnswers] = useState<Map<string, number>>(new Map());
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [kind, setKind] = useState<SurveyKind>('climate');
+  const [freeSurveys, setFreeSurveys] = useState<SurveyView[] | null>(null);
+  const [freeFailed, setFreeFailed] = useState(false);
+
+  // Pesquisas livres de quem está logado (não dependem da squad).
+  useEffect(() => {
+    if (!userProfile?.id) return;
+    surveysApi.list().then((l) => { setFreeSurveys(l); setFreeFailed(false); }).catch(() => setFreeFailed(true));
+  }, [userProfile?.id]);
+
+  // /health-check?nova=livre (link antigo de /pesquisas/nova) abre o diálogo já em "Pesquisa livre".
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('nova') === 'livre') {
+      setKind('free');
+      setIsSetupOpen(true);
+      window.history.replaceState(null, '', '/health-check');
+    }
+  }, []);
 
   const saveRoomMeta = (id: string, title: string, team: string) => {
     try {
@@ -86,9 +106,22 @@ export default function HealthCheckHubPage() {
 
   const state: HealthHubState = !activeSquadId ? 'no-squad' : loading && boards.length === 0 ? 'loading' : failed ? 'error' : 'ready';
 
-  const openNew = () => {
+  const openNew = (k: SurveyKind = 'climate') => {
+    setKind(k);
     if (!userProfile) requestIdentity(() => setIsSetupOpen(true));
     else setIsSetupOpen(true);
+  };
+
+  const handleCreateFree = async (input: SurveyInput) => {
+    if (isCreating) return;
+    setIsCreating(true);
+    try {
+      const created = await surveysApi.create(input);
+      setIsSetupOpen(false);
+      router.push(`/health-check/livre/${encodeURIComponent(created.id)}`);
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   const handleCreate = async ({ dimensions, title, team, scaleType }: CreateHealthCheckInput) => {
@@ -133,14 +166,18 @@ export default function HealthCheckHubPage() {
       rows={rows}
       state={state}
       onRetry={() => void loadBoards()}
-      onNew={openNew}
+      onNew={() => openNew('climate')}
       isCreating={isCreating}
       onJoin={(id) => router.push(`/health-check/${encodeURIComponent(id)}`)}
       onOpen={(id) => router.push(`/health-check/${encodeURIComponent(id)}`)}
       currentUserId={userProfile?.id}
       onDelete={handleDelete}
+      freeSurveys={freeSurveys}
+      freeFailed={freeFailed}
+      onOpenFree={(id) => router.push(`/health-check/livre/${encodeURIComponent(id)}`)}
+      onNewFree={() => openNew('free')}
     >
-      <CreateHealthCheckDialog open={isSetupOpen} onOpenChange={setIsSetupOpen} onCreateBoard={handleCreate} isCreating={isCreating} />
+      <CreateHealthCheckDialog open={isSetupOpen} onOpenChange={setIsSetupOpen} onCreateBoard={handleCreate} isCreating={isCreating} onCreateFree={handleCreateFree} initialKind={kind} />
     </HealthLobbyView>
   );
 }

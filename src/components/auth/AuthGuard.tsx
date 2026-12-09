@@ -18,7 +18,7 @@ const PUBLIC_ROUTES = ['/login'];
  * O Jolt (`/jolt`, Sandbox e Gerador) abre a visitantes: o Sandbox executa sem login (`POST /api/jolt/transform` é
  * público, com limite por IP). Gerar (IA) e salvar layouts pedem login e mostram o diálogo "Entre para executar".
  * Responder pesquisa (`/pesquisa/{id}`): a pesquisa anônima responde sem login (`/api/public/surveys`); as demais pedem
- * login dentro da própria página. Criar e ver relatório (`/pesquisas`) continuam exigindo login.
+ * login dentro da própria página. Criar e ver relatório (no Radar de clima, `/health-check`) continuam exigindo login.
  */
 const OPEN_ROUTES = ['/changelog', '/reset-password', '/invite', '/jolt', '/pesquisa'];
 
