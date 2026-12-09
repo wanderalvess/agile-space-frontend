@@ -86,7 +86,7 @@ export default function SurveyDetailPage() {
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs text-muted-foreground"><Link href="/pesquisas" className="underline-offset-2 hover:underline">Pesquisas</Link> / Relatório</p>
+          <p className="text-xs text-muted-foreground"><Link href="/health-check" className="underline-offset-2 hover:underline">Radar de clima</Link> / <Link href="/pesquisas" className="underline-offset-2 hover:underline">Pesquisas livres</Link> / Relatório</p>
           <h1 className="text-xl font-bold">{survey.title}</h1>
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-muted px-2.5 py-1">{IDENTIFICATION_LABEL[survey.identification]}</span>

@@ -1,5 +1,15 @@
 [
   {
+    "tag": "v4.32.2",
+    "date": "9 de Dezembro, 2026",
+    "title": "Pesquisas livres agora ficam no Radar de clima",
+    "description": "As pesquisas livres (sobre uma ferramenta, uma entrega ou um tema) passaram a ser parte do Radar de clima, em vez de um item separado no menu.",
+    "changes": [
+      "Radar de clima: novo atalho \"Pesquisa livre\" em Comece por aqui, com suas próprias perguntas, modo anônimo, confidencial ou com nome e relatório para o gestor.",
+      "O item \"Pesquisas e feedbacks\" saiu do menu de Ferramentas; a busca do portal por pesquisa, feedback, enquete ou NPS leva ao Radar de clima. Os links já enviados continuam funcionando."
+    ]
+  },
+  {
     "tag": "v4.32.1",
     "date": "9 de Dezembro, 2026",
     "title": "Pesquisas: tela de criação mais compacta",

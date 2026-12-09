@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { SurveyBuilder } from '@/components/surveys/SurveyBuilder';
 import { Button } from '@/components/ui/button';
@@ -34,7 +35,7 @@ export default function NewSurveyPage() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs text-muted-foreground">Pesquisas / Nova pesquisa</p>
+          <p className="text-xs text-muted-foreground"><Link href="/health-check" className="underline-offset-2 hover:underline">Radar de clima</Link> / <Link href="/pesquisas" className="underline-offset-2 hover:underline">Pesquisas livres</Link> / Nova</p>
           <h1 className="text-xl font-bold">Nova pesquisa</h1>
         </div>
         <Button size="lg" onClick={publish} disabled={saving}>{saving ? 'Criando...' : 'Criar e abrir o link'}</Button>

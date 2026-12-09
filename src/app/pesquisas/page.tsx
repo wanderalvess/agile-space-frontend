@@ -19,7 +19,8 @@ export default function SurveysPage() {
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Pesquisas e feedbacks</h1>
+          <p className="text-xs text-muted-foreground"><Link href="/health-check" className="underline-offset-2 hover:underline">Radar de clima</Link> / Pesquisas livres</p>
+          <h1 className="text-xl font-bold">Pesquisas livres</h1>
           <p className="text-sm text-muted-foreground">Colete opiniões sobre uma ferramenta, uma entrega ou o clima da squad, e mostre o resultado.</p>
         </div>
         <Button asChild size="lg"><Link href="/pesquisas/nova"><Plus /> Nova pesquisa</Link></Button>

@@ -80,6 +80,13 @@ const DEFS: TopicDef[] = [
     related: ['retro', 'action-plan'],
   },
   {
+    id: 'pesquisas', module: 'health', category: 'ceremonies', updatedIn: 'v4.32.2', isNew: true,
+    summary: 'Pergunte o que acharam de uma ferramenta ou entrega e mostre o resultado em relatório.',
+    actionUrl: '/pesquisas', actionLabel: 'Abrir as pesquisas livres',
+    keywords: ['pesquisa', 'feedback', 'formulário', 'nps', 'anônimo', 'enquete', 'relatório'],
+    related: ['health', 'retro'],
+  },
+  {
     id: 'brainstorming', module: 'brainstorming', category: 'ceremonies', updatedIn: 'v4.24.0',
     summary: 'Gere ideias em grupo, agrupe por tema e transforme as melhores em plano.',
     actionUrl: '/brainstorming', actionLabel: 'Abrir o Brainstorming',
@@ -140,13 +147,6 @@ const DEFS: TopicDef[] = [
     actionUrl: '/jolt', actionLabel: 'Abrir o Jolt',
     keywords: ['json', 'layout', 'spec', 'transformação', 'sandbox', 'gerador'],
     related: ['devtools'],
-  },
-  {
-    id: 'pesquisas', module: 'pesquisas', category: 'tools', updatedIn: 'v4.32.0', isNew: true,
-    summary: 'Pergunte o que acharam de uma ferramenta ou entrega e mostre o resultado em relatório.',
-    actionUrl: '/pesquisas', actionLabel: 'Abrir Pesquisas e feedbacks',
-    keywords: ['pesquisa', 'feedback', 'formulário', 'nps', 'anônimo', 'enquete', 'relatório'],
-    related: ['health', 'retro'],
   },
   {
     id: 'devtools', module: 'devtools', category: 'tools', updatedIn: 'v4.24.0', isNew: true,

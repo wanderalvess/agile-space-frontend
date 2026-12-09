@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   LifeBuoy,
   Library,
-  MessageSquareText,
   Lightbulb,
   ListChecks,
   MonitorPlay,
@@ -53,7 +52,6 @@ export type ModuleKey =
   | 'jolt'
   | 'devtools'
   | 'sprint-planner'
-  | 'pesquisas'
   | 'knowledge'
   | 'prompt-hub'
   | 'manual'
@@ -131,14 +129,13 @@ export const MODULES: readonly PortalModule[] = [
   { key: 'poker', label: 'Scrum Poker', href: '/room', icon: Layers, group: 'rituais', description: 'Estimativa em horas por papel, com a squad na mesma sala', aliases: ['poker', 'estimativa', 'planning poker'] },
   { key: 'retro', label: 'Retrospectiva', href: '/retro', icon: RefreshCw, group: 'rituais', description: 'O que foi bem, o que melhorar e as ações', aliases: ['retro'] },
   { key: 'showcase', label: 'Review', href: '/showcase', icon: MonitorPlay, group: 'rituais', description: 'Apresentação das entregas da sprint', aliases: ['showcase', 'sprint review'] },
-  { key: 'health', label: 'Radar de clima', href: '/health-check', icon: HeartPulse, group: 'rituais', description: 'Pesquisas rápidas e anônimas do time', aliases: ['health check', 'clima'], home: { group: 'collab', order: 1 } },
+  { key: 'health', label: 'Radar de clima', href: '/health-check', icon: HeartPulse, group: 'rituais', description: 'Clima da squad e pesquisas livres, anônimas ou com nome, com relatório', aliases: ['health check', 'clima', 'pesquisa', 'pesquisas', 'feedback', 'enquete', 'nps', 'formulário'], paths: ['/pesquisas', '/pesquisa'], home: { group: 'collab', order: 1 } },
   { key: 'brainstorming', label: 'Brainstorming', href: '/brainstorming', icon: Lightbulb, group: 'rituais', description: 'Quadros de ideias com a squad', aliases: ['ideias', 'painel de ideias'], home: { group: 'collab', order: 2 } },
   { key: 'action-plan', label: 'Plano de ação', href: '/action-plan', icon: ListChecks, group: 'rituais', description: 'Matrizes 5W2H com responsáveis e prazos', aliases: ['5w2h'], home: { group: 'collab', order: 3 } },
 
   // Ferramentas
   { key: 'jolt', label: 'Jolt', href: '/jolt', icon: Braces, group: 'ferramentas', description: 'Layouts e especificações', aliases: ['layouts', 'spec'], home: { group: 'quality', order: 1 } },
   { key: 'devtools', label: 'DevTools', href: '/devtools', icon: Wrench, group: 'ferramentas', description: 'JSON, Base64, JWT, Regex, Diff, Zephyr, massa de dados e mais', aliases: ['ferramentas', 'json', 'regex', 'base64', 'qa', 'qualidade', 'central de qualidade', 'zephyr'], paths: ['/qa'], home: { group: 'quality', order: 2 } },
-  { key: 'pesquisas', label: 'Pesquisas e feedbacks', href: '/pesquisas', icon: MessageSquareText, group: 'ferramentas', description: 'Colete opiniões sobre uma ferramenta, uma entrega ou o clima, e mostre o resultado', aliases: ['pesquisa', 'feedback', 'formulário', 'nps', 'enquete'], paths: ['/pesquisa'] },
   { key: 'sprint-planner', label: 'Planejamento', href: '/sprint-planner', icon: CalendarDays, group: 'ferramentas', description: 'Capacidade e planejamento da sprint', aliases: ['planejamento', 'sprint planner', 'capacidade'], home: { group: 'flow', order: 3 } },
 
   // Conhecimento

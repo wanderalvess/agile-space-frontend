@@ -150,6 +150,16 @@ function StartCard({ onNew, onJoin, isCreating }: Pick<HealthLobbyViewProps, 'on
           'Cole o ID ou o link da pesquisa. Maiúsculas e minúsculas contam.'
         )}
       </p>
+      <Link
+        href="/pesquisas"
+        className={cn('flex min-h-11 items-center justify-between gap-3 rounded-xl border border-dashed border-border px-3.5 py-2 text-left text-[13px] transition-colors hover:bg-accent', FOCUS_RING)}
+      >
+        <span className="min-w-0">
+          <span className="block font-semibold">Pesquisa livre: perguntar sobre uma ferramenta ou entrega</span>
+          <span className="block text-xs text-muted-foreground">Suas perguntas, anônima ou com nome, e relatório para o gestor.</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      </Link>
     </section>
   );
 }
