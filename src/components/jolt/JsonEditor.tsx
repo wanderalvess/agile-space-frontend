@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Maximize2, Minimize2, WrapText, type LucideIcon } from 'lucide-react';
 import Editor, { type Monaco, type OnMount } from '@monaco-editor/react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -18,8 +19,22 @@ function applyPortalTheme(monaco: Monaco) {
 }
 
 /** Botão de texto do cabeçalho do painel (Colar, Formatar, Copiar...). */
-export function PaneButton({ className, ...props }: React.ComponentProps<typeof Button>) {
-  return <Button type="button" variant="outline" size="xs" className={cn('h-7 rounded-lg px-2.5 text-[13px] font-semibold', className)} {...props} />;
+export function PaneButton({ className, icon: Icon, children, ...props }: React.ComponentProps<typeof Button> & { icon?: LucideIcon }) {
+  // Com ícone, o texto some em telas até 1535 px (continua para leitor de tela e como dica ao passar o mouse).
+  const label = typeof children === 'string' ? children : undefined;
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="xs"
+      title={label}
+      className={cn('h-7 rounded-lg px-2.5 text-[13px] font-semibold max-sm:h-11', Icon && 'gap-1.5 max-2xl:w-7 max-2xl:px-0 max-sm:w-11', className)}
+      {...props}
+    >
+      {Icon && <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />}
+      {Icon ? <span className="max-2xl:sr-only">{children}</span> : children}
+    </Button>
+  );
 }
 
 export interface JsonEditorProps {
@@ -43,6 +58,9 @@ export interface JsonEditorProps {
   className?: string;
   /** Altura do painel. */
   heightClassName?: string;
+  /** Mostra o botão de ampliar (só em telas largas, onde os painéis dividem a linha). */
+  onToggleExpand?: () => void;
+  expanded?: boolean;
 }
 
 /**
@@ -51,8 +69,9 @@ export interface JsonEditorProps {
  */
 export function JsonEditor({
   title, subtitle, titleExtra, value, onChange, readOnly = false, actions, footer, overlay, onMount, onRun, onSave, className,
-  heightClassName = 'h-[640px] max-h-[80vh]',
+  heightClassName = 'h-[640px] max-h-[80vh]', onToggleExpand, expanded = false,
 }: JsonEditorProps) {
+  const [wrap, setWrap] = useState(true);
   const monacoRef = useRef<Monaco | null>(null);
   const runRef = useRef(onRun);
   const saveRef = useRef(onSave);
@@ -93,7 +112,35 @@ export function JsonEditor({
           </span>
           {subtitle && <span className="truncate text-xs text-muted-foreground">{subtitle}</span>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-1.5">{actions}</div>}
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {actions}
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            aria-pressed={wrap}
+            aria-label="Quebrar linhas longas"
+            title={wrap ? 'Linhas longas quebram. Clique para rolar na horizontal.' : 'Linhas longas rolam na horizontal. Clique para quebrar.'}
+            onClick={() => setWrap((v) => !v)}
+            className={cn('h-7 w-7 rounded-lg px-0 max-sm:h-11 max-sm:w-11', wrap && 'bg-muted text-foreground')}
+          >
+            <WrapText className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+          </Button>
+          {onToggleExpand && (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              aria-pressed={expanded}
+              aria-label={expanded ? `Voltar ${title} ao tamanho normal` : `Ampliar ${title}`}
+              title={expanded ? 'Voltar ao tamanho normal' : 'Ampliar este painel'}
+              onClick={onToggleExpand}
+              className="h-7 w-7 rounded-lg px-0 max-xl:hidden"
+            >
+              {expanded ? <Minimize2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> : <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />}
+            </Button>
+          )}
+        </div>
       </header>
 
       <div className="relative min-h-0 flex-1 bg-background">
@@ -117,7 +164,7 @@ export function JsonEditor({
             fontFamily: 'var(--font-jetbrains-mono), ui-monospace, Menlo, Consolas, monospace',
             fontLigatures: false,
             tabSize: 2,
-            wordWrap: 'on',
+            wordWrap: wrap ? 'on' : 'off',
             automaticLayout: true,
             readOnly,
             scrollBeyondLastLine: false,

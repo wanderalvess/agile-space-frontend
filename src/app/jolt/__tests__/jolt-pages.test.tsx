@@ -15,6 +15,8 @@ const h = vi.hoisted(() => ({
   createLayout: vi.fn(),
   updateLayout: vi.fn(),
   deleteLayout: vi.fn(),
+  shareCreate: vi.fn(),
+  shareGet: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -50,12 +52,27 @@ vi.mock('../../../components/ui/popover', () => {
   const passthrough = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
   return { Popover: passthrough, PopoverTrigger: passthrough, PopoverContent: ({ children }: { children?: React.ReactNode }) => <div>{children}</div> };
 });
+// O menu do Radix não abre de forma confiável no jsdom: itens sempre na tela, com o mesmo contrato (onSelect).
+vi.mock('../../../components/ui/dropdown-menu', () => {
+  const passthrough = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+  return {
+    DropdownMenu: passthrough,
+    DropdownMenuTrigger: passthrough,
+    DropdownMenuContent: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+    DropdownMenuLabel: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+    DropdownMenuItem: ({ children, onSelect }: { children?: React.ReactNode; onSelect?: () => void }) => (
+      <div role="menuitem" tabIndex={0} onClick={() => onSelect?.()}>{children}</div>
+    ),
+  };
+});
 // Os layouts moram no servidor: aqui, um servidor em memória (h.layouts).
 vi.mock('../../../lib/jolt-layouts-api', () => ({
   listLayouts: async () => h.layouts.map((l) => ({ ...l })),
   createLayout: (...a: unknown[]) => h.createLayout(...a),
   updateLayout: (...a: unknown[]) => h.updateLayout(...a),
   deleteLayout: (...a: unknown[]) => h.deleteLayout(...a),
+  createSharedConversion: (...a: unknown[]) => h.shareCreate(...a),
+  getSharedConversion: (...a: unknown[]) => h.shareGet(...a),
   importLocalLayouts: async () => 0,
 }));
 
@@ -107,6 +124,8 @@ beforeEach(() => {
     h.layouts[i] = { ...h.layouts[i], ...input, version: Number(h.layouts[i].version ?? 0) + 1 };
     return { ...h.layouts[i] };
   });
+  h.shareCreate.mockReset();
+  h.shareGet.mockReset();
   h.deleteLayout.mockReset().mockImplementation(async (id: string) => {
     h.layouts = h.layouts.filter((l) => l.id !== id);
   });
@@ -200,6 +219,11 @@ describe('Hub', () => {
   });
 });
 
+/** O menu "Mais ações" está sempre aberto no teste (ver o mock do dropdown). */
+async function openMoreMenu() {
+  expect(screen.getByRole('button', { name: /Mais ações/ })).toBeTruthy();
+}
+
 describe('Sandbox', () => {
   it('abrir a página não chama o GitHub; o botão faz a consulta', async () => {
     render(<JoltSandboxPage />);
@@ -249,6 +273,54 @@ describe('Sandbox', () => {
     fireEvent.keyDown(window, { key: 's', ctrlKey: true });
     expect(await screen.findByRole('alertdialog')).toBeTruthy();
     expect(h.createLayout).not.toHaveBeenCalled();
+  });
+
+  it('Compartilhar espera a execução; depois grava a cópia com a saída e entrega o link', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    h.transform.mockResolvedValue({ success: true, output: { b: 1 }, executionTimeMs: 3 });
+    h.shareCreate.mockResolvedValue('copia-9');
+    render(<JoltSandboxPage />);
+    await flush();
+    fireEvent.change(field('Entrada'), { target: { value: '{"a":1}' } });
+    fireEvent.change(field('Spec'), { target: { value: '[{"operation":"shift","spec":{"a":"b"}}]' } });
+
+    expect(screen.getByText('Execute antes, para a cópia levar a saída.')).toBeTruthy();
+    expect((screen.getByRole('button', { name: /Gerar link e copiar/ }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /Executar, atalho/ }));
+    await flush();
+    const generate = screen.getByRole('button', { name: /Gerar link e copiar/ }) as HTMLButtonElement;
+    expect(generate.disabled).toBe(false);
+    fireEvent.click(generate);
+    await flush();
+
+    expect(h.shareCreate).toHaveBeenCalledWith(expect.objectContaining({ joltSpec: '[{"operation":"shift","spec":{"a":"b"}}]', lastInput: '{"a":1}', output: expect.stringContaining('"b": 1') }));
+    const link = (document.getElementById('jolt-share-link') as HTMLInputElement).value;
+    expect(link).toMatch(/\/jolt\/sandbox\?compartilhado=copia-9$/);
+    expect(writeText).toHaveBeenCalledWith(link);
+
+    // Mexer na entrada invalida o link: ele era de outro conteúdo.
+    fireEvent.change(field('Entrada'), { target: { value: '{"a":2}' } });
+    await flush();
+    expect(document.getElementById('jolt-share-link')).toBeNull();
+  });
+
+  it('abrir o link de uma cópia carrega entrada, spec e saída como layout novo, com o aviso de quem compartilhou', async () => {
+    h.shareGet.mockResolvedValue({
+      layout: { id: 'c1', name: 'Pedido de venda', apiUrl: 'https://x', joltSpec: '[{"operation":"shift"}]', lastInput: '{"a":1}', updatedAt: '2026-12-08T10:00:00' },
+      output: '{"b":1}',
+      authorName: 'Bia',
+    });
+    window.history.pushState({}, '', '/jolt/sandbox?compartilhado=c1');
+    render(<JoltSandboxPage />);
+    await flush();
+    await waitFor(() => expect((field('Entrada') as HTMLTextAreaElement).value).toBe('{"a":1}'));
+    expect(h.shareGet).toHaveBeenCalledWith('c1');
+    expect((field('Spec') as HTMLTextAreaElement).value).toBe('[{"operation":"shift"}]');
+    expect((field('Saída') as HTMLTextAreaElement).value).toBe('{"b":1}');
+    expect(screen.getByText(/Cópia compartilhada por Bia/)).toBeTruthy();
+    window.history.pushState({}, '', '/');
   });
 
   it('Ctrl+Enter executa uma vez só mesmo com cliques em sequência; o selo mostra só o tempo', async () => {
@@ -419,7 +491,8 @@ describe('Sandbox', () => {
     render(<JoltSandboxPage />);
     await flush();
     fireEvent.change(field('Entrada'), { target: { value: '{"a":1}' } });
-    fireEvent.click(screen.getByRole('button', { name: /Abrir no Gerador/ }));
+    await openMoreMenu();
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Abrir no Gerador/ }));
     expect(localStorage.getItem('jolt_sandbox_para_gerador')).toBe('{"a":1}');
     expect(h.push).toHaveBeenCalledWith('/jolt/gerador');
 
@@ -427,7 +500,8 @@ describe('Sandbox', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('quota', 'QuotaExceededError');
     });
-    fireEvent.click(screen.getByRole('button', { name: /Abrir no Gerador/ }));
+    await openMoreMenu();
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Abrir no Gerador/ }));
     vi.restoreAllMocks();
     expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'A entrada não foi levada ao Gerador', variant: 'destructive' }));
   });

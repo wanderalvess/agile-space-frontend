@@ -17,6 +17,9 @@ interface JoltProjectApi {
   authorName: string | null;
   version: number | null;
   updatedAt: string | null;
+  /** Cópias compartilhadas guardam aqui a saída da conversão. */
+  targetJson?: string | null;
+  category?: string | null;
 }
 
 export interface LayoutInput {
@@ -27,6 +30,8 @@ export interface LayoutInput {
 }
 
 const BASE = `${API_BASE_URL}/jolt/projects`;
+/** Categoria das cópias compartilhadas: ficam fora da lista de layouts de quem as criou. */
+export const SHARED_CATEGORY = 'Compartilhado';
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 export function layoutFromApi(p: JoltProjectApi): SavedLayout {
@@ -60,7 +65,7 @@ export async function listLayouts(userId: string): Promise<SavedLayout[]> {
   const res = await authFetch(BASE);
   await ensureOk(res, 'Não foi possível carregar os seus layouts.');
   const data = (await res.json()) as JoltProjectApi[];
-  return data.filter((p) => p.authorId === userId).map(layoutFromApi);
+  return data.filter((p) => p.authorId === userId && p.category !== SHARED_CATEGORY).map(layoutFromApi);
 }
 
 export async function createLayout(input: LayoutInput): Promise<SavedLayout> {
@@ -102,4 +107,48 @@ export async function importLocalLayouts(userId: string): Promise<number> {
     else writeLayouts(userId, remaining);
   }
   return sent;
+}
+
+export interface SharedConversionInput {
+  name: string;
+  apiUrl: string;
+  joltSpec: string;
+  lastInput: string;
+  output: string;
+}
+
+export interface SharedConversion {
+  layout: SavedLayout;
+  output: string;
+  authorName: string;
+}
+
+/**
+ * Cópia congelada da conversão (entrada, spec e saída) para mandar a outra pessoa. É um projeto Jolt visível a quem está
+ * logado no portal, na categoria própria; quem a criou continua podendo excluí-la. Devolve o id para montar o link.
+ */
+export async function createSharedConversion(input: SharedConversionInput): Promise<string> {
+  const res = await authFetch(BASE, {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({
+      name: input.name,
+      apiUrl: input.apiUrl,
+      specJson: input.joltSpec,
+      inputJson: input.lastInput,
+      targetJson: input.output,
+      category: SHARED_CATEGORY,
+      isPublic: true,
+      commitMessage: 'Cópia compartilhada',
+    }),
+  });
+  await ensureOk(res, 'Não foi possível criar o link de compartilhamento.');
+  return ((await res.json()) as JoltProjectApi).id;
+}
+
+export async function getSharedConversion(id: string): Promise<SharedConversion> {
+  const res = await authFetch(`${BASE}/${encodeURIComponent(id)}`);
+  await ensureOk(res, 'Não foi possível abrir a cópia compartilhada.');
+  const p = (await res.json()) as JoltProjectApi;
+  return { layout: layoutFromApi(p), output: p.targetJson ?? '', authorName: p.authorName ?? 'alguém do portal' };
 }

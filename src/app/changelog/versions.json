@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.31.3",
+    "date": "8 de Dezembro, 2026",
+    "title": "Jolt: barra numa linha só, editores maiores e Compartilhar",
+    "description": "O Sandbox do Jolt ganhou mais espaço para ler os JSONs, uma barra mais enxuta e um jeito de mandar a conversão para validação.",
+    "changes": [
+      "Jolt Sandbox: as abas, o layout e as ações ficam numa linha só. GitHub, Modelos, Manutenção, Layout completo e Detalhes viram ícones (o nome aparece ao passar o mouse), e Abrir no Gerador e Como funciona foram para o menu \"…\".",
+      "Jolt Sandbox: dá para arrastar as divisórias entre Entrada, Spec e Saída para alargar o painel que você está usando (duplo clique volta ao padrão) e ampliar um painel para a largura toda.",
+      "Jolt Sandbox: botão para quebrar ou não as linhas longas em cada painel, e Colar, Formatar e Copiar viram ícones em telas menores.",
+      "Jolt Sandbox: novo botão Compartilhar. Depois de executar, ele grava uma cópia da entrada, da spec e da saída e copia um link para mandar ao QA. Quem abrir o link logado no portal vê os três painéis e pode editar e executar sem mexer no seu layout.",
+      "Jolt Sandbox: em celular, os botões dos painéis passam a ter 44 px de altura."
+    ]
+  },
+  {
     "tag": "v4.31.2",
     "date": "27 de Novembro, 2026",
     "title": "Jolt: executar sem precisar de conta",

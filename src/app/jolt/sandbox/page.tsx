@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, ChevronDown, Copy, Download, Github, Layers, Loader2, Play, Save, TriangleAlert, Wand2, Wrench } from 'lucide-react';
+import { AlignLeft, BookOpen, ChevronDown, ClipboardPaste, Copy, Download, Github, Layers, Loader2, MoreHorizontal, Play, Save, SlidersHorizontal, TriangleAlert, Wand2, Wrench } from 'lucide-react';
 import { PageShell } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -27,7 +27,7 @@ import {
   type SavedLayout,
   type StoreFailure,
 } from '@/lib/jolt-storage';
-import { createLayout, deleteLayout as deleteLayoutApi, importLocalLayouts, listLayouts, updateLayout } from '@/lib/jolt-layouts-api';
+import { createLayout, createSharedConversion, deleteLayout as deleteLayoutApi, getSharedConversion, importLocalLayouts, listLayouts, updateLayout } from '@/lib/jolt-layouts-api';
 import { MODEL_MENU, buildFullLayout, layoutSnapshot, modelSpecText, safeFileName, type ModelName } from '@/lib/jolt-sandbox';
 import { GithubIntegrationBar } from '@/components/jolt/GithubIntegrationBar';
 import { useGithubLayouts, type LoadedGithubLayout } from '@/components/jolt/useGithubLayouts';
@@ -36,7 +36,9 @@ import { JoltHowItWorks } from '@/components/jolt/JoltHowItWorks';
 import { JoltMaintenancePanel } from '@/components/jolt/JoltMaintenancePanel';
 import { JoltNav, joltHeaderProps } from '@/components/jolt/JoltNav';
 import { JsonEditor, PaneButton, SyntaxErrorStrip } from '@/components/jolt/JsonEditor';
+import { ShareConversion } from '@/components/jolt/ShareConversion';
 import { LayoutDetails, NEW_LAYOUT_VALUE } from '@/components/jolt/LayoutCard';
+import { ColumnDivider, DEFAULT_COLS, moveDivider, readStoredCols, storeCols } from '@/components/jolt/ColumnDivider';
 import { useJoltShortcuts } from '@/components/jolt/useJoltShortcuts';
 
 type RunState = 'idle' | 'running' | 'ok' | 'err';
@@ -67,6 +69,22 @@ export default function JoltSandboxPage() {
   const [pane, setPane] = useState<Pane>('entrada'); // janela estreita: uma bancada por vez
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [githubOpen, setGithubOpen] = useState(false);
+  const [shareLink, setShareLink] = useState<string | null>(null);
+  const [sharedFrom, setSharedFrom] = useState<{ author: string; at: string } | null>(null);
+  const [expanded, setExpanded] = useState<Pane | null>(null); // tela larga: um painel ocupa a bancada toda
+  const [cols, setCols] = useState<readonly [number, number, number]>(DEFAULT_COLS);
+  useEffect(() => {
+    const stored = readStoredCols();
+    if (stored) setCols(stored);
+  }, []);
+  useEffect(() => {
+    if (cols !== DEFAULT_COLS) storeCols(cols);
+  }, [cols]);
+  const dragColumns = useCallback((index: 0 | 1, dxPx: number) => {
+    const width = workbenchRef.current?.clientWidth ?? 1200;
+    setCols((prev) => moveDivider(prev, index, dxPx, width));
+  }, []);
+  const workbenchColumns = expanded ? '1fr' : `${cols[0]}fr 10px ${cols[1]}fr 10px ${cols[2]}fr`;
   // A bancada vai do topo dela até o pé da janela: quanto mais código na tela, melhor. Mede ao abrir, ao redimensionar e
   // quando algo acima muda de altura (aviso, barra que quebra de linha).
   const workbenchRef = useRef<HTMLElement>(null);
@@ -123,10 +141,13 @@ export default function JoltSandboxPage() {
   const hasContent = !!(specText.trim() || inputText.trim() || name.trim() || url.trim());
   const dirty = currentSnapshot !== snapshot;
 
-  // Mexer em qualquer campo tira o "Salvo agora".
+  // Mexer em qualquer campo tira o "Salvo agora" e invalida o link de compartilhamento (era de outro conteúdo).
   useEffect(() => {
     setJustSaved(false);
   }, [currentSnapshot]);
+  useEffect(() => {
+    setShareLink(null);
+  }, [currentSnapshot, outputText]);
 
   // ── Ao abrir: o que o Gerador deixou, o layout pedido pelo Hub ou o rascunho da pessoa ──
   // Os layouts vêm do servidor; só depois de chegarem (ou falharem) a tela é "hidratada" e o rascunho passa a ser gravado.
@@ -137,6 +158,7 @@ export default function JoltSandboxPage() {
 
     const fromGerador = takeFromGerador();
     const wanted = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('layout');
+    const sharedId = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('compartilhado');
 
     const restoreDraft = () => {
       const draft = readSandboxDraft(id.userId);
@@ -163,8 +185,38 @@ export default function JoltSandboxPage() {
       }
       if (fromGerador.input) setInputText(fromGerador.input);
       toast({ title: 'Spec carregada', description: 'A especificação gerada foi colocada no editor.' });
-    } else if (!wanted) {
+    } else if (!wanted && !sharedId) {
       restoreDraft();
+    }
+
+    // Link de uma conversão compartilhada: abre a cópia (entrada, spec e saída) como um layout novo, ainda não salvo.
+    if (sharedId && !fromGerador) {
+      if (!id.userId) {
+        toast({ title: 'Entre para abrir a cópia compartilhada', description: 'O link só abre para quem está logado no portal.', variant: 'destructive' });
+        id.askLogin();
+      } else {
+        void (async () => {
+          try {
+            const copy = await getSharedConversion(sharedId);
+            invalidateRun();
+            setSelectedId(null);
+            setLoadedDocument(null);
+            setName(copy.layout.name || '');
+            setUrl(copy.layout.apiUrl || '');
+            setSpecText(copy.layout.joltSpec || '');
+            setInputText(copy.layout.lastInput || '');
+            setOutputText(copy.output);
+            setElapsedMs(null);
+            setRunError(null);
+            setRun(copy.output ? 'ok' : 'idle');
+            setSnapshot(layoutSnapshot({ name: '', url: '', spec: '', input: '' }));
+            setSharedFrom({ author: copy.authorName, at: copy.layout.updatedAt });
+            toast({ title: 'Cópia compartilhada aberta', description: 'Entrada, spec e saída de quem compartilhou. O original não muda.' });
+          } catch (e) {
+            toast({ title: 'Não foi possível abrir a cópia compartilhada', description: e instanceof Error ? e.message : undefined, variant: 'destructive' });
+          }
+        })();
+      }
     }
 
     const userId = id.userId;
@@ -388,6 +440,28 @@ export default function JoltSandboxPage() {
     }
   };
 
+  /** Cria a cópia congelada e devolve o link para abrir no Sandbox. */
+  const createShareLink = async (): Promise<string> => {
+    const sharedId = await createSharedConversion({
+      name: name.trim() || 'Conversão Jolt',
+      apiUrl: url.trim(),
+      joltSpec: specText,
+      lastInput: inputText,
+      output: outputText,
+    });
+    const link = `${window.location.origin}/jolt/sandbox?compartilhado=${encodeURIComponent(sharedId)}`;
+    setShareLink(link);
+    return link;
+  };
+
+  const shareBlockedReason = id.isGuest
+    ? 'Entre com a sua conta para compartilhar.'
+    : !inputText.trim() || !specText.trim()
+      ? 'Preencha a entrada e a spec.'
+      : run !== 'ok' || !outputText.trim()
+        ? 'Execute antes, para a cópia levar a saída.'
+        : undefined;
+
   const applyLayout = (layout: SavedLayout | null) => {
     invalidateRun();
     setRun('idle');
@@ -532,54 +606,32 @@ export default function JoltSandboxPage() {
   // A bancada acompanha a altura da janela: sem rolar a página para achar o Executar nem a Saída.
   const editorHeight = 'h-full min-h-0';
 
-  const paneClass = (which: Pane) => (pane === which ? undefined : 'max-xl:hidden');
+  const paneClass = (which: Pane) => cn(pane === which ? undefined : 'max-xl:hidden', expanded && expanded !== which && 'xl:hidden');
+  const expandProps = (which: Pane) => ({ expanded: expanded === which, onToggleExpand: () => setExpanded((cur) => (cur === which ? null : which)) });
+  const divider = (index: 0 | 1) => (
+    <ColumnDivider key={`div-${index}`} index={index} hidden={!!expanded} onDrag={dragColumns} onReset={() => setCols(DEFAULT_COLS)} />
+  );
 
   const barButton = 'h-9 gap-2 px-3 max-sm:h-11';
+  const iconButton = 'h-9 w-9 shrink-0 px-0 max-sm:h-11 max-sm:w-11';
 
   return (
     <PageShell documentTitle="Sandbox" width="wide" header={joltHeaderProps(id.isGuest)} contentClassName="gap-2 pb-4 pt-2 sm:pt-2">
       <h1 className="sr-only">Sandbox</h1>
-      <div className="flex flex-wrap items-center gap-x-3 border-b border-border">
-        <JoltNav
-          bare
-          active="sandbox"
-          actions={
-            <>
-              <Button variant="outline" onClick={openInGenerator} className="h-9 gap-2 rounded-[10px] px-3 font-semibold max-sm:h-11" title="Leva o JSON de entrada para o Gerador: cole a saída esperada e a spec é montada para você">
-                <Wand2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                <span className="max-2xl:sr-only">Abrir no Gerador</span>
-              </Button>
-              <Button variant="outline" onClick={() => setHowOpen(true)} aria-label="Abrir Como funciona" className="h-9 gap-2 rounded-[10px] px-3 font-semibold max-sm:h-11">
-                <BookOpen className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                <span className="max-2xl:sr-only">Como funciona</span>
-              </Button>
-            </>
-          }
-        />
+      <div className="flex flex-wrap items-center gap-x-2 border-b border-border xl:flex-nowrap">
+        <JoltNav bare active="sandbox" />
         <div role="toolbar" aria-label="Layout" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-1.5 xl:ml-auto xl:flex-nowrap">
           <div className="flex w-full items-center gap-2 sm:w-auto">
-            <label htmlFor="jolt-layout-salvo" className="text-xs font-semibold text-muted-foreground">Layout</label>
+            <label htmlFor="jolt-layout-salvo" className="sr-only">Layout</label>
             <SelectField
               id="jolt-layout-salvo"
               aria-label="Layout salvo"
               value={selectedId ?? NEW_LAYOUT_VALUE}
               onChange={(v) => requestSwitch(v === NEW_LAYOUT_VALUE ? null : v)}
               options={layoutOptions}
-              className="h-10 w-full sm:w-[200px] xl:w-[240px] 2xl:w-[300px] max-sm:h-11"
+              className="h-10 w-full sm:w-[220px] xl:h-9 xl:w-[240px] 2xl:w-[280px] max-sm:h-11"
             />
           </div>
-
-          <Popover open={detailsOpen} onOpenChange={setDetailsOpen}>
-            <PopoverTrigger asChild>
-              <ModalButton className={cn(barButton, FOCUS_RING)}>
-                Detalhes
-                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-              </ModalButton>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-[min(400px,calc(100vw-2rem))] rounded-xl p-4">
-              <LayoutDetails name={name} onName={setName} url={url} onUrl={setUrl} onDelete={() => { setDetailsOpen(false); setDeleteOpen(true); }} canDelete={!!selectedId} />
-            </PopoverContent>
-          </Popover>
 
           <span role="status" title={saveNote.text} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <span aria-hidden="true" className={cn('h-[7px] w-[7px] rounded-full', saveNote.dot)} />
@@ -600,17 +652,29 @@ export default function JoltSandboxPage() {
 
           <span className="flex-1" />
 
-          <ModalButton onClick={() => setGithubOpen(true)} title="Buscar do GitHub" className={barButton}>
+          <Popover open={detailsOpen} onOpenChange={setDetailsOpen}>
+            <PopoverTrigger asChild>
+              <ModalButton title="Detalhes do layout (nome e URL)" className={cn(iconButton, FOCUS_RING)}>
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                <span className="sr-only">Detalhes</span>
+              </ModalButton>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-[min(400px,calc(100vw-2rem))] rounded-xl p-4">
+              <LayoutDetails name={name} onName={setName} url={url} onUrl={setUrl} onDelete={() => { setDetailsOpen(false); setDeleteOpen(true); }} canDelete={!!selectedId} />
+            </PopoverContent>
+          </Popover>
+
+          <ModalButton onClick={() => setGithubOpen(true)} title="Buscar do GitHub" className={iconButton}>
             <Github className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            <span className="max-2xl:sr-only">GitHub</span>
+            <span className="sr-only">GitHub</span>
           </ModalButton>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <ModalButton title="Modelos" className={cn(barButton, FOCUS_RING)}>
+              <ModalButton title="Modelos" className={cn(iconButton, 'w-[3.1rem] gap-0.5', FOCUS_RING)}>
                 <Layers className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                <span className="max-2xl:sr-only">Modelos</span>
-                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                <span className="sr-only">Modelos</span>
+                <ChevronDown className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
               </ModalButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-[340px] rounded-xl p-1.5">
@@ -627,17 +691,17 @@ export default function JoltSandboxPage() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <ModalButton onClick={() => setMaintOpen(true)} title="Manutenção" className={barButton}>
+          <ModalButton onClick={() => setMaintOpen(true)} title="Manutenção" className={iconButton}>
             <Wrench className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            <span className="max-2xl:sr-only">Manutenção</span>
+            <span className="sr-only">Manutenção</span>
           </ModalButton>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <ModalButton title="Layout completo" className={cn(barButton, FOCUS_RING)}>
+              <ModalButton title="Layout completo" className={cn(iconButton, 'w-[3.1rem] gap-0.5', FOCUS_RING)}>
                 <Copy className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                <span className="max-2xl:sr-only">Layout completo</span>
-                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                <span className="sr-only">Layout completo</span>
+                <ChevronDown className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
               </ModalButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-[300px] rounded-xl p-1.5">
@@ -648,6 +712,33 @@ export default function JoltSandboxPage() {
               <DropdownMenuItem onSelect={downloadFullLayout} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 max-sm:min-h-11">
                 <Download className="h-4 w-4" strokeWidth={1.5} />
                 <span className="flex flex-col"><strong className="font-semibold">Baixar .json</strong><span className="text-xs text-muted-foreground">{safeFileName(name)}.json</span></span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <ShareConversion
+            onCreate={createShareLink}
+            link={shareLink}
+            blockedReason={shareBlockedReason}
+            iconButtonClass={iconButton}
+            onCopied={(ok) => toast(ok ? { title: 'Link copiado', description: 'Mande para quem vai validar. Ele abre a entrada, a spec e a saída.' } : { title: 'Link criado', description: 'Não foi possível copiar sozinho: copie o link do campo.' })}
+          />
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <ModalButton title="Mais: Abrir no Gerador, Como funciona" className={cn(iconButton, FOCUS_RING)}>
+                <MoreHorizontal className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                <span className="sr-only">Mais ações</span>
+              </ModalButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[320px] rounded-xl p-1.5">
+              <DropdownMenuItem onSelect={openInGenerator} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 max-sm:min-h-11">
+                <Wand2 className="h-4 w-4" strokeWidth={1.5} />
+                <span className="flex flex-col"><strong className="font-semibold">Abrir no Gerador</strong><span className="text-xs text-muted-foreground">Leva a entrada; cole a saída esperada e a spec é montada</span></span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setHowOpen(true)} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 max-sm:min-h-11">
+                <BookOpen className="h-4 w-4" strokeWidth={1.5} />
+                <span className="flex flex-col"><strong className="font-semibold">Como funciona</strong><span className="text-xs text-muted-foreground">Guia rápido do Sandbox</span></span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -664,6 +755,12 @@ export default function JoltSandboxPage() {
         <GuestBanner onLogin={id.askLogin}>
           <strong>Executar não pede conta.</strong> Salvar layouts na sua conta pede login; sem entrar, o rascunho fica só neste navegador.
         </GuestBanner>
+      )}
+
+      {sharedFrom && (
+        <p role="status" className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-[13px] leading-snug text-muted-foreground">
+          <strong className="text-foreground">Cópia compartilhada por {sharedFrom.author}.</strong> Edite e execute à vontade: o original não muda. Salve para ficar com ela na sua conta.
+        </p>
       )}
 
       {/* Janela estreita: uma bancada por vez, com o Executar na mesma barra das abas */}
@@ -693,20 +790,26 @@ export default function JoltSandboxPage() {
         </ModalButton>
       </div>
 
-      <section ref={workbenchRef} aria-label="Editores" style={workbenchHeight ? { height: workbenchHeight } : undefined} className="grid min-h-[360px] grid-cols-1 grid-rows-1 gap-2 xl:grid-cols-3">
+      <section
+        ref={workbenchRef}
+        aria-label="Editores"
+        style={{ ...(workbenchHeight ? { height: workbenchHeight } : {}), '--jolt-cols': workbenchColumns } as CSSProperties}
+        className="grid min-h-[360px] grid-cols-1 grid-rows-1 gap-2 xl:gap-0 xl:[grid-template-columns:var(--jolt-cols)]"
+      >
         <JsonEditor
           title="Entrada"
           value={inputText}
           onChange={setInputText}
           heightClassName={editorHeight}
           className={paneClass('entrada')}
+          {...expandProps('entrada')}
           onRun={() => void executar()}
           onSave={() => void salvar()}
           actions={
             <>
-              <PaneButton onClick={() => void paste(setInputText, 'Entrada')}>Colar</PaneButton>
-              <PaneButton onClick={() => format(inputText, setInputText, 'entrada')}>Formatar</PaneButton>
-              <PaneButton onClick={() => void copy(inputText, 'Entrada')} aria-label="Copiar a entrada" disabled={!inputText}>Copiar</PaneButton>
+              <PaneButton icon={ClipboardPaste} onClick={() => void paste(setInputText, 'Entrada')}>Colar</PaneButton>
+              <PaneButton icon={AlignLeft} onClick={() => format(inputText, setInputText, 'entrada')}>Formatar</PaneButton>
+              <PaneButton icon={Copy} onClick={() => void copy(inputText, 'Entrada')} aria-label="Copiar a entrada" disabled={!inputText}>Copiar</PaneButton>
             </>
           }
           footer={
@@ -715,6 +818,7 @@ export default function JoltSandboxPage() {
             ) : undefined
           }
         />
+        {divider(0)}
         <JsonEditor
           title="Spec"
           value={specText}
@@ -723,13 +827,14 @@ export default function JoltSandboxPage() {
           }}
           heightClassName={editorHeight}
           className={paneClass('spec')}
+          {...expandProps('spec')}
           onRun={() => void executar()}
           onSave={() => void salvar()}
           actions={
             <>
-              <PaneButton onClick={() => void paste((v) => { setSpecText(v); setLoadedDocument(null); }, 'Spec')}>Colar</PaneButton>
-              <PaneButton onClick={() => format(specText, setSpecText, 'spec')}>Formatar</PaneButton>
-              <PaneButton onClick={() => void copy(specText, 'Spec')} aria-label="Copiar a spec" disabled={!specText}>Copiar</PaneButton>
+              <PaneButton icon={ClipboardPaste} onClick={() => void paste((v) => { setSpecText(v); setLoadedDocument(null); }, 'Spec')}>Colar</PaneButton>
+              <PaneButton icon={AlignLeft} onClick={() => format(specText, setSpecText, 'spec')}>Formatar</PaneButton>
+              <PaneButton icon={Copy} onClick={() => void copy(specText, 'Spec')} aria-label="Copiar a spec" disabled={!specText}>Copiar</PaneButton>
             </>
           }
           footer={
@@ -738,12 +843,14 @@ export default function JoltSandboxPage() {
             ) : undefined
           }
         />
+        {divider(1)}
         <JsonEditor
           title="Saída"
           value={outputText}
           readOnly
           heightClassName={editorHeight}
           className={paneClass('saida')}
+          {...expandProps('saida')}
           onRun={() => void executar()}
           onSave={() => void salvar()}
           titleExtra={
@@ -765,7 +872,7 @@ export default function JoltSandboxPage() {
               >
                 Limpar
               </PaneButton>
-              <PaneButton onClick={() => void copy(outputText, 'Saída')} aria-label="Copiar a saída" disabled={!outputText}>Copiar</PaneButton>
+              <PaneButton icon={Copy} onClick={() => void copy(outputText, 'Saída')} aria-label="Copiar a saída" disabled={!outputText}>Copiar</PaneButton>
               <ModalButton variant="primary" onClick={() => void executar()} disabled={running} aria-label={`Executar, atalho ${SHORTCUT_LABEL.executar}`} className="h-8 gap-2 px-3 max-xl:hidden">
                 {running ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
                 {running ? 'Executando…' : 'Executar'}
