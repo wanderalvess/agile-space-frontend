@@ -142,6 +142,13 @@ const DEFS: TopicDef[] = [
     related: ['devtools'],
   },
   {
+    id: 'pesquisas', module: 'pesquisas', category: 'tools', updatedIn: 'v4.32.0', isNew: true,
+    summary: 'Pergunte o que acharam de uma ferramenta ou entrega e mostre o resultado em relatório.',
+    actionUrl: '/pesquisas', actionLabel: 'Abrir Pesquisas e feedbacks',
+    keywords: ['pesquisa', 'feedback', 'formulário', 'nps', 'anônimo', 'enquete', 'relatório'],
+    related: ['health', 'retro'],
+  },
+  {
     id: 'devtools', module: 'devtools', category: 'tools', updatedIn: 'v4.24.0', isNew: true,
     summary: 'Formatadores, conversores e geradores para o dia a dia técnico.',
     actionUrl: '/devtools', actionLabel: 'Abrir o DevTools',

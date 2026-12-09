@@ -9,6 +9,7 @@ import { JOLT_CONTENT } from './jolt';
 import { KNOWLEDGE_CONTENT } from './knowledge';
 import { MANIFESTO_CONTENT } from './manifesto';
 import { PAINEL_CONTENT } from './painel';
+import { PESQUISAS_CONTENT } from './pesquisas';
 import { PLANNER_CONTENT } from './planner';
 import { POKER_CONTENT } from './poker';
 import { PRIMEIROS_PASSOS_CONTENT } from './primeiros-passos';
@@ -36,6 +37,7 @@ export const TOPIC_CONTENT: Record<string, ManualBlock[]> = {
   knowledge: KNOWLEDGE_CONTENT,
   'prompt-hub': PROMPT_HUB_CONTENT,
   jolt: JOLT_CONTENT,
+  pesquisas: PESQUISAS_CONTENT,
   devtools: DEVTOOLS_CONTENT,
   integracoes: INTEGRACOES_CONTENT,
   'primeiros-passos': PRIMEIROS_PASSOS_CONTENT,

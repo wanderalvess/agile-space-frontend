@@ -17,8 +17,10 @@ const PUBLIC_ROUTES = ['/login'];
  * (`GET /api/public/invites/{token}`): quem recebe o link precisa ver a squad antes de entrar ou criar a conta.
  * O Jolt (`/jolt`, Sandbox e Gerador) abre a visitantes: o Sandbox executa sem login (`POST /api/jolt/transform` é
  * público, com limite por IP). Gerar (IA) e salvar layouts pedem login e mostram o diálogo "Entre para executar".
+ * Responder pesquisa (`/pesquisa/{id}`): a pesquisa anônima responde sem login (`/api/public/surveys`); as demais pedem
+ * login dentro da própria página. Criar e ver relatório (`/pesquisas`) continuam exigindo login.
  */
-const OPEN_ROUTES = ['/changelog', '/reset-password', '/invite', '/jolt'];
+const OPEN_ROUTES = ['/changelog', '/reset-password', '/invite', '/jolt', '/pesquisa'];
 
 export function isOpenRoute(path: string): boolean {
   return OPEN_ROUTES.some((route) => path === route || path.startsWith(route + '/'));

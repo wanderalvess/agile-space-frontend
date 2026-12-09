@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.32.0",
+    "date": "9 de Dezembro, 2026",
+    "title": "Pesquisas e feedbacks",
+    "description": "Novo módulo para perguntar o que as pessoas acharam de uma ferramenta, de uma entrega ou do clima da squad, e mostrar o resultado em relatório.",
+    "changes": [
+      "Pesquisas e feedbacks: crie pesquisas com as suas perguntas (nota de 1 a 5, NPS, sim ou não, escolha única ou várias, semáforo, emoji e texto livre) e mande o link.",
+      "Pesquisa anônima: responde-se sem login e o sistema não guarda quem respondeu. Também há os modos confidencial (só quem criou vê o nome) e com nome, que pedem login.",
+      "Relatório com adesão, nota média, NPS, porcentagem de sim, respostas por dia e comentários, para mostrar que a ferramenta foi testada e usada. Fica oculto até o mínimo de respostas que você definir. Exporta em CSV e PDF.",
+      "Quem vê o relatório: você, os administradores e as pessoas do portal que você adicionar pelo e-mail."
+    ]
+  },
+  {
     "tag": "v4.31.3",
     "date": "8 de Dezembro, 2026",
     "title": "Jolt: barra numa linha só, editores maiores e Compartilhar",

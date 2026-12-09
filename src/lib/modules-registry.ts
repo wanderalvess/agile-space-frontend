@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   Library,
+  MessageSquareText,
   Lightbulb,
   ListChecks,
   MonitorPlay,
@@ -52,6 +53,7 @@ export type ModuleKey =
   | 'jolt'
   | 'devtools'
   | 'sprint-planner'
+  | 'pesquisas'
   | 'knowledge'
   | 'prompt-hub'
   | 'manual'
@@ -136,6 +138,7 @@ export const MODULES: readonly PortalModule[] = [
   // Ferramentas
   { key: 'jolt', label: 'Jolt', href: '/jolt', icon: Braces, group: 'ferramentas', description: 'Layouts e especificações', aliases: ['layouts', 'spec'], home: { group: 'quality', order: 1 } },
   { key: 'devtools', label: 'DevTools', href: '/devtools', icon: Wrench, group: 'ferramentas', description: 'JSON, Base64, JWT, Regex, Diff, Zephyr, massa de dados e mais', aliases: ['ferramentas', 'json', 'regex', 'base64', 'qa', 'qualidade', 'central de qualidade', 'zephyr'], paths: ['/qa'], home: { group: 'quality', order: 2 } },
+  { key: 'pesquisas', label: 'Pesquisas e feedbacks', href: '/pesquisas', icon: MessageSquareText, group: 'ferramentas', description: 'Colete opiniões sobre uma ferramenta, uma entrega ou o clima, e mostre o resultado', aliases: ['pesquisa', 'feedback', 'formulário', 'nps', 'enquete'], paths: ['/pesquisa'] },
   { key: 'sprint-planner', label: 'Planejamento', href: '/sprint-planner', icon: CalendarDays, group: 'ferramentas', description: 'Capacidade e planejamento da sprint', aliases: ['planejamento', 'sprint planner', 'capacidade'], home: { group: 'flow', order: 3 } },
 
   // Conhecimento
