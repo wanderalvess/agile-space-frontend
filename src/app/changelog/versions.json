@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v4.32.4",
+    "date": "9 de Dezembro, 2026",
+    "title": "Pesquisas livres: hora de criação correta",
+    "description": "Correção na lista de pesquisas livres do Radar de clima.",
+    "changes": [
+      "A lista mostrava \"em cerca de 3 horas\" para uma pesquisa criada agora, por causa do fuso horário. Agora mostra \"há alguns minutos\", como deve ser."
+    ]
+  },
+  {
     "tag": "v4.32.3",
     "date": "9 de Dezembro, 2026",
     "title": "Pesquisa livre dentro da Nova pesquisa do Radar de clima",

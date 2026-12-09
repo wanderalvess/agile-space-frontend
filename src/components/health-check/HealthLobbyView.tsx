@@ -29,7 +29,7 @@ import { BRAND_TEXT, ConfirmDialog, FOCUS_RING, IconTile, ModalButton, StatusChi
 import { HEALTH_LOBBY_FILTERS, HEALTH_STATUS_LABELS, evolutionDelta, evolutionPoints, filterHealthRows, formatDelta, parseJoinInput, summaryOfBoard, type HealthLobbyFilter, type HealthRow } from '@/lib/health-check-lobby';
 import { formatScore, scaleLabel } from '@/lib/health-check-rules';
 import { moduleIcon } from '@/lib/modules-registry';
-import { IDENTIFICATION_LABEL } from '@/lib/survey-form';
+import { IDENTIFICATION_LABEL, parseServerDate } from '@/lib/survey-form';
 import type { SurveyView } from '@/lib/surveys-api';
 import { cn } from '@/lib/utils';
 
@@ -450,7 +450,7 @@ function FreeSurveysCard({ items, failed, onOpen, onNew }: { items: SurveyView[]
                 <span><StatusChip tone="neutral">{IDENTIFICATION_LABEL[sv.identification]}</StatusChip></span>
                 <span><StatusChip tone={sv.status === 'open' ? 'brand' : 'success'}>{sv.status === 'open' ? 'Aberta' : 'Encerrada'}</StatusChip></span>
                 <span className="text-[13px] tabular-nums"><span className="text-muted-foreground md:hidden">Respostas: </span>{sv.responseCount}</span>
-                <span className="text-[13px] text-muted-foreground">{ago(sv.createdAt)}</span>
+                <span className="text-[13px] text-muted-foreground">{ago(parseServerDate(sv.createdAt)?.toISOString())}</span>
                 <span className={cn('flex items-center justify-end gap-1 text-[13px] font-semibold', BRAND_TEXT)}>
                   Ver relatório <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </span>

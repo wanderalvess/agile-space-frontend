@@ -214,3 +214,14 @@ export function reportToCsv(report: SurveyReport, questions: SurveyQuestion[]): 
   for (const [day, n] of Object.entries(report.perDay).sort(([a], [b]) => a.localeCompare(b))) rows.push([day, n]);
   return rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
 }
+
+/**
+ * A API devolve instantes em UTC sem o "Z" ("2026-12-09T05:55:50.268432"); o navegador leria isso como horário local
+ * (3 h no futuro em Brasília). Sem fuso na string, trata como UTC.
+ */
+export function parseServerDate(iso: string | null | undefined): Date | null {
+  if (!iso) return null;
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(iso);
+  const d = new Date(hasZone || !iso.includes('T') ? iso : `${iso}Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  answeredCount, cleanSurvey, emptySurvey, firstMissing, hasErrors, inputFromView, newQuestion, parseEmails, reportToCsv, surveyLink, toAnswers, validateSurvey, valueLabel, valueOrder,
+  answeredCount, cleanSurvey, emptySurvey, firstMissing, hasErrors, inputFromView, newQuestion, parseEmails, parseServerDate, reportToCsv, surveyLink, toAnswers, validateSurvey, valueLabel, valueOrder,
 } from '../survey-form';
 
 describe('formulário de pesquisa', () => {
@@ -81,3 +81,16 @@ describe('formulário de pesquisa', () => {
   });
 });
 
+describe('parseServerDate', () => {
+  it('sem fuso na string, trata como UTC (não como horário local)', () => {
+    expect(parseServerDate('2026-12-09T05:55:50.268432')?.toISOString()).toBe('2026-12-09T05:55:50.268Z');
+  });
+  it('com Z ou deslocamento, respeita o fuso', () => {
+    expect(parseServerDate('2026-12-09T05:55:50Z')?.toISOString()).toBe('2026-12-09T05:55:50.000Z');
+    expect(parseServerDate('2026-12-09T02:55:50-03:00')?.toISOString()).toBe('2026-12-09T05:55:50.000Z');
+  });
+  it('vazio ou inválido devolve null', () => {
+    expect(parseServerDate(null)).toBeNull();
+    expect(parseServerDate('lixo')).toBeNull();
+  });
+});
