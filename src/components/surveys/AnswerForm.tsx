@@ -1,81 +1,96 @@
 'use client';
 
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { Frown, Meh, Smile } from 'lucide-react';
+import { FIELD, FOCUS_RING } from '@/components/room-kit';
+import { TONE_DOT, TONE_SELECTED } from '@/components/health-check/health-ui';
+import type { HealthTone } from '@/lib/health-check-rules';
 import { EMOJI_LABEL, TRAFFIC_LABEL, type AnswerMap } from '@/lib/survey-form';
 import type { SurveyQuestion } from '@/lib/surveys-api';
+import { cn } from '@/lib/utils';
 
-/** Botão de escolha: 44 px de altura mínima (toque no celular), marcado com borda e fundo de ação. */
-function Choice({ on, onClick, children, className }: { on: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
+const BASE = 'flex min-h-12 items-center justify-center gap-2 rounded-[10px] border px-3 text-sm font-semibold transition-colors duration-fast';
+const ON = 'border-primary bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground';
+const OFF = 'border-border bg-muted/40 text-foreground hover:bg-accent';
+
+/** Botão de resposta do Radar: 48 px de altura, marcado com borda e fundo de marca (ou o tom, no semáforo e nos rostos). */
+function Choice({ on, onClick, children, className, tone }: { on: boolean; onClick: () => void; children: React.ReactNode; className?: string; tone?: HealthTone }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={cn(
-        'min-h-11 rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        on ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background text-foreground hover:bg-accent',
-        className,
-      )}
+      className={cn(BASE, on ? (tone ? TONE_SELECTED[tone] : ON) : OFF, FOCUS_RING, className)}
     >
       {children}
     </button>
   );
 }
 
+const TRAFFIC_TONE: Record<string, HealthTone> = { green: 'good', yellow: 'mid', red: 'bad' };
+const EMOJI_TONE: Record<string, HealthTone> = { happy: 'good', neutral: 'mid', sad: 'bad' };
+const FACE = { good: Smile, mid: Meh, bad: Frown } as const;
+
 export function QuestionInput({ q, answer, onChange }: { q: SurveyQuestion; answer: AnswerMap[string] | undefined; onChange: (a: AnswerMap[string]) => void }) {
   const value = answer?.value;
   switch (q.type) {
     case 'scale5':
       return (
-        <div>
-          <div className="grid grid-cols-5 gap-2">
+        <div className="flex flex-col gap-1.5">
+          <div role="group" aria-label={q.title} className="grid grid-cols-5 gap-1.5">
             {['1', '2', '3', '4', '5'].map((n) => (
-              <Choice key={n} on={value === n} onClick={() => onChange({ value: n })}>{n}</Choice>
+              <Choice key={n} on={value === n} onClick={() => onChange({ value: n })} className="text-base font-bold tabular-nums">{n}</Choice>
             ))}
           </div>
-          <div className="mt-1.5 flex justify-between text-xs text-muted-foreground"><span>Nada</span><span>Muito</span></div>
+          <div className="flex justify-between text-xs text-muted-foreground"><span>1 · Nada</span><span>5 · Muito</span></div>
         </div>
       );
     case 'nps':
       return (
-        <div>
-          <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-11">
+        <div className="flex flex-col gap-1.5">
+          <div role="group" aria-label={q.title} className="grid grid-cols-6 gap-1.5 sm:grid-cols-11">
             {Array.from({ length: 11 }, (_, i) => String(i)).map((n) => (
-              <Choice key={n} on={value === n} onClick={() => onChange({ value: n })} className="px-0">{n}</Choice>
+              <Choice key={n} on={value === n} onClick={() => onChange({ value: n })} className="px-0 text-base font-bold tabular-nums">{n}</Choice>
             ))}
           </div>
-          <div className="mt-1.5 flex justify-between text-xs text-muted-foreground"><span>Não recomendaria</span><span>Recomendaria muito</span></div>
+          <div className="flex justify-between text-xs text-muted-foreground"><span>0 · Não recomendaria</span><span>10 · Recomendaria muito</span></div>
         </div>
       );
     case 'yesno':
       return (
-        <div className="flex gap-2">
-          <Choice on={value === 'yes'} onClick={() => onChange({ value: 'yes' })} className="px-8">Sim</Choice>
-          <Choice on={value === 'no'} onClick={() => onChange({ value: 'no' })} className="px-8">Não</Choice>
+        <div role="group" aria-label={q.title} className="grid grid-cols-2 gap-1.5 sm:max-w-sm">
+          <Choice on={value === 'yes'} onClick={() => onChange({ value: 'yes' })}>Sim</Choice>
+          <Choice on={value === 'no'} onClick={() => onChange({ value: 'no' })}>Não</Choice>
         </div>
       );
     case 'traffic':
       return (
-        <div className="grid grid-cols-3 gap-2">
+        <div role="group" aria-label={q.title} className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
           {Object.entries(TRAFFIC_LABEL).map(([k, label]) => (
-            <Choice key={k} on={value === k} onClick={() => onChange({ value: k })}>{label}</Choice>
+            <Choice key={k} on={value === k} onClick={() => onChange({ value: k })} tone={TRAFFIC_TONE[k]}>
+              <span aria-hidden="true" className={cn('h-3 w-3 shrink-0 rounded-full', TONE_DOT[TRAFFIC_TONE[k]])} /> {label}
+            </Choice>
           ))}
         </div>
       );
     case 'emoji':
       return (
-        <div className="grid grid-cols-3 gap-2">
-          {Object.entries(EMOJI_LABEL).map(([k, label]) => (
-            <Choice key={k} on={value === k} onClick={() => onChange({ value: k })}>{label}</Choice>
-          ))}
+        <div role="group" aria-label={q.title} className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+          {Object.entries(EMOJI_LABEL).map(([k, label]) => {
+            const Face = FACE[EMOJI_TONE[k]];
+            return (
+              <Choice key={k} on={value === k} onClick={() => onChange({ value: k })} tone={EMOJI_TONE[k]}>
+                <Face aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} /> {label}
+              </Choice>
+            );
+          })}
         </div>
       );
     case 'single':
       return (
-        <div className="flex flex-wrap gap-2">
+        <div role="group" aria-label={q.title} className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {q.options.map((o) => (
-            <Choice key={o} on={value === o} onClick={() => onChange({ value: o })}>{o}</Choice>
+            <Choice key={o} on={value === o} onClick={() => onChange({ value: o })} className="justify-start text-left">{o}</Choice>
           ))}
         </div>
       );
@@ -83,9 +98,9 @@ export function QuestionInput({ q, answer, onChange }: { q: SurveyQuestion; answ
       const values = answer?.values ?? [];
       const toggle = (o: string) => onChange({ values: values.includes(o) ? values.filter((v) => v !== o) : [...values, o] });
       return (
-        <div className="flex flex-wrap gap-2">
+        <div role="group" aria-label={q.title} className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {q.options.map((o) => (
-            <Choice key={o} on={values.includes(o)} onClick={() => toggle(o)}>{o}</Choice>
+            <Choice key={o} on={values.includes(o)} onClick={() => toggle(o)} className="justify-start text-left">{o}</Choice>
           ))}
         </div>
       );
@@ -99,7 +114,7 @@ export function QuestionInput({ q, answer, onChange }: { q: SurveyQuestion; answ
           value={answer?.text ?? ''}
           onChange={(e) => onChange({ text: e.target.value })}
           placeholder="Escreva sem detalhes que só você saberia, para não revelar quem é."
-          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(FIELD, 'resize-y py-2.5 leading-relaxed')}
         />
       );
   }

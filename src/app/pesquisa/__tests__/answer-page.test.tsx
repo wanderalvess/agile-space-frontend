@@ -9,7 +9,10 @@ const h = vi.hoisted(() => ({
   respond: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => ({ useParams: () => ({ id: 's1' }) }));
+vi.mock('next/navigation', () => ({ useParams: () => ({ id: 's1' }), usePathname: () => '/pesquisa/s1', useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+// Cabeçalho e rodapé do portal dependem de sessão, squad e roteador: aqui só importa o conteúdo da pesquisa.
+vi.mock('../../../components/layout/AppHeader', () => ({ AppHeader: () => null }));
+vi.mock('../../../components/layout/AppFooter', () => ({ AppFooter: () => null }));
 vi.mock('../../../context/AuthContext', () => ({ useAuth: () => h.auth.current }));
 vi.mock('../../../lib/surveys-api', async (orig) => ({
   ...(await orig<typeof import('../../../lib/surveys-api')>()),

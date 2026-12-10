@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.32.6",
+    "date": "9 de Dezembro, 2026",
+    "title": "Tela de resposta das pesquisas no padrão do Radar",
+    "description": "A página que as pessoas abrem pelo link para responder uma pesquisa livre agora segue o visual do Radar de clima.",
+    "changes": [
+      "A tela de resposta usa o mesmo cabeçalho, cartões e botões de resposta do Radar, com semáforo e rostos coloridos.",
+      "Quem não tem login vê só o botão Entrar no topo; nas pesquisas anônimas continua sem pedir conta.",
+      "Aviso de privacidade em destaque, barra de progresso e uma pergunta por cartão, com botões de 48 px que funcionam no celular."
+    ]
+  },
+  {
     "tag": "v4.32.5",
     "date": "9 de Dezembro, 2026",
     "title": "Modelos prontos de pesquisa livre",
