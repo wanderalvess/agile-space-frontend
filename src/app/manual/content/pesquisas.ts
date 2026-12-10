@@ -6,7 +6,7 @@ export const PESQUISAS_CONTENT: ManualBlock[] = [
     text: 'A pesquisa livre, dentro do Radar de clima, serve para perguntar o que as pessoas acharam de uma ferramenta, de uma entrega ou do clima da squad, e mostrar o resultado a quem decide. Você escolhe as perguntas, o tipo de cada uma e se quem responde aparece ou não.',
   },
   { kind: 'h2', text: 'Como usar' },
-  { kind: 'step', title: 'Crie a pesquisa', text: 'No Radar de clima, clique em Nova pesquisa e escolha Pesquisa livre. Dê um título, diga sobre o quê é (uma ferramenta, uma entrega ou projeto, o clima da squad ou um tema livre) e escreva as perguntas.' },
+  { kind: 'step', title: 'Crie a pesquisa', text: 'No Radar de clima, clique em Nova pesquisa e escolha Pesquisa livre. Escolha um modelo (Teste de uma ferramenta, Entrega ou projeto, NPS rápido ou Em branco) para já vir com perguntas. Dê um título, diga sobre o quê é (uma ferramenta, uma entrega ou projeto, o clima da squad ou um tema livre) e escreva as perguntas.' },
   { kind: 'step', title: 'Escolha como as pessoas aparecem', text: 'Anônima, confidencial ou com nome. Quem responde lê essa escolha antes de enviar.' },
   { kind: 'step', title: 'Mande o link', text: 'Ao criar, você recebe o link para responder. Quem tem o link na pesquisa anônima responde sem precisar de conta.' },
   { kind: 'step', title: 'Veja o relatório', text: 'Ele mostra quantas pessoas responderam, a adesão, a nota média, o NPS, a porcentagem de sim, as respostas por dia e os comentários. Serve para provar que a ferramenta foi testada e usada.' },

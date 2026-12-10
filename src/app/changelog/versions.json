@@ -1,5 +1,15 @@
 [
   {
+    "tag": "v4.32.5",
+    "date": "9 de Dezembro, 2026",
+    "title": "Modelos prontos de pesquisa livre",
+    "description": "Ao criar uma pesquisa livre no Radar de clima, escolha um modelo e ele já carrega as perguntas.",
+    "changes": [
+      "Novo seletor Modelo na Pesquisa livre: Teste de uma ferramenta, Entrega ou projeto, NPS rápido ou Em branco. O modelo preenche perguntas, assunto e privacidade, e dá para editar tudo na aba Perguntas.",
+      "Trocar de modelo mantém o que você já escreveu no título, na abertura, no prazo, nos convidados e em quem vê o relatório."
+    ]
+  },
+  {
     "tag": "v4.32.4",
     "date": "9 de Dezembro, 2026",
     "title": "Pesquisas livres: hora de criação correta",

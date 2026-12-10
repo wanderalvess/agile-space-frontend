@@ -55,6 +55,7 @@ import { moduleIcon } from '@/lib/modules-registry';
 import { cleanSurvey, emptySurvey, hasErrors, validateSurvey, type SurveyErrors } from '@/lib/survey-form';
 import type { SurveyInput } from '@/lib/surveys-api';
 import type { HealthCheckDimension, HealthCheckScaleType } from '@/lib/types';
+import { SURVEY_TEMPLATES, applyTemplate, getSurveyTemplate, type SurveyTemplateId } from '@/lib/survey-templates';
 import { FreeSurveyAbout, FreeSurveyQuestions } from './FreeSurveyFields';
 import { cn } from '@/lib/utils';
 
@@ -202,6 +203,7 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
   const [free, setFree] = useState<SurveyInput>(emptySurvey);
   const [freeErrors, setFreeErrors] = useState<SurveyErrors>({ byQuestion: {} });
   const [freeTitleError, setFreeTitleError] = useState(false);
+  const [freeTemplate, setFreeTemplate] = useState<SurveyTemplateId>('blank');
   const isFree = kind === 'free' && !!onCreateFree;
 
   // Ao abrir: as perguntas padrão deste navegador (se houver) ou as do modelo clássico.
@@ -219,6 +221,7 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
     setFree(emptySurvey());
     setFreeErrors({ byQuestion: {} });
     setFreeTitleError(false);
+    setFreeTemplate('blank');
     if (saved) {
       setTemplateId(MINE);
       setDimensions(saved);
@@ -306,6 +309,13 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
     setFree(v);
     if (freeTitleError && v.title.trim()) setFreeTitleError(false);
     if (hasErrors(freeErrors)) setFreeErrors(validateSurvey(v));
+  };
+
+  const pickFreeTemplate = (id: string) => {
+    setFreeTemplate(id as SurveyTemplateId);
+    setFree((prev) => applyTemplate(prev, id as SurveyTemplateId));
+    setFreeErrors({ byQuestion: {} });
+    toast({ title: `Modelo ${getSurveyTemplate(id).name} carregado` });
   };
 
   const submitFree = async () => {
@@ -425,6 +435,11 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
           tab === 'model' ? (
             <div role="tabpanel" id="health-create-panel-model" aria-labelledby="health-create-tab-model" className="flex flex-col gap-5">
               <KindChooser value={kind} onChange={setKind} />
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="free-template" className={LABEL}>Modelo</label>
+                <SelectField id="free-template" aria-label="Modelo de pesquisa livre" value={freeTemplate} onChange={pickFreeTemplate} options={SURVEY_TEMPLATES.map((t) => ({ value: t.id, label: t.name }))} className="h-11" />
+                <p className={cn('m-0 text-xs text-muted-foreground')}>{getSurveyTemplate(freeTemplate).desc} Dá para editar tudo na aba Perguntas.</p>
+              </div>
               <FreeSurveyAbout value={free} onChange={changeFree} errors={freeErrors} titleError={freeTitleError} onSubmit={() => void submit()} />
               {failureBox}
             </div>
