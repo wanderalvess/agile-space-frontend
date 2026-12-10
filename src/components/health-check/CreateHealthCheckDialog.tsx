@@ -389,6 +389,7 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
         open={open}
         onOpenChange={onOpenChange}
         size="lg"
+        stableHeight
         icon={moduleIcon('health')}
         title="Nova pesquisa"
         description={
@@ -415,7 +416,7 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
             />
           </div>
         }
-        bodyClassName="px-6 pb-6 pt-5"
+        bodyClassName="px-6 pb-5 pt-4"
         footerStart={<ModalButton variant="ghost" onClick={() => onOpenChange(false)} disabled={isCreating}>Cancelar</ModalButton>}
         footer={
           <>

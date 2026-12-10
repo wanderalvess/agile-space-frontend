@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useUserContext } from '@/context/UserContext';
 import { SquadChoiceField } from '@/components/shared/SquadChoiceField';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
-import { FIELD, FOCUS_RING, IconButton, Modal, ModalButton, SelectField, SettingRow } from '@/components/room-kit';
+import { FIELD, FOCUS_RING, IconButton, Modal, ModalButton, SelectField, SettingRow, TabBar } from '@/components/room-kit';
 import { moduleIcon } from '@/lib/modules-registry';
 import {
   DEFAULT_CUSTOM_COLUMNS,
@@ -23,6 +23,7 @@ import {
   formatColumns,
   validateNewRetro,
   type CustomColumnDraft,
+  type RetroFormatGroup,
   type SetupSettings,
 } from '@/lib/retro-formats';
 import { listTemplates, saveTemplate, type RetroTemplate } from '@/lib/retro-templates';
@@ -79,6 +80,8 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
   const [savedFormatId, setSavedFormatId] = useState(BLANK_FORMAT);
   const [sprintId, setSprintId] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+  const [tab, setTab] = useState<'formato' | 'opcoes'>('formato');
+  const [groupId, setGroupId] = useState<RetroFormatGroup>('essential');
 
   const applySaved = (id: string) => {
     setSavedFormatId(id);
@@ -92,6 +95,7 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
   // A cada abertura: formatos salvos, parâmetros de navegação (?squad, ?sprintId) e, se pedido, o formato "Usar".
   useEffect(() => {
     if (!open) return;
+    setTab('formato');
     const list = listTemplates();
     setSavedFormats(list);
     const params = new URLSearchParams(window.location.search);
@@ -116,6 +120,8 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
   }, [activeSquadId, teamTouched, team]);
 
   const reset = () => {
+    setTab('formato');
+    setGroupId('essential');
     setTitle('');
     setTitleError(false);
     setTemplate('classic');
@@ -144,14 +150,17 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
     }
     const problem = validateNewRetro({ title, template, customColumns });
     if (problem === 'no-title') {
+      setTab('formato');
       setTitleError(true);
       return;
     }
     if (problem === 'custom-columns') {
+      setTab('formato');
       toast({ title: 'Revise as colunas', description: 'Dê nome a pelo menos 2 colunas, sem nomes repetidos.', variant: 'destructive' });
       return;
     }
     if (problem === 'custom-no-action') {
+      setTab('formato');
       toast({ title: 'Falta uma coluna de Ações', description: 'Marque pelo menos uma coluna como "Ações" (e dê nome a ela) para a fase Agir ter onde guardar o que o time combinar.', variant: 'destructive' });
       return;
     }
@@ -196,6 +205,13 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
     []
   );
 
+  // Formato escolhido por fora (formato salvo, "Usar"): a lista mostra o grupo dele.
+  useEffect(() => {
+    const group = formats.find((f) => f.key === template)?.group;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- acompanha o formato escolhido
+    if (group) setGroupId(group);
+  }, [template, formats]);
+
   const updateColumn = (index: number, patch: Partial<CustomColumnDraft>) =>
     setCustomColumns((cols) => cols.map((c, i) => (i === index ? { ...c, ...patch } : c)));
 
@@ -208,6 +224,13 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
       icon={moduleIcon('retro')}
       title="Nova retro"
       preventClose={isCreating}
+      stableHeight
+      headerExtra={
+        <div className="shrink-0 border-b border-border">
+          <TabBar label="Etapas da nova retro" idPrefix="retro-create" value={tab} onChange={setTab} tabs={[{ id: 'formato', label: 'Formato' }, { id: 'opcoes', label: 'Opções' }]} className="border-b-0" />
+        </div>
+      }
+      bodyClassName="px-6 pb-5 pt-4"
       footer={
         <>
           <ModalButton onClick={close} disabled={isCreating}>Cancelar</ModalButton>
@@ -218,7 +241,8 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
         </>
       }
     >
-      <div className="flex flex-col gap-6 pt-3">
+      <div role="tabpanel" id={`retro-create-panel-${tab}`} aria-labelledby={`retro-create-tab-${tab}`} className="flex flex-col gap-6">
+        {tab === 'formato' && (<>
         {/* Título, squad e formato salvo */}
         <div className={cn('grid gap-3.5', savedFormats.length > 0 ? 'sm:grid-cols-[1.4fr_1fr_1fr]' : 'sm:grid-cols-[1.4fr_1fr]')}>
           <div className="flex flex-col gap-1.5">
@@ -253,13 +277,30 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
         {/* Formato */}
         <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
           <legend className="mb-2.5 p-0 text-[13px] font-semibold">Formato</legend>
+          <div role="group" aria-label="Grupo de formatos" className="scrollbar-thin flex flex-wrap gap-1.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:pb-1">
+            {RETRO_FORMAT_GROUPS.filter((g) => formats.some((f) => f.group === g.id)).map((g) => {
+              const on = g.id === groupId;
+              const n = formats.filter((f) => f.group === g.id).length;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setGroupId(g.id)}
+                  className={cn('inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition-colors duration-fast max-sm:h-11', FOCUS_RING, on ? 'border-primary bg-primary/10 text-foreground dark:bg-primary/15' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground')}
+                >
+                  {g.label}<span className="text-xs font-normal tabular-nums text-muted-foreground">{n}</span>
+                </button>
+              );
+            })}
+          </div>
           <div role="radiogroup" aria-label="Formato das colunas" className="flex flex-col gap-4">
-            {RETRO_FORMAT_GROUPS.map((group) => {
+            {RETRO_FORMAT_GROUPS.filter((g) => g.id === groupId).map((group) => {
               const groupFormats = formats.filter((f) => f.group === group.id);
               if (groupFormats.length === 0) return null;
               return (
                 <div key={group.id} role="group" aria-label={group.label} className="flex flex-col gap-2">
-                  <span className="text-xs font-semibold text-muted-foreground">{group.label}</span>
+                  <span className="sr-only">{group.label}</span>
                   <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-5">
             {groupFormats.map((f) => {
               const selected = template === f.key;
@@ -354,7 +395,10 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
           </section>
         )}
 
-        {/* Opções */}
+        </>)}
+
+        {tab === 'opcoes' && (
+        /* Opções */
         <section aria-label="Opções da retro" className="flex flex-col">
           <div className="flex items-center justify-between gap-2 pb-1">
             <span className="text-[13px] font-semibold">Opções</span>
@@ -385,6 +429,7 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
           ))}
           <SettingRow id="nr-save-format" title="Salvar este formato" desc="Para usar de novo nas próximas retros, neste navegador" checked={saveFormat} onChange={setSaveFormat} />
         </section>
+        )}
       </div>
     </Modal>
   );

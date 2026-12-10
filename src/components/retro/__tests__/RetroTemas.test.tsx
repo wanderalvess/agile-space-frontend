@@ -457,37 +457,64 @@ describe('boas-vindas e guia com a dinâmica do formato', () => {
 });
 
 describe('seletor de formato do "Nova retro"', () => {
-  it('mantém o radiogroup acessível com os grupos, os 17 formatos e o personalizado', async () => {
+  const chips = () => within(screen.getByRole('group', { name: 'Grupo de formatos' }));
+
+  it('mostra um grupo de cada vez, com contagem, e mantém o radiogroup acessível com os 18 formatos', async () => {
     render(<CreateRetroDialog open onOpenChange={vi.fn()} />);
-    const group = screen.getByRole('radiogroup', { name: 'Formato das colunas' });
-    const radios = within(group).getAllByRole('radio');
-    expect(radios).toHaveLength(RETRO_FORMATS.length);
-    expect(radios).toHaveLength(18);
-    expect(within(group).getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual([
-      'Essenciais', 'Clima e pessoas', 'Metáforas', 'Para situações específicas', 'Do seu jeito',
+    expect(chips().getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Essenciais6', 'Clima e pessoas3', 'Metáforas4', 'Para situações específicas4', 'Do seu jeito1',
     ]);
-    expect(within(group).getByRole('radio', { name: /Clássico/ }).getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(within(group).getByRole('radio', { name: /Veleiro/ }));
-    expect(within(group).getByRole('radio', { name: /Veleiro/ }).getAttribute('aria-checked')).toBe('true');
-    expect(within(group).getByRole('radio', { name: /Clássico/ }).getAttribute('aria-checked')).toBe('false');
+    let total = 0;
+    for (const chip of chips().getAllByRole('button')) {
+      fireEvent.click(chip);
+      expect(chip.getAttribute('aria-pressed')).toBe('true');
+      total += within(screen.getByRole('radiogroup', { name: 'Formato das colunas' })).getAllByRole('radio').length;
+    }
+    expect(total).toBe(RETRO_FORMATS.length);
+    expect(total).toBe(18);
+  });
+
+  it('o formato escolhido continua marcado ao trocar de grupo e voltar', async () => {
+    render(<CreateRetroDialog open onOpenChange={vi.fn()} />);
+    const radio = (name: RegExp) => within(screen.getByRole('radiogroup', { name: 'Formato das colunas' })).getByRole('radio', { name });
+    expect(radio(/Clássico/).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(chips().getByRole('button', { name: /^Metáforas/ }));
+    fireEvent.click(radio(/Veleiro/));
+    expect(radio(/Veleiro/).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(chips().getByRole('button', { name: /^Essenciais/ }));
+    expect(radio(/Clássico/).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(chips().getByRole('button', { name: /^Metáforas/ }));
+    expect(radio(/Veleiro/).getAttribute('aria-checked')).toBe('true');
   });
 
   it('cada formato pronto mostra a miniatura do próprio cenário e uma ficha com o ícone de cada coluna; o personalizado fica neutro', async () => {
     render(<CreateRetroDialog open onOpenChange={vi.fn()} />);
-    const group = screen.getByRole('radiogroup', { name: 'Formato das colunas' });
-    await waitFor(() => expect(group.querySelectorAll('[data-retro-scene]')).toHaveLength(17));
-    const radios = within(group).getAllByRole('radio');
-    for (const radio of radios) {
-      const key = RETRO_FORMATS.find((f) => radio.textContent?.includes(f.name))?.key;
-      expect(key).toBeTruthy();
-      if (key === 'custom') {
-        expect(radio.querySelector('[data-retro-scene]')).toBeNull();
-        continue;
+    let scenes = 0;
+    for (const chip of chips().getAllByRole('button')) {
+      fireEvent.click(chip);
+      const group = screen.getByRole('radiogroup', { name: 'Formato das colunas' });
+      for (const radio of within(group).getAllByRole('radio')) {
+        const key = RETRO_FORMATS.find((f) => radio.textContent?.includes(f.name))?.key;
+        expect(key).toBeTruthy();
+        if (key === 'custom') {
+          expect(radio.querySelector('[data-retro-scene]')).toBeNull();
+          continue;
+        }
+        await waitFor(() => expect(radio.querySelector('[data-retro-scene]')?.getAttribute('data-retro-scene'), String(key)).toBe(key));
+        scenes += 1;
+        const thumb = radio.querySelector('[data-retro-scene]')!.parentElement!;
+        expect(thumb.querySelectorAll('svg').length, `${key}: cenário + ${RETRO_TEMPLATES[key as keyof typeof RETRO_TEMPLATES].length} fichas`).toBe(1 + RETRO_TEMPLATES[key as keyof typeof RETRO_TEMPLATES].length);
+        expect(thumb.getAttribute('aria-hidden')).toBe('true');
       }
-      expect(radio.querySelector('[data-retro-scene]')?.getAttribute('data-retro-scene'), String(key)).toBe(key);
-      const thumb = radio.querySelector('[data-retro-scene]')!.parentElement!;
-      expect(thumb.querySelectorAll('svg').length, `${key}: cenário + ${RETRO_TEMPLATES[key as keyof typeof RETRO_TEMPLATES].length} fichas`).toBe(1 + RETRO_TEMPLATES[key as keyof typeof RETRO_TEMPLATES].length);
-      expect(thumb.getAttribute('aria-hidden')).toBe('true');
     }
+    expect(scenes).toBe(17);
+  });
+
+  it('as opções ficam numa aba à parte', () => {
+    render(<CreateRetroDialog open onOpenChange={vi.fn()} />);
+    expect(screen.queryByRole('switch', { name: /Autores abertos/ })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Opções' }));
+    expect(screen.getByRole('switch', { name: /Autores abertos/ })).toBeTruthy();
+    expect(screen.queryByLabelText('Título')).toBeNull();
   });
 });

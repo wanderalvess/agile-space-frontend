@@ -14,7 +14,7 @@ import { SquadChoiceField } from '@/components/shared/SquadChoiceField';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useToast } from '@/hooks/use-toast';
 import { pokerApi } from '@/app/room/api';
-import { FIELD, FOCUS_RING, IconButton, IconTile, Modal, ModalButton, SelectField, StatusChip } from '@/components/room-kit';
+import { FIELD, FOCUS_RING, IconButton, IconTile, Modal, ModalButton, SelectField, StatusChip, TabBar } from '@/components/room-kit';
 import { MaxHoursField } from './MaxHoursField';
 import { TemplateManagerDialog, useSquadPokerTemplates } from './TemplateDialogs';
 import { VotingCargosField } from './VotingCargosField';
@@ -126,6 +126,7 @@ export function CreateSessionModal({
   const [showAdvancedSetup, setShowAdvancedSetup] = useState(false);
   const [title, setTitle] = useState('');
   const [titleError, setTitleError] = useState(false);
+  const [tab, setTab] = useState<'sala' | 'regras'>('sala');
   const [team, setTeam] = useState('');
   const [teamTouched, setTeamTouched] = useState(false);
   const [mode, setMode] = useState<'sync' | 'async'>('sync');
@@ -149,6 +150,12 @@ export function CreateSessionModal({
     if (teamTouched) return;
     if (activeSquadId) setTeam(activeSquadId);
   }, [activeSquadId, teamTouched]);
+
+  // Cada abertura começa na primeira aba.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reabrir o modal volta à primeira aba
+    if (open) setTab('sala');
+  }, [open]);
 
   // Templates da squad escolhida na sala (servidor); recarrega ao abrir e ao trocar de squad.
   const templateStore = useSquadPokerTemplates(team.trim() || null, open);
@@ -207,10 +214,12 @@ export function CreateSessionModal({
     }
 
     if (!title.trim()) {
+      setTab('sala');
       setTitleError(true);
       return;
     }
     if (saveAsTemplate && !templateName.trim()) {
+      setTab('regras');
       setShowAdvancedSetup(true);
       setTemplateNameError(true);
       return;
@@ -300,6 +309,13 @@ export function CreateSessionModal({
       icon={moduleIcon('poker')}
       title="Nova sessão"
       preventClose={isCreating}
+      stableHeight
+      headerExtra={
+        <div className="shrink-0 border-b border-border">
+          <TabBar label="Etapas da nova sessão" idPrefix="poker-create" value={tab} onChange={setTab} tabs={[{ id: 'sala', label: 'Sala e baralho' }, { id: 'regras', label: 'Regras da sessão' }]} className="border-b-0" />
+        </div>
+      }
+      bodyClassName="px-6 pb-5 pt-4"
       footerStart={
         <span className="truncate text-[13px] text-muted-foreground max-md:hidden">
           {SUMMARY_DECK[deckType] ?? 'Baralho'} · {mode === 'sync' ? 'Ao vivo' : 'No seu tempo'} · {votingCargos.length === 1 ? '1 cargo vota' : `${votingCargos.length} cargos votam`}
@@ -315,7 +331,8 @@ export function CreateSessionModal({
         </>
       }
     >
-      <div className="flex flex-col gap-6 pt-3">
+      <div role="tabpanel" id={`poker-create-panel-${tab}`} aria-labelledby={`poker-create-tab-${tab}`} className="flex flex-col gap-6">
+        {tab === 'sala' && (<>
         {/* Nome, squad, template */}
         <div className="grid gap-3.5 sm:grid-cols-[1.4fr_1fr_1fr]">
           <div className="flex flex-col gap-1.5">
@@ -419,7 +436,9 @@ export function CreateSessionModal({
             </div>
           )}
         </fieldset>
+        </>)}
 
+        {tab === 'regras' && (<>
         {/* Modo */}
         <fieldset className="m-0 border-0 p-0">
           <legend className="mb-2.5 p-0 text-[13px] font-semibold">Modo</legend>
@@ -522,6 +541,7 @@ export function CreateSessionModal({
             )}
           </div>
         </section>
+        </>)}
       </div>
 
       <TemplateManagerDialog

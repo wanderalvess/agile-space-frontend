@@ -734,6 +734,15 @@ html, body {
   }
 
   /* Custom Scrollbar Utilities */
+  /* Corpo rolável dos modais: sombra no topo/rodapé só quando há mais conteúdo naquela direção (as faixas "local" cobrem a sombra quando se chega ao fim). */
+  .modal-scroll {
+    background:
+      linear-gradient(hsl(var(--card)) 30%, hsl(var(--card) / 0)) 0 0 / 100% 28px no-repeat local,
+      linear-gradient(hsl(var(--card) / 0), hsl(var(--card)) 70%) 0 100% / 100% 28px no-repeat local,
+      radial-gradient(farthest-side at 50% 0, hsl(var(--foreground) / 0.16), transparent) 0 0 / 100% 12px no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, hsl(var(--foreground) / 0.16), transparent) 0 100% / 100% 12px no-repeat scroll;
+  }
+
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
     height: 6px;

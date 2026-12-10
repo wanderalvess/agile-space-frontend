@@ -86,7 +86,9 @@ export function FreeSurveyAbout({ value, onChange, errors, titleError, onSubmit 
   const set = <K extends keyof SurveyInput>(k: K, v: SurveyInput[K]) => onChange({ ...value, [k]: v });
   const named = value.subjectKind === 'tool' || value.subjectKind === 'work';
   return (
-    <div className="flex flex-col gap-5">
+    // Duas colunas quando cabe: assunto e textos à esquerda; privacidade, prazo e quem vê à direita. Menos rolagem.
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start md:gap-x-8">
+      <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <span className={LABEL} id="free-subject-label">Sobre o quê</span>
         <div role="radiogroup" aria-labelledby="free-subject-label" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -147,6 +149,8 @@ export function FreeSurveyAbout({ value, onChange, errors, titleError, onSubmit 
         <textarea id="free-intro" rows={2} maxLength={2000} value={value.intro} onChange={(e) => set('intro', e.target.value)} placeholder="Leva 2 minutos. Sua resposta ajuda a decidir o que melhorar." className={cn(FIELD, 'resize-y py-2.5 leading-relaxed')} />
       </div>
 
+      </div>
+      <div className="flex flex-col gap-5">
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="mb-1 p-0 text-[13px] font-semibold text-muted-foreground">Como as pessoas aparecem no resultado</legend>
         <div role="radiogroup" aria-label="Como as pessoas aparecem no resultado" className="flex flex-col gap-2">
@@ -176,7 +180,13 @@ export function FreeSurveyAbout({ value, onChange, errors, titleError, onSubmit 
         </div>
       </fieldset>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="flex flex-col gap-1.5">
+        <span className={LABEL}>Quem vê o relatório</span>
+        <p className={HINT}>Você e os administradores sempre veem. Adicione o gestor ou outras pessoas do portal.</p>
+        <ViewersField emails={value.reportViewerEmails} onChange={(e) => set('reportViewerEmails', e)} />
+      </div>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:col-span-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="free-closes" className={LABEL}>Fica aberta até</label>
           <input id="free-closes" type="date" value={value.closesAt ? value.closesAt.slice(0, 10) : ''} onChange={(e) => set('closesAt', e.target.value || null)} className={cn(FIELD, 'h-11')} />
@@ -192,12 +202,6 @@ export function FreeSurveyAbout({ value, onChange, errors, titleError, onSubmit 
           <input id="free-invited" type="number" min={1} value={value.invitedCount ?? ''} onChange={(e) => set('invitedCount', e.target.value ? Math.max(1, Number(e.target.value)) : null)} placeholder="Opcional" className={cn(FIELD, 'h-11')} />
           <p className={HINT}>Para mostrar a adesão.</p>
         </div>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <span className={LABEL}>Quem vê o relatório</span>
-        <p className={HINT}>Você e os administradores sempre veem. Adicione o gestor ou outras pessoas do portal.</p>
-        <ViewersField emails={value.reportViewerEmails} onChange={(e) => set('reportViewerEmails', e)} />
       </div>
     </div>
   );

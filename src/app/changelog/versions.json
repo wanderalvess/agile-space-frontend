@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.32.7",
+    "date": "10 de Dezembro, 2026",
+    "title": "Janelas de criação com menos rolagem",
+    "description": "As janelas de criar sessão, retro e pesquisa usam melhor a altura da tela e dividem o que é longo em abas.",
+    "changes": [
+      "Nova sessão do Poker em duas abas: Sala e baralho, e Regras da sessão. Em tela de notebook a rolagem caiu de mais de 500 px para quase nada.",
+      "Nova retro em duas abas: Formato e Opções. Os 18 formatos aparecem por grupo (Essenciais, Clima e pessoas, Metáforas...), um grupo de cada vez, em vez de uma lista enorme.",
+      "Pesquisa livre do Radar de clima com os campos em duas colunas.",
+      "Todas as janelas usam até 94% da altura da tela, ficam mais compactas em telas baixas e mostram uma sombra no topo ou no rodapé quando há mais conteúdo para rolar.",
+      "As janelas com abas não encolhem ao trocar para uma aba curta."
+    ]
+  },
+  {
     "tag": "v4.32.6",
     "date": "9 de Dezembro, 2026",
     "title": "Tela de resposta das pesquisas no padrão do Radar",

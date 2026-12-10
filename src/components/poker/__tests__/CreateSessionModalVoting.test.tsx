@@ -34,6 +34,7 @@ const open = () => render(<CreateSessionModal open onOpenChange={vi.fn()} />);
 describe('CreateSessionModal: "Quem vota"', () => {
   it('não tem mais o interruptor "Gestão pode votar" e mostra "Quem vota" com o padrão marcado', () => {
     open();
+    fireEvent.click(screen.getByRole('tab', { name: 'Regras da sessão' }));
     fireEvent.click(screen.getByRole('button', { name: 'Personalizar' }));
     expect(screen.queryByText('Gestão pode votar')).toBeNull();
     expect(screen.getByText('Quem vota')).toBeTruthy();
@@ -54,14 +55,28 @@ describe('CreateSessionModal: "Quem vota"', () => {
 
   it('os cargos escolhidos vão para a sala', async () => {
     open();
+    fireEvent.change(screen.getByLabelText('Nome da sala'), { target: { value: 'Refino' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Regras da sessão' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Tech Lead' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Desenvolvedor(a)' }));
-    fireEvent.change(screen.getByLabelText('Nome da sala'), { target: { value: 'Refino' } });
     fireEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
     await waitFor(() => expect(saveOrUpdateRoom).toHaveBeenCalledTimes(1));
     const { votingCargos } = saveOrUpdateRoom.mock.calls[0][0].settings;
     expect(votingCargos).toContain('Tech Lead');
     expect(votingCargos).not.toContain('Desenvolvedor(a)');
     expect(votingCargos).toContain('Analista de QA');
+  });
+
+  it('as regras ficam numa aba à parte e criar sem nome leva de volta à aba da sala', async () => {
+    open();
+    expect(screen.getByRole('tab', { name: 'Sala e baralho' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByText('Quem vota')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Regras da sessão' }));
+    expect(screen.getByText('Quem vota')).toBeTruthy();
+    expect(screen.queryByLabelText('Nome da sala')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
+    expect(await screen.findByText('Dê um nome à sala.')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Sala e baralho' }).getAttribute('aria-selected')).toBe('true');
+    expect(saveOrUpdateRoom).not.toHaveBeenCalled();
   });
 });

@@ -126,6 +126,8 @@ describe('importar ações pendentes', () => {
 
 describe('Nova retro', () => {
   const open = () => render(<CreateRetroDialog open onOpenChange={vi.fn()} />);
+  const goTab = (name: string) => fireEvent.click(screen.getByRole('tab', { name }));
+  const goGroup = (label: string) => fireEvent.click(within(screen.getByRole('group', { name: 'Grupo de formatos' })).getByRole('button', { name: new RegExp(`^${label}`) }));
 
   it('sem título mostra o erro no campo e não chama o servidor', async () => {
     open();
@@ -139,6 +141,7 @@ describe('Nova retro', () => {
     open();
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Retro Sprint 43' } });
     fireEvent.click(screen.getByRole('radio', { name: /Start \/ Stop \/ Continue/ }));
+    goTab('Opções');
     fireEvent.click(screen.getByRole('switch', { name: /Autores abertos/ }));
     fireEvent.click(screen.getByRole('switch', { name: /Check-in inicial/ }));
     fireEvent.change(screen.getByLabelText('Pergunta do check-in'), { target: { value: 'Como você chega?' } });
@@ -161,6 +164,7 @@ describe('Nova retro', () => {
     h.api.saveOrUpdateBoard.mockImplementation(async (b: RetroBoard) => b);
     open();
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Pós-incidente' } });
+    goGroup('Do seu jeito');
     fireEvent.click(screen.getByRole('radio', { name: /Personalizado/ }));
     fireEvent.change(screen.getByLabelText('Nome da coluna 1'), { target: { value: 'Linha do tempo' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Criar retro' })); });
@@ -179,6 +183,7 @@ describe('Nova retro', () => {
 
   it('limites do formato personalizado: de 2 a 6 colunas', () => {
     open();
+    goGroup('Do seu jeito');
     fireEvent.click(screen.getByRole('radio', { name: /Personalizado/ }));
     expect(screen.getAllByLabelText(/^Nome da coluna/)).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: 'Remover a coluna 3' }));
@@ -194,6 +199,7 @@ describe('Nova retro', () => {
     open();
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Retro rápida' } });
     fireEvent.click(screen.getByRole('radio', { name: /4Ls/ }));
+    goTab('Opções');
     fireEvent.click(screen.getByRole('switch', { name: /Sincronizar coluna ativa/ }));
     fireEvent.click(screen.getByRole('switch', { name: /Salvar este formato/ }));
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Criar retro' })); });
@@ -205,6 +211,7 @@ describe('Nova retro', () => {
 
     render(<CreateRetroDialog open onOpenChange={vi.fn()} presetFormatId={saved[0].id} />);
     await waitFor(() => expect((screen.getByRole('radio', { name: /4Ls/ }) as HTMLElement).getAttribute('aria-checked')).toBe('true'));
+    goTab('Opções');
     expect((screen.getByRole('switch', { name: /Sincronizar coluna ativa/ }) as HTMLElement).getAttribute('aria-checked')).toBe('true');
   });
 
@@ -213,7 +220,9 @@ describe('Nova retro', () => {
     open();
     const select = await screen.findByLabelText('Formato salvo');
     fireEvent.change(select, { target: { value: listTemplates()[0].id } });
+    // A lista mostra o grupo do formato escolhido.
     expect(screen.getByRole('radio', { name: /Carro veloz/ }).getAttribute('aria-checked')).toBe('true');
+    goTab('Opções');
     expect(screen.getByRole('switch', { name: /Ordenar por votos/ }).getAttribute('aria-checked')).toBe('true');
   });
 

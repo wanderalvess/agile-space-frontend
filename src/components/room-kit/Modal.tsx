@@ -21,7 +21,7 @@ const SIZE_CLASS: Record<ModalSize, string> = {
 
 /** Casca visual compartilhada por Modal e ConfirmDialog. */
 export const MODAL_SURFACE =
-  'fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[calc(100vw-1.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden ' +
+  'fixed left-1/2 top-1/2 z-50 flex max-h-[min(94dvh,60rem)] w-[calc(100vw-1.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden ' +
   'rounded-2xl border border-border bg-card text-card-foreground ' +
   'shadow-[0_30px_80px_rgba(15,23,42,0.18)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)] ' +
   'duration-slow data-[state=open]:animate-in data-[state=closed]:animate-out ' +
@@ -61,6 +61,8 @@ export interface ModalProps {
   onCloseAutoFocus?: (event: Event) => void;
   /** Impede fechar por clique fora/Esc (ex.: enquanto grava). */
   preventClose?: boolean;
+  /** Altura mínima estável: o modal não encolhe demais ao trocar para uma aba curta (cresce até o teto da tela quando o conteúdo pede). Para modais com abas de alturas diferentes. */
+  stableHeight?: boolean;
 }
 
 /**
@@ -87,6 +89,7 @@ export function Modal({
   closeClassName,
   onCloseAutoFocus,
   preventClose = false,
+  stableHeight = false,
 }: ModalProps) {
   const contentRef = React.useRef<HTMLDivElement>(null);
   return (
@@ -95,13 +98,13 @@ export function Modal({
         <DialogOverlay className={MODAL_OVERLAY} />
         <DialogPrimitive.Content
           ref={contentRef}
-          className={cn(MODAL_SURFACE, SIZE_CLASS[size], className)}
+          className={cn(MODAL_SURFACE, SIZE_CLASS[size], stableHeight && 'min-h-[min(94dvh,40rem)]', className)}
           onCloseAutoFocus={onCloseAutoFocus}
           // Foco no próprio modal (não no X): o anel de foco só aparece quando a pessoa usa Tab.
           onOpenAutoFocus={(e) => { e.preventDefault(); contentRef.current?.focus(); }}
         >
           <div aria-hidden="true" className={cn('h-0.5 shrink-0', TONES[tone].hairline)} />
-          <header className="flex shrink-0 items-start gap-3.5 px-6 pb-4 pt-5">
+          <header className="flex shrink-0 items-start gap-3.5 px-6 pb-4 pt-5 [@media(max-height:780px)]:pb-3 [@media(max-height:780px)]:pt-4">
             {icon && <IconTile icon={icon} tone={iconTone ?? tone} />}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <DialogPrimitive.Title className="text-xl font-bold leading-tight tracking-tight text-foreground">
@@ -129,10 +132,10 @@ export function Modal({
             )}
           </header>
           {headerExtra}
-          <div className={cn('scrollbar-thin min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-1', bodyClassName)}>{children}</div>
+          <div className={cn('modal-scroll scrollbar-thin min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-1', bodyClassName)}>{children}</div>
           {(footer || footerStart) && (
             // No celular o texto de apoio ocupa a linha de cima e os botões ficam à direita embaixo: sem isso, o botão principal passa da borda.
-            <footer className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2.5 border-t border-border bg-muted/40 px-6 py-3.5">
+            <footer className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2.5 border-t border-border bg-muted/40 px-6 py-3.5 [@media(max-height:780px)]:py-2.5">
               {footerStart && <div className="flex min-w-0 items-center gap-2 max-sm:basis-full sm:flex-1">{footerStart}</div>}
               {footer && <div className="ml-auto flex shrink-0 items-center justify-end gap-2">{footer}</div>}
             </footer>
