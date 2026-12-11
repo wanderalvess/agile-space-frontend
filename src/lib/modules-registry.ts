@@ -1,4 +1,5 @@
 import {
+  Activity,
   BookOpen,
   Braces,
   CalendarDays,
@@ -40,6 +41,7 @@ export type ModuleKey =
   | 'painel'
   | 'squad'
   | 'roster'
+  | 'acompanhamento'
   | 'subtarefas'
   | 'envios-jira'
   | 'workspace'
@@ -102,6 +104,8 @@ export interface PortalModule {
   soon?: boolean;
   /** Só aparece para administradores. */
   adminOnly?: boolean;
+  /** Só aparece para quem tem liderança em alguma squad (vínculo com `leadership`). */
+  leadershipOnly?: boolean;
   /** Presente quando o módulo é um cartão da Home. */
   home?: {
     group: HomeGroupKey;
@@ -121,6 +125,7 @@ export const MODULES: readonly PortalModule[] = [
   { key: 'painel', label: 'Painel do time', href: '/squad?tab=resumo', icon: LayoutDashboard, group: 'squad', description: 'Sprint, board e movimentos da squad', aliases: ['resumo', 'painel'], paths: ['/painel'], home: { group: 'flow', order: 1 } },
   { key: 'squad', label: 'Squad', href: '/squad', icon: Network, group: 'squad', description: 'Quadro, cronograma e métricas da squad', aliases: ['hub da squad'], paths: ['/squad/dashboards', '/squad/panels'] },
   { key: 'roster', label: 'Time da squad', href: '/squad/roster', icon: Users, group: 'squad', description: 'Quem está no time, cargos e capacidade', aliases: ['roster', 'integrantes', 'equipe'] },
+  { key: 'acompanhamento', label: 'Acompanhamento', href: '/acompanhamento', icon: Activity, group: 'squad', description: 'Horas lançadas no Jira por pessoa e por dia, nas squads que você lidera', aliases: ['horas', 'horas lançadas', 'lançamento de horas', 'worklog', 'gestor', 'people lead', 'liderança', 'quem lançou'], leadershipOnly: true, home: { group: 'flow', order: 4 } },
   { key: 'subtarefas', label: 'Sub-tarefas do time', href: '/subtarefas', icon: ListTree, group: 'squad', description: 'Quais sub-tarefas o time cria no Jira por tipo de issue', aliases: ['subtasks', 'sub-tarefas', 'jira', 'codificação', 'code review'] },
   { key: 'envios-jira', label: 'Envios para o Jira', href: '/envios-jira', icon: SendHorizontal, group: 'squad', description: 'O que o Poker mandou para o Jira: o que deu certo, o que deu erro e como tentar de novo', aliases: ['jira', 'fila', 'envios', 'publicação', 'log', 'erro', 'tentar novamente'] },
   { key: 'workspace', label: 'Meu espaço', href: '/workspace', icon: PanelsTopLeft, group: 'squad', description: 'Kanban pessoal, tarefas e agendas', aliases: ['meu quadro', 'workspace'], home: { group: 'flow', order: 2 } },
@@ -185,9 +190,12 @@ export function modulesInGroup(group: ModuleGroupKey): PortalModule[] {
   return MODULES.filter((m) => m.group === group);
 }
 
-/** Módulos visíveis para a pessoa (os de administração só para admin). */
-export function visibleModules(isAdmin: boolean): PortalModule[] {
-  return MODULES.filter((m) => !m.adminOnly || isAdmin);
+/**
+ * Módulos visíveis para a pessoa: os de administração só para admin e os de liderança só para quem lidera uma squad.
+ * `isLeader` assume `true` para quem não sabe (testes e telas sem vínculos); o cabeçalho, a busca e a Home passam o valor real.
+ */
+export function visibleModules(isAdmin: boolean, isLeader = true): PortalModule[] {
+  return MODULES.filter((m) => (!m.adminOnly || isAdmin) && (!m.leadershipOnly || isLeader));
 }
 
 function normalize(s: string): string {
@@ -195,9 +203,9 @@ function normalize(s: string): string {
 }
 
 /** Busca por nome, apelido e descrição, sem acento e sem diferença de caixa. Consulta vazia devolve todos. */
-export function searchModules(query: string, isAdmin = true): PortalModule[] {
+export function searchModules(query: string, isAdmin = true, isLeader = true): PortalModule[] {
   const q = normalize(query.trim());
-  const pool = visibleModules(isAdmin);
+  const pool = visibleModules(isAdmin, isLeader);
   if (!q) return pool;
   return pool
     .map((m) => {
@@ -234,12 +242,12 @@ export function moduleForPath(pathname: string): PortalModule | undefined {
   return pathname === '/' ? getModule('home') : undefined;
 }
 
-/** Cartões da Home agrupados na ordem de sempre. */
-export function homeModuleGroups(): Array<{ id: HomeGroupKey; label: string; items: PortalModule[] }> {
+/** Cartões da Home agrupados na ordem de sempre; os só para liderança entram quando `isLeader`. */
+export function homeModuleGroups(isLeader = false): Array<{ id: HomeGroupKey; label: string; items: PortalModule[] }> {
   return HOME_GROUP_ORDER.map((id) => ({
     id,
     label: HOME_GROUP_LABELS[id],
-    items: MODULES.filter((m) => m.home?.group === id).sort((a, b) => (a.home?.order ?? 0) - (b.home?.order ?? 0)),
+    items: MODULES.filter((m) => m.home?.group === id && (!m.leadershipOnly || isLeader)).sort((a, b) => (a.home?.order ?? 0) - (b.home?.order ?? 0)),
   }));
 }
 
@@ -254,7 +262,7 @@ export function primaryNavFor(pathname: string): PrimaryNavKey | null {
   const m = moduleForPath(pathname);
   if (!m) return null;
   if (m.key === 'home') return 'home';
-  if (m.key === 'painel' || m.key === 'squad' || m.key === 'roster') return 'squad';
+  if (m.key === 'painel' || m.key === 'squad' || m.key === 'roster' || m.key === 'acompanhamento') return 'squad';
   if (m.key === 'sprint-planner') return 'planejamento';
   if (m.key === 'workspace') return 'workspace';
   if (m.group === 'rituais') return 'rituais';

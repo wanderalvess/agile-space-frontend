@@ -1,0 +1,156 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { RefreshCw } from 'lucide-react';
+import { PageShell, PageHeader, KpiCard, KpiRow, EmptyState, ErrorState, LoadingSkeleton } from '@/components/page';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
+import { useActiveSquad } from '@/hooks/useActiveSquad';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { SquadHoursCard } from './SquadHoursCard';
+import { dayLabel, formatHours, summarize } from './hours-model';
+import { useAcompanhamento } from './useAcompanhamento';
+
+const PERIODS = [
+  { dias: 5, label: 'Semana' },
+  { dias: 10, label: '2 semanas' },
+] as const;
+
+/**
+ * Acompanhamento: para quem lidera squads, as horas lançadas no Jira por pessoa e por dia útil, quem ficou com 0h e o
+ * hábito de lançamento de cada pessoa. Horas lançadas mostram o hábito de lançar, não produtividade: a tela não ordena
+ * nem compara pessoas.
+ */
+export default function AcompanhamentoPage() {
+  const router = useRouter();
+  const { switchProject } = useAuth();
+  const { squadId: activeSquadId } = useActiveSquad();
+  const { toast } = useToast();
+  const [dias, setDias] = useState<number>(5);
+  const [scope, setScope] = useState<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+  const { data, loading, refreshing, error, reload } = useAcompanhamento(dias);
+
+  const squads = useMemo(() => data?.squads ?? [], [data]);
+  const days = useMemo(() => data?.days ?? [], [data]);
+  const effectiveScope = scope && squads.some((s) => s.squadId === scope) ? scope : null;
+  const shown = useMemo(() => (effectiveScope ? squads.filter((s) => s.squadId === effectiveScope) : squads), [squads, effectiveScope]);
+  const summary = useMemo(() => summarize(days, shown), [days, shown]);
+
+  const openSquad = useCallback(
+    async (squadId: string) => {
+      setOpening(squadId);
+      try {
+        if (!activeSquadId || activeSquadId.toUpperCase() !== squadId.toUpperCase()) await switchProject(squadId);
+        router.push('/squad?tab=resumo');
+      } catch (err) {
+        toast({
+          variant: 'destructive',
+          title: 'Não foi possível abrir a squad',
+          description: err instanceof Error && err.message ? err.message : 'Tente novamente em instantes.',
+        });
+      } finally {
+        setOpening(null);
+      }
+    },
+    [router, activeSquadId, switchProject, toast],
+  );
+
+  const lastLabel = summary.lastDay ? dayLabel(summary.lastDay) : '';
+
+  return (
+    <PageShell documentTitle="Acompanhamento" header={{ squadControl: null }}>
+      <PageHeader
+        title="Acompanhamento das squads"
+        module="acompanhamento"
+        breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Acompanhamento' }]}
+        subtitle="Horas lançadas no Jira por pessoa e por dia útil, nas squads em que você é liderança."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label="Período" className="flex gap-1.5">
+              {PERIODS.map((p) => (
+                <Button
+                  key={p.dias}
+                  variant={dias === p.dias ? 'default' : 'outline'}
+                  className="min-h-11"
+                  aria-pressed={dias === p.dias}
+                  onClick={() => setDias(p.dias)}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+            <Button variant="outline" className="min-h-11" onClick={reload} disabled={loading || refreshing}>
+              <RefreshCw className={cn('mr-2 h-4 w-4', refreshing && 'animate-spin motion-reduce:animate-none')} strokeWidth={1.5} aria-hidden="true" />
+              Atualizar
+            </Button>
+          </div>
+        }
+      />
+
+      {loading && <LoadingSkeleton variant="page" rows={5} label="Buscando as horas no Jira…" />}
+
+      {!loading && error && !data && <ErrorState title="Não foi possível carregar as horas" description={error} onRetry={reload} />}
+
+      {!loading && error && data && (
+        <p role="alert" className="rounded-xl border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+          {error} Mostrando o que já estava na tela.
+        </p>
+      )}
+
+      {!loading && data && squads.length === 0 && (
+        <EmptyState
+          title="Esta tela é para quem lidera squads"
+          description="Você não tem papel de liderança em nenhuma squad. Se isso estiver errado, peça a atualização do seu vínculo."
+          actions={
+            <Link href="/squad?tab=resumo" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+              Ver o painel da minha squad
+            </Link>
+          }
+        />
+      )}
+
+      {!loading && data && squads.length > 0 && (
+        <>
+          {squads.length > 1 && (
+            <div role="group" aria-label="Filtrar por squad" className="flex flex-wrap gap-2">
+              <Button variant={effectiveScope === null ? 'default' : 'outline'} className="min-h-11 rounded-full" aria-pressed={effectiveScope === null} onClick={() => setScope(null)}>
+                Todas · {squads.length}
+              </Button>
+              {squads.map((s) => (
+                <Button
+                  key={s.squadId}
+                  variant={effectiveScope === s.squadId ? 'default' : 'outline'}
+                  className="min-h-11 rounded-full"
+                  aria-pressed={effectiveScope === s.squadId}
+                  onClick={() => setScope(s.squadId)}
+                >
+                  {s.name || s.squadId}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          <KpiRow>
+            <KpiCard label={`Lançado em ${lastLabel}`} value={summary.people > 0 ? formatHours(summary.lastDayHours) : '—'} hint={`${summary.people} ${summary.people === 1 ? 'pessoa' : 'pessoas'} com dado lido`} />
+            <KpiCard label={`Sem lançamento em ${lastLabel}`} value={summary.people > 0 ? String(summary.zeroLastDay) : '—'} hint={summary.people > 0 ? `de ${summary.people} ${summary.people === 1 ? 'pessoa' : 'pessoas'}` : undefined} tone="warn" />
+            <KpiCard label="Média por pessoa por dia" value={summary.avgPerPersonDay === null ? '—' : formatHours(summary.avgPerPersonDay)} hint={`nos últimos ${days.length} dias úteis, do time todo`} />
+            <KpiCard label="Sem lançar há 2 dias úteis ou mais" value={String(summary.longGap)} hint="o nome aparece na tabela da squad" tone="warn" />
+          </KpiRow>
+
+          {shown.map((s) => (
+            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={reload} />
+          ))}
+
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            As horas vêm do Jira e mostram o hábito de lançar, não a produtividade de ninguém: 0h pode ser férias, folga ou reunião.
+            O dia de hoje entra amanhã. Sábado, domingo e feriados ficam fora da conta, e quem estiver fora do time cadastrado aparece só na linha de aviso de cada squad.
+          </p>
+        </>
+      )}
+    </PageShell>
+  );
+}

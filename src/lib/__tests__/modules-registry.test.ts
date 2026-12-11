@@ -88,6 +88,26 @@ describe('cartões da Home', () => {
   });
 });
 
+describe('módulo Acompanhamento (só liderança)', () => {
+  it('fica fora de /squad, com rota própria e marcado como só para liderança', () => {
+    const m = getModule('acompanhamento');
+    expect(m.href).toBe('/acompanhamento');
+    expect(m.leadershipOnly).toBe(true);
+    expect(MODULES.filter((x) => x.leadershipOnly).map((x) => x.key)).toEqual(['acompanhamento']);
+    expect(moduleForPath('/acompanhamento')?.key).toBe('acompanhamento');
+    expect(primaryNavFor('/acompanhamento')).toBe('squad');
+  });
+
+  it('só aparece na busca, na paleta e na Home de quem lidera', () => {
+    expect(visibleModules(false, false).some((m) => m.key === 'acompanhamento')).toBe(false);
+    expect(visibleModules(false, true).some((m) => m.key === 'acompanhamento')).toBe(true);
+    expect(searchModules('horas lançadas', false, false)).toEqual([]);
+    expect(searchModules('horas lançadas', false, true)[0].key).toBe('acompanhamento');
+    expect(homeModuleGroups(false).flatMap((g) => g.items).some((m) => m.key === 'acompanhamento')).toBe(false);
+    expect(homeModuleGroups(true).flatMap((g) => g.items).some((m) => m.key === 'acompanhamento')).toBe(true);
+  });
+});
+
 describe('searchModules', () => {
   it('consulta vazia devolve todos os visíveis', () => {
     expect(searchModules('').length).toBe(MODULES.length);

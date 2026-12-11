@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useMemo } from 'react';
+import { useIsLeader } from '@/hooks/useIsLeader';
 import { cn } from '@/lib/utils';
 import { matchesQuery } from '@/hooks/home/derive';
 import { CARD, FOCUS_RING, IconTile, SectionHeading } from './home-ui';
-import { MODULE_COUNT, MODULE_GROUPS, type HomeModule } from './modules';
+import { moduleGroupsFor, type HomeModule } from './modules';
 
 function ModuleRow({ module, match }: { module: HomeModule; match: boolean }) {
   return (
@@ -47,17 +49,20 @@ function ModuleRow({ module, match }: { module: HomeModule; match: boolean }) {
 }
 
 export function ModuleGrid({ query }: { query: string }) {
-  const hits = MODULE_GROUPS.flatMap((g) => g.items).filter((m) => matchesQuery(query, m.title, m.description)).length;
+  const isLeader = useIsLeader();
+  const groups = useMemo(() => moduleGroupsFor(isLeader), [isLeader]);
+  const count = groups.reduce((n, g) => n + g.items.length, 0);
+  const hits = groups.flatMap((g) => g.items).filter((m) => matchesQuery(query, m.title, m.description)).length;
   const searching = query.trim().length > 0;
 
   return (
     <section aria-labelledby="home-modules" className="flex flex-col gap-3.5">
-      <SectionHeading id="home-modules" aside={<span aria-live="polite">{searching ? `${hits} encontrado(s)` : `${MODULE_COUNT} módulos`}</span>}>
+      <SectionHeading id="home-modules" aside={<span aria-live="polite">{searching ? `${hits} encontrado(s)` : `${count} módulos`}</span>}>
         Todos os módulos
       </SectionHeading>
       {searching && hits === 0 && <p className="text-sm text-muted-foreground">Nenhum módulo encontrado</p>}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        {MODULE_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.id} className={cn(CARD, 'flex flex-col gap-1.5 p-4')}>
             <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{group.label}</h3>
             {group.items.map((m) => (

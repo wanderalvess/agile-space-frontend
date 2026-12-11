@@ -23,25 +23,30 @@ export interface HomeModuleGroup {
  * Os 12 módulos do cartão "Todos os módulos", com as mesmas rotas de sempre.
  * Nome, rota, ícone e descrição vêm do registro único (`lib/modules-registry.ts`).
  */
-export const MODULE_GROUPS: HomeModuleGroup[] = homeModuleGroups().map((g) => ({
-  id: g.id,
-  label: g.label,
-  items: g.items.map((m) => ({
-    id: m.key,
-    title: m.home?.title ?? m.label,
-    description: m.description,
-    icon: m.icon,
-    href: m.href,
-    ...(m.soon ? { soon: true } : {}),
-    ...(m.home?.links
-      ? {
-          links: m.home.links.map((k: ModuleKey) => {
-            const l = getModule(k);
-            return { label: l.label, href: l.href };
-          }),
-        }
-      : {}),
-  })),
-}));
+export function moduleGroupsFor(isLeader: boolean): HomeModuleGroup[] {
+  return homeModuleGroups(isLeader).map((g) => ({
+    id: g.id,
+    label: g.label,
+    items: g.items.map((m) => ({
+      id: m.key,
+      title: m.home?.title ?? m.label,
+      description: m.description,
+      icon: m.icon,
+      href: m.href,
+      ...(m.soon ? { soon: true } : {}),
+      ...(m.home?.links
+        ? {
+            links: m.home.links.map((k: ModuleKey) => {
+              const l = getModule(k);
+              return { label: l.label, href: l.href };
+            }),
+          }
+        : {}),
+    })),
+  }));
+}
+
+/** Os cartões que todo mundo vê (os de liderança entram por `moduleGroupsFor(true)`). */
+export const MODULE_GROUPS: HomeModuleGroup[] = moduleGroupsFor(false);
 
 export const MODULE_COUNT = MODULE_GROUPS.reduce((n, g) => n + g.items.length, 0);

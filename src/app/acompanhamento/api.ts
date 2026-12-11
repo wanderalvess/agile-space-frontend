@@ -1,0 +1,83 @@
+import { authFetch } from '@/lib/auth-client';
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_SPRING_API_URL || 'http://localhost:8002/api';
+
+/** OK | STALE (dado antigo, a atualização falhou) | REFRESHING | NO_TOKEN | NO_JIRA | ERROR. */
+export type SquadHoursStatus = 'OK' | 'STALE' | 'REFRESHING' | 'NO_TOKEN' | 'NO_JIRA' | 'ERROR';
+
+/** DAILY lança quase todo dia; BATCH lança em poucos dias, de uma vez; IRREGULAR; NONE nada no período; UNKNOWN sem leitura. */
+export type Habit = 'DAILY' | 'BATCH' | 'IRREGULAR' | 'NONE' | 'UNKNOWN';
+
+export interface PersonHours {
+  accountId: string;
+  name: string;
+  /** Horas por dia na capacidade cadastrada; `null` = não cadastrada. */
+  capacityHoursPerDay: number | null;
+  /** Uma posição por dia de `days`; `null` = não foi possível ler (nunca é 0h). */
+  hours: Array<number | null>;
+  total: number;
+  habit: Habit;
+  /** Dias úteis seguidos com 0h até o último dia. */
+  zeroStreak: number;
+}
+
+export interface OutsiderHours {
+  name: string;
+  hours: number;
+}
+
+export interface SquadHours {
+  squadId: string;
+  name: string;
+  jiraProjectKey: string | null;
+  status: SquadHoursStatus;
+  /** ISO da última leitura do Jira; `null` = nunca leu. */
+  asOf: string | null;
+  message: string | null;
+  people: PersonHours[];
+  outsiders: { totalHours: number; people: OutsiderHours[] } | null;
+}
+
+export interface Acompanhamento {
+  generatedAt: string;
+  zone: string;
+  /** Dias úteis (YYYY-MM-DD), do mais antigo ao mais recente; hoje fica de fora. */
+  days: string[];
+  squads: SquadHours[];
+}
+
+export class AcompanhamentoError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+    this.name = 'AcompanhamentoError';
+  }
+}
+
+async function readError(res: Response): Promise<AcompanhamentoError> {
+  let detail = '';
+  try {
+    const text = (await res.text()).trim();
+    if (text) {
+      try {
+        const body = JSON.parse(text);
+        detail = body.message || body.reason || body.error || '';
+      } catch {
+        detail = text;
+      }
+    }
+  } catch {
+    // corpo ilegível: segue só com o status
+  }
+  const fallback = res.status === 401 || res.status === 403 ? 'Sua sessão expirou. Entre de novo.' : 'Não foi possível carregar as horas agora.';
+  return new AcompanhamentoError(res.status, detail ? detail.slice(0, 300) : fallback);
+}
+
+export const acompanhamentoApi = {
+  /** Horas lançadas nos últimos `dias` dias úteis (5 ou 10) das squads em que a pessoa tem liderança. */
+  async get(dias: number): Promise<Acompanhamento> {
+    const res = await authFetch(`${API_BASE_URL}/me/acompanhamento?dias=${encodeURIComponent(String(dias))}`);
+    if (!res.ok) throw await readError(res);
+    const body = (await res.json()) as Acompanhamento;
+    return { ...body, days: body.days ?? [], squads: (body.squads ?? []).map((s) => ({ ...s, people: s.people ?? [] })) };
+  },
+};

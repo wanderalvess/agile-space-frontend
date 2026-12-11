@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { ModuleIcon } from '@/components/brand/ModuleIcon';
 import { useUserContext } from '@/context/UserContext';
 import { visibleModules } from '@/lib/modules-registry';
+import { useIsLeader } from '@/hooks/useIsLeader';
 import { PALETTE_GROUPS, paletteItemsOf, paletteSearchValue, type PaletteAction, type PaletteItem } from './palette-items';
 import type { KanbanCardData, StickyNote as StickyNoteData } from './types';
 import type { WorkspaceLocation } from './workspace-nav';
@@ -74,6 +75,7 @@ export function CommandPalette({
   const router = useRouter();
   const { userProfile } = useUserContext();
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
+  const isLeader = useIsLeader();
 
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setOpen = setControlledOpen !== undefined ? setControlledOpen : setInternalOpen;
@@ -117,7 +119,7 @@ export function CommandPalette({
     else router.push(item.run.href);
   };
 
-  const modules = useMemo(() => visibleModules(isAdmin), [isAdmin]);
+  const modules = useMemo(() => visibleModules(isAdmin, isLeader), [isAdmin, isLeader]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

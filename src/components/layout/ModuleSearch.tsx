@@ -8,6 +8,7 @@ import { FOCUS_RING } from '@/components/home/home-ui';
 import { useUserContext } from '@/context/UserContext';
 import { cn } from '@/lib/utils';
 import { searchModules } from '@/lib/modules-registry';
+import { useIsLeader } from '@/hooks/useIsLeader';
 
 const MAX_RESULTS = 8;
 
@@ -32,6 +33,7 @@ export function ModuleSearch({ query, onQueryChange, id, autoFocus, listPosition
   const router = useRouter();
   const { userProfile } = useUserContext();
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
+  const isLeader = useIsLeader();
   const reactId = useId();
   const inputId = id ?? `module-search-${reactId}`;
   const listId = `${inputId}-list`;
@@ -43,7 +45,7 @@ export function ModuleSearch({ query, onQueryChange, id, autoFocus, listPosition
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const results = useMemo(() => (filterMode || !value.trim() ? [] : searchModules(value, isAdmin).slice(0, MAX_RESULTS)), [filterMode, value, isAdmin]);
+  const results = useMemo(() => (filterMode || !value.trim() ? [] : searchModules(value, isAdmin, isLeader).slice(0, MAX_RESULTS)), [filterMode, value, isAdmin, isLeader]);
   const showList = !filterMode && open && value.trim().length > 0;
 
   // Clique fora fecha a lista.

@@ -1,0 +1,147 @@
+'use client';
+
+import { AlertCircle, ExternalLink, Info } from 'lucide-react';
+import { PAGE_CARD } from '@/components/page';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import type { SquadHours } from './api';
+import { cellLabel, dayLabel, formatHours, habitText, statusNote, timeLabel, zeroOnLastDay } from './hours-model';
+
+interface Props {
+  squad: SquadHours;
+  days: string[];
+  opening: boolean;
+  onOpenSquad: (squadId: string) => void;
+  onRetry: () => void;
+}
+
+/** O 0h aparece em laranja e escrito, para não depender só da cor. */
+function Cell({ day, hours, capacity }: { day: string; hours: number | null; capacity: number | null }) {
+  const label = cellLabel(day, hours, capacity);
+  if (hours === null) {
+    return (
+      <span title={label} aria-label={label} className="inline-block min-w-[3.25rem] rounded-lg px-2 py-1.5 text-muted-foreground">
+        —
+      </span>
+    );
+  }
+  if (hours === 0) {
+    return (
+      <span
+        title={label}
+        aria-label={label}
+        className="inline-block min-w-[3.25rem] rounded-lg border border-amber-500/50 bg-amber-500/15 px-2 py-1.5 font-bold text-amber-800 dark:text-amber-300"
+      >
+        0h
+      </span>
+    );
+  }
+  return (
+    <span title={label} aria-label={label} className="inline-block min-w-[3.25rem] rounded-lg bg-primary/10 px-2 py-1.5 font-medium text-foreground">
+      {formatHours(hours)}
+    </span>
+  );
+}
+
+/** Uma squad: quem lançou o quê em cada dia útil, em ordem alfabética (sem ranking). */
+export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: Props) {
+  const note = statusNote(squad.status, squad.message, timeLabel(squad.asOf));
+  const zeros = zeroOnLastDay(days, squad);
+  const lastDay = days.length ? dayLabel(days[days.length - 1]) : '';
+  const hasCapacity = squad.people.some((p) => p.capacityHoursPerDay !== null);
+
+  return (
+    <section className={cn(PAGE_CARD, 'overflow-hidden')} aria-labelledby={`sq-${squad.squadId}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 id={`sq-${squad.squadId}`} className="truncate text-lg font-bold text-foreground">
+            {squad.name || squad.squadId}
+          </h2>
+          <span className="text-[13px] text-muted-foreground">
+            {squad.people.length} {squad.people.length === 1 ? 'pessoa' : 'pessoas'}
+            {squad.asOf && timeLabel(squad.asOf) ? ` · lido do Jira às ${timeLabel(squad.asOf)}` : ''}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {zeros > 0 && (
+            <span className="rounded-full border border-amber-500/50 bg-amber-500/15 px-3 py-1 text-[13px] font-semibold text-amber-800 dark:text-amber-300">
+              {zeros} {zeros === 1 ? 'pessoa' : 'pessoas'} com 0h em {lastDay}
+            </span>
+          )}
+          <Button variant="outline" className="min-h-11" onClick={() => onOpenSquad(squad.squadId)} disabled={opening}>
+            <ExternalLink className="mr-2 h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            Abrir painel da squad
+          </Button>
+        </div>
+      </div>
+
+      {note && (
+        <div
+          role={note.tone === 'warning' ? 'alert' : 'status'}
+          className={cn(
+            'flex flex-wrap items-center gap-3 border-b border-border px-5 py-3 text-sm',
+            note.tone === 'warning' ? 'bg-amber-500/10 text-amber-900 dark:text-amber-200' : 'bg-muted/50 text-muted-foreground',
+          )}
+        >
+          {note.tone === 'warning' ? <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" /> : <Info className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />}
+          <span className="min-w-0 flex-1">{note.text}</span>
+          {note.retry && (
+            <Button variant="outline" size="sm" className="min-h-11" onClick={onRetry}>
+              Tentar de novo
+            </Button>
+          )}
+        </div>
+      )}
+
+      {squad.people.length === 0 ? (
+        <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+          Nenhuma pessoa no time desta squad ainda. Cadastre as pessoas em Time da squad.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] border-collapse text-sm">
+            <caption className="sr-only">Horas lançadas no Jira por pessoa e por dia útil, em ordem alfabética</caption>
+            <thead>
+              <tr className="text-center text-xs text-muted-foreground">
+                <th scope="col" className="px-5 py-3 text-left font-semibold">Pessoa</th>
+                {days.map((d) => (
+                  <th key={d} scope="col" className="px-1.5 py-3 font-semibold">{dayLabel(d)}</th>
+                ))}
+                <th scope="col" className="px-1.5 py-3 font-semibold">Período</th>
+                {hasCapacity && <th scope="col" className="px-1.5 py-3 font-semibold">Capacidade</th>}
+                <th scope="col" className="py-3 pl-3 pr-5 text-left font-semibold">Hábito</th>
+              </tr>
+            </thead>
+            <tbody>
+              {squad.people.map((p) => (
+                <tr key={p.accountId} className="border-t border-border">
+                  <th scope="row" className="px-5 py-2.5 text-left font-semibold text-foreground">{p.name}</th>
+                  {days.map((d, i) => (
+                    <td key={d} className="px-1.5 py-2 text-center tabular-nums">
+                      <Cell day={d} hours={p.hours[i] ?? null} capacity={p.capacityHoursPerDay} />
+                    </td>
+                  ))}
+                  <td className="px-1.5 py-2 text-center font-bold tabular-nums">{p.hours.every((h) => h === null) ? '—' : formatHours(p.total)}</td>
+                  {hasCapacity && (
+                    <td className="px-1.5 py-2 text-center text-muted-foreground tabular-nums">
+                      {p.capacityHoursPerDay ? `${formatHours(p.capacityHoursPerDay)}/dia` : '—'}
+                    </td>
+                  )}
+                  <td className="py-2 pl-3 pr-5 text-[13px] text-muted-foreground">{habitText(p)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {squad.outsiders && squad.outsiders.people.length > 0 && (
+        <p className="border-t border-border px-5 py-3 text-[13px] text-muted-foreground">
+          {formatHours(squad.outsiders.totalHours)} lançadas nas tarefas desta squad por{' '}
+          {squad.outsiders.people.length === 1 ? 'uma pessoa que não está' : `${squad.outsiders.people.length} pessoas que não estão`} no time cadastrado:{' '}
+          {squad.outsiders.people.map((o) => `${o.name} (${formatHours(o.hours)})`).join(', ')}.
+        </p>
+      )}
+    </section>
+  );
+}
