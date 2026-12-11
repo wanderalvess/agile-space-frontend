@@ -8,6 +8,37 @@ export type SquadHoursStatus = 'OK' | 'STALE' | 'REFRESHING' | 'NO_TOKEN' | 'NO_
 /** DAILY lança quase todo dia; BATCH lança em poucos dias, de uma vez; IRREGULAR; NONE nada no período; UNKNOWN sem leitura. */
 export type Habit = 'DAILY' | 'BATCH' | 'IRREGULAR' | 'NONE' | 'UNKNOWN';
 
+/** Horas lançadas por tipo de tarefa (Bug, Subtarefa...) no período mostrado. */
+export interface TypeHours {
+  type: string;
+  hours: number;
+}
+
+/** Tarefas da sprint atual de uma pessoa. "Entregues" = concluídas; só entram na comparação as que têm estimativa. */
+export interface SprintWork {
+  doneIssues: number;
+  doneEstimateHours: number;
+  doneLoggedHours: number;
+  /** Entregues em que o lançado passou do estimado. */
+  doneOverEstimate: number;
+  doneWithoutEstimate: number;
+  openIssues: number;
+  openRemainingHours: number;
+  openWithoutEstimate: number;
+}
+
+/** Entrega (tarefa-pai) em que quase todo o trabalho que falta está com uma pessoa. */
+export interface RiskItem {
+  parentKey: string;
+  parentTitle: string | null;
+  ownerAccountId: string;
+  ownerName: string | null;
+  /** 0 quando a entrega não tem estimativa (a conta foi por número de tarefas). */
+  remainingHours: number;
+  openIssues: number;
+  ownerSharePercent: number;
+}
+
 export interface PersonHours {
   accountId: string;
   name: string;
@@ -19,6 +50,12 @@ export interface PersonHours {
   habit: Habit;
   /** Dias úteis seguidos com 0h até o último dia. */
   zeroStreak: number;
+  /** Onde as horas do período foram, por tipo de tarefa (vazio = nada lançado ou sem leitura). */
+  byType: TypeHours[];
+  /** `null` = sem sprint lida ou sem tarefas da pessoa nela. */
+  sprint: SprintWork | null;
+  /** Chaves das entregas em que a pessoa é a única responsável pelo que falta. */
+  soleOwnerOf: string[];
 }
 
 export interface OutsiderHours {
@@ -36,6 +73,10 @@ export interface SquadHours {
   message: string | null;
   people: PersonHours[];
   outsiders: { totalHours: number; people: OutsiderHours[] } | null;
+  byType: TypeHours[];
+  /** Sprint usada em "estimado x lançado" e nos avisos; `null` = não lida. */
+  sprint: { name: string | null; syncedAt: string | null } | null;
+  risks: RiskItem[];
 }
 
 export interface Acompanhamento {
@@ -82,6 +123,14 @@ export const acompanhamentoApi = {
     const res = await authFetch(`${API_BASE_URL}/me/acompanhamento?${query}`);
     if (!res.ok) throw await readError(res);
     const body = (await res.json()) as Acompanhamento;
-    return { ...body, days: body.days ?? [], squads: (body.squads ?? []).map((s) => ({ ...s, people: s.people ?? [] })) };
+    return { ...body, days: body.days ?? [], squads: (body.squads ?? []).map((s) => ({
+        ...s,
+        // Respostas de um servidor mais antigo não trazem os blocos novos.
+        people: (s.people ?? []).map((p) => ({ ...p, byType: p.byType ?? [], sprint: p.sprint ?? null, soleOwnerOf: p.soleOwnerOf ?? [] })),
+        byType: s.byType ?? [],
+        sprint: s.sprint ?? null,
+        risks: s.risks ?? [],
+      })),
+    };
   },
 };

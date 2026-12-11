@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PersonHours, SquadHours } from '../api';
-import { cellLabel, dayLabel, formatHours, habitText, statusNote, summarize, zeroOnLastDay } from '../hours-model';
+import { cellLabel, dayLabel, deliveredText, formatHours, habitText, oneOnOneSummary, openText, riskText, statusNote, summarize, typeMixText, zeroOnLastDay } from '../hours-model';
 
 const person = (name: string, hours: Array<number | null>, extra: Partial<PersonHours> = {}): PersonHours => ({
   accountId: name.toLowerCase(),
@@ -10,6 +10,9 @@ const person = (name: string, hours: Array<number | null>, extra: Partial<Person
   total: hours.reduce<number>((a, h) => a + (h ?? 0), 0),
   habit: 'DAILY',
   zeroStreak: 0,
+  byType: [],
+  sprint: null,
+  soleOwnerOf: [],
   ...extra,
 });
 
@@ -22,6 +25,9 @@ const squad = (id: string, people: PersonHours[], extra: Partial<SquadHours> = {
   message: null,
   people,
   outsiders: null,
+  byType: [],
+  sprint: null,
+  risks: [],
   ...extra,
 });
 
@@ -96,5 +102,67 @@ describe('aviso de estado da squad', () => {
   it('sem token e sem Jira não oferecem tentar de novo', () => {
     expect(statusNote('NO_TOKEN', null, null)?.retry).toBe(false);
     expect(statusNote('NO_JIRA', null, null)?.retry).toBe(false);
+  });
+});
+
+const work = { doneIssues: 3, doneEstimateHours: 8, doneLoggedHours: 9, doneOverEstimate: 1, doneWithoutEstimate: 1, openIssues: 2, openRemainingHours: 12, openWithoutEstimate: 0 };
+
+describe('mistura de tipos', () => {
+  it('lista os maiores e resume o resto', () => {
+    const types = [{ type: 'Subtarefa', hours: 6 }, { type: 'Bug', hours: 2.5 }, { type: 'História', hours: 2 }, { type: 'Spike', hours: 1 }];
+    expect(typeMixText(types)).toBe('Subtarefa 6h · Bug 2,5h · História 2h · mais 1 tipo');
+    expect(typeMixText(types, 5)).toBe('Subtarefa 6h · Bug 2,5h · História 2h · Spike 1h');
+    expect(typeMixText([])).toBe('Sem lançamento no período');
+  });
+});
+
+describe('sprint em palavras', () => {
+  it('entregues: estimado, lançado, os que passaram e os sem estimativa', () => {
+    expect(deliveredText(work)).toBe('3 tarefas entregues: estimadas em 8h, 9h lançadas; 1 passou do estimado; 1 sem estimativa');
+  });
+
+  it('entregues sem nenhuma estimativa não comparam horas', () => {
+    expect(deliveredText({ ...work, doneIssues: 2, doneWithoutEstimate: 2, doneEstimateHours: 0, doneLoggedHours: 7, doneOverEstimate: 0 })).toBe('2 tarefas entregues, nenhuma com estimativa');
+    expect(deliveredText({ ...work, doneIssues: 0 })).toBeNull();
+  });
+
+  it('em aberto: restante e as sem estimativa', () => {
+    expect(openText(work)).toBe('2 tarefas em aberto, 12h restantes');
+    expect(openText({ ...work, openIssues: 1, openRemainingHours: 0, openWithoutEstimate: 1 })).toBe('1 tarefa em aberto (1 sem estimativa)');
+    expect(openText({ ...work, openIssues: 0 })).toBeNull();
+  });
+
+  it('aviso de entrega usa horas quando há estimativa e tarefas quando não há', () => {
+    const base = { parentKey: 'ENT-1', parentTitle: 'Cadastro', ownerAccountId: 'ana', ownerName: 'Ana', openIssues: 3, ownerSharePercent: 100 };
+    expect(riskText({ ...base, remainingHours: 16 })).toBe('ENT-1 Cadastro: 16h restantes, 100% com Ana');
+    expect(riskText({ ...base, remainingHours: 0, parentTitle: null })).toBe('ENT-1: 3 tarefas abertas, 100% com Ana');
+  });
+});
+
+describe('resumo para o 1:1', () => {
+  const days = ['2026-12-07', '2026-12-08', '2026-12-09'];
+  const risks = [{ parentKey: 'ENT-1', parentTitle: 'Cadastro', ownerAccountId: 'ana', ownerName: 'Ana', remainingHours: 10, openIssues: 2, ownerSharePercent: 90 }];
+
+  it('reúne fatos e perguntas abertas, sem veredito', () => {
+    const ana = person('Ana', [4, 0, 0], { zeroStreak: 2, byType: [{ type: 'Bug', hours: 4 }], sprint: work, soleOwnerOf: ['ENT-1'], capacityHoursPerDay: 6 });
+    const text = oneOnOneSummary({ person: ana, days, squadName: 'Squad Um', sprintName: 'Sprint 9', risks });
+
+    expect(text).toContain('Resumo para 1:1 — Ana (Squad Um)');
+    expect(text).toContain('Período: 3 dias úteis, de seg 07/12 a qua 09/12');
+    expect(text).toContain('Horas lançadas: 4h em 1 de 3 dias (capacidade cadastrada: 6h/dia)');
+    expect(text).toContain('Hábito de lançamento: 2 dias úteis sem lançamento');
+    expect(text).toContain('Onde foram as horas: Bug 4h');
+    expect(text).toContain('Sprint (Sprint 9): 3 tarefas entregues');
+    expect(text).toContain('- ENT-1 Cadastro: 10h restantes, 90% com Ana');
+    expect(text).toContain('Houve ausência, folga ou outro motivo');
+    expect(text).toContain('Quem poderia apoiar as entregas');
+    expect(text).toContain('não produtividade');
+  });
+
+  it('sem leitura do Jira não inventa horas, e sem nada a perguntar não abre a seção de perguntas', () => {
+    const none = oneOnOneSummary({ person: person('Beto', [null, null, null], { habit: 'UNKNOWN' }), days, squadName: 'S', sprintName: null, risks: [] });
+    expect(none).toContain('não consegui ler do Jira');
+    expect(none).not.toContain('Para conversar:');
+    expect(none).not.toContain('Sprint');
   });
 });

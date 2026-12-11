@@ -5,11 +5,13 @@ import type { Acompanhamento, PersonHours, SquadHours } from '../api';
 const api = vi.hoisted(() => ({ get: vi.fn() }));
 const nav = vi.hoisted(() => ({ push: vi.fn(), switchProject: vi.fn() }));
 const toast = vi.hoisted(() => vi.fn());
+const copy = vi.hoisted(() => vi.fn());
 
 vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), acompanhamentoApi: api }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: nav.push }) }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ switchProject: nav.switchProject }) }));
 vi.mock('@/hooks/useActiveSquad', () => ({ useActiveSquad: () => ({ squadId: 'DDWMISSI', squadName: 'DDWMISSI' }) }));
+vi.mock('@/lib/copy-to-clipboard', () => ({ copyToClipboard: copy }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast }) }));
 vi.mock('@/components/page/PageShell', () => ({ PageShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
 vi.mock('@/components/page/PageHeader', () => ({
@@ -28,6 +30,9 @@ const person = (name: string, hours: Array<number | null>, extra: Partial<Person
   total: hours.reduce<number>((a, h) => a + (h ?? 0), 0),
   habit: 'DAILY',
   zeroStreak: 0,
+  byType: [],
+  sprint: null,
+  soleOwnerOf: [],
   ...extra,
 });
 
@@ -40,6 +45,9 @@ const squad = (id: string, people: PersonHours[], extra: Partial<SquadHours> = {
   message: null,
   people,
   outsiders: null,
+  byType: [],
+  sprint: null,
+  risks: [],
   ...extra,
 });
 
@@ -50,6 +58,7 @@ beforeEach(() => {
   nav.push.mockReset();
   nav.switchProject.mockReset();
   toast.mockReset();
+  copy.mockReset();
 });
 
 describe('página Acompanhamento', () => {
@@ -162,5 +171,63 @@ describe('página Acompanhamento', () => {
     ]));
     render(<AcompanhamentoPage />);
     expect(await screen.findByText(/Fulano de Fora \(4h\)/)).toBeTruthy();
+  });
+
+  it('mostra a mistura de tipos da squad e as entregas que dependem de uma pessoa só, com aviso de que não é avaliação', async () => {
+    api.get.mockResolvedValue(payload([
+      squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])], {
+        byType: [{ type: 'Subtarefa', hours: 12 }, { type: 'Bug', hours: 6 }],
+        sprint: { name: 'Sprint 9', syncedAt: null },
+        risks: [{ parentKey: 'ENT-1', parentTitle: 'Cadastro', ownerAccountId: 'ana', ownerName: 'Ana Lima', remainingHours: 16, openIssues: 2, ownerSharePercent: 100 }],
+      }),
+    ]));
+    render(<AcompanhamentoPage />);
+
+    expect(await screen.findByText(/Subtarefa 12h · Bug 6h/)).toBeTruthy();
+    expect(screen.getByText(/Entregas da sprint que dependem de uma pessoa só \(Sprint 9\)/)).toBeTruthy();
+    expect(screen.getByText('ENT-1 Cadastro: 16h restantes, 100% com Ana Lima')).toBeTruthy();
+    expect(screen.getByText(/não uma avaliação/)).toBeTruthy();
+  });
+
+  it('"Detalhes" abre a pessoa com tipos, sprint e o resumo para o 1:1, e copia o texto', async () => {
+    copy.mockResolvedValue(true);
+    api.get.mockResolvedValue(payload([
+      squad('DDWMISSI', [
+        person('Beto Souza', [4, 0, 0], {
+          zeroStreak: 2,
+          byType: [{ type: 'Bug', hours: 4 }],
+          soleOwnerOf: ['ENT-1'],
+          sprint: { doneIssues: 2, doneEstimateHours: 8, doneLoggedHours: 11, doneOverEstimate: 1, doneWithoutEstimate: 0, openIssues: 1, openRemainingHours: 5, openWithoutEstimate: 0 },
+        }),
+      ], {
+        sprint: { name: 'Sprint 9', syncedAt: null },
+        risks: [{ parentKey: 'ENT-1', parentTitle: 'Cadastro', ownerAccountId: 'beto', ownerName: 'Beto Souza', remainingHours: 10, openIssues: 2, ownerSharePercent: 90 }],
+      }),
+    ]));
+    render(<AcompanhamentoPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Detalhes e resumo para 1:1 de Beto Souza' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByText('2 tarefas entregues: estimadas em 8h, 11h lançadas; 1 passou do estimado')).toBeTruthy();
+    expect(within(dialog).getByText('1 tarefa em aberto, 5h restantes')).toBeTruthy();
+    const text = within(dialog).getByText(/Resumo para 1:1 — Beto Souza/).textContent ?? '';
+    expect(text).toContain('Horas lançadas: 4h em 1 de 3 dias');
+    expect(text).toContain('Para conversar:');
+    expect(text).toContain('não produtividade');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Copiar resumo' }));
+    await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
+    expect(copy.mock.calls[0][0]).toContain('Resumo para 1:1 — Beto Souza');
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Resumo copiado' }));
+  });
+
+  it('sem sprint lida o detalhe diz isso, em vez de mostrar números zerados', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    render(<AcompanhamentoPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Detalhes e resumo para 1:1 de Ana Lima' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('A sprint desta squad ainda não foi lida.')).toBeTruthy();
   });
 });

@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { AlertCircle, ExternalLink, Info } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SquadHours } from './api';
-import { cellLabel, dayLabel, formatHours, habitText, statusNote, timeLabel, zeroOnLastDay } from './hours-model';
+import { PersonDialog } from './PersonDialog';
+import { cellLabel, dayLabel, formatHours, habitText, riskText, statusNote, timeLabel, typeMixText, zeroOnLastDay } from './hours-model';
 
 interface Props {
   squad: SquadHours;
@@ -49,6 +51,8 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: P
   const zeros = zeroOnLastDay(days, squad);
   const lastDay = days.length ? dayLabel(days[days.length - 1]) : '';
   const hasCapacity = squad.people.some((p) => p.capacityHoursPerDay !== null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = squad.people.find((p) => p.accountId === detailId) ?? null;
 
   return (
     <section className={cn(PAGE_CARD, 'overflow-hidden')} aria-labelledby={`sq-${squad.squadId}`}>
@@ -109,7 +113,8 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: P
                 ))}
                 <th scope="col" className="px-1.5 py-3 font-semibold">Período</th>
                 {hasCapacity && <th scope="col" className="px-1.5 py-3 font-semibold">Capacidade</th>}
-                <th scope="col" className="py-3 pl-3 pr-5 text-left font-semibold">Hábito</th>
+                <th scope="col" className="py-3 pl-3 text-left font-semibold">Hábito</th>
+                <th scope="col" className="py-3 pl-3 pr-5 text-right font-semibold"><span className="sr-only">Detalhes</span></th>
               </tr>
             </thead>
             <tbody>
@@ -127,13 +132,41 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: P
                       {p.capacityHoursPerDay ? `${formatHours(p.capacityHoursPerDay)}/dia` : '—'}
                     </td>
                   )}
-                  <td className="py-2 pl-3 pr-5 text-[13px] text-muted-foreground">{habitText(p)}</td>
+                  <td className="py-2 pl-3 text-[13px] text-muted-foreground">{habitText(p)}</td>
+                  <td className="py-1 pl-3 pr-5 text-right">
+                    <Button variant="ghost" size="sm" className="min-h-11" onClick={() => setDetailId(p.accountId)} aria-label={`Detalhes e resumo para 1:1 de ${p.name}`}>
+                      Detalhes
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+
+      {squad.byType.length > 0 && (
+        <p className="border-t border-border px-5 py-3 text-[13px] text-muted-foreground">
+          <span className="font-semibold text-foreground">Onde as horas foram na squad: </span>
+          {typeMixText(squad.byType, 4)}.
+        </p>
+      )}
+
+      {squad.risks.length > 0 && (
+        <div className="border-t border-border px-5 py-3 text-[13px]">
+          <p className="font-semibold text-foreground">
+            Entregas da sprint que dependem de uma pessoa só{squad.sprint?.name ? ` (${squad.sprint.name})` : ''}
+          </p>
+          <p className="mb-1 text-muted-foreground">Um aviso para pensar em apoio, não uma avaliação de quem está com a entrega.</p>
+          <ul className="list-disc pl-5 text-muted-foreground">
+            {squad.risks.map((r) => (
+              <li key={r.parentKey}>{riskText(r)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <PersonDialog squad={squad} person={detail} days={days} onClose={() => setDetailId(null)} />
 
       {squad.outsiders && squad.outsiders.people.length > 0 && (
         <p className="border-t border-border px-5 py-3 text-[13px] text-muted-foreground">
