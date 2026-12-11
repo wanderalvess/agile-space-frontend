@@ -309,7 +309,8 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
                 </SelectItem>
               ))}
               <div className="mt-1 max-w-[260px] border-t border-border px-2.5 pb-1 pt-2 text-xs text-muted-foreground">
-                O cargo só identifica a pessoa. A liderança vem do papel na squad (Detalhes) e o acesso ao Admin, do Nível.
+                As telas de liderança (Acompanhamento, painéis) seguem o papel na squad (Detalhes) e o Admin, o Nível. O cargo
+                ainda vale para convidar e criar equipes.
               </div>
             </SelectContent>
           </Select>
@@ -566,7 +567,7 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
             <dt className="font-bold text-muted-foreground">Cargo</dt>
             <dd className="flex flex-wrap items-baseline gap-x-2">
               {canonicalCargo(detailUser?.jobTitle) || 'Sem cargo'}
-              <span className="text-xs text-muted-foreground">Só identifica a pessoa; não libera telas.</span>
+              <span className="text-xs text-muted-foreground">Vale para convidar e criar equipes; as telas de liderança seguem o papel na squad.</span>
             </dd>
             <dt className="font-bold text-muted-foreground">Conta criada em</dt>
             <dd>{detailUser?.createdAt ? new Date(detailUser.createdAt).toLocaleDateString('pt-BR') : 'Sem registro'}</dd>
@@ -593,17 +594,22 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
                     {summary.links.map((s) => (
                       <li key={`${s.squadId}-${s.role ?? ''}`} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-semibold">{s.squadId}</span>
-                        {s.role && s.jiraAccountId && detailUser ? (
+                        {/* Só dá para trocar quem tem linha no time da squad (dbId vem só de linha gravada): a troca do
+                            servidor exige essa linha. Sem ela o papel aparece como texto, com o caminho para resolver.
+                            Tribe Lead não é oferecido: o servidor não atribui esse papel à mão (vem só do Jira). */}
+                        {s.role && s.jiraAccountId && s.dbId && detailUser ? (
                           <RoleSelect
                             value={s.role}
                             isAdmin
                             editable={updatingId !== detailUser.id}
-                            allowTribeLead
                             aria-label={`Papel de ${detailUser.name || detailUser.email || 'usuário'} na squad ${s.squadId}`}
                             onChange={(next) => void changeSquadRole(detailUser, s, next)}
                           />
                         ) : s.role ? (
-                          <span className="text-muted-foreground"> · {s.role}</span>
+                          <span className="text-muted-foreground">
+                            · {s.role}
+                            {!s.dbId && <span className="text-xs"> (fora do time da squad: adicione na Equipe para trocar o papel)</span>}
+                          </span>
                         ) : null}
                       </li>
                     ))}

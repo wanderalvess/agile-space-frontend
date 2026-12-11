@@ -128,7 +128,8 @@ export function usersCountLabel(shown: number, matched: number, total: number): 
   return matched === total ? base : `${base} · ${matched} ${matched === 1 ? 'corresponde' : 'correspondem'} aos filtros`;
 }
 
-export type SquadLink = { squadId: string; role?: string; jiraAccountId?: string };
+/** `dbId` só vem quando a pessoa tem linha gravada no time da squad (sem ela o servidor não troca o papel). */
+export type SquadLink = { squadId: string; role?: string; jiraAccountId?: string; dbId?: string | null };
 
 /** O que a linha "Squads" dos detalhes mostra: vínculos reais, só a squad ativa, nenhum vínculo ou erro. */
 export type SquadsSummary =

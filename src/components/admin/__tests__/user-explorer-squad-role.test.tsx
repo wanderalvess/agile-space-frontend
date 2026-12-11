@@ -44,7 +44,9 @@ const ana = {
 
 beforeEach(() => {
   listUsersOrThrow.mockReset().mockResolvedValue([ana]);
-  getUserSquads.mockReset().mockResolvedValue([{ squadId: 'DDWMISSI', role: 'Developer', jiraAccountId: 'jira-ana' }]);
+  getUserSquads
+    .mockReset()
+    .mockResolvedValue([{ squadId: 'DDWMISSI', role: 'Developer', jiraAccountId: 'jira-ana', dbId: 'DDWMISSI_jira-ana' }]);
   changeRole.mockReset().mockResolvedValue({});
   refreshSession.mockReset();
 });
@@ -60,7 +62,7 @@ describe('UserExplorer - papel da pessoa em cada squad (lugar único)', () => {
   it('o detalhe oferece trocar o papel na squad e explica que o cargo não libera telas', async () => {
     await openDetails();
     expect(await screen.findByRole('combobox', { name: 'Papel de Ana Souza na squad DDWMISSI' })).toBeTruthy();
-    expect(screen.getByText(/Só identifica a pessoa; não libera telas/)).toBeTruthy();
+    expect(screen.getByText(/as telas de liderança seguem o papel na squad/)).toBeTruthy();
     expect(screen.getByText(/o Jira não desfaz/i)).toBeTruthy();
     expect(getUserSquads).toHaveBeenCalledWith('u-ana');
   });
@@ -70,6 +72,13 @@ describe('UserExplorer - papel da pessoa em cada squad (lugar único)', () => {
     await openDetails();
     await waitFor(() => expect(screen.getByText(/o Jira não desfaz/i)).toBeTruthy());
     expect(screen.getAllByText(/· Developer/).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('combobox', { name: /Papel de Ana Souza na squad/ })).toBeNull();
+  });
+
+  it('vínculo sem linha no time (entrou por "Sou eu"/pedido): sem seletor, com o caminho para resolver', async () => {
+    getUserSquads.mockResolvedValue([{ squadId: 'DDWMISSI', role: 'Tech Lead', jiraAccountId: 'jira-ana', dbId: null }]);
+    await openDetails();
+    expect(await screen.findByText(/fora do time da squad: adicione na Equipe para trocar o papel/)).toBeTruthy();
     expect(screen.queryByRole('combobox', { name: /Papel de Ana Souza na squad/ })).toBeNull();
   });
 });

@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.32.9",
+    "date": "11 de Dezembro, 2026",
+    "title": "Ajustes na troca de papel pelo Admin",
+    "description": "O seletor de papel por squad em Usuários & Acesso só aparece quando a troca funciona, e o texto do cargo diz o que ele ainda faz.",
+    "changes": [
+      "Tribe Lead saiu do seletor de papel do Admin: esse papel vem só do Jira e a troca manual sempre dava erro.",
+      "Quem tem acesso à squad mas não está no time dela (entrou por \"Sou eu\", pedido aprovado ou onboarding) aparece sem seletor, com o aviso de adicionar a pessoa na Equipe para trocar o papel.",
+      "O texto do cargo foi corrigido: as telas de liderança seguem o papel na squad, e o cargo ainda vale para convidar e criar equipes."
+    ]
+  },
+  {
     "tag": "v4.32.8",
     "date": "11 de Dezembro, 2026",
     "title": "Cargo e papel na squad num lugar só",
