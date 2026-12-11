@@ -5,8 +5,51 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_
 /** OK | STALE (dado antigo, a atualização falhou) | REFRESHING | NO_TOKEN | NO_JIRA | ERROR. */
 export type SquadHoursStatus = 'OK' | 'STALE' | 'REFRESHING' | 'NO_TOKEN' | 'NO_JIRA' | 'ERROR';
 
-/** DAILY lança quase todo dia; BATCH lança em poucos dias, de uma vez; IRREGULAR; NONE nada no período; UNKNOWN sem leitura. */
-export type Habit = 'DAILY' | 'BATCH' | 'IRREGULAR' | 'NONE' | 'UNKNOWN';
+/**
+ * DAILY lança quase todo dia; BATCH lança em poucos dias, de uma vez; IRREGULAR; NONE nada no período; AWAY o período
+ * todo é feriado ou ausência; UNKNOWN sem leitura.
+ */
+export type Habit = 'DAILY' | 'BATCH' | 'IRREGULAR' | 'NONE' | 'AWAY' | 'UNKNOWN';
+
+/**
+ * Dia em que não se espera lançamento, vindo do Sprint Planner: feriado da squad ou ausência de dia inteiro da pessoa.
+ * `label` é o nome do feriado ou o motivo da ausência (pode ser vazio).
+ */
+export interface DayMark {
+  kind: 'HOLIDAY' | 'ABSENCE';
+  label: string;
+  day: string;
+}
+
+/** Os 5 dias úteis mais recentes da squad contra os 5 anteriores. Só da squad; nunca de pessoa. */
+export interface Trend {
+  currentFrom: string;
+  currentTo: string;
+  previousFrom: string;
+  previousTo: string;
+  currentHours: number;
+  previousHours: number;
+  /** Dias com lançamento sobre os dias em que se esperava lançar; `null` = nenhum dia esperado. */
+  currentLoggedDaysPercent: number | null;
+  previousLoggedDaysPercent: number | null;
+}
+
+/** Andamento da sprint ativa. Sem plano no Sprint Planner, datas e dias vêm `null` e só o trabalho aparece. */
+export interface SprintProgress {
+  startDate: string | null;
+  endDate: string | null;
+  businessDaysTotal: number | null;
+  businessDaysElapsed: number | null;
+  /** Dias úteis que faltam, contando hoje. */
+  businessDaysRemaining: number | null;
+  timeElapsedPercent: number | null;
+  /** Estimativa entregue sobre (entregue + restante). */
+  workDonePercent: number | null;
+  /** Tarefas da squad inteira, inclusive sem responsável. */
+  work: SprintWork;
+  /** Capacidade cadastrada vezes os dias úteis que faltam, sem as ausências; `null` = ninguém tem capacidade. */
+  remainingCapacityHours: number | null;
+}
 
 /** Horas lançadas por tipo de tarefa (Bug, Subtarefa...) no período mostrado. */
 export interface TypeHours {
@@ -56,6 +99,8 @@ export interface PersonHours {
   sprint: SprintWork | null;
   /** Chaves das entregas em que a pessoa é a única responsável pelo que falta. */
   soleOwnerOf: string[];
+  /** Uma por dia de `days`: `null` = dia normal; lista vazia = a squad não tem calendário. */
+  marks: Array<DayMark | null>;
 }
 
 export interface OutsiderHours {
@@ -77,6 +122,12 @@ export interface SquadHours {
   /** Sprint usada em "estimado x lançado" e nos avisos; `null` = não lida. */
   sprint: { name: string | null; syncedAt: string | null } | null;
   risks: RiskItem[];
+  /** `null` = a leitura guardada não cobre os dois períodos. */
+  trend: Trend | null;
+  /** `null` = sem sprint lida. */
+  progress: SprintProgress | null;
+  /** Feriados da squad entre os dias mostrados. */
+  holidays: DayMark[];
 }
 
 export interface Acompanhamento {
@@ -126,10 +177,13 @@ export const acompanhamentoApi = {
     return { ...body, days: body.days ?? [], squads: (body.squads ?? []).map((s) => ({
         ...s,
         // Respostas de um servidor mais antigo não trazem os blocos novos.
-        people: (s.people ?? []).map((p) => ({ ...p, byType: p.byType ?? [], sprint: p.sprint ?? null, soleOwnerOf: p.soleOwnerOf ?? [] })),
+        people: (s.people ?? []).map((p) => ({ ...p, byType: p.byType ?? [], sprint: p.sprint ?? null, soleOwnerOf: p.soleOwnerOf ?? [], marks: p.marks ?? [] })),
         byType: s.byType ?? [],
         sprint: s.sprint ?? null,
         risks: s.risks ?? [],
+        trend: s.trend ?? null,
+        progress: s.progress ?? null,
+        holidays: s.holidays ?? [],
       })),
     };
   },

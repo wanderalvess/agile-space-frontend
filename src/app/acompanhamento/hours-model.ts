@@ -1,4 +1,4 @@
-import type { Habit, PersonHours, RiskItem, SprintWork, SquadHours, SquadHoursStatus, TypeHours } from './api';
+import type { DayMark, Habit, PersonHours, RiskItem, SprintProgress, SprintWork, SquadHours, SquadHoursStatus, Trend, TypeHours } from './api';
 
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
@@ -31,14 +31,22 @@ export function habitText(p: Pick<PersonHours, 'habit' | 'zeroStreak'>): string 
     BATCH: 'Lança em poucos dias, de uma vez',
     IRREGULAR: 'Lança com intervalos',
     NONE: 'Sem lançamento no período',
+    AWAY: 'Ausente no período',
     UNKNOWN: '—',
   };
   return byHabit[p.habit] ?? '—';
 }
 
-/** Descrição de leitor de tela de uma célula: "3h de 6h", "sem lançamento" ou "não lido". */
-export function cellLabel(day: string, hours: number | null, capacity: number | null): string {
+/** "Feriado" ou "Ausente", com o nome do feriado ou o motivo quando houver: "Feriado: Padroeira". */
+export function markText(mark: DayMark): string {
+  const base = mark.kind === 'HOLIDAY' ? 'Feriado' : 'Ausente';
+  return mark.label ? `${base}: ${mark.label}` : base;
+}
+
+/** Descrição de leitor de tela de uma célula: "3h de 6h", "sem lançamento", "feriado" ou "não lido". */
+export function cellLabel(day: string, hours: number | null, capacity: number | null, mark: DayMark | null = null): string {
   if (hours === null) return `${dayLabel(day)}: horas não lidas do Jira`;
+  if (hours === 0 && mark) return `${dayLabel(day)}: ${markText(mark).toLowerCase()}, sem expectativa de lançamento`;
   if (hours === 0) return `${dayLabel(day)}: sem lançamento`;
   return `${dayLabel(day)}: ${formatHours(hours)}${capacity ? ` de ${formatHours(capacity)}` : ''}`;
 }
@@ -71,17 +79,18 @@ export function summarize(days: string[], squads: SquadHours[]): TeamSummary {
   for (const s of squads) {
     for (const p of s.people) {
       const last = lastIdx >= 0 ? p.hours[lastIdx] : null;
-      if (last !== null && last !== undefined) {
+      // Feriado ou ausência com 0h não é falta de lançamento: a pessoa não entra nas contas desse dia.
+      if (last !== null && last !== undefined && !isOffAndEmpty(p, lastIdx)) {
         people += 1;
         lastDayHours += last;
         if (last === 0) zero += 1;
       }
-      for (const h of p.hours) {
-        if (h !== null && h !== undefined) {
+      p.hours.forEach((h, i) => {
+        if (h !== null && h !== undefined && !isOffAndEmpty(p, i)) {
           sum += h;
           cells += 1;
         }
-      }
+      });
       if (p.zeroStreak >= 2) gap += 1;
     }
   }
@@ -100,7 +109,12 @@ export function summarize(days: string[], squads: SquadHours[]): TeamSummary {
 export function zeroOnLastDay(days: string[], squad: SquadHours): number {
   const i = days.length - 1;
   if (i < 0) return 0;
-  return squad.people.filter((p) => p.hours[i] === 0).length;
+  return squad.people.filter((p) => p.hours[i] === 0 && !isOffAndEmpty(p, i)).length;
+}
+
+/** Dia de feriado ou ausência em que a pessoa não lançou: não conta como falta. */
+export function isOffAndEmpty(p: Pick<PersonHours, 'hours' | 'marks'>, i: number): boolean {
+  return p.hours[i] === 0 && Boolean(p.marks?.[i]);
 }
 
 export interface StatusNote {
@@ -145,6 +159,65 @@ export function typeMixText(byType: TypeHours[], max = 3): string {
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+function compareWord(current: number, previous: number, more: string, less: string, same: string): string {
+  if (Math.abs(current - previous) < 0.05) return same;
+  return current > previous ? more : less;
+}
+
+/**
+ * Tendência da squad em palavras: horas e dias com lançamento, últimos 5 dias úteis contra os 5 anteriores. Descreve a
+ * direção sem julgar: lançar mais não quer dizer produzir mais.
+ */
+export function trendLines(t: Trend): { hours: string; days: string | null; period: string } {
+  const period = `${dayLabel(t.currentFrom)} a ${dayLabel(t.currentTo)} contra ${dayLabel(t.previousFrom)} a ${dayLabel(t.previousTo)}`;
+  const word = compareWord(t.currentHours, t.previousHours, 'mais', 'menos', 'o mesmo tanto de');
+  const hours = word === 'o mesmo tanto de'
+    ? `A squad lançou ${formatHours(t.currentHours)}, o mesmo tanto dos 5 dias úteis anteriores (${formatHours(t.previousHours)}).`
+    : `A squad lançou ${formatHours(t.currentHours)}, ${word} do que nos 5 dias úteis anteriores (${formatHours(t.previousHours)}).`;
+  let days: string | null = null;
+  if (t.currentLoggedDaysPercent !== null && t.previousLoggedDaysPercent !== null) {
+    days = `Dias com lançamento: ${t.currentLoggedDaysPercent}% agora, ${t.previousLoggedDaysPercent}% antes. Feriados e ausências lançados no Sprint Planner não entram na conta.`;
+  } else if (t.currentLoggedDaysPercent !== null) {
+    days = `Dias com lançamento: ${t.currentLoggedDaysPercent}% agora. Antes, todos estavam ausentes ou em feriado.`;
+  }
+  return { hours, days, period };
+}
+
+/**
+ * Andamento da sprint em frases curtas e neutras: tempo que passou, trabalho estimado entregue e capacidade que falta.
+ * Os "pontos para conversar" só aparecem quando os números pedem; não são veredito sobre a squad.
+ */
+export function progressLines(p: SprintProgress): { time: string | null; work: string | null; capacity: string | null; notes: string[] } {
+  const w = p.work;
+  let time: string | null = null;
+  if (p.businessDaysTotal !== null && p.businessDaysElapsed !== null && p.businessDaysRemaining !== null) {
+    time = p.businessDaysRemaining === 0
+      ? `Os ${plural(p.businessDaysTotal, 'dia útil', 'dias úteis')} da sprint já passaram.`
+      : `${p.businessDaysElapsed} de ${plural(p.businessDaysTotal, 'dia útil', 'dias úteis')} já passaram; faltam ${p.businessDaysRemaining}, contando hoje.`;
+  }
+  let work: string | null = null;
+  if (w.doneIssues + w.openIssues > 0) {
+    const parts = [`${plural(w.doneIssues, 'tarefa entregue', 'tarefas entregues')}`, `${plural(w.openIssues, 'em aberto', 'em aberto')}`];
+    const hoursPart = p.workDonePercent !== null
+      ? ` Do trabalho estimado, ${p.workDonePercent}% está entregue (${formatHours(w.doneEstimateHours)} entregues, ${formatHours(w.openRemainingHours)} restantes).`
+      : '';
+    const none = w.openWithoutEstimate > 0 ? ` ${plural(w.openWithoutEstimate, 'tarefa aberta sem estimativa fica', 'tarefas abertas sem estimativa ficam')} fora dessa conta.` : '';
+    work = `${parts.join(', ')}.${hoursPart}${none}`;
+  }
+  let capacity: string | null = null;
+  if (p.remainingCapacityHours !== null && p.businessDaysRemaining !== null) {
+    capacity = `Capacidade cadastrada até o fim: ${formatHours(p.remainingCapacityHours)} (${plural(p.businessDaysRemaining, 'dia útil', 'dias úteis')}, sem as ausências lançadas). Falta de estimativa e de capacidade de alguém deixa essa conta incompleta.`;
+  }
+  const notes: string[] = [];
+  if (p.timeElapsedPercent !== null && p.workDonePercent !== null && p.timeElapsedPercent - p.workDonePercent >= 15) {
+    notes.push('O tempo passou mais do que o trabalho estimado entregue. Vale conversar com a squad sobre o escopo.');
+  }
+  if (p.remainingCapacityHours !== null && w.openRemainingHours > p.remainingCapacityHours && p.businessDaysRemaining !== 0) {
+    notes.push('O trabalho estimado que falta é maior que a capacidade cadastrada até o fim da sprint.');
+  }
+  return { time, work, capacity, notes };
+}
 
 /**
  * Entregues: quanto estimou e quanto lançou, em palavras. Não vira nota nem meta: estimativa errada também é
@@ -198,14 +271,20 @@ export function oneOnOneSummary(opts: {
   lines.push('');
 
   const read = p.hours.filter((h): h is number => h !== null);
+  const offDays = p.hours.filter((_, i) => isOffAndEmpty(p, i)).length;
   if (read.length === 0) {
     lines.push('Horas lançadas: não consegui ler do Jira neste período.');
   } else {
     const withHours = read.filter((h) => h > 0).length;
     const cap = p.capacityHoursPerDay ? ` (capacidade cadastrada: ${formatHours(p.capacityHoursPerDay)}/dia)` : '';
-    lines.push(`Horas lançadas: ${formatHours(p.total)} em ${withHours} de ${read.length} dias${cap}`);
+    lines.push(`Horas lançadas: ${formatHours(p.total)} em ${withHours} de ${read.length - offDays} ${offDays > 0 ? (read.length - offDays === 1 ? 'dia esperado' : 'dias esperados') : 'dias'}${cap}`);
     lines.push(`Hábito de lançamento: ${habitText(p)}`);
   }
+  const marked = days.flatMap((d, i) => {
+    const m = p.marks?.[i];
+    return m ? [`${dayLabel(d)} (${markText(m).toLowerCase()})`] : [];
+  });
+  if (marked.length > 0) lines.push(`Sem expectativa de lançamento: ${marked.join(', ')}`);
   if (p.byType.length > 0) lines.push(`Onde foram as horas: ${typeMixText(p.byType, 5)}`);
 
   if (p.sprint) {
@@ -231,6 +310,6 @@ export function oneOnOneSummary(opts: {
   }
 
   lines.push('');
-  lines.push('Obs.: horas lançadas mostram o hábito de lançar no Jira, não produtividade. Ausências e feriados não estão descontados.');
+  lines.push('Obs.: horas lançadas mostram o hábito de lançar no Jira, não produtividade. Feriados e ausências só são descontados quando lançados no Sprint Planner.');
   return lines.join('\n');
 }

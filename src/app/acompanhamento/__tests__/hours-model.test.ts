@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { PersonHours, SquadHours } from '../api';
-import { cellLabel, dayLabel, deliveredText, formatHours, habitText, oneOnOneSummary, openText, riskText, statusNote, summarize, typeMixText, zeroOnLastDay } from '../hours-model';
+import type { DayMark, PersonHours, SprintProgress, SprintWork, SquadHours, Trend } from '../api';
+import { cellLabel, dayLabel, deliveredText, formatHours, habitText, markText, oneOnOneSummary, openText, progressLines, riskText, statusNote, summarize, trendLines, typeMixText, zeroOnLastDay } from '../hours-model';
 
 const person = (name: string, hours: Array<number | null>, extra: Partial<PersonHours> = {}): PersonHours => ({
   accountId: name.toLowerCase(),
@@ -13,6 +13,7 @@ const person = (name: string, hours: Array<number | null>, extra: Partial<Person
   byType: [],
   sprint: null,
   soleOwnerOf: [],
+  marks: [],
   ...extra,
 });
 
@@ -28,6 +29,9 @@ const squad = (id: string, people: PersonHours[], extra: Partial<SquadHours> = {
   byType: [],
   sprint: null,
   risks: [],
+  trend: null,
+  progress: null,
+  holidays: [],
   ...extra,
 });
 
@@ -163,6 +167,99 @@ describe('resumo para o 1:1', () => {
     const none = oneOnOneSummary({ person: person('Beto', [null, null, null], { habit: 'UNKNOWN' }), days, squadName: 'S', sprintName: null, risks: [] });
     expect(none).toContain('não consegui ler do Jira');
     expect(none).not.toContain('Para conversar:');
-    expect(none).not.toContain('Sprint');
+    expect(none).not.toMatch(/^Sprint/m);
+  });
+});
+
+const absence = (label = 'Férias'): DayMark => ({ kind: 'ABSENCE', label, day: '2026-12-08' });
+const holiday = (label = 'Padroeira'): DayMark => ({ kind: 'HOLIDAY', label, day: '2026-12-08' });
+
+describe('feriados e ausências do Sprint Planner', () => {
+  it('texto da marca diz o tipo e o motivo quando houver', () => {
+    expect(markText(holiday())).toBe('Feriado: Padroeira');
+    expect(markText(absence(''))).toBe('Ausente');
+    expect(habitText({ habit: 'AWAY', zeroStreak: 0 })).toBe('Ausente no período');
+  });
+
+  it('descrição da célula marcada não chama de falta de lançamento; com horas, mostra as horas', () => {
+    expect(cellLabel('2026-12-09', 0, 6, absence())).toBe('qua 09/12: ausente: férias, sem expectativa de lançamento');
+    expect(cellLabel('2026-12-09', 4, 6, absence())).toBe('qua 09/12: 4h de 6h');
+  });
+
+  it('o resumo do time e o selo do cartão não contam 0h de dia marcado como falta', () => {
+    const marks = [null, null, absence()];
+    const squads = [squad('A', [person('Ana', [6, 6, 0], { marks }), person('Beto', [6, 6, 0])])];
+    const s = summarize(DAYS, squads);
+    expect(s.people).toBe(1); // Ana sai das contas do último dia
+    expect(s.zeroLastDay).toBe(1); // só o Beto
+    expect(zeroOnLastDay(DAYS, squads[0])).toBe(1);
+    expect(s.avgPerPersonDay).toBeCloseTo(24 / 5);
+  });
+
+  it('o resumo do 1:1 lista os dias sem expectativa e conta só os dias esperados', () => {
+    const p = person('Ana', [6, 0, 0], { marks: [null, holiday(), absence('Férias')], zeroStreak: 0 });
+    const text = oneOnOneSummary({ person: p, days: DAYS, squadName: 'A', sprintName: null, risks: [] });
+    expect(text).toContain('Horas lançadas: 6h em 1 de 1 dia esperado');
+    expect(text).toContain('Sem expectativa de lançamento: ter 08/12 (feriado: padroeira), qua 09/12 (ausente: férias)');
+    expect(text).toContain('só são descontados quando lançados no Sprint Planner');
+  });
+});
+
+const trend = (extra: Partial<Trend> = {}): Trend => ({
+  currentFrom: '2026-12-03', currentTo: '2026-12-09', previousFrom: '2026-11-26', previousTo: '2026-12-02',
+  currentHours: 120, previousHours: 90, currentLoggedDaysPercent: 80, previousLoggedDaysPercent: 70, ...extra,
+});
+
+describe('tendência da squad', () => {
+  it('descreve a direção das horas e dos dias com lançamento, sem julgar', () => {
+    const t = trendLines(trend());
+    expect(t.period).toBe('qui 03/12 a qua 09/12 contra qui 26/11 a qua 02/12');
+    expect(t.hours).toBe('A squad lançou 120h, mais do que nos 5 dias úteis anteriores (90h).');
+    expect(t.days).toContain('80% agora, 70% antes');
+    expect(trendLines(trend({ currentHours: 50 })).hours).toContain('menos do que');
+    expect(trendLines(trend({ currentHours: 90 })).hours).toContain('o mesmo tanto');
+  });
+
+  it('período anterior sem dia esperado ou os dois sem dia esperado não inventam percentual', () => {
+    expect(trendLines(trend({ previousLoggedDaysPercent: null })).days).toContain('Antes, todos estavam ausentes ou em feriado');
+    expect(trendLines(trend({ previousLoggedDaysPercent: null, currentLoggedDaysPercent: null })).days).toBeNull();
+  });
+});
+
+const squadWork = (extra: Partial<SprintWork> = {}): SprintWork => ({
+  doneIssues: 2, doneEstimateHours: 10, doneLoggedHours: 12, doneOverEstimate: 1, doneWithoutEstimate: 0,
+  openIssues: 3, openRemainingHours: 30, openWithoutEstimate: 1, ...extra,
+});
+const progress = (extra: Partial<SprintProgress> = {}): SprintProgress => ({
+  startDate: '2026-11-30', endDate: '2026-12-11', businessDaysTotal: 10, businessDaysElapsed: 8, businessDaysRemaining: 2,
+  timeElapsedPercent: 80, workDonePercent: 25, work: squadWork(), remainingCapacityHours: 28, ...extra,
+});
+
+describe('andamento da sprint', () => {
+  it('conta dias, trabalho entregue e capacidade, e aponta o que vale conversar', () => {
+    const l = progressLines(progress());
+    expect(l.time).toBe('8 de 10 dias úteis já passaram; faltam 2, contando hoje.');
+    expect(l.work).toContain('2 tarefas entregues, 3 em aberto.');
+    expect(l.work).toContain('25% está entregue (10h entregues, 30h restantes)');
+    expect(l.work).toContain('1 tarefa aberta sem estimativa fica fora dessa conta');
+    expect(l.capacity).toContain('28h');
+    expect(l.notes).toEqual([
+      'O tempo passou mais do que o trabalho estimado entregue. Vale conversar com a squad sobre o escopo.',
+      'O trabalho estimado que falta é maior que a capacidade cadastrada até o fim da sprint.',
+    ]);
+  });
+
+  it('no ritmo e com capacidade de sobra não há ponto para conversar', () => {
+    const l = progressLines(progress({ workDonePercent: 75, remainingCapacityHours: 80 }));
+    expect(l.notes).toEqual([]);
+  });
+
+  it('sem datas do plano só vem o trabalho; sprint que passou da data diz isso', () => {
+    const l = progressLines(progress({ startDate: null, endDate: null, businessDaysTotal: null, businessDaysElapsed: null, businessDaysRemaining: null, timeElapsedPercent: null, remainingCapacityHours: null }));
+    expect(l.time).toBeNull();
+    expect(l.capacity).toBeNull();
+    expect(l.work).not.toBeNull();
+    expect(l.notes).toEqual([]);
+    expect(progressLines(progress({ businessDaysRemaining: 0 })).time).toBe('Os 10 dias úteis da sprint já passaram.');
   });
 });

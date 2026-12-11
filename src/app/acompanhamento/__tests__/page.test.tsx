@@ -33,6 +33,7 @@ const person = (name: string, hours: Array<number | null>, extra: Partial<Person
   byType: [],
   sprint: null,
   soleOwnerOf: [],
+  marks: [],
   ...extra,
 });
 
@@ -48,6 +49,9 @@ const squad = (id: string, people: PersonHours[], extra: Partial<SquadHours> = {
   byType: [],
   sprint: null,
   risks: [],
+  trend: null,
+  progress: null,
+  holidays: [],
   ...extra,
 });
 
@@ -229,5 +233,52 @@ describe('página Acompanhamento', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Detalhes e resumo para 1:1 de Ana Lima' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('A sprint desta squad ainda não foi lida.')).toBeTruthy();
+  });
+
+  it('feriado e ausência aparecem escritos, sem o laranja de 0h, e saem do selo de quem ficou sem lançamento', async () => {
+    api.get.mockResolvedValue(payload([
+      squad('DDWMISSI', [
+        person('Ana Lima', [6, 6, 0], { marks: [null, null, { kind: 'ABSENCE', label: 'Férias', day: '2026-12-09' }] }),
+        person('Beto Souza', [6, 0, 0], { marks: [null, { kind: 'HOLIDAY', label: 'Padroeira', day: '2026-12-08' }, null] }),
+      ], { holidays: [{ kind: 'HOLIDAY', label: 'Padroeira', day: '2026-12-08' }] }),
+    ]));
+    render(<AcompanhamentoPage />);
+
+    const table = await screen.findByRole('table');
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(within(rows[0]).getByLabelText('qua 09/12: ausente: férias, sem expectativa de lançamento').textContent).toBe('Ausente');
+    expect(within(rows[1]).getByLabelText('ter 08/12: feriado: padroeira, sem expectativa de lançamento').textContent).toBe('Feriado');
+    expect(within(table).getByText('feriado')).toBeTruthy(); // marca no cabeçalho do dia
+    // Ana está ausente no último dia; Beto ficou com 0h: só ele entra no selo
+    expect(screen.getByText('1 pessoa com 0h em qua 09/12')).toBeTruthy();
+  });
+
+  it('mostra a tendência e o andamento da sprint, e esconde os blocos quando não há dado', async () => {
+    api.get.mockResolvedValue(payload([
+      squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])], {
+        sprint: { name: 'Sprint 5', syncedAt: null },
+        trend: {
+          currentFrom: '2026-12-03', currentTo: '2026-12-09', previousFrom: '2026-11-26', previousTo: '2026-12-02',
+          currentHours: 120, previousHours: 90, currentLoggedDaysPercent: 80, previousLoggedDaysPercent: 70,
+        },
+        progress: {
+          startDate: '2026-11-30', endDate: '2026-12-11', businessDaysTotal: 10, businessDaysElapsed: 8, businessDaysRemaining: 2,
+          timeElapsedPercent: 80, workDonePercent: 25, remainingCapacityHours: 28,
+          work: { doneIssues: 2, doneEstimateHours: 10, doneLoggedHours: 12, doneOverEstimate: 0, doneWithoutEstimate: 0, openIssues: 3, openRemainingHours: 30, openWithoutEstimate: 0 },
+        },
+      }),
+      squad('OUTRA', [person('Caio', [6, 6, 6])]),
+    ]));
+    render(<AcompanhamentoPage />);
+
+    const trendBlock = await screen.findByTestId('squad-trend');
+    expect(within(trendBlock).getByText('A squad lançou 120h, mais do que nos 5 dias úteis anteriores (90h).')).toBeTruthy();
+    const progressBlock = screen.getByTestId('sprint-progress');
+    expect(within(progressBlock).getByText('Andamento da sprint (Sprint 5)')).toBeTruthy();
+    expect(within(progressBlock).getByText('8 de 10 dias úteis já passaram; faltam 2, contando hoje.')).toBeTruthy();
+    expect(within(progressBlock).getByText(/O tempo passou mais do que o trabalho estimado entregue/)).toBeTruthy();
+    // a squad sem esses dados não ganha bloco
+    expect(screen.getAllByTestId('squad-trend')).toHaveLength(1);
+    expect(screen.getAllByTestId('sprint-progress')).toHaveLength(1);
   });
 });

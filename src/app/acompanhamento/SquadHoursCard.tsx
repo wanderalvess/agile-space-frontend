@@ -5,9 +5,10 @@ import { AlertCircle, ExternalLink, Info } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { SquadHours } from './api';
+import type { DayMark, SquadHours } from './api';
 import { PersonDialog } from './PersonDialog';
-import { cellLabel, dayLabel, formatHours, habitText, riskText, statusNote, timeLabel, typeMixText, zeroOnLastDay } from './hours-model';
+import { ProgressBlock, TrendBlock } from './SquadInsights';
+import { cellLabel, dayLabel, formatHours, habitText, markText, riskText, statusNote, timeLabel, typeMixText, zeroOnLastDay } from './hours-model';
 
 interface Props {
   squad: SquadHours;
@@ -18,12 +19,20 @@ interface Props {
 }
 
 /** O 0h aparece em laranja e escrito, para não depender só da cor. */
-function Cell({ day, hours, capacity }: { day: string; hours: number | null; capacity: number | null }) {
-  const label = cellLabel(day, hours, capacity);
+function Cell({ day, hours, capacity, mark }: { day: string; hours: number | null; capacity: number | null; mark: DayMark | null }) {
+  const label = cellLabel(day, hours, capacity, mark);
   if (hours === null) {
     return (
       <span title={label} aria-label={label} className="inline-block min-w-[3.25rem] rounded-lg px-2 py-1.5 text-muted-foreground">
         —
+      </span>
+    );
+  }
+  if (hours === 0 && mark) {
+    // Feriado ou ausência: não é falta de lançamento, então fica sem o laranja do 0h.
+    return (
+      <span title={`${markText(mark)}. Sem expectativa de lançamento.`} aria-label={label} className="inline-block min-w-[3.25rem] rounded-lg border border-border bg-muted/50 px-2 py-1.5 text-xs font-medium text-muted-foreground">
+        {mark.kind === 'HOLIDAY' ? 'Feriado' : 'Ausente'}
       </span>
     );
   }
@@ -51,6 +60,7 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: P
   const zeros = zeroOnLastDay(days, squad);
   const lastDay = days.length ? dayLabel(days[days.length - 1]) : '';
   const hasCapacity = squad.people.some((p) => p.capacityHoursPerDay !== null);
+  const holidayByDay = new Map((squad.holidays ?? []).map((h) => [h.day, h.label]));
   const [detailId, setDetailId] = useState<string | null>(null);
   const detail = squad.people.find((p) => p.accountId === detailId) ?? null;
 
@@ -109,7 +119,10 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: P
               <tr className="text-center text-xs text-muted-foreground">
                 <th scope="col" className="px-5 py-3 text-left font-semibold">Pessoa</th>
                 {days.map((d) => (
-                  <th key={d} scope="col" className="px-1.5 py-3 font-semibold">{dayLabel(d)}</th>
+                  <th key={d} scope="col" className="px-1.5 py-3 font-semibold">
+                    {dayLabel(d)}
+                    {holidayByDay.has(d) && <span className="block text-[11px] font-normal">feriado</span>}
+                  </th>
                 ))}
                 <th scope="col" className="px-1.5 py-3 font-semibold">Período</th>
                 {hasCapacity && <th scope="col" className="px-1.5 py-3 font-semibold">Capacidade</th>}
@@ -123,7 +136,7 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: P
                   <th scope="row" className="px-5 py-2.5 text-left font-semibold text-foreground">{p.name}</th>
                   {days.map((d, i) => (
                     <td key={d} className="px-1.5 py-2 text-center tabular-nums">
-                      <Cell day={d} hours={p.hours[i] ?? null} capacity={p.capacityHoursPerDay} />
+                      <Cell day={d} hours={p.hours[i] ?? null} capacity={p.capacityHoursPerDay} mark={p.marks?.[i] ?? null} />
                     </td>
                   ))}
                   <td className="px-1.5 py-2 text-center font-bold tabular-nums">{p.hours.every((h) => h === null) ? '—' : formatHours(p.total)}</td>
@@ -150,6 +163,13 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: P
           <span className="font-semibold text-foreground">Onde as horas foram na squad: </span>
           {typeMixText(squad.byType, 4)}.
         </p>
+      )}
+
+      {(squad.trend || squad.progress) && (
+        <div className="grid gap-5 border-t border-border px-5 py-4 md:grid-cols-2">
+          {squad.trend && <TrendBlock trend={squad.trend} />}
+          {squad.progress && <ProgressBlock progress={squad.progress} sprintName={squad.sprint?.name ?? null} />}
+        </div>
       )}
 
       {squad.risks.length > 0 && (
