@@ -115,7 +115,7 @@ export const userApi = {
   },
 
   /** Vínculos de squad da conta (dono ou admin). */
-  async getUserSquads(userId: string): Promise<Array<{ squadId: string; role?: string; displayName?: string }>> {
+  async getUserSquads(userId: string): Promise<Array<{ squadId: string; role?: string; displayName?: string; jiraAccountId?: string }>> {
     return req(`/users/${encodeURIComponent(userId)}/squads`);
   },
 

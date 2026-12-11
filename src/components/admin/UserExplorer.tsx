@@ -18,6 +18,9 @@ import { cn } from '@/lib/utils';
 import { userApi } from '@/app/users/api';
 import { adminApi } from '@/app/admin/api';
 import { useUserContext } from '@/context/UserContext';
+import { useAuth } from '@/context/AuthContext';
+import { teamApi } from '@/app/squad/api';
+import { RoleSelect } from '@/components/roster/RoleSelect';
 import { resetLinkFrom, type ResetLink } from './approvals/approvals-utils';
 import { ResetLinkDialog } from './approvals/ResetLinkParts';
 import { Segmented } from './Segmented';
@@ -43,6 +46,7 @@ import {
   squadsSummary,
   usersCountLabel,
   type AccessLevel,
+  type SquadLink,
   type StatusFilter,
 } from './user-admin';
 
@@ -77,6 +81,7 @@ const SELECT_TRIGGER = 'h-8 w-full gap-1.5 rounded-lg border-transparent bg-mute
 
 export function UserExplorer({ pendingResets = null }: { pendingResets?: number | null }) {
   const { userProfile: currentUser } = useUserContext();
+  const { refreshSession } = useAuth();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -129,6 +134,9 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
       const updated = await userApi.adminPatchUser(userId, patch);
       setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...updated } : u)));
       toast.success(okMessage);
+      // Mexeu na própria conta (cargo, nível de acesso): a sessão e os vínculos desta aba são relidos na hora, para o
+      // resto do portal (menus, cargo, módulos da liderança) acompanhar sem sair e entrar de novo.
+      if (userId === currentUser?.id) void refreshSession();
     } catch (error) {
       toast.error('Não foi possível alterar', { description: apiErrorMessage(error) });
       // Recarrega para os seletores voltarem ao valor real do servidor.
@@ -152,6 +160,26 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
       linksInFlight.current.delete(userId);
     }
   }, []);
+
+  /**
+   * Troca o papel da pessoa numa squad sem tocar no Jira: o servidor grava o vínculo como MANUAL (a reimportação não
+   * o desfaz), audita e não deixa a squad sem liderança. Depois recarrega os vínculos e, se for a própria conta do
+   * admin, relê a sessão para os módulos de liderança acompanharem.
+   */
+  const changeSquadRole = async (u: UserProfile, link: SquadLink, roleName: string) => {
+    if (!link.jiraAccountId || roleName === link.role) return;
+    setUpdatingId(u.id);
+    try {
+      await teamApi.changeRole(link.squadId, link.jiraAccountId, roleName);
+      toast.success('Papel na squad atualizado', { description: `${link.squadId}: ${roleName}` });
+      if (u.id === currentUser?.id) void refreshSession();
+    } catch (error) {
+      toast.error('Não foi possível alterar o papel', { description: apiErrorMessage(error) });
+    } finally {
+      setUpdatingId(null);
+      void loadLinks(u.id);
+    }
+  };
 
   const openDetails = (u: UserProfile) => {
     setDetailUser(u);
@@ -280,7 +308,9 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
                   {r}
                 </SelectItem>
               ))}
-              <div className="mt-1 border-t border-border px-2.5 pb-1 pt-2 text-xs text-muted-foreground">O acesso vem do Nível, não do cargo</div>
+              <div className="mt-1 max-w-[260px] border-t border-border px-2.5 pb-1 pt-2 text-xs text-muted-foreground">
+                O cargo só identifica a pessoa. A liderança vem do papel na squad (Detalhes) e o acesso ao Admin, do Nível.
+              </div>
             </SelectContent>
           </Select>
         );
@@ -534,7 +564,10 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
               {detailUser && hasLegacyLeadLevel(detailUser) && <StatusChip tone="warn" className="h-5">Nível antigo (LEAD)</StatusChip>}
             </dd>
             <dt className="font-bold text-muted-foreground">Cargo</dt>
-            <dd>{canonicalCargo(detailUser?.jobTitle) || 'Sem cargo'}</dd>
+            <dd className="flex flex-wrap items-baseline gap-x-2">
+              {canonicalCargo(detailUser?.jobTitle) || 'Sem cargo'}
+              <span className="text-xs text-muted-foreground">Só identifica a pessoa; não libera telas.</span>
+            </dd>
             <dt className="font-bold text-muted-foreground">Conta criada em</dt>
             <dd>{detailUser?.createdAt ? new Date(detailUser.createdAt).toLocaleDateString('pt-BR') : 'Sem registro'}</dd>
             <dt className="font-bold text-muted-foreground">Último acesso</dt>
@@ -555,14 +588,31 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
                 </span>
               )}
               {summary.kind === 'links' && (
-                <ul className="flex flex-col gap-1">
-                  {summary.links.map((s) => (
-                    <li key={`${s.squadId}-${s.role ?? ''}`}>
-                      <span className="font-semibold">{s.squadId}</span>
-                      {s.role ? <span className="text-muted-foreground"> · {s.role}</span> : null}
-                    </li>
-                  ))}
-                </ul>
+                <div className="flex flex-col gap-2">
+                  <ul className="flex flex-col gap-1.5">
+                    {summary.links.map((s) => (
+                      <li key={`${s.squadId}-${s.role ?? ''}`} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-semibold">{s.squadId}</span>
+                        {s.role && s.jiraAccountId && detailUser ? (
+                          <RoleSelect
+                            value={s.role}
+                            isAdmin
+                            editable={updatingId !== detailUser.id}
+                            allowTribeLead
+                            aria-label={`Papel de ${detailUser.name || detailUser.email || 'usuário'} na squad ${s.squadId}`}
+                            onChange={(next) => void changeSquadRole(detailUser, s, next)}
+                          />
+                        ) : s.role ? (
+                          <span className="text-muted-foreground"> · {s.role}</span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-xs text-muted-foreground">
+                    O papel na squad é o que libera a liderança (Acompanhamento, painéis, aprovações). Trocar aqui vale na hora e o
+                    Jira não desfaz na próxima importação.
+                  </p>
+                </div>
               )}
               {summary.kind === 'active' && <span>Squad ativa: {summary.squadId}</span>}
               {summary.kind === 'none' && <span className="text-muted-foreground">Sem vínculo com squads</span>}

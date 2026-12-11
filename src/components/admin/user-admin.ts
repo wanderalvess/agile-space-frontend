@@ -128,7 +128,7 @@ export function usersCountLabel(shown: number, matched: number, total: number): 
   return matched === total ? base : `${base} · ${matched} ${matched === 1 ? 'corresponde' : 'correspondem'} aos filtros`;
 }
 
-export type SquadLink = { squadId: string; role?: string };
+export type SquadLink = { squadId: string; role?: string; jiraAccountId?: string };
 
 /** O que a linha "Squads" dos detalhes mostra: vínculos reais, só a squad ativa, nenhum vínculo ou erro. */
 export type SquadsSummary =

@@ -26,6 +26,8 @@ const HYDRATE_RETRIES = 3;
 /** Depois que as tentativas esgotam com o token ainda guardado, continua tentando de tempos em tempos (servidor voltando de deploy/queda). */
 const RECOVER_INTERVAL_MS = 5000;
 const RECOVER_MAX_ATTEMPTS = 120;
+/** Ao voltar para a aba, a sessão (cargo, vínculos) é relida se passou mais que isto desde a última leitura. */
+const SESSION_RESYNC_MS = 60_000;
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_SPRING_API_URL || 'http://localhost:8002/api';
 
@@ -51,6 +53,8 @@ interface AuthContextType {
   register: (payload: RegisterPayload) => Promise<AuthResponse>;
   logout: () => void;
   switchProject: (projectId: string) => Promise<void>;
+  /** Relê cargo, nível de acesso e vínculos no servidor, sem recarregar a página. */
+  refreshSession: () => Promise<void>;
   createProject: (payload: CreateProjectPayload) => Promise<AuthResponse>;
   joinProject: (projectKey: string, roleName: string) => Promise<AuthResponse>;
   claimRosterMember: (memberId: string) => Promise<AuthResponse>;
@@ -216,9 +220,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // (o servidor limita a sessão a 7 dias desde o login). Falha de rede não derruba a sessão; 401 sim,
   // via authFetch. Também confere ao voltar para a aba, que pode ter ficado dormindo.
   const hasSession = session !== null;
+
+  // Relê a sessão no servidor (cargo, nível de acesso, vínculos e squad ativa) sem recarregar a página. Serve para
+  // quando algo mudou por fora (um admin trocou o cargo, uma liderança aprovou um vínculo). Falha de rede não derruba
+  // nada: fica a sessão que já estava. Só troca a sessão se for a mesma conta (nunca adota outra pessoa por aqui).
+  const refreshSession = useCallback(async () => {
+    try {
+      const res = await authFetch(`${API_BASE_URL}/auth/me`);
+      if (!res.ok) return;
+      const data: AuthResponse = await res.json();
+      invalidateMyMemberships();
+      setSession((prev) => (prev && data?.id === prev.id ? data : prev));
+    } catch {
+      /* sem rede agora: continua com a sessão atual */
+    }
+  }, []);
+
   useEffect(() => {
     if (!hasSession) return;
     let running = false;
+    let lastSync = Date.now();
     const tick = async () => {
       if (running || !shouldRefreshToken(getAuthToken())) return;
       running = true;
@@ -235,7 +256,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void tick();
+      if (document.visibilityState !== 'visible') return;
+      void tick();
+      // Voltou para a aba: se faz mais de um minuto, confere se o cargo/vínculos mudaram enquanto estava fora.
+      if (Date.now() - lastSync >= SESSION_RESYNC_MS) {
+        lastSync = Date.now();
+        void refreshSession();
+      }
     };
     const timer = setInterval(() => void tick(), 5 * 60 * 1000);
     document.addEventListener('visibilitychange', onVisible);
@@ -244,9 +271,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [hasSession]);
+  }, [hasSession, refreshSession]);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login =useCallback(async (email: string, password: string) => {
     const res = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -368,6 +395,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         logout,
         switchProject,
+        refreshSession,
         createProject,
         joinProject,
         claimRosterMember,

@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.32.8",
+    "date": "11 de Dezembro, 2026",
+    "title": "Cargo e papel na squad num lugar só",
+    "description": "O cargo mudado na administração chega às outras telas sem sair e entrar, e o papel de cada pessoa em cada squad pode ser ajustado sem mexer no Jira.",
+    "changes": [
+      "O portal relê o seu cargo, nível de acesso e vínculos ao voltar para a aba (se passou mais de 1 minuto) e na hora quando um admin altera a própria conta.",
+      "Em Admin, Usuários & Acesso, Detalhes: cada squad da pessoa tem um seletor de papel. A troca vale na hora, fica registrada e a próxima importação do Jira não desfaz.",
+      "O cargo da administração agora avisa que só identifica a pessoa: quem libera as telas de liderança (como o Acompanhamento) é o papel na squad.",
+      "A tela do Acompanhamento explica, para quem não é liderança, que vale o papel na squad e a quem pedir o ajuste."
+    ]
+  },
+  {
     "tag": "v4.32.7",
     "date": "10 de Dezembro, 2026",
     "title": "Janelas de criação com menos rolagem",

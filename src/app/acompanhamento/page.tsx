@@ -104,7 +104,7 @@ export default function AcompanhamentoPage() {
       {!loading && data && squads.length === 0 && (
         <EmptyState
           title="Esta tela é para quem lidera squads"
-          description="Você não tem papel de liderança em nenhuma squad. Se isso estiver errado, peça a atualização do seu vínculo."
+          description="Quem libera esta tela é o seu papel na squad (Agile Master, People Lead, Product Owner ou Tech Lead), não o cargo do perfil. Se o seu papel estiver errado, peça ao Agile Master ou People Lead da squad, ou a um administrador, para ajustar na Equipe da squad."
           actions={
             <Link href="/squad?tab=resumo" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
               Ver o painel da minha squad
