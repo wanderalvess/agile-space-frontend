@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { authFetch } from '@/lib/auth-client';
 import { useMyMemberships } from '@/hooks/useMyMemberships';
 import { resolveCargo } from '@/lib/cargo';
+import { isLeadershipRoleName } from '@/lib/roles';
 import type { MyMemberships } from '@/lib/memberships-api';
 import { deriveMustOnboard, findMembership, isLegacyOnly, leadershipOfActiveSquad, resolveActiveSquadId } from '@/lib/memberships';
 
@@ -256,10 +257,10 @@ export function UserProvider({ children }: { children: ReactNode }) {
     console.log("Login com Google desativado (usando modo local com PostgreSQL).");
   };
 
-  // Liderança na squad ativa: a bandeira do vínculo (qualquer papel dela). Sem dados de vínculos, a lista por nome.
-  const LEADERSHIP_ROLES = ['Product Owner', 'Agile Master', 'People Lead', 'Tech Lead', 'Tribe Lead', 'Agile Coach', 'SME', 'admin'];
+  // Liderança na squad ativa: A regra única do portal. Vale a bandeira do vínculo que o servidor manda (qualquer papel
+  // dela); sem dados de vínculos, o nome do papel pelo catálogo único (lib/roles.ts, igual ao do servidor; SME não conta).
   const isLeadership =
-    userProfile?.role === 'admin' || (leadershipOfActiveSquad(memberships, activeSquadId) ?? LEADERSHIP_ROLES.includes(userProfile?.role || ''));
+    userProfile?.role === 'admin' || (leadershipOfActiveSquad(memberships, activeSquadId) ?? isLeadershipRoleName(userProfile?.role));
 
   const isProfileComplete = true;
 

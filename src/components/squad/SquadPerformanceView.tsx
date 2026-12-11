@@ -28,7 +28,6 @@ import { cn } from '@/lib/utils';
 import { InitialsAvatar } from '@/components/common/InitialsAvatar';
 import { isWeekend } from '@/lib/date-utils';
 import { useUserContext } from '@/context/UserContext';
-import { SQUAD_LEADERSHIP_VIEW_ROLES } from '@/lib/types';
 import { dailyDeltas, isDoneIssue, percentOf, workTypeBreakdown } from '@/lib/squad-metrics';
 
 // Mínimo de horas registradas pelo time em um dia útil para o dia contar na "meta de ritmo".
@@ -49,9 +48,7 @@ export function SquadPerformanceView() {
   } = useSquadStore();
 
   // Horas e carga por pessoa são dado nominal: só a liderança vê (o servidor também recusa as horas por pessoa).
-  const { userProfile } = useUserContext();
-  const role = userProfile?.role as string | undefined;
-  const canSeePeople = !!role && (SQUAD_LEADERSHIP_VIEW_ROLES as string[]).includes(role);
+  const { isLeadership: canSeePeople } = useUserContext();
 
   const [periodFilter, setPeriodFilter] = useState<'hoje' | 'semana' | 'quinzena' | 'mes'>('semana');
   const [selectedMember, setSelectedMember] = useState<string>('all');

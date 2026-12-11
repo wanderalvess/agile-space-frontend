@@ -67,7 +67,7 @@ export function buildAttention(input: {
   hasRollup: boolean;
   peopleCount: number;
   canSync: boolean;
-  /** Quem pode abrir a tela de Pessoas (SQUAD_PEOPLE_ADMIN_ROLES). */
+  /** Quem pode abrir a tela de Pessoas (liderança da squad). */
   canOpenPeople: boolean;
 }): AttentionItem[] {
   const items: AttentionItem[] = [];

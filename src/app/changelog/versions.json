@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.32.10",
+    "date": "11 de Dezembro, 2026",
+    "title": "Uma regra só para liderança e uma lista só de papéis",
+    "description": "Todas as telas passam a decidir quem é liderança do mesmo jeito que o servidor, e os papéis vêm de uma lista única.",
+    "changes": [
+      "Liderança é o que o servidor marca no seu vínculo com a squad ativa. Antes, cada tela tinha a sua lista de nomes e elas discordavam.",
+      "Scrum Master conta como liderança em todo lugar; SME deixa de contar (o servidor já não contava).",
+      "Agile Coach, Product Manager e Team Lead passam a abrir a Equipe da squad, como o servidor já permitia.",
+      "Sub-tarefas do time: qualquer liderança da squad edita (Tech Lead e PO estavam travados na tela, mas o servidor aceitava).",
+      "Equipe, convite e importação do Jira usam a mesma lista de papéis. Papéis que só vêm do Jira (Tribe Lead, Agile Coach) aparecem só para quem já os tem."
+    ]
+  },
+  {
     "tag": "v4.32.9",
     "date": "11 de Dezembro, 2026",
     "title": "Ajustes na troca de papel pelo Admin",

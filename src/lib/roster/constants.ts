@@ -1,3 +1,4 @@
+import { ASSIGNABLE_ROLES, INVITABLE_ROLES, MANAGER_ROLE_NAMES } from '@/lib/roles';
 /** Constantes do "Time da squad" (roster). Os papéis espelham o catálogo do servidor (SquadTeamService). */
 
 /** Horas por dia padrão da squad (o servidor semeia o roster com 6 h quando a squad não define outro valor). */
@@ -10,24 +11,14 @@ export const MAX_DAILY_HOURS = 24;
 export const WEEK_DAYS = 5;
 export const SPRINT_DAYS = 10;
 
-export const SQUAD_ROLES = [
-  'Developer',
-  'QA',
-  'Tech Lead',
-  'Product Owner',
-  'Agile Master',
-  'Scrum Master',
-  'People Lead',
-  'UX/Designer',
-  'SME',
-  'Tribe Lead',
-] as const;
+/** Papéis da Equipe: vêm do vocabulário único (lib/roles.ts), que espelha o catálogo do servidor. */
+export const SQUAD_ROLES: readonly string[] = ASSIGNABLE_ROLES;
 
 /** Agile Master, Scrum Master e People Lead dão o poder de gerir equipes: só administrador atribui (o servidor também recusa). */
-export const MANAGER_ROLES: readonly string[] = ['Agile Master', 'Scrum Master', 'People Lead'];
+export const MANAGER_ROLES: readonly string[] = MANAGER_ROLE_NAMES;
 
 /** Convite não concede liderança (o servidor recusa): só papéis de contribuidor. */
-export const INVITE_ROLES = ['Developer', 'QA', 'UX/Designer', 'SME'] as const;
+export const INVITE_ROLES = INVITABLE_ROLES;
 
 /** Validade do convite, fixa no servidor (InviteService.EXPIRATION_DAYS). */
 export const INVITE_EXPIRATION_DAYS = 7;

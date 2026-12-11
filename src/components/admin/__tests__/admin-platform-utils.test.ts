@@ -100,8 +100,10 @@ describe('Sincronização Jira: erro por causa, só pelo status', () => {
     expect(jiraErrorInfo(401, 'Unauthorized').detail).toBeUndefined();
     expect(jiraErrorInfo(401, '  ').detail).toBeUndefined();
   });
-  it('a lista de cargos tem os 11 de sempre', () => {
-    expect(SQUAD_ROLES).toHaveLength(11);
+  it('a lista de papéis é o catálogo único (16, inclusive os só do Jira)', () => {
+    expect(SQUAD_ROLES).toHaveLength(16);
+    expect(SQUAD_ROLES).toContain('Tribe Lead');
+    expect(SQUAD_ROLES).toContain('Stakeholder / Observador');
   });
 });
 

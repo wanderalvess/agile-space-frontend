@@ -2,7 +2,7 @@
 
 import { AlertCircle, Loader2, RefreshCw, Search, Shield, UserPlus, Users } from 'lucide-react';
 import { IconTile, ModalButton, StatusChip } from '@/components/room-kit';
-import { SQUAD_PEOPLE_ADMIN_ROLES } from '@/lib/types';
+import { LEADERSHIP_ROLE_NAMES } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { ICON_STROKE, ROSTER_CARD } from './styles';
 
@@ -84,7 +84,7 @@ export function NoResults({ onClear }: { onClear: () => void }) {
   );
 }
 
-/** Papel global fora de SQUAD_PEOPLE_ADMIN_ROLES: gestão de horas é de quem lidera a squad. */
+/** Sem liderança na squad ativa: gestão de horas é de quem lidera a squad. */
 export function NoAccess({ role, onBack }: { role?: string; onBack: () => void }) {
   return (
     <section className="mx-auto my-8 flex max-w-2xl flex-col items-center gap-4 rounded-[18px] border border-dashed border-border px-8 py-14 text-center">
@@ -92,9 +92,9 @@ export function NoAccess({ role, onBack }: { role?: string; onBack: () => void }
       <h1 className="text-2xl font-bold text-foreground">Acesso restrito</h1>
       <p className="text-sm text-muted-foreground">Gestão de horas e capacidade é de quem lidera a squad.</p>
       <div className="flex max-w-xl flex-wrap justify-center gap-2">
-        {SQUAD_PEOPLE_ADMIN_ROLES.map((r) => (
+        {[...LEADERSHIP_ROLE_NAMES, 'Administrador'].map((r) => (
           <StatusChip key={r} tone="brand" className="h-[26px] px-3 font-semibold">
-            {r === 'admin' ? 'Administrador' : r}
+            {r}
           </StatusChip>
         ))}
       </div>

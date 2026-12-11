@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isLeadershipRoleName } from '@/lib/roles';
 
 const state = vi.hoisted(() => ({
   search: '',
@@ -15,7 +16,12 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('../../../../context/AuthContext', () => ({ useAuth: () => ({ session: { activeProjectId: 'DDWMISSI' } }) }));
 vi.mock('../../../../context/UserContext', () => ({
-  useUserContext: () => ({ isInitializing: false, userProfile: { id: 'u-me', role: state.role, squadId: 'DDWMISSI', email: 'me@totvs.com.br' } }),
+  // Como o contexto real: liderança = admin ou papel de liderança (regra única de lib/roles.ts).
+  useUserContext: () => ({
+    isInitializing: false,
+    isLeadership: state.role === 'admin' || isLeadershipRoleName(state.role),
+    userProfile: { id: 'u-me', role: state.role, squadId: 'DDWMISSI', email: 'me@totvs.com.br' },
+  }),
 }));
 vi.mock('../../../../hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock('../../../../hooks/useJiraSettings', () => ({ getJiraCredentials: vi.fn() }));

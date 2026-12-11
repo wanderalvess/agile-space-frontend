@@ -10,7 +10,6 @@ import { getJiraCredentials } from '@/hooks/useJiraSettings';
 import { useSquadStore } from '@/store/useSquadStore';
 import { useToast } from '@/hooks/use-toast';
 import type { SquadMember } from '@/lib/types';
-import { SQUAD_PEOPLE_ADMIN_ROLES } from '@/lib/types';
 import { DEFAULT_DAILY_HOURS } from '@/lib/roster/constants';
 import { filterMembers, rosterKpis, type RosterFilters } from '@/lib/roster/calc';
 
@@ -45,11 +44,12 @@ function RosterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const cameFromOnboarding = searchParams.get('onboarding') === '1';
-  const { userProfile, isInitializing } = useUserContext();
+  const { userProfile, isInitializing, isLeadership } = useUserContext();
   const { toast } = useToast();
 
   const role = userProfile?.role as string | undefined;
-  const isPeopleAdmin = !!role && (SQUAD_PEOPLE_ADMIN_ROLES as string[]).includes(role);
+  // Liderança da squad ativa: a regra única do portal (UserContext). Mexer no time em si o servidor ainda confere.
+  const isPeopleAdmin = isLeadership;
   const isAdminRole = role === 'admin';
   const squadId = searchParams.get('squadId') || userProfile?.squadId || '';
 
@@ -87,7 +87,7 @@ function RosterContent() {
     if (tabParam === ROSTER_TAB_PEDIDOS && tab === 'time') goToTab('time');
   }, [tabParam, tab, goToTab]);
 
-  // Gestão de horas/capacidade é dado sensível de pessoas: mesma política de SQUAD_PEOPLE_ADMIN_ROLES do botão em /squad.
+  // Gestão de horas/capacidade é dado sensível de pessoas: mesma regra de liderança do botão em /squad.
   // Sem isso, qualquer usuário logado que soubesse a URL editava a capacidade alheia. Quem aprova pedidos da squad
   // sem estar nessa lista (papel só na squad) fica só com a aba Pedidos.
   const approverOnly = !isPeopleAdmin && canApprove;

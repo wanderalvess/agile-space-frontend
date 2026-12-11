@@ -8,6 +8,7 @@
 import type { SquadMember } from '@/lib/types';
 import type { MembershipScope, MyMemberships } from '@/lib/memberships-api';
 import { hasMemberships, resolveActiveSquadId, scopeLabel, sourceLabel } from '@/lib/memberships';
+import { isLeadershipRoleName } from '@/lib/roles';
 
 /** Projeto acessível como o `GET /auth/me` o devolve. */
 export interface SessionProject {
@@ -60,11 +61,9 @@ export interface MyLink {
   active: boolean;
 }
 
-/** Papéis de liderança, quando o servidor não manda a bandeira `leadership`. */
-const LEADERSHIP_ROLE_PATTERN = /(agile master|scrum master|product owner|tech lead|people lead|tribe lead|agile coach|\bpo\b)/i;
-
+/** Papel de liderança, quando o servidor não manda a bandeira `leadership`. Regra única: lib/roles.ts. */
 export function isLeadershipRole(role?: string | null): boolean {
-  return !!role && LEADERSHIP_ROLE_PATTERN.test(role);
+  return !!role && role.trim().toLowerCase() !== 'admin' && isLeadershipRoleName(role);
 }
 
 /** "Sem Time" é o marcador do servidor para quem ainda não tem squad: não é uma squad. */

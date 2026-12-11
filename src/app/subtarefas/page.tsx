@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
-import { useCanManageTeam } from '@/components/roster/hooks/useRosterData';
+import { useUserContext } from '@/context/UserContext';
 import { cn } from '@/lib/utils';
 import {
   renderTemplate,
@@ -61,7 +61,10 @@ function newRow(partial?: Partial<SubtaskTemplate>): Row {
 export default function SubtaskTemplatesPage() {
   const { toast } = useToast();
   const { squadId, squadName } = useActiveSquad();
-  const { canManageTeam, permissionLoaded } = useCanManageTeam(squadId);
+  // Mesma regra do servidor (canManageSquad): qualquer liderança da squad ativa, ou admin. Antes a tela pedia gestor
+  // da equipe (AM/SM/PL) e travava Tech Lead e PO que o servidor deixa salvar.
+  const { isLeadership, isInitializing } = useUserContext();
+  const permissionLoaded = !isInitializing;
 
   const [rows, setRows] = useState<Row[]>([]);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -170,7 +173,7 @@ export default function SubtaskTemplatesPage() {
     }
   };
 
-  const readOnly = !permissionLoaded || !canManageTeam;
+  const readOnly = !permissionLoaded || !isLeadership;
 
   return (
     <PageShell documentTitle="Sub-tarefas do time">

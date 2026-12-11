@@ -33,7 +33,7 @@ import {
 } from '@/lib/squad-hub';
 import { formatShortDate, sprintTimeProgress } from '@/lib/squad-metrics';
 import { latestSyncAt } from '@/lib/team-people';
-import { SQUAD_ADMIN_ROLES, SQUAD_LEADERSHIP_VIEW_ROLES, SQUAD_PEOPLE_ADMIN_ROLES, type SquadWorkflowPhase } from '@/lib/types';
+import type { SquadWorkflowPhase } from '@/lib/types';
 import { useSquadStore } from '@/store/useSquadStore';
 import { MetricsTab } from './MetricsTab';
 import { SquadConfigDialog } from './SquadConfigDialog';
@@ -78,10 +78,11 @@ export function SquadHub() {
   const hasSquad = !!rawSquadId && rawSquadId !== 'Sem Time';
   const squadId = hasSquad ? rawSquadId : '';
   const role = userProfile?.role as string | undefined;
-  // Liderança = cargo de gestão OU bandeira de liderança no vínculo da squad ativa (é o que o servidor usa).
-  const isLeadership = (!!role && (SQUAD_ADMIN_ROLES as string[]).includes(role)) || !!isSquadLead;
-  const isLeadershipViewer = !!role && (SQUAD_LEADERSHIP_VIEW_ROLES as string[]).includes(role);
-  const isPeopleAdmin = !!role && (SQUAD_PEOPLE_ADMIN_ROLES as string[]).includes(role);
+  // Liderança da squad ativa: a regra única do UserContext (bandeira do vínculo no servidor). Configurar, ver dado
+  // nominal e abrir Pessoas seguem a mesma regra; o que só gestor da equipe faz vem de useCanManageTeam (servidor).
+  const isLeadership = !!isSquadLead;
+  const isLeadershipViewer = isLeadership;
+  const isPeopleAdmin = isLeadership;
   const { canManageTeam } = useCanManageTeam(squadId);
 
   const { settings: jiraSettings, loading: jiraSettingsLoading, saveSettings: saveJiraSettings } = useJiraSettings();

@@ -38,7 +38,7 @@ interface SquadStoreState {
 
   /** Devolve false quando a leitura falhou (a tela do time mostra "Tentar de novo"). */
   fetchSquad: (squadId: string) => Promise<boolean>;
-  // Só chame isto se o viewer for SQUAD_LEADERSHIP_VIEW_ROLES — sem Firestore rules
+  // Só chame isto se o viewer for da liderança da squad — sem Firestore rules
   // o controle de visibilidade é feito no próprio componente (isLeadershipViewer).
   fetchSquadDetail: (squadId: string) => Promise<void>;
   fetchMembers: (squadId: string, uid?: string, userHints?: { email?: string; jiraAccountId?: string; name?: string }) => Promise<boolean>;
@@ -131,7 +131,7 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
     }
   },
 
-  // Só chame isto se o viewer for SQUAD_LEADERSHIP_VIEW_ROLES — sem Firestore rules
+  // Só chame isto se o viewer for da liderança da squad — sem Firestore rules
   // o controle de visibilidade é feito no próprio componente (isLeadershipViewer).
   fetchSquadDetail: async (squadId) => {
     if (!squadId) return;

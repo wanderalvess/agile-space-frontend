@@ -20,7 +20,7 @@ import { projectService, type ProjectDetail, type ProjectImportConfirmBody, type
 import { ImportPreview } from '@/components/onboarding/ImportPreview';
 import { JiraCredentialsForm } from '@/components/onboarding/JiraCredentialsForm';
 import { cleanJiraDomain } from '@/lib/jira-import';
-import { SQUAD_PEOPLE_ADMIN_ROLES } from '@/lib/types';
+import { isLeadershipRoleName } from '@/lib/roles';
 import {
   hasJiraFormErrors,
   jiraFormToastTitle,
@@ -118,7 +118,7 @@ export function JiraProfieldsImport({ initialProjectKey = '', onImported, skipAc
       if (done.length === 0) return;
       const first = done[0];
       const mine = first.members.find(isMe);
-      const leadsPeople = !!mine && (SQUAD_PEOPLE_ADMIN_ROLES as string[]).includes(mine.roleName);
+      const leadsPeople = !!mine && isLeadershipRoleName(mine.roleName);
       onImported({
         project: first,
         myRoleName: mine?.roleName,

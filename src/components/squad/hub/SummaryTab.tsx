@@ -42,7 +42,7 @@ export interface SummaryTabProps {
   canManageTeam: boolean;
   /** Pode reimportar o time do Jira (o servidor só aceita liderança do projeto/admin): é quem vê "Importar do Jira". */
   canImportJira: boolean;
-  /** Pode abrir a tela de Pessoas (SQUAD_PEOPLE_ADMIN_ROLES). */
+  /** Pode abrir a tela de Pessoas (liderança da squad). */
   canOpenPeople: boolean;
   /** Sincronização do cabeçalho em andamento ou sprint histórica em tela: some o convite para sincronizar. */
   canSyncNow: boolean;

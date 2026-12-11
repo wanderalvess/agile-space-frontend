@@ -3,6 +3,7 @@
  * Motor AI, Cerimônias). Ficam fora dos componentes para serem testadas sem montar a tela.
  */
 import { moduleLabel, type ModuleKey } from '@/lib/modules-registry';
+import { ROLE_CATALOG } from '@/lib/roles';
 
 /* ------------------------------------------------------------------ Versões */
 
@@ -124,19 +125,8 @@ export function releaseStats(releases: Array<Pick<ReleaseLike, 'tag' | 'type'>>)
 
 /* ------------------------------------------------------------------ Sincronização Jira */
 
-export const SQUAD_ROLES = [
-  'Product Owner',
-  'People Lead',
-  'Agile Master',
-  'Tech Lead',
-  'Tribe Lead',
-  'Agile Coach',
-  'Developer',
-  'QA',
-  'UX/Designer',
-  'SME',
-  'Stakeholder / Observador',
-] as const;
+/** Papéis do importador do Jira: o vocabulário único (lib/roles.ts), inclusive os que só vêm do Jira. */
+export const SQUAD_ROLES: readonly string[] = ROLE_CATALOG.map((r) => r.name);
 
 export interface JiraErrorInfo {
   title: string;

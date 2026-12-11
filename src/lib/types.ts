@@ -878,25 +878,8 @@ export type ActionPlanTaskInput = Partial<ActionPlanTask> & { clearDueDate?: boo
 
 // --- Squad Pulse (dashboard de produtividade de time via Jira) ---
 
-// Quem edita config e dispara sync (manual, v1 e v2) — nunca muda com o
-// papel de leitura, só Tech Lead/Scrum Master do PRÓPRIO squad (ver
-// firestore.rules isSquadLeadership).
-export const SQUAD_ADMIN_ROLES: GlobalRole[] = [
-  'Tech Lead', 'Scrum Master', 'Agile Master', 'Product Owner', 'People Lead', 'Tribe Lead', 'Agile Coach', 'admin'
-];
-
-// v2: quem pode ver dado nominal — backlog por responsável, ranking,
-// capacidade/alocação por pessoa. Mais amplo que SQUAD_ADMIN_ROLES (PO e
-// liderança leem, mas não editam config nem disparam sync). Dev/QA nunca
-// entram aqui — o objetivo explícito é não virar leaderboard visível ao time.
-export const SQUAD_LEADERSHIP_VIEW_ROLES: GlobalRole[] = [
-  'Product Owner', 'Tech Lead', 'Scrum Master', 'People Lead', 'Agile Master', 'Tribe Lead', 'Agile Coach', 'admin'
-];
-
-// Gestão de pessoas (roster + capacidade individual) — People Lead é quem
-// pediu essa responsabilidade explicitamente, TL/SM entram também porque já
-// tocam config/sync do squad e não faz sentido travar capacidade sem eles.
-export const SQUAD_PEOPLE_ADMIN_ROLES: GlobalRole[] = ['Tech Lead', 'Scrum Master', 'People Lead', 'Agile Master', 'Product Owner', 'Tribe Lead', 'admin'];
+// Quem configura a squad, vê dado nominal e abre Pessoas: a liderança da squad ativa, regra única em
+// useUserContext().isLeadership (bandeira do vínculo no servidor; reserva por nome em lib/roles.ts).
 
 export type SquadConfig = {
   squadId: string; // mesmo valor de userProfile.squadId (ex: 'MISSI', 'Varejo')
@@ -1016,7 +999,7 @@ export type SquadWorkflowPhase = {
 
 // Espelho leve de uma issue do Jira dentro do squad. `assigneeId`/`assigneeName`
 // só existem a partir do v2 — por isso a leitura desta collection é restrita a
-// SQUAD_LEADERSHIP_VIEW_ROLES nas rules (Firestore não redige campo por regra;
+// a liderança da squad nas rules (Firestore não redige campo por regra;
 // dado nominal só pode ficar numa collection que já nasce leadership-only).
 //
 // Sem story points — o squad não usa (confirmado ao vivo: campo sempre 0).
@@ -1140,7 +1123,7 @@ export type SquadDailySnapshot = {
 };
 
 // v2 — agregado POR PESSOA. Só existe/é populado quando SquadConfig.rankingEnabled
-// é true; leitura restrita a SQUAD_LEADERSHIP_VIEW_ROLES. `hoursLogged` vem do
+// é true; leitura restrita a a liderança da squad. `hoursLogged` vem do
 // autor de cada worklog (não do assignee da issue — pode ser gente diferente).
 export type SquadMemberMetric = {
   assigneeId: string;
