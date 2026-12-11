@@ -9,7 +9,10 @@ export interface AcompanhamentoState {
   /** Atualização em andamento com dado já na tela (não apaga a tabela). */
   refreshing: boolean;
   error: string | null;
+  /** Busca de novo o que o servidor já tem (troca de filtro, nova tentativa). */
   reload: () => void;
+  /** "Atualizar": pede ao servidor uma leitura nova do Jira. */
+  refresh: () => void;
 }
 
 /** Horas por squad das squads em que a pessoa lidera, nos últimos `dias` dias úteis. Uma chamada só. */
@@ -21,6 +24,7 @@ export function useAcompanhamento(dias: number): AcompanhamentoState {
   const [tick, setTick] = useState(0);
   const seq = useRef(0);
   const hasData = useRef(false);
+  const forceNext = useRef(false);
 
   useEffect(() => {
     const mine = ++seq.current;
@@ -29,8 +33,10 @@ export function useAcompanhamento(dias: number): AcompanhamentoState {
     else setLoading(true);
     setError(null);
     /* eslint-enable react-hooks/set-state-in-effect */
+    const force = forceNext.current;
+    forceNext.current = false;
     acompanhamentoApi
-      .get(dias)
+      .get(dias, force)
       .then((d) => {
         if (mine !== seq.current) return;
         hasData.current = true;
@@ -48,5 +54,9 @@ export function useAcompanhamento(dias: number): AcompanhamentoState {
   }, [dias, tick]);
 
   const reload = useCallback(() => setTick((t) => t + 1), []);
-  return { data, loading, refreshing, error, reload };
+  const refresh = useCallback(() => {
+    forceNext.current = true;
+    setTick((t) => t + 1);
+  }, []);
+  return { data, loading, refreshing, error, reload, refresh };
 }

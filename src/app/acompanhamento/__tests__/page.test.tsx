@@ -66,7 +66,7 @@ describe('página Acompanhamento', () => {
     expect(within(rows[1]).getByText('2 dias úteis sem lançamento')).toBeTruthy();
     expect(within(rows[1]).getByText('6h/dia')).toBeTruthy();
     expect(screen.getByText('1 pessoa com 0h em qua 09/12')).toBeTruthy();
-    expect(api.get).toHaveBeenCalledWith(5);
+    expect(api.get).toHaveBeenCalledWith(5, false);
   });
 
   it('horas não lidas aparecem como traço e nunca como 0h', async () => {
@@ -92,6 +92,15 @@ describe('página Acompanhamento', () => {
     expect(await screen.findByText(/Mostrando o último dado/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
+    expect(api.get).toHaveBeenLastCalledWith(5, true); // nova tentativa pede leitura nova do Jira
+  });
+
+  it('"Atualizar" pede ao servidor uma leitura nova do Jira', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    render(<AcompanhamentoPage />);
+    await screen.findByText('Ana Lima');
+    fireEvent.click(screen.getByRole('button', { name: /Atualizar/ }));
+    await waitFor(() => expect(api.get).toHaveBeenLastCalledWith(5, true));
   });
 
   it('quem não lidera nenhuma squad vê o estado vazio com a explicação', async () => {
@@ -123,7 +132,7 @@ describe('página Acompanhamento', () => {
     expect(screen.getByText('Caio Rocha')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: '2 semanas' }));
-    await waitFor(() => expect(api.get).toHaveBeenLastCalledWith(10));
+    await waitFor(() => expect(api.get).toHaveBeenLastCalledWith(10, false));
   });
 
   it('abrir o painel de outra squad troca a squad ativa e navega', async () => {

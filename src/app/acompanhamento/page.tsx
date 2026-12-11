@@ -32,7 +32,7 @@ export default function AcompanhamentoPage() {
   const [dias, setDias] = useState<number>(5);
   const [scope, setScope] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
-  const { data, loading, refreshing, error, reload } = useAcompanhamento(dias);
+  const { data, loading, refreshing, error, refresh } = useAcompanhamento(dias);
 
   const squads = useMemo(() => data?.squads ?? [], [data]);
   const days = useMemo(() => data?.days ?? [], [data]);
@@ -83,7 +83,7 @@ export default function AcompanhamentoPage() {
                 </Button>
               ))}
             </div>
-            <Button variant="outline" className="min-h-11" onClick={reload} disabled={loading || refreshing}>
+            <Button variant="outline" className="min-h-11" onClick={refresh} disabled={loading || refreshing}>
               <RefreshCw className={cn('mr-2 h-4 w-4', refreshing && 'animate-spin motion-reduce:animate-none')} strokeWidth={1.5} aria-hidden="true" />
               Atualizar
             </Button>
@@ -93,7 +93,7 @@ export default function AcompanhamentoPage() {
 
       {loading && <LoadingSkeleton variant="page" rows={5} label="Buscando as horas no Jira…" />}
 
-      {!loading && error && !data && <ErrorState title="Não foi possível carregar as horas" description={error} onRetry={reload} />}
+      {!loading && error && !data && <ErrorState title="Não foi possível carregar as horas" description={error} onRetry={refresh} />}
 
       {!loading && error && data && (
         <p role="alert" className="rounded-xl border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
@@ -142,7 +142,7 @@ export default function AcompanhamentoPage() {
           </KpiRow>
 
           {shown.map((s) => (
-            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={reload} />
+            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} />
           ))}
 
           <p className="text-xs leading-relaxed text-muted-foreground">

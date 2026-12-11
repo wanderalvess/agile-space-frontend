@@ -73,9 +73,13 @@ async function readError(res: Response): Promise<AcompanhamentoError> {
 }
 
 export const acompanhamentoApi = {
-  /** Horas lançadas nos últimos `dias` dias úteis (5 ou 10) das squads em que a pessoa tem liderança. */
-  async get(dias: number): Promise<Acompanhamento> {
-    const res = await authFetch(`${API_BASE_URL}/me/acompanhamento?dias=${encodeURIComponent(String(dias))}`);
+  /**
+   * Horas lançadas nos últimos `dias` dias úteis (5 ou 10) das squads em que a pessoa tem liderança.
+   * `atualizar` pede leitura nova do Jira (o servidor ainda espera 2 minutos desde a última, para não sobrecarregá-lo).
+   */
+  async get(dias: number, atualizar = false): Promise<Acompanhamento> {
+    const query = `dias=${encodeURIComponent(String(dias))}${atualizar ? '&atualizar=true' : ''}`;
+    const res = await authFetch(`${API_BASE_URL}/me/acompanhamento?${query}`);
     if (!res.ok) throw await readError(res);
     const body = (await res.json()) as Acompanhamento;
     return { ...body, days: body.days ?? [], squads: (body.squads ?? []).map((s) => ({ ...s, people: s.people ?? [] })) };
