@@ -31,8 +31,8 @@ interface RoleSelectProps {
 export function RoleSelect({ value, onChange, isAdmin, editable, className, triggerClassName, ...rest }: RoleSelectProps) {
   if (!editable) {
     return (
-      <span className={cn('flex h-8 items-center rounded-lg border border-transparent px-2.5 text-[13px] font-semibold text-foreground/80', className)}>
-        {value}
+      <span className={cn('flex h-8 items-center rounded-lg border border-transparent px-2.5 text-[13px] font-semibold text-foreground/80', className, !value && 'font-normal text-muted-foreground')}>
+        {value || 'Sem papel no time'}
       </span>
     );
   }
@@ -43,7 +43,7 @@ export function RoleSelect({ value, onChange, isAdmin, editable, className, trig
         aria-label={rest['aria-label']}
         className={cn('h-8 gap-1.5 rounded-lg border-border bg-transparent px-2.5 text-[13px] font-semibold', className, triggerClassName)}
       >
-        <SelectValue />
+        <SelectValue placeholder="Escolher papel" />
       </SelectTrigger>
       <SelectContent className="border-border bg-popover text-popover-foreground">
         {options.map((o) => (

@@ -1192,6 +1192,11 @@ export interface SquadMember {
   overrideType?: 'SYSTEM' | 'MANUAL_OVERRIDE' | 'IMPORTED_EXCEL' | string;
   claimedByUid?: string;
   updatedAt?: string;
+  /**
+   * Só na leitura da Equipe: true = está no cadastro do projeto (tem papel no time, que é o que libera o acesso);
+   * false = está só no roster (veio do Jira por ser responsável de tarefa). Ausente em respostas antigas.
+   */
+  inTeam?: boolean;
 }
 
 export interface JiraPlansItem {

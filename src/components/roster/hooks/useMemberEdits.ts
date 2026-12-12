@@ -24,6 +24,11 @@ export interface RowDraft {
   dirty: boolean;
 }
 
+/** Papel gravado da pessoa; vazio para quem está só no roster (veio do Jira, sem papel no time). */
+export function baseRoleOf(m: SquadMember): string {
+  return m.inTeam === false ? '' : m.role || 'Developer';
+}
+
 /**
  * Rascunhos por linha. Ficam separados do integrante e só guardam o que foi alterado: salvar uma pessoa não apaga
  * o que está sendo digitado nas outras (antes cada gravação refazia todos os rascunhos a partir do servidor).
@@ -50,7 +55,7 @@ export function useMemberEdits(args: {
         capacityText,
         capacity: valid ? parsed : NaN,
         valid,
-        role: e?.role ?? (m.role || 'Developer'),
+        role: e?.role ?? baseRoleOf(m),
         dirty: !!e,
       };
     },
@@ -76,7 +81,8 @@ export function useMemberEdits(args: {
       try {
         const systemVal = systemHoursOf(m, rule);
         const overrideType = draft.capacity !== systemVal ? 'MANUAL_OVERRIDE' : 'SYSTEM';
-        if (canManageTeam && draft.role !== (m.role || 'Developer')) {
+        // Quem está só no roster (sem papel no time) entra no time ao ganhar um papel aqui.
+        if (canManageTeam && draft.role && draft.role !== baseRoleOf(m)) {
           await teamApi.changeRole(squadId, m.jiraAccountId, draft.role);
           setEdits((prev) => ({ ...prev, [m.jiraAccountId]: { ...prev[m.jiraAccountId], role: undefined } }));
           await refreshMembers();

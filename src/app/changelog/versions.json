@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.32.11",
+    "date": "11 de Dezembro, 2026",
+    "title": "Equipe e cadastro do time mostram as mesmas pessoas",
+    "description": "O papel de cada pessoa passa a vir de um lugar só, o cadastro do time, e todo mundo do cadastro aparece na Equipe com a sua linha de horas.",
+    "changes": [
+      "Quem tinha acesso à squad mas não aparecia na Equipe (entrou por convite, \"Sou eu\", pedido aprovado ou onboarding) agora aparece, com as horas padrão da squad, e o papel pode ser trocado.",
+      "O papel mostrado na Equipe e no Admin é sempre o do cadastro do time, o mesmo que libera o acesso. Onde os dois discordavam, vale o do cadastro.",
+      "Quem veio só do Jira, por ser responsável de tarefas, fica num grupo à parte: \"No Jira, sem papel no time\". Quem gere o time escolhe o papel e salva para incluir a pessoa.",
+      "A importação por planilha e a do Jira não trocam mais o papel de quem já está no time: só as horas.",
+      "Pessoas sem conta do Jira saem do acompanhamento de horas e do aviso diário, que antes as mostravam com 0h todo dia."
+    ]
+  },
+  {
     "tag": "v4.32.10",
     "date": "11 de Dezembro, 2026",
     "title": "Uma regra só para liderança e uma lista só de papéis",

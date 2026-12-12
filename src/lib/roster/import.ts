@@ -164,7 +164,9 @@ export function parseRosterImport(
     const valid = Number.isFinite(parsed) && parsed > 0 && parsed <= MAX_DAILY_HOURS;
     const current = existing?.capacityHoursPerDay ?? baseHours;
     const imported = valid ? parsed : current;
-    const roleRaw = cell(cols, 'role');
+    // O papel de quem já está no time vem do cadastro do projeto (troca pela Equipe): a planilha só mexe nas horas.
+    const roleFromSheet = !existing || existing.inTeam === false;
+    const roleRaw = roleFromSheet ? cell(cols, 'role') : '';
     const role = roleRaw || existing?.role || 'Developer';
 
     const status: ImportStatus = !existing

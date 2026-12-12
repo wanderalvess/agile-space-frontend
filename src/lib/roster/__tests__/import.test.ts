@@ -104,10 +104,19 @@ describe('parseRosterImport', () => {
   it('casamento só pelo nome fica marcado; pessoa nova usa as horas padrão da squad', () => {
     const csv = ['id;nome;email;funcao;sug;real', 'zzz;Carla Mendes;;QA;;', 'novo.id;Marcos Silva;marcos@x.com;Developer;;6'].join('\n');
     const r = ok(parseRosterImport(csv, team, 6));
-    expect(r.rows[0]).toMatchObject({ matchedBy: 'name', jiraAccountId: 'carla', role: 'QA', status: 'changed' });
+    // O papel de quem já está no time vem do cadastro: a coluna da planilha não troca (QA ignorado).
+    expect(r.rows[0]).toMatchObject({ matchedBy: 'name', jiraAccountId: 'carla', role: 'Developer', status: 'unchanged' });
     expect(r.rows[1]).toMatchObject({ matchedBy: null, status: 'new', currentCapacity: 6, importedCapacity: 6 });
     const s = summarizeImport(r.rows);
-    expect(s).toMatchObject({ total: 2, changed: 1, unchanged: 0, added: 1, nameOnly: 1, matchedByName: 1 });
+    expect(s).toMatchObject({ total: 2, changed: 0, unchanged: 1, added: 1, nameOnly: 1, matchedByName: 1 });
+  });
+
+  it('quem está só no roster (sem papel no time) ainda recebe o cargo da planilha', () => {
+    const fora = [...team, m({ jiraAccountId: 'dani', displayName: 'Dani', email: 'dani@x.com', role: 'Developer', inTeam: false })];
+    const csv = ['id;nome;email;funcao;sug;real', 'dani;Dani;;QA;;', 'bruno;Bruno;;Developer;;'].join('\n');
+    const r = ok(parseRosterImport(csv, fora, 6));
+    expect(r.rows[0]).toMatchObject({ role: 'QA', status: 'changed' });
+    expect(r.rows[1]).toMatchObject({ role: 'QA', status: 'unchanged' });
   });
 
   it('cargo vazio na planilha mantém o cargo atual (antes virava Developer)', () => {

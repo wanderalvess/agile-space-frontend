@@ -51,6 +51,25 @@ interface RosterTableProps {
 }
 
 export function RosterTable({ members, rule, isAdmin, canManageTeam, edits, person, sprintId, onRemove, footer }: RosterTableProps) {
+  // Quem está no cadastro do projeto (tem papel no time) primeiro; quem veio só do Jira, num grupo à parte.
+  const team = members.filter((m) => m.inTeam !== false);
+  const outside = members.filter((m) => m.inTeam === false);
+  const renderMember = (m: SquadMember) => (
+    <div key={m.jiraAccountId} role="rowgroup" className="border-t border-border first:border-t-0 xl:first:border-t">
+      <RosterRow m={m} rule={rule} isAdmin={isAdmin} canManageTeam={canManageTeam} edits={edits} person={person} onRemove={onRemove} />
+      {person.openId === m.jiraAccountId && (
+        <PersonConfigPanel
+          loading={person.loadingId === m.jiraAccountId}
+          saving={person.savingId === m.jiraAccountId}
+          resolved={person.resolved[m.jiraAccountId]}
+          draft={person.drafts[m.jiraAccountId]}
+          sprintId={sprintId}
+          onChange={(patch) => person.patch(m.jiraAccountId, patch)}
+          onSave={() => person.save(m.jiraAccountId)}
+        />
+      )}
+    </div>
+  );
   return (
     <section aria-label="Integrantes da squad" className={cn(ROSTER_CARD, 'overflow-hidden')}>
       <div role="table" aria-label="Time da squad" aria-rowcount={members.length + 1}>
@@ -60,22 +79,19 @@ export function RosterTable({ members, rule, isAdmin, canManageTeam, edits, pers
           ))}
           <span role="columnheader" className="text-right">Ações</span>
         </div>
-        {members.map((m) => (
-          <div key={m.jiraAccountId} role="rowgroup" className="border-t border-border first:border-t-0 xl:first:border-t">
-            <RosterRow m={m} rule={rule} isAdmin={isAdmin} canManageTeam={canManageTeam} edits={edits} person={person} onRemove={onRemove} />
-            {person.openId === m.jiraAccountId && (
-              <PersonConfigPanel
-                loading={person.loadingId === m.jiraAccountId}
-                saving={person.savingId === m.jiraAccountId}
-                resolved={person.resolved[m.jiraAccountId]}
-                draft={person.drafts[m.jiraAccountId]}
-                sprintId={sprintId}
-                onChange={(patch) => person.patch(m.jiraAccountId, patch)}
-                onSave={() => person.save(m.jiraAccountId)}
-              />
-            )}
+        {team.map(renderMember)}
+        {outside.length > 0 && (
+          <div role="row" className="border-t border-border bg-muted/40 px-5 py-2.5">
+            <p role="cell" className="text-xs text-muted-foreground">
+              <span className="font-bold text-foreground">No Jira, sem papel no time ({outside.length})</span>
+              {' · '}
+              {canManageTeam
+                ? 'Aparecem por serem responsáveis de tarefas e contam nas horas. Escolha o papel e salve para incluir no time.'
+                : 'Aparecem por serem responsáveis de tarefas e contam nas horas, mas não têm papel no time.'}
+            </p>
           </div>
-        ))}
+        )}
+        {outside.map(renderMember)}
       </div>
       {footer}
     </section>
