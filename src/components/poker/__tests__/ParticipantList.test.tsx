@@ -52,7 +52,7 @@ describe('ParticipantList: cargo por extenso e observadores', () => {
   it('cargo que não vota e quem está sem cargo aparecem como observando, com o motivo', () => {
     render(<ParticipantList {...base} participants={people} onlineIds={new Set(['dev', 'tl', 'sem'])} />);
     expect(screen.getByLabelText('Observando · cargo não vota nesta sala')).toBeTruthy();
-    expect(screen.getByLabelText('Observando · sem cargo na administração')).toBeTruthy();
+    expect(screen.getByLabelText('Observando · sem papel em nenhuma squad')).toBeTruthy();
     expect(screen.getAllByLabelText('Pensando')).toHaveLength(1);
   });
 

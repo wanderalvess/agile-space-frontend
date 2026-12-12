@@ -297,7 +297,7 @@ export function Controls({
       ? 'Você entrou como espectador desta sala.'
       : cargo
         ? `O cargo ${cargo} não vota nesta sala.`
-        : `Você está sem cargo na administração, por isso entra como observador.`;
+        : `Você está sem cargo (sem papel em nenhuma squad), por isso entra como observador.`;
     return (
       <DeckNotice icon={EyeOff} title="Você acompanha como observador">
         <span className="text-xs text-muted-foreground">{hint}</span>

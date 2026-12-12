@@ -123,7 +123,7 @@ describe('canParticipantVote: regra única', () => {
 
   it('explica por que observa', () => {
     expect(observerHintOf({ globalRole: 'Tech Lead' })).toBe('cargo não vota nesta sala');
-    expect(observerHintOf({ globalRole: undefined })).toBe('sem cargo na administração');
+    expect(observerHintOf({ globalRole: undefined })).toBe('sem papel em nenhuma squad');
   });
 });
 

@@ -31,7 +31,7 @@ describe('VotingCargosField: "Quem vota"', () => {
 
   it('explica o que acontece com os demais e com quem está sem cargo', () => {
     render(<Harness />);
-    expect(screen.getByText('Os demais cargos entram como observadores. Quem está sem cargo na administração também entra como observador.')).toBeTruthy();
+    expect(screen.getByText('Os demais cargos entram como observadores. Quem está sem cargo (sem papel em nenhuma squad) também entra como observador.')).toBeTruthy();
   });
 
   it('marca e desmarca um cargo', () => {

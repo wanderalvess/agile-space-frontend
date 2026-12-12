@@ -34,7 +34,7 @@ describe('Controls: baralho só para quem vota', () => {
 
   it('sem cargo: observador, sem botão para votar', () => {
     renderControls(user('dev'), { onAllowMyCargoVote: vi.fn() });
-    expect(screen.getByText('Você está sem cargo na administração, por isso entra como observador.')).toBeTruthy();
+    expect(screen.getByText('Você está sem cargo (sem papel em nenhuma squad), por isso entra como observador.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Votar também/ })).toBeNull();
   });
 

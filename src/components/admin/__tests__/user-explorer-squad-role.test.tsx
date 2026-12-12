@@ -18,7 +18,11 @@ vi.mock('@/app/users/api', () => ({
 vi.mock('@/app/squad/api', () => ({
   teamApi: { changeRole: (...a: unknown[]) => changeRole(...a) },
 }));
-vi.mock('@/app/admin/api', () => ({ adminApi: { resetUserPassword: vi.fn() } }));
+const getPermissions = vi.fn();
+const setPermission = vi.fn();
+vi.mock('@/app/admin/api', () => ({
+  adminApi: { resetUserPassword: vi.fn(), getPermissions: (...a: unknown[]) => getPermissions(...a), setPermission: (...a: unknown[]) => setPermission(...a) },
+}));
 vi.mock('@/context/UserContext', () => ({
   useUserContext: () => ({ userProfile: { id: 'admin-1', name: 'Admin' } }),
 }));
@@ -48,6 +52,11 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue([{ squadId: 'DDWMISSI', role: 'Developer', jiraAccountId: 'jira-ana', dbId: 'DDWMISSI_jira-ana' }]);
   changeRole.mockReset().mockResolvedValue({});
+  getPermissions.mockReset().mockResolvedValue({
+    catalog: [{ key: 'CRIAR_EQUIPES', label: 'Pode criar equipes', description: 'Cria ou importa uma equipe nova.' }],
+    byUser: {},
+  });
+  setPermission.mockReset().mockResolvedValue(['CRIAR_EQUIPES']);
   refreshSession.mockReset();
 });
 afterEach(() => cleanup());
@@ -59,10 +68,10 @@ async function openDetails() {
 }
 
 describe('UserExplorer - papel da pessoa em cada squad (lugar único)', () => {
-  it('o detalhe oferece trocar o papel na squad e explica que o cargo não libera telas', async () => {
+  it('o detalhe oferece trocar o papel na squad e explica que o cargo é calculado e não libera nada', async () => {
     await openDetails();
     expect(await screen.findByRole('combobox', { name: 'Papel de Ana Souza na squad DDWMISSI' })).toBeTruthy();
-    expect(screen.getByText(/as telas de liderança seguem o papel na squad/)).toBeTruthy();
+    expect(screen.getByText(/Calculado do papel mais alto nas squads\. Não libera nada/)).toBeTruthy();
     expect(screen.getByText(/o Jira não desfaz/i)).toBeTruthy();
     expect(getUserSquads).toHaveBeenCalledWith('u-ana');
   });
@@ -80,5 +89,21 @@ describe('UserExplorer - papel da pessoa em cada squad (lugar único)', () => {
     await openDetails();
     expect(await screen.findByText(/fora do time da squad: adicione na Equipe para trocar o papel/)).toBeTruthy();
     expect(screen.queryByRole('combobox', { name: /Papel de Ana Souza na squad/ })).toBeNull();
+  });
+
+  it('cargo na tabela é só leitura (sem seletor)', async () => {
+    render(<UserExplorer />);
+    await screen.findByRole('button', { name: 'Detalhes de Ana Souza' });
+    expect(screen.queryByRole('combobox', { name: /^Cargo de/ })).toBeNull();
+    expect(screen.getAllByText('Desenvolvedor(a)').length).toBeGreaterThan(0);
+  });
+
+  it('permissão "Pode criar equipes" é ligada no detalhe e vai ao servidor', async () => {
+    await openDetails();
+    const toggle = await screen.findByRole('switch', { name: 'Pode criar equipes: Ana Souza' });
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(toggle);
+    await waitFor(() => expect(setPermission).toHaveBeenCalledWith('u-ana', 'CRIAR_EQUIPES', true));
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Pode criar equipes: Ana Souza' }).getAttribute('aria-checked')).toBe('true'));
   });
 });

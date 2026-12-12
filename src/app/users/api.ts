@@ -110,7 +110,7 @@ export const userApi = {
    * "último admin", "não pode se rebaixar" etc. Manda só os campos alterados (o servidor só mexe em
    * papel/ativo quando o corpo traz esses campos).
    */
-  async adminPatchUser(id: string, patch: { role?: string; active?: boolean; jobTitle?: string }): Promise<UserProfile> {
+  async adminPatchUser(id: string, patch: { role?: string; active?: boolean }): Promise<UserProfile> {
     return req<UserProfile>('/users', { method: 'POST', body: JSON.stringify({ id, ...patch }) });
   },
 

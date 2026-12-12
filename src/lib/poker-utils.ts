@@ -444,9 +444,9 @@ export function canParticipantVote(
   return isVotingCargo(participant.globalRole, votingCargos);
 }
 
-/** Por que alguém só observa: sem cargo na administração ou cargo que não vota nesta sala (dica da mesa e da lista). */
+/** Por que alguém só observa: sem papel em nenhuma squad ou cargo que não vota nesta sala (dica da mesa e da lista). */
 export function observerHintOf(participant: { globalRole?: string | null }): string {
-  return participant.globalRole?.trim() ? 'cargo não vota nesta sala' : 'sem cargo na administração';
+  return participant.globalRole?.trim() ? 'cargo não vota nesta sala' : 'sem papel em nenhuma squad';
 }
 
 /**

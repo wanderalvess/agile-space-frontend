@@ -241,7 +241,7 @@ const AsyncPokerRoomComponent = ({
                                 <section className="flex flex-col items-center gap-1 rounded-xl border border-dashed border-border p-6 text-center">
                                   <p className="m-0 flex items-center gap-2 text-sm font-semibold"><Eye className="h-4 w-4" strokeWidth={1.5} /> Você acompanha como observador</p>
                                   <p className="m-0 text-xs text-muted-foreground">
-                                    {canonicalCargo(currentUser.globalRole) ? `O cargo ${canonicalCargo(currentUser.globalRole)} não vota nesta sala.` : 'Você está sem cargo na administração, por isso entra como observador.'}
+                                    {canonicalCargo(currentUser.globalRole) ? `O cargo ${canonicalCargo(currentUser.globalRole)} não vota nesta sala.` : 'Você está sem cargo (sem papel em nenhuma squad), por isso entra como observador.'}
                                   </p>
                                 </section>
                               )

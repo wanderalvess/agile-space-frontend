@@ -173,7 +173,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
 
       {blocked && (
         <InlineNotice role="alert" tone="warn" icon={Lock}>
-          <strong className="font-bold">Só Agile Master ou People Lead cadastram squads.</strong>{' '}
+          <strong className="font-bold">Só Agile Master, People Lead ou quem tem a permissão &quot;Pode criar equipes&quot; cadastram squads.</strong>{' '}
           <span className="text-muted-foreground">Seu nome não aparece com esse papel nesta squad no Jira. Peça a quem lidera para importá-la, ou para mandar um link de convite.</span>
         </InlineNotice>
       )}

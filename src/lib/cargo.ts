@@ -1,5 +1,6 @@
 /**
- * Cargo da pessoa: o definido na administração (`users.jobTitle`, tela Usuários & Acesso). É o cargo de ponta a ponta,
+ * Cargo da pessoa (`users.jobTitle`): calculado pelo servidor do papel mais alto nas squads (quem não tem papel mantém o
+ * que tinha). Só rótulo, não libera nada; o admin não o edita. É o cargo de ponta a ponta,
  * em todas as telas (cabeçalho, Minha identidade, Poker, Retro, Brainstorming...). Não há fallback para o papel na
  * squad: papel de squad é permissão/vínculo e continua em `userProfile.role`. Sem cargo definido, devolve ''
  * (as telas mostram "Sem cargo"). "admin" e "user" são nível de acesso, nunca cargo.

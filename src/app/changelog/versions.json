@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.32.12",
+    "date": "12 de Dezembro, 2026",
+    "title": "Cargo vem do papel e permissões ficam explícitas",
+    "description": "O cargo passa a ser calculado do papel da pessoa na squad e não libera mais nada. O que vale fora de uma squad vira permissão, dada pelo administrador.",
+    "changes": [
+      "Cargo = o papel mais alto da pessoa entre as squads em que ela está (Developer aparece como Desenvolvedor(a), QA como Analista de QA). Quem não tem papel em nenhuma squad mantém o cargo que já tinha.",
+      "Em Usuários & Acesso o cargo deixa de ser editável: para mudar, troque o papel da pessoa na squad (no detalhe ou na Equipe).",
+      "Nova seção Permissões no detalhe da pessoa, começando por \"Pode criar equipes\". Quem já criava equipes pelo cargo (Agile Master, Scrum Master, People Lead) recebeu a permissão automaticamente.",
+      "Convidar pessoas, gerir a squad e ver telas de liderança dependem só do papel na squad, nunca do cargo.",
+      "Equipe: pessoas reconhecidas pelo nome (sem e-mail no roster) deixam de aparecer por engano em \"No Jira, sem papel no time\"."
+    ]
+  },
+  {
     "tag": "v4.32.11",
     "date": "11 de Dezembro, 2026",
     "title": "Equipe e cadastro do time mostram as mesmas pessoas",

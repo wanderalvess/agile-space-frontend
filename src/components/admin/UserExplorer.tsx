@@ -13,10 +13,10 @@ import { DataTable, DataToolbar, EmptyState, ErrorState, LoadingSkeleton, type D
 import { IconButton, Modal, ModalButton, SelectField, StatusChip } from '@/components/room-kit';
 import { ConfirmDialog } from '@/components/room-kit/ConfirmDialog';
 import { BRAND_TEXT, FOCUS_RING, TONES } from '@/components/room-kit/tokens';
-import { AUTH_ROLES, ROLES, type UserProfile } from '@/lib/types';
+import { AUTH_ROLES, type UserProfile } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { userApi } from '@/app/users/api';
-import { adminApi } from '@/app/admin/api';
+import { adminApi, type PermissionsView } from '@/app/admin/api';
 import { useUserContext } from '@/context/UserContext';
 import { useAuth } from '@/context/AuthContext';
 import { teamApi } from '@/app/squad/api';
@@ -98,6 +98,35 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
   // Vínculos por conta, pedidos sob demanda (a lista de usuários só traz a squad ativa).
   const [linksByUser, setLinksByUser] = useState<Record<string, UserLinksState>>({});
   const linksInFlight = useRef(new Set<string>());
+  // Permissões por conta (catálogo + quem tem). undefined = carregando; null = falhou.
+  const [permissions, setPermissions] = useState<PermissionsView | null | undefined>(undefined);
+
+  const fetchPermissions = useCallback(async () => {
+    try {
+      setPermissions(await adminApi.getPermissions());
+    } catch {
+      setPermissions(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial da aba
+    void fetchPermissions();
+  }, [fetchPermissions]);
+
+  const togglePermission = async (u: UserProfile, key: string, granted: boolean) => {
+    setUpdatingId(u.id);
+    try {
+      const now = await adminApi.setPermission(u.id, key, granted);
+      setPermissions((prev) => (prev ? { ...prev, byUser: { ...prev.byUser, [u.id]: now } } : prev));
+      toast.success(granted ? 'Permissão dada' : 'Permissão retirada');
+      if (u.id === currentUser?.id) void refreshSession();
+    } catch (error) {
+      toast.error('Não foi possível alterar a permissão', { description: apiErrorMessage(error) });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -126,7 +155,7 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
 
   const patchUser = async (
     userId: string,
-    patch: { role?: string; active?: boolean; jobTitle?: string },
+    patch: { role?: string; active?: boolean },
     okMessage = 'Usuário atualizado',
   ) => {
     setUpdatingId(userId);
@@ -134,7 +163,7 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
       const updated = await userApi.adminPatchUser(userId, patch);
       setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...updated } : u)));
       toast.success(okMessage);
-      // Mexeu na própria conta (cargo, nível de acesso): a sessão e os vínculos desta aba são relidos na hora, para o
+      // Mexeu na própria conta (nível de acesso): a sessão e os vínculos desta aba são relidos na hora, para o
       // resto do portal (menus, cargo, módulos da liderança) acompanhar sem sair e entrar de novo.
       if (userId === currentUser?.id) void refreshSession();
     } catch (error) {
@@ -173,6 +202,14 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
       await teamApi.changeRole(link.squadId, link.jiraAccountId, roleName);
       toast.success('Papel na squad atualizado', { description: `${link.squadId}: ${roleName}` });
       if (u.id === currentUser?.id) void refreshSession();
+      // O cargo é calculado do papel: relê a conta para a coluna Cargo e o detalhe mostrarem o novo valor.
+      try {
+        const fresh = await userApi.listUsersOrThrow();
+        setUsers(fresh);
+        setDetailUser((cur) => (cur ? fresh.find((x) => x.id === cur.id) ?? cur : cur));
+      } catch {
+        /* a lista antiga continua; o cargo aparece certo na próxima carga */
+      }
     } catch (error) {
       toast.error('Não foi possível alterar o papel', { description: apiErrorMessage(error) });
     } finally {
@@ -291,29 +328,15 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
       header: 'Cargo',
       width: '148px',
       cell: (u) => {
-        const label = u.name || u.email || 'usuário';
+        // Cargo: só rótulo, calculado do papel mais alto nas squads. Não se edita aqui e não libera nada.
+        const cargo = canonicalCargo(u.jobTitle);
         return (
-          // Cargo de negócio: só o admin grava; não muda permissão de acesso.
-          <Select
-            value={canonicalCargo(u.jobTitle)}
-            onValueChange={(val) => void patchUser(u.id, { jobTitle: val }, 'Cargo atualizado')}
-            disabled={updatingId === u.id}
+          <span
+            className={cn('block truncate text-[13px]', cargo ? 'text-foreground' : 'text-muted-foreground')}
+            title="Calculado do papel mais alto da pessoa nas squads. Para mudar, troque o papel em Detalhes."
           >
-            <SelectTrigger aria-label={`Cargo de ${label}`} className={cn(SELECT_TRIGGER, 'text-foreground')}>
-              <SelectValue placeholder={<span className="text-muted-foreground">Sem cargo</span>} />
-            </SelectTrigger>
-            <SelectContent className="border-border bg-popover text-popover-foreground">
-              {ROLES.map((r) => (
-                <SelectItem key={r} value={r} className="text-[13px]">
-                  {r}
-                </SelectItem>
-              ))}
-              <div className="mt-1 max-w-[260px] border-t border-border px-2.5 pb-1 pt-2 text-xs text-muted-foreground">
-                As telas de liderança (Acompanhamento, painéis) seguem o papel na squad (Detalhes) e o Admin, o Nível. O cargo
-                ainda vale para convidar e criar equipes.
-              </div>
-            </SelectContent>
-          </Select>
+            {cargo || 'Sem cargo'}
+          </span>
         );
       },
     },
@@ -567,7 +590,35 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
             <dt className="font-bold text-muted-foreground">Cargo</dt>
             <dd className="flex flex-wrap items-baseline gap-x-2">
               {canonicalCargo(detailUser?.jobTitle) || 'Sem cargo'}
-              <span className="text-xs text-muted-foreground">Vale para convidar e criar equipes; as telas de liderança seguem o papel na squad.</span>
+              <span className="text-xs text-muted-foreground">Calculado do papel mais alto nas squads. Não libera nada: para mudar, troque o papel abaixo.</span>
+            </dd>
+            <dt className="font-bold text-muted-foreground">Permissões</dt>
+            <dd className="flex flex-col gap-2">
+              {detailUser && permissions ? (
+                permissions.catalog.map((p) => {
+                  const on = (permissions.byUser[detailUser.id] ?? []).includes(p.key);
+                  const admin = accessLevelOf(detailUser) === 'ADMIN';
+                  return (
+                    <label key={p.key} className="flex items-start gap-2.5">
+                      <Switch
+                        checked={on || admin}
+                        disabled={admin || updatingId === detailUser.id}
+                        onCheckedChange={(checked) => void togglePermission(detailUser, p.key, checked)}
+                        aria-label={`${p.label}: ${detailUser.name || detailUser.email || 'usuário'}`}
+                        className="mt-0.5"
+                      />
+                      <span className="flex flex-col">
+                        <span className="font-semibold">{p.label}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {admin ? 'Administrador já pode tudo.' : p.description}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })
+              ) : (
+                <span className="text-muted-foreground">{permissions === null ? 'Não foi possível carregar as permissões' : 'Carregando…'}</span>
+              )}
             </dd>
             <dt className="font-bold text-muted-foreground">Conta criada em</dt>
             <dd>{detailUser?.createdAt ? new Date(detailUser.createdAt).toLocaleDateString('pt-BR') : 'Sem registro'}</dd>

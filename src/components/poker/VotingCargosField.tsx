@@ -99,7 +99,7 @@ export function VotingCargosField({
         })}
       </div>
       <p id={helpId} className="m-0 text-xs text-muted-foreground">
-        Os demais cargos entram como observadores. Quem está sem cargo na administração também entra como observador.
+        Os demais cargos entram como observadores. Quem está sem cargo (sem papel em nenhuma squad) também entra como observador.
       </p>
       <p role="status" className={cn('m-0 text-xs text-amber-800 dark:text-amber-200', !blocked && 'sr-only')}>
         {blocked ? 'Deixe ao menos um cargo votando.' : ''}

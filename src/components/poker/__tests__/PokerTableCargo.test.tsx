@@ -42,7 +42,7 @@ describe('PokerTable: cargo por extenso e observadores', () => {
     renderTable();
     expect(screen.getAllByText('Observando')).toHaveLength(2);
     expect(screen.getByLabelText('Tati, Tech Lead, observando: cargo não vota nesta sala')).toBeTruthy();
-    expect(screen.getByLabelText('Sam, Sem cargo, observando: sem cargo na administração')).toBeTruthy();
+    expect(screen.getByLabelText('Sam, Sem cargo, observando: sem papel em nenhuma squad')).toBeTruthy();
     // 2 votantes (Ana e Beto), 1 voto.
     expect(screen.getByText('1 de 2 votaram')).toBeTruthy();
   });

@@ -62,6 +62,19 @@ import { adminAnnouncementsApi, type AnnouncementDto, type AnnouncementInput } f
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
 
+/** Permissão por conta, dada por um administrador (ex.: CRIAR_EQUIPES). */
+export interface PermissionDef {
+  key: string;
+  label: string;
+  description: string;
+}
+
+export interface PermissionsView {
+  catalog: PermissionDef[];
+  /** userId -> chaves das permissões que a conta tem (só quem tem alguma). */
+  byUser: Record<string, string[]>;
+}
+
 async function req<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await authFetch(`${API_BASE_URL}${url}`, {
     headers: { 'Content-Type': 'application/json' },
@@ -156,6 +169,18 @@ export const adminApi = {
   },
 
   /** Redefinição iniciada pelo admin: gera e aprova de uma vez e devolve o link (resetToken) de uso único. */
+  /** Permissões por conta (Usuários & Acesso): catálogo e quem tem cada uma. */
+  async getPermissions(): Promise<PermissionsView> {
+    return req<PermissionsView>('/admin/permissions');
+  },
+
+  async setPermission(userId: string, permission: string, granted: boolean): Promise<string[]> {
+    return req<string[]>(`/admin/permissions/${encodeURIComponent(userId)}/${encodeURIComponent(permission)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ granted }),
+    });
+  },
+
   async resetUserPassword(userId: string): Promise<PasswordResetRequest> {
     return req<PasswordResetRequest>(`/admin/users/${encodeURIComponent(userId)}/reset-password`, {
       method: 'POST'

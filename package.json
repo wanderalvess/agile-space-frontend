@@ -1,6 +1,6 @@
 {
   "name": "nextn",
-  "version": "4.32.11",
+  "version": "4.32.12",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 9002",
