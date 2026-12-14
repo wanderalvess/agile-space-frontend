@@ -69,6 +69,13 @@ describe('approveLinkRequest / rejectLinkRequest', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toMatch(/\/admin\/link-requests\/a%2Fb\/approve$/);
     expect(init.method).toBe('POST');
+    expect(init.body).toBeUndefined();
+  });
+
+  it('aprovar com a linha escolhida manda o memberId no corpo', async () => {
+    reply(204);
+    await approveLinkRequest('7', 'DDWMISSI_acc1');
+    expect(fetchMock.mock.calls[0][1].body).toBe(JSON.stringify({ memberId: 'DDWMISSI_acc1' }));
   });
 
   it('recusar manda o motivo aparado no corpo; sem motivo manda {}', async () => {

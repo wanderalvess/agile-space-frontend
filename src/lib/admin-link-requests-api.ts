@@ -59,8 +59,12 @@ export async function listLinkRequests(status?: LinkRequestStatus): Promise<Link
   return Array.isArray(data) ? data : [];
 }
 
-export async function approveLinkRequest(id: string): Promise<void> {
-  const res = await authFetch(`${API_BASE_URL}/admin/link-requests/${encodeURIComponent(id)}/approve`, { method: 'POST' });
+/** `memberId` (opcional) é a linha do time escolhida por quem aprova, para pedido sem linha e sem papel. */
+export async function approveLinkRequest(id: string, memberId?: string): Promise<void> {
+  const res = await authFetch(`${API_BASE_URL}/admin/link-requests/${encodeURIComponent(id)}/approve`, {
+    method: 'POST',
+    ...(memberId ? { body: JSON.stringify({ memberId }) } : {}),
+  });
   if (!res.ok) throw await errorFrom(res, 'Não foi possível aprovar o vínculo.');
 }
 

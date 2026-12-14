@@ -7,7 +7,9 @@ const mocks = vi.hoisted(() => ({
   rejectLinkRequest: vi.fn(),
   getPasswordResets: vi.fn(),
   approvePasswordReset: vi.fn(),
+  roster: vi.fn(),
 }));
+vi.mock('../../../services/onboardingService', () => ({ onboardingService: { roster: mocks.roster } }));
 
 vi.mock('../../../lib/admin-link-requests-api', async (orig) => ({
   ...(await orig<typeof import('../../../lib/admin-link-requests-api')>()),
@@ -18,6 +20,19 @@ vi.mock('../../../lib/admin-link-requests-api', async (orig) => ({
 vi.mock('../../../app/admin/api', () => ({
   adminApi: { getPasswordResets: mocks.getPasswordResets, approvePasswordReset: mocks.approvePasswordReset },
 }));
+// O Select do Radix não abre no jsdom: um <select> nativo exercita a mesma lógica de opções.
+vi.mock('../../room-kit/SelectField', () => ({
+  SelectField: ({ id, value, onChange, options, placeholder }: { id?: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; placeholder?: string }) => (
+    <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{placeholder}</option>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 
 import { LinkRequestsApiError } from '../../../lib/admin-link-requests-api';
@@ -27,6 +42,7 @@ const pendingLink = {
   id: 'l1',
   requester: { id: 'u1', name: 'Marina Costa', email: 'marina@totvs.com.br' },
   projectKey: 'DDWMISSI',
+  memberId: 'DDWMISSI_acc1',
   memberName: 'Marina C.',
   emailInJira: 'marina.costa@totvs.com.br',
   status: 'PENDING' as const,
@@ -36,6 +52,7 @@ const pendingReset = { id: 'r1', userEmail: 'joao@totvs.com.br', userName: 'Joã
 
 beforeEach(() => {
   Object.values(mocks).forEach((m) => m.mockReset());
+  mocks.roster.mockResolvedValue({ members: [] });
   mocks.listLinkRequests.mockResolvedValue([pendingLink]);
   mocks.getPasswordResets.mockResolvedValue([pendingReset]);
   mocks.approveLinkRequest.mockResolvedValue(undefined);
@@ -53,10 +70,25 @@ describe('ApprovalsHub (admin)', () => {
     expect(screen.getByRole('tab', { name: /Redefinições\s*1/ })).toBeTruthy();
   });
 
-  it('aprova o vínculo pela rota do admin', async () => {
+  it('aprova o vínculo pela rota do admin, depois de confirmar no diálogo da squad', async () => {
     render(<ApprovalsHub />);
     fireEvent.click(await screen.findByRole('button', { name: /Aprovar vínculo/ }));
-    await waitFor(() => expect(mocks.approveLinkRequest).toHaveBeenCalledWith('l1'));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(mocks.approveLinkRequest).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aprovar pedido' }));
+    await waitFor(() => expect(mocks.approveLinkRequest).toHaveBeenCalledWith('l1', undefined));
+  });
+
+  it('pedido sem linha e sem papel: o admin escolhe a pessoa do time e a escolha vai na aprovação', async () => {
+    mocks.listLinkRequests.mockResolvedValue([{ ...pendingLink, memberName: null, memberId: null }]);
+    mocks.roster.mockResolvedValue({ members: [{ memberId: 'DDWMISSI_acc1', displayName: 'Marina C.', roleName: 'Developer', claimed: false, leadership: false }] });
+    render(<ApprovalsHub />);
+    fireEvent.click(await screen.findByRole('button', { name: /Aprovar vínculo/ }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByRole('button', { name: 'Aprovar pedido' }).hasAttribute('disabled')).toBe(true);
+    fireEvent.change(await within(dialog).findByLabelText('Ligar a qual pessoa do time?'), { target: { value: 'DDWMISSI_acc1' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aprovar pedido' }));
+    await waitFor(() => expect(mocks.approveLinkRequest).toHaveBeenCalledWith('l1', 'DDWMISSI_acc1'));
   });
 
   it('recusa com motivo pelo diálogo compartilhado', async () => {

@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.32.15",
+    "date": "14 de Dezembro, 2026",
+    "title": "Aprovar pedidos de vínculo funciona igual no Admin e na squad",
+    "description": "As Aprovações do Admin passam a usar o mesmo diálogo de aprovar da aba Pedidos da squad. O Admin continua vendo as squads todas.",
+    "changes": [
+      "Aprovar um vínculo no Admin agora pede confirmação e mostra o efeito (quem entra e com qual papel), como na squad.",
+      "Pedido que não indicou a linha do time nem um papel: o Admin escolhe a pessoa do time com quem ligar a conta, em vez de o servidor recusar a aprovação.",
+      "A lista do Admin mostra se o pedido é de liderança ou de contribuidor."
+    ]
+  },
+  {
     "tag": "v4.32.14",
     "date": "14 de Dezembro, 2026",
     "title": "Um importador do Jira só",

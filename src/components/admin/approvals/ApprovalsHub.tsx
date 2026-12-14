@@ -16,7 +16,10 @@ import { CARD_SHADOW, FOCUS_RING } from '@/components/room-kit/tokens';
 import { IconTile } from '@/components/room-kit/primitives';
 import { ModalButton } from '@/components/room-kit/Modal';
 import { ApprovalErrorLine, ApprovalListRow, ApprovalSpinner, EmptyText, HistoryLine, HistoryTitle } from '@/components/approvals/parts';
+import { ApproveRequestDialog } from '@/components/approvals/ApproveDialog';
 import { RejectRequestDialog } from '@/components/approvals/RejectDialog';
+import { KIND_LABEL } from '@/components/approvals/squad-requests-utils';
+import type { SquadLinkRequest } from '@/lib/squad-link-requests-api';
 import {
   approvalCounts,
   buildApprovalRows,
@@ -35,6 +38,26 @@ import { useLinkRequests, useResetRequests } from './useApprovals';
 
 type Tab = 'all' | 'links' | 'resets';
 
+/**
+ * O pedido do Admin e o da squad são o mesmo registro do servidor. Adapta o do Admin ao formato da squad para
+ * usar o mesmo diálogo de aprovar (que pede a linha do time quando o pedido não indicou nenhuma).
+ */
+function asSquadRequest(r: LinkRequest): SquadLinkRequest {
+  return {
+    id: r.id,
+    requester: r.requester,
+    projectKey: r.projectKey,
+    kind: r.kind ?? 'CONTRIBUTOR',
+    requestedRoleName: r.requestedRoleName ?? undefined,
+    memberId: r.memberId ?? undefined,
+    memberName: r.memberName ?? undefined,
+    emailInJira: r.emailInJira,
+    message: r.message ?? undefined,
+    status: r.status,
+    createdAt: r.createdAt,
+  };
+}
+
 const UNAVAILABLE_TEXT = 'Pedidos de vínculo ainda não estão disponíveis neste ambiente';
 
 function LinkRow({ req, busy, onApprove, onReject }: { req: LinkRequest; busy: boolean; onApprove: () => void; onReject: () => void }) {
@@ -43,7 +66,7 @@ function LinkRow({ req, busy, onApprove, onReject }: { req: LinkRequest; busy: b
       icon={Link2}
       tone="brand"
       who={req.requester.name || req.requester.email}
-      kind={`Pedido de vínculo · ${req.projectKey}`}
+      kind={`Pedido de vínculo · ${req.projectKey}${req.kind ? ` · ${KIND_LABEL[req.kind]}` : ''}`}
       detail={linkRequestDetail(req)}
       when={relativeWhen(req.createdAt)}
       actions={
@@ -103,6 +126,7 @@ export function ApprovalsHub() {
   const [tab, setTab] = useState<Tab>('all');
   const [link, setLink] = useState<ResetLink | null>(null);
   const [rejecting, setRejecting] = useState<LinkRequest | null>(null);
+  const [approving, setApproving] = useState<LinkRequest | null>(null);
 
   const onLink = useCallback((l: ResetLink) => setLink(l), []);
   const resets = useResetRequests(onLink);
@@ -143,7 +167,7 @@ export function ApprovalsHub() {
         key={req.id}
         req={req}
         busy={links.busyId === req.id}
-        onApprove={() => void links.approve(req)}
+        onApprove={() => setApproving(req)}
         onReject={() => setRejecting(req)}
       />
     ));
@@ -198,7 +222,7 @@ export function ApprovalsHub() {
                       key={row.id}
                       req={row.request}
                       busy={links.busyId === row.request.id}
-                      onApprove={() => void links.approve(row.request)}
+                      onApprove={() => setApproving(row.request)}
                       onReject={() => setRejecting(row.request)}
                     />
                   ) : (
@@ -343,6 +367,17 @@ export function ApprovalsHub() {
           </section>
         )}
       </div>
+
+      <ApproveRequestDialog
+        request={approving ? asSquadRequest(approving) : null}
+        canApproveLeadership
+        onCancel={() => setApproving(null)}
+        onConfirm={(_, memberId) => {
+          const target = approving;
+          setApproving(null);
+          if (target) void links.approve(target, memberId);
+        }}
+      />
 
       <RejectRequestDialog
         name={rejecting ? rejecting.requester.name || rejecting.requester.email : null}

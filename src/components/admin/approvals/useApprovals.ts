@@ -95,10 +95,10 @@ export function useLinkRequests() {
   }, [reload]);
 
   const approve = useCallback(
-    async (req: LinkRequest) => {
+    async (req: LinkRequest, memberId?: string) => {
       setBusyId(req.id);
       try {
-        await approveLinkRequest(req.id);
+        await approveLinkRequest(req.id, memberId);
         toast('Vínculo aprovado', { description: `Vínculo de ${req.requester.name} com ${req.projectKey} aprovado.` });
         await reload();
       } catch (e) {
