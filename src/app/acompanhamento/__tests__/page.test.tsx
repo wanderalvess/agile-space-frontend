@@ -601,5 +601,8 @@ describe('página Acompanhamento', () => {
     expect(screen.queryByRole('button', { name: /Quem mais vê esta tela/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Enviar status agora/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Meus avisos no sino/ })).toBeNull();
+    // O subtítulo não diz "você é liderança" para quem só foi liberado.
+    expect(screen.getByText(/nas squads que a liderança liberou para você/)).toBeTruthy();
+    expect(screen.queryByText(/em que você é liderança/)).toBeNull();
   });
 });

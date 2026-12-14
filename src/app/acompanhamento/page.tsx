@@ -78,6 +78,17 @@ export default function AcompanhamentoPage() {
     return d ? { grantedByName: d.grantedByName } : undefined;
   };
 
+  // O texto muda para quem só vê por liberação (não lidera nenhuma das squads) e para quem mistura as duas coisas.
+  const viewerCount = squads.filter((s) => viewerOf(s.squadId)).length;
+  const base = 'Horas lançadas no Jira por pessoa e por dia útil';
+  const subtitle = isAdmin
+    ? `${base}, em todas as squads com projeto do Jira.`
+    : squads.length > 0 && viewerCount === squads.length
+      ? `${base}, nas squads que a liderança liberou para você.`
+      : viewerCount > 0
+        ? `${base}, nas squads em que você é liderança e nas que a liderança liberou para você.`
+        : `${base}, nas squads em que você é liderança.`;
+
   const lastLabel = summary.lastDay ? dayLabel(summary.lastDay) : '';
 
   return (
@@ -86,7 +97,7 @@ export default function AcompanhamentoPage() {
         title="Acompanhamento das squads"
         module="acompanhamento"
         breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Acompanhamento' }]}
-        subtitle={isAdmin ? 'Horas lançadas no Jira por pessoa e por dia útil, em todas as squads com projeto do Jira.' : 'Horas lançadas no Jira por pessoa e por dia útil, nas squads em que você é liderança.'}
+        subtitle={subtitle}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div role="group" aria-label="Período" className="flex gap-1.5">
