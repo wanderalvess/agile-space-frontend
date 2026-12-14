@@ -3,7 +3,6 @@
  * Motor AI, Cerimônias). Ficam fora dos componentes para serem testadas sem montar a tela.
  */
 import { moduleLabel, type ModuleKey } from '@/lib/modules-registry';
-import { ROLE_CATALOG } from '@/lib/roles';
 
 /* ------------------------------------------------------------------ Versões */
 
@@ -121,43 +120,6 @@ export function releaseStats(releases: Array<Pick<ReleaseLike, 'tag' | 'type'>>)
     majors: releases.filter((r) => r.type === 'major').length,
     patches: releases.filter((r) => r.type === 'patch').length,
   };
-}
-
-/* ------------------------------------------------------------------ Sincronização Jira */
-
-/** Papéis do importador do Jira: o vocabulário único (lib/roles.ts), inclusive os que só vêm do Jira. */
-export const SQUAD_ROLES: readonly string[] = ROLE_CATALOG.map((r) => r.name);
-
-export interface JiraErrorInfo {
-  title: string;
-  hint?: string;
-  /** Mensagem do servidor, quando ela acrescenta algo. */
-  detail?: string;
-}
-
-/** Texto de erro da consulta ao Jira por causa, a partir do status HTTP (e só dele). */
-export function jiraErrorInfo(status: number | null, serverMessage?: string | null, projectKey?: string): JiraErrorInfo {
-  const detail = serverMessage && serverMessage.trim() && !/^(unauthorized|forbidden|not found|bad request)$/i.test(serverMessage.trim()) ? serverMessage.trim() : undefined;
-  if (status == null) {
-    return { title: 'Não foi possível falar com o servidor', hint: 'Confira a conexão e tente de novo.', detail };
-  }
-  if (status === 401) {
-    return { title: 'O Jira recusou o token (erro 401)', hint: 'Gere um novo token pessoal no Jira e cole de novo.', detail };
-  }
-  if (status === 403) {
-    return {
-      title: 'O Jira negou o acesso (erro 403)',
-      hint: projectKey ? `Confira se o seu usuário enxerga o projeto ${projectKey}.` : 'Confira se o seu usuário enxerga o projeto.',
-      detail,
-    };
-  }
-  if (status === 404) {
-    return { title: 'Projeto ou endereço não encontrado (erro 404)', hint: 'Confira a chave do projeto e o domínio.', detail };
-  }
-  if (status >= 500) {
-    return { title: `O Jira não respondeu (erro ${status})`, hint: 'Confira o domínio e tente de novo; se o Jira estiver fora do ar, aguarde.', detail };
-  }
-  return { title: `Não foi possível consultar o Jira (erro ${status})`, hint: 'Confira os dados e tente de novo.', detail };
 }
 
 /* ------------------------------------------------------------------ Crescimento */

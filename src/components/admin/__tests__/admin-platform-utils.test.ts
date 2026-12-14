@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   RELEASE_ICONS,
-  SQUAD_ROLES,
   barPercent,
   canonicalIconName,
   computeGrowth,
@@ -13,7 +12,6 @@ import {
   formatInt,
   getTodayFormatted,
   isEmptySprint,
-  jiraErrorInfo,
   parseBulkChanges,
   releaseStats,
   sprintNumbers,
@@ -80,30 +78,6 @@ describe('Versões: ícones e filtros', () => {
   it('sem versões o card "mais recente" fica sem tag (a tela mostra traço)', () => {
     expect(releaseStats([])).toEqual({ latestTag: null, total: 0, majors: 0, patches: 0 });
     expect(releaseStats(releases)).toEqual({ latestTag: 'v3.119.0', total: 4, majors: 1, patches: 1 });
-  });
-});
-
-describe('Sincronização Jira: erro por causa, só pelo status', () => {
-  it('401, 403, 404 e 5xx dizem a causa e o que fazer', () => {
-    expect(jiraErrorInfo(401).title).toBe('O Jira recusou o token (erro 401)');
-    expect(jiraErrorInfo(401).hint).toBe('Gere um novo token pessoal no Jira e cole de novo.');
-    expect(jiraErrorInfo(403, null, 'DDWMISSI').hint).toContain('DDWMISSI');
-    expect(jiraErrorInfo(404).title).toContain('erro 404');
-    expect(jiraErrorInfo(404).hint).toContain('domínio');
-    expect(jiraErrorInfo(502).title).toBe('O Jira não respondeu (erro 502)');
-  });
-  it('sem status (rede) não finge que veio do Jira', () => {
-    expect(jiraErrorInfo(null).title).toBe('Não foi possível falar com o servidor');
-  });
-  it('mensagem útil do servidor entra como detalhe; as genéricas não', () => {
-    expect(jiraErrorInfo(400, 'Projeto XPTO não encontrado').detail).toBe('Projeto XPTO não encontrado');
-    expect(jiraErrorInfo(401, 'Unauthorized').detail).toBeUndefined();
-    expect(jiraErrorInfo(401, '  ').detail).toBeUndefined();
-  });
-  it('a lista de papéis é o catálogo único (16, inclusive os só do Jira)', () => {
-    expect(SQUAD_ROLES).toHaveLength(16);
-    expect(SQUAD_ROLES).toContain('Tribe Lead');
-    expect(SQUAD_ROLES).toContain('Stakeholder / Observador');
   });
 });
 
