@@ -33,7 +33,8 @@ export function ModuleSearch({ query, onQueryChange, id, autoFocus, listPosition
   const router = useRouter();
   const { userProfile } = useUserContext();
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
-  const isLeader = useIsLeader();
+  // Administrador também vê os módulos de liderança (o Acompanhamento abre com todas as squads).
+  const isLeader = useIsLeader() || isAdmin;
   const reactId = useId();
   const inputId = id ?? `module-search-${reactId}`;
   const listId = `${inputId}-list`;

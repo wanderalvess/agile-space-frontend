@@ -75,7 +75,8 @@ export function CommandPalette({
   const router = useRouter();
   const { userProfile } = useUserContext();
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
-  const isLeader = useIsLeader();
+  // Administrador também vê os módulos de liderança (o Acompanhamento abre com todas as squads).
+  const isLeader = useIsLeader() || isAdmin;
 
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setOpen = setControlledOpen !== undefined ? setControlledOpen : setInternalOpen;

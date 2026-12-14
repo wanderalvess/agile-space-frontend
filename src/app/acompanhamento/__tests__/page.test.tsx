@@ -7,16 +7,18 @@ const chatApiMock = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn(), remove: vi
 const nav = vi.hoisted(() => ({ push: vi.fn(), switchProject: vi.fn() }));
 const toast = vi.hoisted(() => vi.fn());
 const copy = vi.hoisted(() => vi.fn());
+const profile = vi.hoisted(() => ({ role: 'MEMBER' }));
 
 vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), acompanhamentoApi: api, chatApi: chatApiMock }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: nav.push }) }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ switchProject: nav.switchProject }) }));
+vi.mock('@/context/UserContext', () => ({ useUserContext: () => ({ userProfile: { role: profile.role } }) }));
 vi.mock('@/hooks/useActiveSquad', () => ({ useActiveSquad: () => ({ squadId: 'DDWMISSI', squadName: 'DDWMISSI' }) }));
 vi.mock('@/lib/copy-to-clipboard', () => ({ copyToClipboard: copy }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast }) }));
 vi.mock('@/components/page/PageShell', () => ({ PageShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
 vi.mock('@/components/page/PageHeader', () => ({
-  PageHeader: ({ title, actions }: { title: string; actions?: React.ReactNode }) => <header><h1>{title}</h1>{actions}</header>,
+  PageHeader: ({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) => <header><h1>{title}</h1><p>{subtitle}</p>{actions}</header>,
 }));
 
 import AcompanhamentoPage from '../page';
@@ -60,6 +62,7 @@ const payload = (squads: SquadHours[]): Acompanhamento => ({ generatedAt: '2026-
 
 beforeEach(() => {
   api.get.mockReset();
+  profile.role = 'MEMBER';
   chatApiMock.list.mockReset().mockResolvedValue([]);
   chatApiMock.save.mockReset();
   chatApiMock.remove.mockReset();
@@ -381,5 +384,26 @@ describe('página Acompanhamento', () => {
 
     expect(await screen.findByText('Ana Lima')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Avisos no Google Chat/ })).toBeNull();
+  });
+  it('administrador vê todas as squads que o servidor devolve e o subtítulo diz isso', async () => {
+    profile.role = 'ADMIN';
+    api.get.mockResolvedValue(payload([
+      squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])]),
+      squad('DDWPRIME', [person('Caio Rocha', [6, 6, 6])]),
+    ]));
+    render(<AcompanhamentoPage />);
+
+    expect((await screen.findAllByRole('table')).length).toBe(2);
+    expect(screen.getByText('Horas lançadas no Jira por pessoa e por dia útil, em todas as squads com projeto do Jira.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Avisos no Google Chat/ })).toBeNull(); // o Chat continua sendo da liderança da squad
+  });
+
+  it('administrador sem nenhuma squad com Jira vê a explicação própria, não a de liderança', async () => {
+    profile.role = 'ADMIN';
+    api.get.mockResolvedValue(payload([]));
+    render(<AcompanhamentoPage />);
+
+    expect(await screen.findByText('Nenhuma squad com projeto do Jira')).toBeTruthy();
+    expect(screen.queryByText('Esta tela é para quem lidera squads')).toBeNull();
   });
 });

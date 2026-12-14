@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { useUserContext } from '@/context/UserContext';
 import { useIsLeader } from '@/hooks/useIsLeader';
 import { cn } from '@/lib/utils';
 import { matchesQuery } from '@/hooks/home/derive';
@@ -49,7 +50,10 @@ function ModuleRow({ module, match }: { module: HomeModule; match: boolean }) {
 }
 
 export function ModuleGrid({ query }: { query: string }) {
-  const isLeader = useIsLeader();
+  const { userProfile } = useUserContext();
+  const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
+  // Administrador vê também os módulos de liderança (o Acompanhamento abre para ele com todas as squads).
+  const isLeader = useIsLeader() || isAdmin;
   const groups = useMemo(() => moduleGroupsFor(isLeader), [isLeader]);
   const count = groups.reduce((n, g) => n + g.items.length, 0);
   const hits = groups.flatMap((g) => g.items).filter((m) => matchesQuery(query, m.title, m.description)).length;

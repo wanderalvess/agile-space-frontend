@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Megaphone } from 'lucide-react';
+vi.mock('@/context/UserContext', () => ({ useUserContext: () => ({ userProfile: { role: 'MEMBER' } }) }));
+
 import { ModuleGrid } from '../ModuleGrid';
 import { MODULE_COUNT, MODULE_GROUPS } from '../modules';
 import { Notice } from '../Notice';

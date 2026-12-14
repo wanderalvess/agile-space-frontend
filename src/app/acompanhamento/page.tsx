@@ -7,6 +7,7 @@ import { RefreshCw } from 'lucide-react';
 import { PageShell, PageHeader, KpiCard, KpiRow, EmptyState, ErrorState, LoadingSkeleton } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,8 @@ export default function AcompanhamentoPage() {
   const { switchProject } = useAuth();
   const { squadId: activeSquadId } = useActiveSquad();
   const { toast } = useToast();
+  const { userProfile } = useUserContext();
+  const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
   const [dias, setDias] = useState<number>(5);
   const [scope, setScope] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -69,7 +72,7 @@ export default function AcompanhamentoPage() {
         title="Acompanhamento das squads"
         module="acompanhamento"
         breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Acompanhamento' }]}
-        subtitle="Horas lançadas no Jira por pessoa e por dia útil, nas squads em que você é liderança."
+        subtitle={isAdmin ? 'Horas lançadas no Jira por pessoa e por dia útil, em todas as squads com projeto do Jira.' : 'Horas lançadas no Jira por pessoa e por dia útil, nas squads em que você é liderança.'}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div role="group" aria-label="Período" className="flex gap-1.5">
@@ -105,8 +108,10 @@ export default function AcompanhamentoPage() {
 
       {!loading && data && squads.length === 0 && (
         <EmptyState
-          title="Esta tela é para quem lidera squads"
-          description="Quem libera esta tela é o seu papel na squad (Agile Master, People Lead, Product Owner ou Tech Lead), não o cargo do perfil. Se o seu papel estiver errado, peça ao Agile Master ou People Lead da squad, ou a um administrador, para ajustar na Equipe da squad."
+          title={isAdmin ? 'Nenhuma squad com projeto do Jira' : 'Esta tela é para quem lidera squads'}
+          description={isAdmin
+            ? 'Como administrador você vê todas as squads que têm projeto do Jira configurado, e ainda não há nenhuma. Configure o projeto do Jira na squad para as horas aparecerem aqui.'
+            : 'Quem libera esta tela é o seu papel na squad (Agile Master, People Lead, Product Owner ou Tech Lead), não o cargo do perfil. Se o seu papel estiver errado, peça ao Agile Master ou People Lead da squad, ou a um administrador, para ajustar na Equipe da squad.'}
           actions={
             <Link href="/squad?tab=resumo" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
               Ver o painel da minha squad
