@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CalendarDays, Database, Globe, Loader2, Save, ShieldCheck } from 'lucide-react';
+import { CalendarDays, Database, Globe, Loader2, Save } from 'lucide-react';
+import { JiraTokenInProfile } from '@/components/profile/JiraTokenInProfile';
 import { IconTile, ModalButton, StatusChip } from '@/components/room-kit';
 import { PAGE_CARD } from '@/components/page/styles';
 import { MyApiKeysManager } from '@/components/shared/MyApiKeysManager';
@@ -18,9 +19,8 @@ export function ConnectivitySettings() {
   const { userProfile } = useUserContext();
 
   // Jira Settings
-  const { settings: jiraSettings, saveSettings: saveJira, loading: loadingJira } = useJiraSettings();
-  const [jiraUrl, setJiraUrl] = useState('');
-  const [jiraToken, setJiraToken] = useState('');
+  // O Jira só é lido aqui: domínio e token se editam no Perfil.
+  const { settings: jiraSettings, loading: loadingJira } = useJiraSettings();
 
   // TDN Settings
   const { settings: tdnSettings, saveSettings: saveTdn, loading: loadingTdn } = useTdnSettings();
@@ -36,13 +36,6 @@ export function ConnectivitySettings() {
 
   // Sync state with loaded settings
   useEffect(() => {
-    if (jiraSettings) {
-      setJiraUrl(jiraSettings.domain || '');
-      setJiraToken(jiraSettings.token || '');
-    }
-  }, [jiraSettings]);
-
-  useEffect(() => {
     if (tdnSettings) {
       setTdnUrl(tdnSettings.baseUrl || '');
       setTdnToken(tdnSettings.token || '');
@@ -54,10 +47,7 @@ export function ConnectivitySettings() {
   const handleSaveAll = async () => {
     setIsSaving(true);
     try {
-      await Promise.all([
-        saveJira({ domain: jiraUrl, token: jiraToken }),
-        saveTdn({ baseUrl: tdnUrl, token: tdnToken, space: tdnSpace, label: tdnLabel }),
-      ]);
+      await saveTdn({ baseUrl: tdnUrl, token: tdnToken, space: tdnSpace, label: tdnLabel });
       toast({
         title: 'Conexões Atualizadas',
         description: 'Suas credenciais de integração foram salvas com sucesso.',
@@ -102,18 +92,13 @@ export function ConnectivitySettings() {
             <StatusChip tone="neutral">v2.0 API</StatusChip>
           </header>
           <div className="flex flex-col gap-4">
-            <Field label="Domínio da instância" htmlFor="ws-jira-domain">
-              <div className="relative">
-                <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                <input id="ws-jira-domain" value={jiraUrl} onChange={(e) => setJiraUrl(e.target.value)} placeholder="exemplo.atlassian.net" autoComplete="off" className={cn(TEXT_INPUT, 'pl-10')} />
-              </div>
-            </Field>
-            <Field label="Personal Access Token (PAT)" htmlFor="ws-jira-token">
-              <div className="relative">
-                <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                <input id="ws-jira-token" type="password" value={jiraToken} onChange={(e) => setJiraToken(e.target.value)} placeholder="••••••••••••••••" autoComplete="off" className={cn(TEXT_INPUT, 'pl-10')} />
-              </div>
-            </Field>
+            {jiraSettings?.domain && (
+              <p className="flex items-center gap-2 text-sm text-foreground">
+                <Globe className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                {jiraSettings.domain}
+              </p>
+            )}
+            <JiraTokenInProfile hasToken={!!jiraSettings?.token} />
           </div>
           <p className="rounded-2xl border border-border bg-muted/40 p-3.5 text-[13px] leading-relaxed text-muted-foreground">
             Utilizado para importar Histórias de Usuário e Critérios de Aceite para as sessões de Poker.

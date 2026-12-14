@@ -6,7 +6,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Settings2, XCircle } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
+import { JiraTokenInProfile } from '@/components/profile/JiraTokenInProfile';
 import { Modal, ModalButton } from '@/components/room-kit';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -27,24 +28,18 @@ export interface SquadConfigDialogProps {
   config: SquadConfig | null;
   isLeadership: boolean;
   jiraSettings: JiraSettingsLike | null | undefined;
-  saveJiraSettings: (s: { domain: string; token: string }) => Promise<unknown>;
   saveSquadConfig: ReturnType<typeof useSquadStore.getState>['saveSquadConfig'];
 }
 
-export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeadership, jiraSettings, saveJiraSettings, saveSquadConfig }: SquadConfigDialogProps) {
+export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeadership, jiraSettings, saveSquadConfig }: SquadConfigDialogProps) {
   const { toast } = useToast();
   const [projectKey, setProjectKey] = useState('');
   const [jql, setJql] = useState('');
   const [jiraDomain, setJiraDomain] = useState('');
-  const [jiraToken, setJiraToken] = useState('');
   const [sprintFieldId, setSprintFieldId] = useState('');
   const [rapidViewId, setRapidViewId] = useState<number | string>('');
   const [rankingEnabled, setRankingEnabled] = useState(false);
   const [capacityHours, setCapacityHours] = useState(6);
-
-  useEffect(() => {
-    if (jiraSettings?.token) setJiraToken(jiraSettings.token);
-  }, [jiraSettings]);
 
   useEffect(() => {
     const defaultKey = squadId || '';
@@ -67,21 +62,8 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
   const handleSave = async () => {
     if (!squadId) return;
     try {
-      if (jiraToken.trim()) {
-        const dom = jiraDomain.trim() || jiraSettings?.domain || '';
-        if (!dom) {
-          toast({
-            title: 'Domínio do Jira obrigatório',
-            description: 'Informe o domínio (ex.: suaempresa.atlassian.net) antes de salvar o token — sem ele a sincronização não encontra suas credenciais.',
-            variant: 'destructive',
-          });
-          return;
-        }
-        await saveJiraSettings({ domain: dom, token: jiraToken.trim() });
-      }
       if (!isLeadership) {
         onOpenChange(false);
-        toast({ title: 'Conexão salva', description: 'O seu Jira está conectado. A configuração da squad (projeto, capacidade, filtro) é feita pela liderança.' });
         return;
       }
       await saveSquadConfig(squadId, {
@@ -121,32 +103,19 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
         <div className="space-y-5">
           <section className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4">
             <h3 className="text-sm font-bold">1. Conexão com o Jira</h3>
-            <div className="space-y-1.5">
-              <label htmlFor="squad-jira-domain" className="block text-sm font-semibold">Endereço do Jira</label>
-              <Input id="squad-jira-domain" value={jiraDomain} onChange={(e) => setJiraDomain(e.target.value)} placeholder="jira.suaempresa.com.br" className="h-11 rounded-xl text-sm" />
-              <p className="text-xs text-muted-foreground">O endereço que você usa para abrir o Jira no navegador.</p>
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-3">
-                <label htmlFor="squad-jira-token" className="block text-sm font-semibold">Token de acesso pessoal</label>
-                {jiraToken.trim() ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> Informado
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
-                    <XCircle className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> Falta informar
-                  </span>
-                )}
+            {isLeadership && (
+              <div className="space-y-1.5">
+                <label htmlFor="squad-jira-domain" className="block text-sm font-semibold">Endereço do Jira</label>
+                <Input id="squad-jira-domain" value={jiraDomain} onChange={(e) => setJiraDomain(e.target.value)} placeholder="jira.suaempresa.com.br" className="h-11 rounded-xl text-sm" />
+                <p className="text-xs text-muted-foreground">O endereço que você usa para abrir o Jira no navegador.</p>
               </div>
-              <Input id="squad-jira-token" type="password" value={jiraToken} onChange={(e) => setJiraToken(e.target.value)} placeholder="Cole aqui o token gerado no seu perfil do Jira" className="h-11 rounded-xl font-code text-sm" />
-              <p className="text-xs text-muted-foreground">É o Personal Access Token do seu perfil no Jira. Serve para buscar as issues e sincronizar a squad.</p>
-            </div>
+            )}
+            <JiraTokenInProfile hasToken={!!jiraSettings?.token} onBeforeOpen={() => onOpenChange(false)} />
           </section>
 
           {!isLeadership && (
             <p className="rounded-2xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-              O projeto, a capacidade e o filtro de issues da squad são configurados pela liderança (Agile Master, People Lead, Tech Lead, PO). Aqui você só conecta o seu Jira.
+              O projeto, a capacidade e o filtro de issues da squad são configurados pela liderança (Agile Master, People Lead, Tech Lead, PO). O seu token do Jira fica no seu perfil.
             </p>
           )}
 

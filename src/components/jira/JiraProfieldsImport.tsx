@@ -263,6 +263,7 @@ export function JiraProfieldsImport({ initialProjectKey = '', onImported, skipAc
       domain={jiraDomain}
       keys={jiraKey}
       token={jiraToken}
+      tokenSaved={!!jiraSettings?.token}
       errors={errors}
       busy={busy !== null}
       keyCount={parseProjectKeys(jiraKey).length}

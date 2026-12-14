@@ -85,7 +85,7 @@ export function SquadHub() {
   const isPeopleAdmin = isLeadership;
   const { canManageTeam } = useCanManageTeam(squadId);
 
-  const { settings: jiraSettings, loading: jiraSettingsLoading, saveSettings: saveJiraSettings } = useJiraSettings();
+  const { settings: jiraSettings, loading: jiraSettingsLoading } = useJiraSettings();
   // Enquanto as credenciais carregam, não afirma que o Jira está desconectado.
   const jiraConnected = jiraSettingsLoading || !!jiraSettings?.token;
 
@@ -400,7 +400,6 @@ export function SquadHub() {
         config={config}
         isLeadership={isLeadership}
         jiraSettings={jiraSettings}
-        saveJiraSettings={saveJiraSettings}
         saveSquadConfig={saveSquadConfig}
       />
 

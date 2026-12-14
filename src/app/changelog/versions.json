@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.32.13",
+    "date": "13 de Dezembro, 2026",
+    "title": "O token do Jira se edita só no perfil",
+    "description": "O token do Jira deixa de ter um campo em cada tela. Ele é informado uma vez no seu perfil e as outras telas usam o que está salvo lá.",
+    "changes": [
+      "Configurar a squad, Conexões e integrações e o importador do Admin mostram se o token está salvo e levam ao perfil para trocá-lo.",
+      "Na importação do Jira, com token salvo o campo some e o valor do perfil é usado. No primeiro acesso, sem token, ele ainda é pedido ali.",
+      "Equipe: quem tem conta do Jira conhecida passa a ter a linha de horas ligada a essa conta, e some o caso de pessoas fora do acompanhamento de horas por terem linha com chave gerada."
+    ]
+  },
+  {
     "tag": "v4.32.12",
     "date": "12 de Dezembro, 2026",
     "title": "Cargo vem do papel e permissões ficam explícitas",

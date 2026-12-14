@@ -32,6 +32,18 @@ describe('JiraCredentialsForm: layout', () => {
     expect(screen.getByLabelText('Como gerar o token')).toBeTruthy();
   });
 
+  it('sem token salvo no perfil, pede o token aqui (primeiro acesso)', () => {
+    render(<JiraCredentialsForm {...props} />);
+    expect(screen.getByLabelText(/Seu token do Jira/)).toBeTruthy();
+    expect(screen.queryByTestId('jira-token-saved')).toBeNull();
+  });
+
+  it('com token salvo no perfil, o campo some e o token só se troca por lá', () => {
+    render(<JiraCredentialsForm {...props} token="segredo" tokenSaved />);
+    expect(screen.queryByLabelText(/Seu token do Jira/)).toBeNull();
+    expect(screen.getByTestId('jira-token-saved').textContent).toMatch(/salvo no perfil/);
+  });
+
   it('com mais de uma squad, o botão diz quantas', () => {
     render(<JiraCredentialsForm {...props} keys="DDWMISSI, DDWPRIME" keyCount={2} />);
     expect(screen.getByRole('button', { name: /Começar com 2 squads/ })).toBeTruthy();

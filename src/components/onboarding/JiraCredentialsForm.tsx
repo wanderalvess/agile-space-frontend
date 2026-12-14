@@ -31,6 +31,8 @@ interface Props {
   /** Saída alternativa na lateral (ex.: "Criar uma squad sem o Jira"). */
   skipAction?: { label: string; onClick: () => void };
   skipHint?: string;
+  /** O perfil já guarda o token: o campo some e o valor salvo é usado. O token só se edita no Perfil. */
+  tokenSaved?: boolean;
 }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -57,6 +59,7 @@ export function JiraCredentialsForm({
   onBack,
   skipAction,
   skipHint,
+  tokenSaved = false,
 }: Props) {
   const profileUrl = jiraProfileUrl(domain);
   const invalid = (msg?: string) => (msg ? 'border-red-500/60 focus-visible:ring-red-500/40' : '');
@@ -108,25 +111,31 @@ export function JiraCredentialsForm({
           </span>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="jira-token">
-            <Caption>Seu token do Jira</Caption>
-          </Label>
-          <Input
-            id="jira-token"
-            name="jiraPersonalAccessToken"
-            type="password"
-            value={token}
-            onChange={(e) => onTokenChange(e.target.value)}
-            autoComplete="new-password"
-            data-lpignore="true"
-            placeholder="Token de acesso pessoal do Jira"
-            aria-invalid={!!errors.token}
-            aria-describedby={errors.token ? 'jira-token-erro' : undefined}
-            className={cn('h-11 rounded-[10px] font-code', invalid(errors.token))}
-          />
-          <FieldError id="jira-token-erro" message={errors.token} />
-        </div>
+        {tokenSaved ? (
+          <p data-testid="jira-token-saved" className="text-xs leading-relaxed text-muted-foreground">
+            Seu token do Jira já está salvo no perfil e será usado aqui. Para trocá-lo, abra o seu perfil.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="jira-token">
+              <Caption>Seu token do Jira</Caption>
+            </Label>
+            <Input
+              id="jira-token"
+              name="jiraPersonalAccessToken"
+              type="password"
+              value={token}
+              onChange={(e) => onTokenChange(e.target.value)}
+              autoComplete="new-password"
+              data-lpignore="true"
+              placeholder="Token de acesso pessoal do Jira"
+              aria-invalid={!!errors.token}
+              aria-describedby={errors.token ? 'jira-token-erro' : undefined}
+              className={cn('h-11 rounded-[10px] font-code', invalid(errors.token))}
+            />
+            <FieldError id="jira-token-erro" message={errors.token} />
+          </div>
+        )}
 
         <Button type="submit" disabled={busy} className={WIDE_CTA}>
           {busy ? (

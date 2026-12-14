@@ -9,7 +9,8 @@ import { authFetch } from '@/lib/auth-client';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useJiraSettings } from '@/hooks/useJiraSettings';
 import { PAGE_CARD } from '@/components/page';
-import { ConfirmDialog, FIELD, IconButton, IconTile, Modal, ModalButton, SelectField, StatusChip } from '@/components/room-kit';
+import { JiraTokenInProfile } from '@/components/profile/JiraTokenInProfile';
+import { FIELD, IconButton, IconTile, Modal, ModalButton, SelectField, StatusChip } from '@/components/room-kit';
 import { AdminCheckbox, FIELD_HINT, FIELD_LABEL } from './AdminOpsParts';
 import { SQUAD_ROLES, jiraErrorInfo, type JiraErrorInfo } from './admin-platform-utils';
 
@@ -53,7 +54,7 @@ interface SyncResult {
 export function JiraSyncPanel({ onSyncSuccess }: JiraSyncPanelProps) {
   const { squadId: activeSquadId } = useActiveSquad();
   const { toast } = useToast();
-  const { settings: jiraSettingsStore, saveSettings: saveJiraSettings, removeSettings: removeJiraSettings } = useJiraSettings();
+  const { settings: jiraSettingsStore, saveSettings: saveJiraSettings } = useJiraSettings();
   const [projectKey, setProjectKey] = useState('');
   const [jiraDomain, setJiraDomain] = useState('');
   const [token, setToken] = useState('');
@@ -62,8 +63,6 @@ export function JiraSyncPanel({ onSyncSuccess }: JiraSyncPanelProps) {
   const [confirming, setConfirming] = useState(false);
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
   const [error, setError] = useState<JiraErrorInfo | null>(null);
-  const [eraseOpen, setEraseOpen] = useState(false);
-  const [erasing, setErasing] = useState(false);
 
   // Estados da camada de validação e confirmação
   const [previewData, setPreviewData] = useState<PreviewData | null>(null);
@@ -140,18 +139,6 @@ export function JiraSyncPanel({ onSyncSuccess }: JiraSyncPanelProps) {
       setError(jiraErrorInfo(null));
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleEraseToken = async () => {
-    setErasing(true);
-    try {
-      await removeJiraSettings();
-      setToken('');
-      toast({ title: 'Token apagado', description: 'O token saiu deste navegador e da sua conta.' });
-    } finally {
-      setErasing(false);
-      setEraseOpen(false);
     }
   };
 
@@ -262,31 +249,24 @@ export function JiraSyncPanel({ onSyncSuccess }: JiraSyncPanelProps) {
               <SelectField id="jira-unit" aria-label="Unidade de estimativa" value={estimationUnit} onChange={setEstimationUnit} options={ESTIMATION_OPTIONS} className="h-11" />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="jira-token" className={FIELD_LABEL}>Token de acesso do Jira (PAT)</label>
-              <input
-                id="jira-token"
-                type="password"
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-                placeholder="Cole o token pessoal"
-                required
-                autoComplete="off"
-                className={cn(FIELD, 'h-11')}
-              />
-              <span className={cn(FIELD_HINT, 'flex flex-wrap items-center gap-x-2')}>
-                Fica salvo na sua conta ao consultar.
-                {hasSavedToken && (
-                  <button
-                    type="button"
-                    onClick={() => setEraseOpen(true)}
-                    className="rounded font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
-                  >
-                    Apagar o token salvo
-                  </button>
-                )}
-              </span>
-            </div>
+            {hasSavedToken ? (
+              <JiraTokenInProfile hasToken />
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="jira-token" className={FIELD_LABEL}>Token de acesso do Jira (PAT)</label>
+                <input
+                  id="jira-token"
+                  type="password"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                  placeholder="Cole o token pessoal"
+                  required
+                  autoComplete="off"
+                  className={cn(FIELD, 'h-11')}
+                />
+                <span className={FIELD_HINT}>Fica salvo no seu perfil ao consultar; depois, só se troca por lá.</span>
+              </div>
+            )}
           </div>
 
           {error && (
@@ -424,21 +404,6 @@ export function JiraSyncPanel({ onSyncSuccess }: JiraSyncPanelProps) {
           </div>
         </div>
       </Modal>
-
-      <ConfirmDialog
-        open={eraseOpen}
-        onOpenChange={setEraseOpen}
-        tone="warn"
-        icon={Trash2}
-        title="Apagar o token salvo?"
-        description="O token sai deste navegador e da sua conta. Para consultar de novo, cole o token outra vez."
-        cancelLabel="Manter"
-        confirmLabel="Apagar o token"
-        loading={erasing}
-        loadingLabel="Apagando…"
-        keepOpenOnConfirm
-        onConfirm={handleEraseToken}
-      />
     </>
   );
 }
