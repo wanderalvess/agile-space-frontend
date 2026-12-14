@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AlertCircle, ExternalLink, Info } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { DayMark, SquadHours } from './api';
 import { ChatSettings } from './ChatSettings';
+import { SendNowBand, SendNowButton, useSendNow } from './SendNow';
 import { PersonDialog } from './PersonDialog';
 import { ProgressBlock, TrendBlock } from './SquadInsights';
+import type { AvisosState } from './useAvisos';
 import type { SquadChat } from './useSquadChat';
 import { cellLabel, dayLabel, formatHours, habitText, markText, riskText, statusNote, timeLabel, typeMixText, zeroOnLastDay } from './hours-model';
 
@@ -20,6 +22,8 @@ interface Props {
   onRetry: () => void;
   /** Webhook do Google Chat das squads lideradas; `undefined` = painel do Chat fica de fora. */
   chat?: SquadChat;
+  /** Avisos das squads lideradas; `undefined` ou squad que a pessoa não lidera = sem o botão "Enviar status agora". */
+  avisos?: AvisosState;
 }
 
 /** O 0h aparece em laranja e escrito, para não depender só da cor. */
@@ -59,7 +63,7 @@ function Cell({ day, hours, capacity, mark }: { day: string; hours: number | nul
 }
 
 /** Uma squad: quem lançou o quê em cada dia útil, em ordem alfabética (sem ranking). */
-export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, chat }: Props) {
+export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, chat, avisos }: Props) {
   const note = statusNote(squad.status, squad.message, timeLabel(squad.asOf));
   const zeros = zeroOnLastDay(days, squad);
   const lastDay = days.length ? dayLabel(days[days.length - 1]) : '';
@@ -67,6 +71,10 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
   const holidayByDay = new Map((squad.holidays ?? []).map((h) => [h.day, h.label]));
   const [detailId, setDetailId] = useState<string | null>(null);
   const detail = squad.people.find((p) => p.accountId === detailId) ?? null;
+  const sendSquadId = squad.squadId;
+  const sendFn = avisos?.sendNow;
+  const send = useSendNow(useCallback(() => (sendFn ? sendFn(sendSquadId) : Promise.reject(new Error('Indisponível.'))), [sendFn, sendSquadId]), onRetry);
+  const canSend = !!avisos?.byId[squad.squadId];
 
   return (
     <section className={cn(PAGE_CARD, 'overflow-hidden')} aria-labelledby={`sq-${squad.squadId}`}>
@@ -86,12 +94,15 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
               {zeros} {zeros === 1 ? 'pessoa' : 'pessoas'} com 0h em {lastDay}
             </span>
           )}
-          <Button variant="outline" className="min-h-11" onClick={() => onOpenSquad(squad.squadId)} disabled={opening}>
+          <Button variant="outline" className="min-h-11 w-full sm:w-auto" onClick={() => onOpenSquad(squad.squadId)} disabled={opening}>
             <ExternalLink className="mr-2 h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             Abrir painel da squad
           </Button>
+          {canSend && <SendNowButton state={send} />}
         </div>
       </div>
+
+      {canSend && <SendNowBand state={send} squadName={squad.name || squad.squadId} chatOn={!!chat?.byId[squad.squadId]?.configured} />}
 
       {note && (
         <div

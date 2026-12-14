@@ -11,9 +11,11 @@ import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { AvisosSettings } from './AvisosSettings';
 import { SquadHoursCard } from './SquadHoursCard';
 import { dayLabel, formatHours, summarize } from './hours-model';
 import { useAcompanhamento } from './useAcompanhamento';
+import { useAvisos } from './useAvisos';
 import { useSquadChat } from './useSquadChat';
 
 const PERIODS = [
@@ -38,6 +40,7 @@ export default function AcompanhamentoPage() {
   const [opening, setOpening] = useState<string | null>(null);
   const { data, loading, refreshing, error, refresh } = useAcompanhamento(dias);
   const chat = useSquadChat();
+  const avisos = useAvisos();
 
   const squads = useMemo(() => data?.squads ?? [], [data]);
   const days = useMemo(() => data?.days ?? [], [data]);
@@ -148,8 +151,10 @@ export default function AcompanhamentoPage() {
             <KpiCard label="Sem lançar há 2 dias úteis ou mais" value={String(summary.longGap)} hint="o nome aparece na tabela da squad" tone="warn" />
           </KpiRow>
 
+          <AvisosSettings state={avisos} />
+
           {shown.map((s) => (
-            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} chat={chat} />
+            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} chat={chat} avisos={avisos} />
           ))}
 
           <p className="text-xs leading-relaxed text-muted-foreground">

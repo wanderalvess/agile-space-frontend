@@ -235,3 +235,59 @@ export const chatApi = {
     return (await res.json()) as ChatStatus;
   },
 };
+
+/** O que a pessoa recebe no sino de uma squad que lidera. */
+export interface SquadAvisos {
+  squadId: string;
+  /** Chave do projeto do Jira (ex.: DDWMISSI). */
+  key: string;
+  name: string | null;
+  /** Aviso diário de horas. */
+  hoursDigest: boolean;
+  /** Aviso de entregas que dependem de uma pessoa só. */
+  riskAlert: boolean;
+}
+
+export interface Avisos {
+  /** Um aviso de horas por dia com todas as squads, em vez de um por squad. */
+  consolidate: boolean;
+  squads: SquadAvisos[];
+}
+
+/** Só o que mudou: o que não vem fica como está. */
+export interface AvisosPatch {
+  consolidate?: boolean;
+  squads?: { squadId: string; hoursDigest?: boolean; riskAlert?: boolean }[];
+}
+
+export interface SendNowResult {
+  /** Dia das horas enviadas (YYYY-MM-DD): o último dia útil. */
+  day: string;
+  people: number;
+  chat: 'SENT' | 'NOT_CONFIGURED' | 'FAILED';
+  /** Hora do envio (HH:mm). */
+  at: string;
+}
+
+async function avisosRequest(path: string, init?: RequestInit): Promise<Response> {
+  const res = await authFetch(`${API_BASE_URL}/me/acompanhamento/avisos${path}`, init);
+  if (!res.ok) throw await readError(res);
+  return res;
+}
+
+export const avisosApi = {
+  async get(): Promise<Avisos> {
+    const body = (await (await avisosRequest('')).json()) as Avisos;
+    return { consolidate: !!body.consolidate, squads: body.squads ?? [] };
+  },
+  async save(patch: AvisosPatch): Promise<Avisos> {
+    const res = await avisosRequest('', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
+    const body = (await res.json()) as Avisos;
+    return { consolidate: !!body.consolidate, squads: body.squads ?? [] };
+  },
+  /** Relê o Jira e reenvia o status ao sino de quem pediu e ao Google Chat da squad. */
+  async sendNow(squadId: string): Promise<SendNowResult> {
+    const res = await avisosRequest(`/${encodeURIComponent(squadId)}/enviar-agora`, { method: 'POST' });
+    return (await res.json()) as SendNowResult;
+  },
+};

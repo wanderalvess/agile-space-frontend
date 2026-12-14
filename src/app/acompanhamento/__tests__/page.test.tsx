@@ -4,12 +4,13 @@ import type { Acompanhamento, PersonHours, SquadHours } from '../api';
 
 const api = vi.hoisted(() => ({ get: vi.fn() }));
 const chatApiMock = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn(), remove: vi.fn(), test: vi.fn() }));
+const avisosApiMock = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn(), sendNow: vi.fn() }));
 const nav = vi.hoisted(() => ({ push: vi.fn(), switchProject: vi.fn() }));
 const toast = vi.hoisted(() => vi.fn());
 const copy = vi.hoisted(() => vi.fn());
 const profile = vi.hoisted(() => ({ role: 'MEMBER' }));
 
-vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), acompanhamentoApi: api, chatApi: chatApiMock }));
+vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), acompanhamentoApi: api, chatApi: chatApiMock, avisosApi: avisosApiMock }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: nav.push }) }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ switchProject: nav.switchProject }) }));
 vi.mock('@/context/UserContext', () => ({ useUserContext: () => ({ userProfile: { role: profile.role } }) }));
@@ -67,6 +68,9 @@ beforeEach(() => {
   chatApiMock.save.mockReset();
   chatApiMock.remove.mockReset();
   chatApiMock.test.mockReset();
+  avisosApiMock.get.mockReset().mockResolvedValue({ consolidate: false, squads: [] });
+  avisosApiMock.save.mockReset();
+  avisosApiMock.sendNow.mockReset();
   nav.push.mockReset();
   nav.switchProject.mockReset();
   toast.mockReset();
@@ -405,5 +409,114 @@ describe('página Acompanhamento', () => {
 
     expect(await screen.findByText('Nenhuma squad com projeto do Jira')).toBeTruthy();
     expect(screen.queryByText('Esta tela é para quem lidera squads')).toBeNull();
+  });
+
+  // ---------- avisos do gestor e "Enviar status agora" ----------
+
+  const avisosOf = (squads: Array<{ squadId: string; key: string; hoursDigest?: boolean; riskAlert?: boolean }>, consolidate = false) => ({
+    consolidate,
+    squads: squads.map((q) => ({ squadId: q.squadId, key: q.key, name: q.squadId, hoursDigest: q.hoursDigest ?? true, riskAlert: q.riskAlert ?? true })),
+  });
+
+  it('o painel "Meus avisos" mostra o que está ligado por squad e grava a escolha na hora', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
+    avisosApiMock.save.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI', hoursDigest: false }]));
+    render(<AcompanhamentoPage />);
+
+    const toggle = await screen.findByRole('button', { name: /Meus avisos no sino/ });
+    expect(within(toggle).getByText('Tudo ligado')).toBeTruthy();
+    fireEvent.click(toggle);
+    const sw = screen.getByRole('switch', { name: 'Horas do dia anterior, DDWMISSI' });
+    expect(sw.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(sw);
+
+    await waitFor(() => expect(avisosApiMock.save).toHaveBeenCalledWith({ squads: [{ squadId: 'DDWMISSI', hoursDigest: false }] }));
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Horas do dia anterior, DDWMISSI' }).getAttribute('aria-checked')).toBe('false'));
+    expect(within(screen.getByRole('button', { name: /Meus avisos no sino/ })).getByText('1 de 2 ligados')).toBeTruthy();
+    // quem lidera uma squad só não vê a opção de juntar squads
+    expect(screen.queryByRole('switch', { name: /Juntar as squads/ })).toBeNull();
+  });
+
+  it('com duas squads aparece "Juntar as squads num aviso só por dia"; se o servidor recusar, volta ao que estava e diz por quê', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])]), squad('DDWPRIME', [person('Caio Rocha', [6, 6, 6])])]));
+    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }, { squadId: 'DDWPRIME', key: 'DDWPRIME' }]));
+    avisosApiMock.save.mockRejectedValue(new Error('Não foi possível salvar agora.'));
+    render(<AcompanhamentoPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Meus avisos no sino/ }));
+    const join = screen.getByRole('switch', { name: /Juntar as squads num aviso só por dia/ });
+    fireEvent.click(join);
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível salvar agora.');
+    expect(screen.getByRole('switch', { name: /Juntar as squads/ }).getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('sem avisos carregados (ou sem squad liderada) o painel e o botão não aparecem', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    avisosApiMock.get.mockRejectedValue(new Error('falhou'));
+    render(<AcompanhamentoPage />);
+
+    await screen.findByRole('table');
+    expect(screen.queryByRole('button', { name: /Meus avisos no sino/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Enviar status agora/ })).toBeNull();
+  });
+
+  it('"Enviar status agora" pede confirmação, avisa para onde vai, envia e mostra o resultado', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
+    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null }]);
+    avisosApiMock.sendNow.mockResolvedValue({ day: '2026-12-09', people: 7, chat: 'SENT', at: '10:42' });
+    render(<AcompanhamentoPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Enviar status agora' }));
+    expect(avisosApiMock.sendNow).not.toHaveBeenCalled(); // só depois do "Enviar agora"
+    const confirm = screen.getByRole('group', { name: /Confirmar o envio do status de DDWMISSI/ });
+    expect(confirm.textContent).toContain('Vai para o seu sino e para o Google Chat da squad');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Enviar agora' }));
+
+    await waitFor(() => expect(avisosApiMock.sendNow).toHaveBeenCalledWith('DDWMISSI'));
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('enviado às 10:42, com 7 pessoas');
+    expect(status.textContent).toContain('Enviado também ao Google Chat da squad.');
+    await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2)); // relê as horas depois do envio
+    expect(api.get).toHaveBeenLastCalledWith(5, true);
+  });
+
+  it('"Enviar status agora": sem Chat ligado a confirmação só fala do sino, e o motivo de um erro aparece', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
+    avisosApiMock.sendNow.mockRejectedValue(new Error('O status desta squad acabou de ser enviado. Espere 40 s para enviar de novo.'));
+    render(<AcompanhamentoPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Enviar status agora' }));
+    const confirm = screen.getByRole('group', { name: /Confirmar o envio/ });
+    expect(confirm.textContent).not.toContain('Google Chat');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Enviar agora' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Espere 40 s');
+    expect(screen.getByRole('button', { name: 'Enviar status agora' })).toBeTruthy(); // volta a poder tentar
+  });
+
+  it('"Enviar status agora": cancelar não envia nada', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
+    render(<AcompanhamentoPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Enviar status agora' }));
+    fireEvent.click(within(screen.getByRole('group', { name: /Confirmar o envio/ })).getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('group', { name: /Confirmar o envio/ })).toBeNull();
+    expect(avisosApiMock.sendNow).not.toHaveBeenCalled();
+  });
+
+  it('o botão só aparece nas squads que a pessoa lidera (administrador vê as outras sem ele)', async () => {
+    profile.role = 'ADMIN';
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])]), squad('DDWPRIME', [person('Caio Rocha', [6, 6, 6])])]));
+    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
+    render(<AcompanhamentoPage />);
+
+    await screen.findAllByRole('table');
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Enviar status agora' }).length).toBe(1));
   });
 });
