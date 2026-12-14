@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.32.14",
+    "date": "14 de Dezembro, 2026",
+    "title": "Um importador do Jira só",
+    "description": "A aba Jira do Admin passa a usar o mesmo importador do onboarding e do Resumo da squad, o que traz projeto, pessoas e papéis do Profields com prévia.",
+    "changes": [
+      "Acabou o segundo importador, que só existia no Admin e gravava o time sem passar pelo cadastro do time.",
+      "Importar várias squads de uma vez e conferir a prévia antes de gravar funcionam igual nos três lugares.",
+      "Quem importa pelo Admin precisa de permissão para gerir equipes, como em qualquer outro lugar."
+    ]
+  },
+  {
     "tag": "v4.32.13",
     "date": "13 de Dezembro, 2026",
     "title": "O token do Jira se edita só no perfil",
