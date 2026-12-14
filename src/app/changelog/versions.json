@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.32.16",
+    "date": "14 de Dezembro, 2026",
+    "title": "As horas da Equipe viram a base do Sprint Planner",
+    "description": "Quem não tem horas próprias no planner passa a usar as horas da Equipe, em vez de 8h fixas.",
+    "changes": [
+      "Sprint Planner: sem valor próprio para a sprint, a pessoa usa as horas por dia da Equipe, depois o padrão da squad e só então 8h. A coluna mostra \"herdado\" e, ao passar o mouse, de onde veio.",
+      "O valor digitado no planner para uma sprint continua valendo, para férias e meio período.",
+      "Configurar a squad deixa de ter o campo de horas por dia: o padrão da squad fica na Equipe, em Regra de cálculo.",
+      "Sai o campo de carga horária do perfil, que nenhuma tela usava."
+    ]
+  },
+  {
     "tag": "v4.32.15",
     "date": "14 de Dezembro, 2026",
     "title": "Aprovar pedidos de vínculo funciona igual no Admin e na squad",

@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { SquadHoursCard } from './SquadHoursCard';
 import { dayLabel, formatHours, summarize } from './hours-model';
 import { useAcompanhamento } from './useAcompanhamento';
+import { useSquadChat } from './useSquadChat';
 
 const PERIODS = [
   { dias: 5, label: 'Semana' },
@@ -33,6 +34,7 @@ export default function AcompanhamentoPage() {
   const [scope, setScope] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   const { data, loading, refreshing, error, refresh } = useAcompanhamento(dias);
+  const chat = useSquadChat();
 
   const squads = useMemo(() => data?.squads ?? [], [data]);
   const days = useMemo(() => data?.days ?? [], [data]);
@@ -142,7 +144,7 @@ export default function AcompanhamentoPage() {
           </KpiRow>
 
           {shown.map((s) => (
-            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} />
+            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} chat={chat} />
           ))}
 
           <p className="text-xs leading-relaxed text-muted-foreground">

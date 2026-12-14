@@ -284,7 +284,7 @@ describe('UserProvider - cache local antigo não é fonte de squad', () => {
   const legacyCache = (squadId: string) =>
     localStorage.setItem(
       'agileSpace_guest_profile',
-      JSON.stringify({ uid: 'u1', profile: { id: 'u1', name: 'Ana', role: 'Developer', squadId, team: 'ANTIGA', isGuest: false, avatarSeed: 'Zed', dailyHours: 6 } }),
+      JSON.stringify({ uid: 'u1', profile: { id: 'u1', name: 'Ana', role: 'Developer', squadId, team: 'ANTIGA', isGuest: false, avatarSeed: 'Zed' } }),
     );
 
   it('sessão sem squad e cache com squadId: continua sem squad (precisa de onboarding)', async () => {
@@ -297,15 +297,14 @@ describe('UserProvider - cache local antigo não é fonte de squad', () => {
     expect(latest.mustOnboard).toBe(true);
   });
 
-  it('migra em silêncio: reescreve o cache sem squadId/team e preserva avatar e carga horária', async () => {
+  it('migra em silêncio: reescreve o cache sem squadId/team e preserva o avatar', async () => {
     legacyCache('ANTIGA');
     mount();
     await waitFor(() => expect(latest.userProfile?.squadId).toBe('DDWMISSI'));
     const cached = JSON.parse(localStorage.getItem('agileSpace_guest_profile') as string);
     expect(cached.profile).not.toHaveProperty('squadId');
     expect(cached.profile).not.toHaveProperty('team');
-    expect(cached.profile).toMatchObject({ avatarSeed: 'Zed', dailyHours: 6 });
-    expect(latest.userProfile?.dailyHours).toBe(6);
+    expect(cached.profile).toMatchObject({ avatarSeed: 'Zed' });
     expect(mocks.saveUser).not.toHaveBeenCalled();
   });
 

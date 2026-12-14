@@ -147,7 +147,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
       isGuest: false,
       avatarSeed: cachedForUser?.avatarSeed || session.avatarSeed || 'Felix',
       photoUrl: session.photoUrl ?? null,
-      dailyHours: cachedForUser?.dailyHours,
     };
 
     // Migração silenciosa: cache antigo que guardava `squadId`/`team` é reescrito sem eles.

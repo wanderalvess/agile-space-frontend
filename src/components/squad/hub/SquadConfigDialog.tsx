@@ -39,7 +39,6 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
   const [sprintFieldId, setSprintFieldId] = useState('');
   const [rapidViewId, setRapidViewId] = useState<number | string>('');
   const [rankingEnabled, setRankingEnabled] = useState(false);
-  const [capacityHours, setCapacityHours] = useState(6);
 
   useEffect(() => {
     const defaultKey = squadId || '';
@@ -48,7 +47,6 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
       setProjectKey(activeKey);
       setJql(resolveSyncJql(config.syncJql, activeKey));
       setRankingEnabled(!!config.rankingEnabled);
-      setCapacityHours(config.defaultDailyCapacityHours || 6);
       setJiraDomain(config.jiraDomain || jiraSettings?.domain || '');
       setSprintFieldId(config.sprintFieldId || '');
       setRapidViewId(config.rapidViewId || '');
@@ -70,7 +68,6 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
         jiraProjectKey: projectKey.trim().toUpperCase(),
         syncJql: jql.trim(),
         rankingEnabled,
-        defaultDailyCapacityHours: Number(capacityHours) || 6,
         jiraDomain: jiraDomain.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '') || undefined,
         sprintFieldId: sprintFieldId.trim() || undefined,
         rapidViewId: rapidViewId ? Number(rapidViewId) || rapidViewId : undefined,
@@ -132,11 +129,7 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
 
               <section className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4">
                 <h3 className="text-sm font-bold">3. Capacidade do time</h3>
-                <div className="space-y-1.5">
-                  <label htmlFor="squad-capacity" className="block text-sm font-semibold">Horas por dia de cada pessoa</label>
-                  <Input id="squad-capacity" type="number" min={1} max={16} value={capacityHours} onChange={(e) => setCapacityHours(Number(e.target.value) || 6)} className="h-11 w-32 rounded-xl text-sm" />
-                  <p className="text-xs text-muted-foreground">Valor padrão para quem ainda não tem horas definidas.</p>
-                </div>
+                <p className="text-xs text-muted-foreground">As horas por dia de cada pessoa e o padrão da squad ficam na Equipe, em Regra de cálculo.</p>
                 <div className="flex items-start gap-2.5">
                   <Checkbox id="rankingEnabled" checked={rankingEnabled} onCheckedChange={(v) => setRankingEnabled(!!v)} className="mt-0.5" />
                   <label htmlFor="rankingEnabled" className="cursor-pointer text-sm">

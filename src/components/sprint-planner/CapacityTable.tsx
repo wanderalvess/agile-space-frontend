@@ -50,7 +50,8 @@ function NumberCell({
 
 function Inherited({ on, source }: { on: boolean; source: string | null }) {
   if (!on) return null;
-  return <span className="block text-xs text-muted-foreground" title={source ?? undefined}>herdado</span>;
+  const title = source === 'EQUIPE' ? 'Horas da pessoa na Equipe' : source === 'SQUAD' ? 'Horas padrão da squad' : (source ?? undefined);
+  return <span className="block text-xs text-muted-foreground" title={title}>herdado</span>;
 }
 
 interface RowProps {
