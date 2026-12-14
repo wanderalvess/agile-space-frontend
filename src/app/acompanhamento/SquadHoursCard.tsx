@@ -6,8 +6,10 @@ import { PAGE_CARD } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { DayMark, SquadHours } from './api';
+import { ChatSettings } from './ChatSettings';
 import { PersonDialog } from './PersonDialog';
 import { ProgressBlock, TrendBlock } from './SquadInsights';
+import type { SquadChat } from './useSquadChat';
 import { cellLabel, dayLabel, formatHours, habitText, markText, riskText, statusNote, timeLabel, typeMixText, zeroOnLastDay } from './hours-model';
 
 interface Props {
@@ -16,6 +18,8 @@ interface Props {
   opening: boolean;
   onOpenSquad: (squadId: string) => void;
   onRetry: () => void;
+  /** Webhook do Google Chat das squads lideradas; `undefined` = painel do Chat fica de fora. */
+  chat?: SquadChat;
 }
 
 /** O 0h aparece em laranja e escrito, para não depender só da cor. */
@@ -55,7 +59,7 @@ function Cell({ day, hours, capacity, mark }: { day: string; hours: number | nul
 }
 
 /** Uma squad: quem lançou o quê em cada dia útil, em ordem alfabética (sem ranking). */
-export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: Props) {
+export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, chat }: Props) {
   const note = statusNote(squad.status, squad.message, timeLabel(squad.asOf));
   const zeros = zeroOnLastDay(days, squad);
   const lastDay = days.length ? dayLabel(days[days.length - 1]) : '';
@@ -185,6 +189,8 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry }: P
           </ul>
         </div>
       )}
+
+      {chat?.byId[squad.squadId] && <ChatSettings squadId={squad.squadId} status={chat.byId[squad.squadId]} chat={chat} />}
 
       <PersonDialog squad={squad} person={detail} days={days} onClose={() => setDetailId(null)} />
 
