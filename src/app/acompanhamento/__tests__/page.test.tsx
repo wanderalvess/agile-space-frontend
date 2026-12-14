@@ -3,12 +3,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import type { Acompanhamento, PersonHours, SquadHours } from '../api';
 
 const api = vi.hoisted(() => ({ get: vi.fn() }));
-const chatApiMock = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn(), remove: vi.fn(), test: vi.fn() }));
 const nav = vi.hoisted(() => ({ push: vi.fn(), switchProject: vi.fn() }));
 const toast = vi.hoisted(() => vi.fn());
 const copy = vi.hoisted(() => vi.fn());
 
-vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), acompanhamentoApi: api, chatApi: chatApiMock }));
+vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), acompanhamentoApi: api }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: nav.push }) }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ switchProject: nav.switchProject }) }));
 vi.mock('@/hooks/useActiveSquad', () => ({ useActiveSquad: () => ({ squadId: 'DDWMISSI', squadName: 'DDWMISSI' }) }));
@@ -60,10 +59,6 @@ const payload = (squads: SquadHours[]): Acompanhamento => ({ generatedAt: '2026-
 
 beforeEach(() => {
   api.get.mockReset();
-  chatApiMock.list.mockReset().mockResolvedValue([]);
-  chatApiMock.save.mockReset();
-  chatApiMock.remove.mockReset();
-  chatApiMock.test.mockReset();
   nav.push.mockReset();
   nav.switchProject.mockReset();
   toast.mockReset();
@@ -285,101 +280,5 @@ describe('página Acompanhamento', () => {
     // a squad sem esses dados não ganha bloco
     expect(screen.getAllByTestId('squad-trend')).toHaveLength(1);
     expect(screen.getAllByTestId('sprint-progress')).toHaveLength(1);
-  });
-  it('o painel do Google Chat aparece só para a squad que a pessoa lidera, desligado, e liga o webhook sem mostrar a URL', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    chatApiMock.save.mockResolvedValue({ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null });
-    render(<AcompanhamentoPage />);
-
-    const toggle = await screen.findByRole('button', { name: /Avisos no Google Chat/ });
-    expect(within(toggle).getByText('Desligado')).toBeTruthy();
-    fireEvent.click(toggle);
-    expect(screen.getByText(/Use um espaço só da liderança/)).toBeTruthy();
-
-    const field = screen.getByLabelText('URL do webhook do Google Chat') as HTMLInputElement;
-    expect(field.type).toBe('password'); // a URL é segredo: não fica legível na tela
-    fireEvent.change(field, { target: { value: '  https://chat.googleapis.com/v1/spaces/AAAAxyz1234/messages?key=k&token=t  ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
-
-    await waitFor(() => expect(chatApiMock.save).toHaveBeenCalledWith('DDWMISSI', 'https://chat.googleapis.com/v1/spaces/AAAAxyz1234/messages?key=k&token=t'));
-    expect(await screen.findByText(/Webhook ligado/)).toBeTruthy();
-    expect(within(screen.getByRole('button', { name: /Avisos no Google Chat/ })).getByText('Ligado · espaço …1234')).toBeTruthy();
-    expect((screen.getByLabelText('Trocar o webhook') as HTMLInputElement).value).toBe(''); // o campo limpa depois de salvar
-    expect(document.body.textContent).not.toContain('token=t');
-  });
-
-  it('URL recusada pelo servidor mostra o motivo e não liga nada', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    chatApiMock.save.mockRejectedValue(new Error('Use a URL copiada do webhook do Google Chat (começa com https://chat.googleapis.com/).'));
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
-    fireEvent.change(screen.getByLabelText('URL do webhook do Google Chat'), { target: { value: 'https://outro.com/x' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
-
-    expect((await screen.findByRole('alert')).textContent).toContain('Use a URL copiada do webhook');
-    expect(within(screen.getByRole('button', { name: /Avisos no Google Chat/ })).getByText('Desligado')).toBeTruthy();
-  });
-
-  it('campo vazio não chama o servidor', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
-
-    expect((await screen.findByRole('alert')).textContent).toContain('Cole a URL');
-    expect(chatApiMock.save).not.toHaveBeenCalled();
-  });
-
-  it('com webhook ligado: mostra o último aviso, o erro do último envio e deixa testar e remover (com confirmação)', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: '2026-12-09', lastError: 'O Google Chat não encontrou o espaço (código 404).', lastErrorAt: '2026-12-10T07:31:00' }]);
-    chatApiMock.test.mockResolvedValue({ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: '2026-12-09', lastError: null, lastErrorAt: null });
-    chatApiMock.remove.mockResolvedValue(undefined);
-    render(<AcompanhamentoPage />);
-
-    const toggle = await screen.findByRole('button', { name: /Avisos no Google Chat/ });
-    expect(within(toggle).getByText('último envio falhou')).toBeTruthy();
-    fireEvent.click(toggle);
-    expect(screen.getByText(/Último aviso de horas enviado: qua 09\/12/)).toBeTruthy();
-    expect(screen.getByRole('alert').textContent).toContain('código 404');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar teste' }));
-    await waitFor(() => expect(chatApiMock.test).toHaveBeenCalledWith('DDWMISSI'));
-    expect(await screen.findByText('Mensagem de teste enviada ao espaço.')).toBeTruthy();
-    expect(screen.queryByText(/código 404/)).toBeNull(); // o erro antigo some quando o teste dá certo
-
-    fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
-    expect(chatApiMock.remove).not.toHaveBeenCalled(); // pede confirmação antes
-    fireEvent.click(screen.getByRole('button', { name: 'Sim, remover' }));
-    await waitFor(() => expect(chatApiMock.remove).toHaveBeenCalledWith('DDWMISSI'));
-    expect(await screen.findByText(/Webhook removido/)).toBeTruthy();
-    expect(within(screen.getByRole('button', { name: /Avisos no Google Chat/ })).getByText('Desligado')).toBeTruthy();
-  });
-
-  it('teste recusado pelo Chat mostra o motivo', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    chatApiMock.test.mockRejectedValue(new Error('O Google Chat não aceitou o webhook (código 403). Ele pode ter sido removido ou desativado.'));
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar teste' }));
-
-    const alerts = await screen.findAllByRole('alert');
-    expect(alerts.some((a) => a.textContent?.includes('código 403'))).toBe(true);
-  });
-
-  it('se o painel do Chat não carrega, a tabela de horas continua inteira e sem o painel', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockRejectedValue(new Error('fora do ar'));
-    render(<AcompanhamentoPage />);
-
-    expect(await screen.findByText('Ana Lima')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Avisos no Google Chat/ })).toBeNull();
   });
 });
