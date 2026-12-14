@@ -1,5 +1,4 @@
-import { canonicalCargo } from '@/lib/cargo';
-import { ROLES, isLegacyLeadRole, normalizeAuthRole, type AuthRole, type UserProfile } from '@/lib/types';
+import { isLegacyLeadRole, normalizeAuthRole, type AuthRole, type UserProfile } from '@/lib/types';
 
 export type StatusFilter = 'all' | 'active' | 'inactive';
 
@@ -28,7 +27,7 @@ export function filterUsers(
     const matchStatus =
       opts.status === 'all' || (opts.status === 'active' ? isActiveUser(u) : !isActiveUser(u));
     const matchRole =
-      opts.role === 'all' || (opts.role === 'admin' ? isAdminUser(u) : canonicalCargo(u.jobTitle) === opts.role);
+      opts.role === 'all' || (opts.role === 'admin' ? isAdminUser(u) : !isAdminUser(u));
     return matchSearch && matchStatus && matchRole;
   });
 }
@@ -65,11 +64,11 @@ export function describeLastAccess(lastLoginAt?: string | null, now: Date = new 
   return new Date(t).toLocaleDateString('pt-BR');
 }
 
-/** Opções do filtro "Cargo": todos, administradores (pelo nível de acesso) e a lista completa de cargos. */
-export const CARGO_FILTER_OPTIONS: readonly { value: string; label: string }[] = [
-  { value: 'all', label: 'Todos os cargos' },
+/** Opções do filtro de nível de acesso. O cargo/papel de cada pessoa é da Equipe da squad, não desta tela. */
+export const ACCESS_FILTER_OPTIONS: readonly { value: string; label: string }[] = [
+  { value: 'all', label: 'Todos os níveis' },
   { value: 'admin', label: 'Administradores' },
-  ...ROLES.map((r) => ({ value: r, label: r })),
+  { value: 'member', label: 'Membros' },
 ];
 
 export type AccessLevel = AuthRole;

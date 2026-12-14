@@ -18,10 +18,11 @@ import { MemberAvatar } from '@/components/common/MemberAvatar';
 import type { ProjectDetail, ProjectImportConfirmBody, ProjectMemberRoleItem } from '@/services/projectService';
 import { TONES } from '@/components/room-kit/tokens';
 import { cn } from '@/lib/utils';
+import { canonicalRoleName } from '@/lib/roles';
 import { Caption, InlineNotice, Spinner } from './ui';
 
 /** Cargos que a pessoa pode atribuir na prévia (sem governança). Espelha o backend. */
-export const ASSIGNABLE_ROLES = ['Developer', 'QA', 'Designer', 'UX', 'SME', 'Stakeholder / Observador'];
+export const ASSIGNABLE_ROLES = ['Sem papel definido', 'Developer', 'QA', 'Designer', 'UX', 'SME', 'Stakeholder / Observador'];
 
 interface Props {
   project: ProjectDetail;
@@ -91,7 +92,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
   const [rows, setRows] = useState<Record<string, RowState>>(() => {
     const init: Record<string, RowState> = {};
     project.members.forEach((m, i) => {
-      init[keyOf(m, i)] = { selected: true, role: m.roleName, linkToMe: false };
+      init[keyOf(m, i)] = { selected: true, role: canonicalRoleName(m.roleName), linkToMe: false };
     });
     return init;
   });
@@ -287,7 +288,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {[...new Set([m.roleName, ...ASSIGNABLE_ROLES])].map((r) => (
+                            {[...new Set([canonicalRoleName(m.roleName), ...ASSIGNABLE_ROLES])].map((r) => (
                               <SelectItem key={r} value={r} className="text-xs">
                                 {r}
                               </SelectItem>

@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.32.17",
+    "date": "14 de Dezembro, 2026",
+    "title": "Papéis do time: só o que o Jira diz, ajustado pela liderança",
+    "description": "A importação deixa de adivinhar o papel de quem o Jira não classifica, e o papel de cada pessoa passa a ser acertado só na Equipe da squad.",
+    "changes": [
+      "Importação do Jira: quem o Jira não classifica entra como \"Sem papel definido\", em vez de virar Developer ou Tech Lead por palpite. O Agile Master acerta na prévia da importação; depois, administrador, Agile Master e People Lead ajustam na Equipe da squad.",
+      "\"QA\" e \"Analista de QA\" (e \"Developer\" e \"Desenvolvedor(a)\") eram o mesmo papel com dois nomes: agora é um só em todas as listas e nos dados existentes.",
+      "Administração > Usuários & Acesso: sai a coluna Cargo, o filtro por cargo e a troca de papel por squad. A tela fica com nível de acesso e permissões, e mostra o papel de cada squad só para leitura.",
+      "Quem só tem \"Sem papel definido\" mantém o cargo que já tinha e não vota no Poker até a liderança definir o papel.",
+      "O vínculo entre a pessoa e a linha do time passa a ser só por conta do Jira ou e-mail, nunca pelo nome. Quem não casa aparece como linha própria para a liderança juntar à mão."
+    ]
+  },
+  {
     "tag": "v4.32.16",
     "date": "14 de Dezembro, 2026",
     "title": "As horas da Equipe viram a base do Sprint Planner",

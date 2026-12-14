@@ -5,6 +5,7 @@ import {
   LEADERSHIP_ROLE_NAMES,
   MANAGER_ROLE_NAMES,
   ROLE_CATALOG,
+  canonicalRoleName,
   isLeadershipRoleName,
   isManagerRoleName,
   roleNameKey,
@@ -15,11 +16,22 @@ import { INVITE_ROLES, MANAGER_ROLES, SQUAD_ROLES } from '../roster/constants';
 describe('catálogo único de papéis (espelha o servidor)', () => {
   it('atribuíveis à mão = catálogo do SquadTeamService (sem os que só vêm do Jira)', () => {
     expect([...ASSIGNABLE_ROLES].sort()).toEqual(
-      ['Developer', 'QA', 'UX/Designer', 'Designer', 'UX', 'SME', 'Stakeholder / Observador', 'Product Owner', 'Tech Lead',
-        'Agile Master', 'Scrum Master', 'People Lead'].sort(),
+      ['Sem papel definido', 'Developer', 'QA', 'UX/Designer', 'Designer', 'UX', 'SME', 'Stakeholder / Observador', 'Product Owner',
+        'Tech Lead', 'Agile Master', 'Scrum Master', 'People Lead'].sort(),
     );
     expect(ASSIGNABLE_ROLES).not.toContain('Tribe Lead');
     expect(ASSIGNABLE_ROLES).not.toContain('Agile Coach');
+  });
+
+  it('o mesmo papel com grafias diferentes vira um nome só, e vazio é "Sem papel definido" (sem adivinhar)', () => {
+    expect(canonicalRoleName('Analista de QA')).toBe('QA');
+    expect(canonicalRoleName(' qa ')).toBe('QA');
+    expect(canonicalRoleName('Desenvolvedor(a)')).toBe('Developer');
+    expect(canonicalRoleName('Developer')).toBe('Developer');
+    expect(canonicalRoleName('Desenvolvedor Backend')).toBe('Desenvolvedor Backend');
+    expect(canonicalRoleName('')).toBe('Sem papel definido');
+    expect(canonicalRoleName(null)).toBe('Sem papel definido');
+    expect(isLeadershipRoleName('Sem papel definido')).toBe(false);
   });
 
   it('liderança = SquadLeadership.LEADERSHIP_ROLE_NAMES do servidor (SME fora)', () => {

@@ -67,35 +67,23 @@ async function openDetails() {
   fireEvent.click(details);
 }
 
-describe('UserExplorer - papel da pessoa em cada squad (lugar único)', () => {
-  it('o detalhe oferece trocar o papel na squad e explica que o cargo é calculado e não libera nada', async () => {
+describe('UserExplorer - o papel na squad é da Equipe, não desta tela', () => {
+  it('o detalhe mostra o papel de cada squad só para leitura e aponta para a Equipe', async () => {
     await openDetails();
-    expect(await screen.findByRole('combobox', { name: 'Papel de Ana Souza na squad DDWMISSI' })).toBeTruthy();
-    expect(screen.getByText(/Calculado do papel mais alto nas squads\. Não libera nada/)).toBeTruthy();
-    expect(screen.getByText(/o Jira não desfaz/i)).toBeTruthy();
+    expect((await screen.findAllByText(/· Developer/, undefined, { timeout: 5000 })).length).toBeGreaterThan(0);
+    expect(screen.getByText(/abra a Equipe da\s+squad/)).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: /Papel de Ana Souza na squad/ })).toBeNull();
+    expect(changeRole).not.toHaveBeenCalled();
     expect(getUserSquads).toHaveBeenCalledWith('u-ana');
   });
 
-  it('vínculo sem id do Jira aparece só como texto, sem seletor (não há linha do time para trocar)', async () => {
-    getUserSquads.mockResolvedValue([{ squadId: 'DDWMISSI', role: 'Developer' }]);
+  it('sem coluna nem linha de Cargo e sem filtro por cargo', async () => {
     await openDetails();
-    await waitFor(() => expect(screen.getByText(/o Jira não desfaz/i)).toBeTruthy());
-    expect(screen.getAllByText(/· Developer/).length).toBeGreaterThan(0);
-    expect(screen.queryByRole('combobox', { name: /Papel de Ana Souza na squad/ })).toBeNull();
-  });
-
-  it('vínculo sem linha no time (entrou por "Sou eu"/pedido): sem seletor, com o caminho para resolver', async () => {
-    getUserSquads.mockResolvedValue([{ squadId: 'DDWMISSI', role: 'Tech Lead', jiraAccountId: 'jira-ana', dbId: null }]);
-    await openDetails();
-    expect(await screen.findByText(/fora do time da squad: adicione na Equipe para trocar o papel/)).toBeTruthy();
-    expect(screen.queryByRole('combobox', { name: /Papel de Ana Souza na squad/ })).toBeNull();
-  });
-
-  it('cargo na tabela é só leitura (sem seletor)', async () => {
-    render(<UserExplorer />);
-    await screen.findByRole('button', { name: 'Detalhes de Ana Souza' });
-    expect(screen.queryByRole('combobox', { name: /^Cargo de/ })).toBeNull();
-    expect(screen.getAllByText('Desenvolvedor(a)').length).toBeGreaterThan(0);
+    await screen.findAllByText(/· Developer/, undefined, { timeout: 5000 });
+    expect(screen.queryByRole('columnheader', { name: 'Cargo' })).toBeNull();
+    expect(screen.queryByText('Cargo')).toBeNull();
+    expect(screen.queryByLabelText('Filtrar por cargo')).toBeNull();
+    expect(screen.getByLabelText('Filtrar por nível de acesso')).toBeTruthy();
   });
 
   it('permissão "Pode criar equipes" é ligada no detalhe e vai ao servidor', async () => {

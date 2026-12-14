@@ -25,7 +25,11 @@ export interface RoleDef {
   invitable: boolean;
 }
 
+export const SEM_PAPEL = 'Sem papel definido';
+
 export const ROLE_CATALOG: readonly RoleDef[] = [
+  // Quem o Jira não classifica: o sistema não adivinha. A liderança acerta na importação ou depois, na Equipe.
+  { name: SEM_PAPEL, key: 'SEM_PAPEL', leadership: false, manager: false, assignable: true, invitable: false },
   { name: 'Developer', key: 'DEVELOPER', leadership: false, manager: false, assignable: true, invitable: true },
   { name: 'QA', key: 'QA', leadership: false, manager: false, assignable: true, invitable: true },
   { name: 'UX/Designer', key: 'UX_DESIGNER', leadership: false, manager: false, assignable: true, invitable: true },
@@ -53,6 +57,26 @@ export const MANAGER_ROLE_NAMES: readonly string[] = ROLE_CATALOG.filter((r) => 
 export const INVITABLE_ROLES = ['Developer', 'QA', 'UX/Designer', 'SME'] as const;
 /** Todos os papéis com liderança, na ordem do catálogo (para explicar quem tem acesso). */
 export const LEADERSHIP_ROLE_NAMES: readonly string[] = ROLE_CATALOG.filter((r) => r.leadership).map((r) => r.name);
+
+/** Grafias do mesmo papel que o servidor unifica (RoleNames.java): "Analista de QA" é "QA", "Desenvolvedor(a)" é "Developer". */
+const SAME_ROLE: Record<string, string> = {
+  QA: 'QA',
+  'ANALISTA DE QA': 'QA',
+  'QUALITY ASSURANCE': 'QA',
+  'DESENVOLVEDOR A': 'Developer',
+  DESENVOLVEDOR: 'Developer',
+  DESENVOLVEDORA: 'Developer',
+  DEV: 'Developer',
+  DEVELOPER: 'Developer',
+  'SEM PAPEL': SEM_PAPEL,
+};
+
+/** Nome do papel como o servidor grava, para a lista de escolha não mostrar o mesmo papel duas vezes. Vazio vira "Sem papel definido". */
+export function canonicalRoleName(name?: string | null): string {
+  const t = (name ?? '').trim();
+  if (!t) return SEM_PAPEL;
+  return SAME_ROLE[roleNameKey(t)] ?? t;
+}
 
 /** Mesma normalização do servidor: sem acento, maiúsculas, tudo que não é letra vira um espaço. */
 export function roleNameKey(name?: string | null): string {

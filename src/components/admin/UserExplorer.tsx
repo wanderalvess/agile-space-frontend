@@ -1,6 +1,5 @@
 'use client';
 
-import { canonicalCargo } from '@/lib/cargo';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Info, KeyRound, Lock, RefreshCw, ShieldCheck, UserX, Zap } from 'lucide-react';
@@ -19,8 +18,6 @@ import { userApi } from '@/app/users/api';
 import { adminApi, type PermissionsView } from '@/app/admin/api';
 import { useUserContext } from '@/context/UserContext';
 import { useAuth } from '@/context/AuthContext';
-import { teamApi } from '@/app/squad/api';
-import { RoleSelect } from '@/components/roster/RoleSelect';
 import { resetLinkFrom, type ResetLink } from './approvals/approvals-utils';
 import { ResetLinkDialog } from './approvals/ResetLinkParts';
 import { Segmented } from './Segmented';
@@ -31,7 +28,7 @@ import {
   ACCESS_LEVEL_HINT,
   ACCESS_LEVEL_INFO,
   ACCESS_LEVEL_LABEL,
-  CARGO_FILTER_OPTIONS,
+  ACCESS_FILTER_OPTIONS,
   accessLevelOf,
   activeAdminCount,
   apiErrorMessage,
@@ -46,7 +43,6 @@ import {
   squadsSummary,
   usersCountLabel,
   type AccessLevel,
-  type SquadLink,
   type StatusFilter,
 } from './user-admin';
 
@@ -190,34 +186,6 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
     }
   }, []);
 
-  /**
-   * Troca o papel da pessoa numa squad sem tocar no Jira: o servidor grava o vínculo como MANUAL (a reimportação não
-   * o desfaz), audita e não deixa a squad sem liderança. Depois recarrega os vínculos e, se for a própria conta do
-   * admin, relê a sessão para os módulos de liderança acompanharem.
-   */
-  const changeSquadRole = async (u: UserProfile, link: SquadLink, roleName: string) => {
-    if (!link.jiraAccountId || roleName === link.role) return;
-    setUpdatingId(u.id);
-    try {
-      await teamApi.changeRole(link.squadId, link.jiraAccountId, roleName);
-      toast.success('Papel na squad atualizado', { description: `${link.squadId}: ${roleName}` });
-      if (u.id === currentUser?.id) void refreshSession();
-      // O cargo é calculado do papel: relê a conta para a coluna Cargo e o detalhe mostrarem o novo valor.
-      try {
-        const fresh = await userApi.listUsersOrThrow();
-        setUsers(fresh);
-        setDetailUser((cur) => (cur ? fresh.find((x) => x.id === cur.id) ?? cur : cur));
-      } catch {
-        /* a lista antiga continua; o cargo aparece certo na próxima carga */
-      }
-    } catch (error) {
-      toast.error('Não foi possível alterar o papel', { description: apiErrorMessage(error) });
-    } finally {
-      setUpdatingId(null);
-      void loadLinks(u.id);
-    }
-  };
-
   const openDetails = (u: UserProfile) => {
     setDetailUser(u);
     if (!Array.isArray(linksByUser[u.id])) void loadLinks(u.id);
@@ -322,23 +290,6 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
           {describeLastAccess(u.lastLoginAt)}
         </span>
       ),
-    },
-    {
-      id: 'cargo',
-      header: 'Cargo',
-      width: '148px',
-      cell: (u) => {
-        // Cargo: só rótulo, calculado do papel mais alto nas squads. Não se edita aqui e não libera nada.
-        const cargo = canonicalCargo(u.jobTitle);
-        return (
-          <span
-            className={cn('block truncate text-[13px]', cargo ? 'text-foreground' : 'text-muted-foreground')}
-            title="Calculado do papel mais alto da pessoa nas squads. Para mudar, troque o papel em Detalhes."
-          >
-            {cargo || 'Sem cargo'}
-          </span>
-        );
-      },
     },
     {
       id: 'nivel',
@@ -461,10 +412,10 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
           filters={
             <>
               <SelectField
-                aria-label="Filtrar por cargo"
+                aria-label="Filtrar por nível de acesso"
                 value={role}
                 onChange={(v) => { setRole(v); setVisibleLimit(PAGE_SIZE); }}
-                options={CARGO_FILTER_OPTIONS}
+                options={ACCESS_FILTER_OPTIONS}
                 className="h-[38px] w-full sm:w-[210px] max-sm:h-11"
               />
               <Segmented
@@ -587,11 +538,6 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
               )}
               {detailUser && hasLegacyLeadLevel(detailUser) && <StatusChip tone="warn" className="h-5">Nível antigo (LEAD)</StatusChip>}
             </dd>
-            <dt className="font-bold text-muted-foreground">Cargo</dt>
-            <dd className="flex flex-wrap items-baseline gap-x-2">
-              {canonicalCargo(detailUser?.jobTitle) || 'Sem cargo'}
-              <span className="text-xs text-muted-foreground">Calculado do papel mais alto nas squads. Não libera nada: para mudar, troque o papel abaixo.</span>
-            </dd>
             <dt className="font-bold text-muted-foreground">Permissões</dt>
             <dd className="flex flex-col gap-2">
               {detailUser && permissions ? (
@@ -645,29 +591,13 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
                     {summary.links.map((s) => (
                       <li key={`${s.squadId}-${s.role ?? ''}`} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-semibold">{s.squadId}</span>
-                        {/* Só dá para trocar quem tem linha no time da squad (dbId vem só de linha gravada): a troca do
-                            servidor exige essa linha. Sem ela o papel aparece como texto, com o caminho para resolver.
-                            Tribe Lead não é oferecido: o servidor não atribui esse papel à mão (vem só do Jira). */}
-                        {s.role && s.jiraAccountId && s.dbId && detailUser ? (
-                          <RoleSelect
-                            value={s.role}
-                            isAdmin
-                            editable={updatingId !== detailUser.id}
-                            aria-label={`Papel de ${detailUser.name || detailUser.email || 'usuário'} na squad ${s.squadId}`}
-                            onChange={(next) => void changeSquadRole(detailUser, s, next)}
-                          />
-                        ) : s.role ? (
-                          <span className="text-muted-foreground">
-                            · {s.role}
-                            {!s.dbId && <span className="text-xs"> (fora do time da squad: adicione na Equipe para trocar o papel)</span>}
-                          </span>
-                        ) : null}
+                        {s.role && <span className="text-muted-foreground">· {s.role}</span>}
                       </li>
                     ))}
                   </ul>
                   <p className="text-xs text-muted-foreground">
-                    O papel na squad é o que libera a liderança (Acompanhamento, painéis, aprovações). Trocar aqui vale na hora e o
-                    Jira não desfaz na próxima importação.
+                    O papel na squad é o que libera a liderança (Acompanhamento, painéis, aprovações). Para mudar, abra a Equipe da
+                    squad: quem ajusta é a liderança da squad ou um administrador.
                   </p>
                 </div>
               )}
