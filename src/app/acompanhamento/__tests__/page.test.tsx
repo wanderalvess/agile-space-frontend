@@ -5,12 +5,13 @@ import type { Acompanhamento, PersonHours, SquadHours } from '../api';
 const api = vi.hoisted(() => ({ get: vi.fn() }));
 const chatApiMock = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn(), remove: vi.fn(), test: vi.fn() }));
 const avisosApiMock = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn(), sendNow: vi.fn() }));
+const designadosApiMock = vi.hoisted(() => ({ list: vi.fn(), add: vi.fn(), remove: vi.fn(), acesso: vi.fn() }));
 const nav = vi.hoisted(() => ({ push: vi.fn(), switchProject: vi.fn() }));
 const toast = vi.hoisted(() => vi.fn());
 const copy = vi.hoisted(() => vi.fn());
 const profile = vi.hoisted(() => ({ role: 'MEMBER' }));
 
-vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), acompanhamentoApi: api, chatApi: chatApiMock, avisosApi: avisosApiMock }));
+vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), acompanhamentoApi: api, chatApi: chatApiMock, avisosApi: avisosApiMock, designadosApi: designadosApiMock }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: nav.push }) }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ switchProject: nav.switchProject }) }));
 vi.mock('@/context/UserContext', () => ({ useUserContext: () => ({ userProfile: { role: profile.role } }) }));
@@ -23,6 +24,7 @@ vi.mock('@/components/page/PageHeader', () => ({
 }));
 
 import AcompanhamentoPage from '../page';
+import { resetDesignatedAccess } from '@/hooks/useDesignatedAccess';
 
 const DAYS = ['2026-12-07', '2026-12-08', '2026-12-09'];
 
@@ -71,6 +73,12 @@ beforeEach(() => {
   avisosApiMock.get.mockReset().mockResolvedValue({ consolidate: false, squads: [] });
   avisosApiMock.save.mockReset();
   avisosApiMock.sendNow.mockReset();
+  designadosApiMock.list.mockReset().mockResolvedValue([]);
+  designadosApiMock.add.mockReset();
+  designadosApiMock.remove.mockReset();
+  designadosApiMock.acesso.mockReset().mockResolvedValue([]);
+  resetDesignatedAccess();
+  localStorage.setItem('agileSpace_auth_token', 'test-token');
   nav.push.mockReset();
   nav.switchProject.mockReset();
   toast.mockReset();
@@ -518,5 +526,80 @@ describe('página Acompanhamento', () => {
 
     await screen.findAllByRole('table');
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Enviar status agora' }).length).toBe(1));
+  });
+
+  // ---------- designados: a liderança libera a tela a outras pessoas, só para ver ----------
+
+  const designeesOf = (designees: Array<{ userId: string; name: string }> = [], candidates: Array<{ userId: string; name: string }> = []) => [{
+    squadId: 'DDWMISSI',
+    key: 'DDWMISSI',
+    name: 'DDWMISSI',
+    designees: designees.map((d) => ({ ...d, email: `${d.userId}@x.com`, grantedByName: 'Lia Líder', grantedAt: '2026-12-14T09:00:00' })),
+    candidates: candidates.map((c) => ({ ...c, email: `${c.userId}@x.com` })),
+  }];
+
+  async function openDesignees() {
+    fireEvent.click(await screen.findByRole('button', { name: /Quem mais vê esta tela/ }));
+  }
+
+  it('a liderança vê "Quem mais vê esta tela" e libera uma pessoa da squad', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    avisosApiMock.get.mockResolvedValue({ consolidate: false, squads: [{ squadId: 'DDWMISSI', key: 'DDWMISSI', name: 'DDWMISSI', hoursDigest: true, riskAlert: true }] });
+    designadosApiMock.list.mockResolvedValue(designeesOf([], [{ userId: 'caio', name: 'Caio Rocha' }]));
+    designadosApiMock.add.mockResolvedValue(designeesOf([{ userId: 'caio', name: 'Caio Rocha' }]) [0]);
+    render(<AcompanhamentoPage />);
+
+    expect(within(await screen.findByRole('button', { name: /Quem mais vê esta tela/ })).getByText('Só a liderança')).toBeTruthy();
+    await openDesignees();
+    fireEvent.change(screen.getByLabelText('Liberar para'), { target: { value: 'caio' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Liberar' }));
+
+    await waitFor(() => expect(designadosApiMock.add).toHaveBeenCalledWith('DDWMISSI', { userId: 'caio' }));
+    expect(await screen.findByText(/caio@x.com · liberado por Lia Líder/)).toBeTruthy();
+    expect(within(screen.getByRole('button', { name: /Quem mais vê esta tela/ })).getByText('1 pessoa')).toBeTruthy();
+  });
+
+  it('libera alguém de fora da squad pelo e-mail e mostra o motivo se o servidor recusar', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    designadosApiMock.list.mockResolvedValue(designeesOf());
+    designadosApiMock.add.mockRejectedValue(new Error('Não encontrei essa pessoa no portal. Ela precisa já ter entrado uma vez.'));
+    render(<AcompanhamentoPage />);
+
+    await openDesignees();
+    const liberar = screen.getByRole('button', { name: 'Liberar' }) as HTMLButtonElement;
+    expect(liberar.disabled).toBe(true); // nada escolhido
+    fireEvent.change(screen.getByLabelText('Liberar para'), { target: { value: '__email__' } });
+    fireEvent.change(screen.getByLabelText('E-mail da conta no portal'), { target: { value: ' dir@x.com ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Liberar' }));
+
+    await waitFor(() => expect(designadosApiMock.add).toHaveBeenCalledWith('DDWMISSI', { email: 'dir@x.com' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Ela precisa já ter entrado uma vez');
+  });
+
+  it('tirar o acesso pede confirmação antes de chamar o servidor', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    designadosApiMock.list.mockResolvedValue(designeesOf([{ userId: 'caio', name: 'Caio Rocha' }]));
+    designadosApiMock.remove.mockResolvedValue(designeesOf()[0]);
+    render(<AcompanhamentoPage />);
+
+    await openDesignees();
+    fireEvent.click(screen.getByRole('button', { name: 'Tirar o acesso de Caio Rocha' }));
+    expect(designadosApiMock.remove).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('group', { name: /Confirmar a retirada do acesso de Caio Rocha/ })).getByRole('button', { name: 'Sim, tirar' }));
+
+    await waitFor(() => expect(designadosApiMock.remove).toHaveBeenCalledWith('DDWMISSI', 'caio'));
+    await waitFor(() => expect(screen.queryByRole('list', { name: 'Pessoas liberadas' })).toBeNull());
+  });
+
+  it('quem só foi designado vê a squad, com o aviso de só leitura, sem o painel da liderança nem o botão de abrir a squad', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
+    designadosApiMock.acesso.mockResolvedValue([{ squadId: 'DDWMISSI', key: 'DDWMISSI', name: 'DDWMISSI', grantedByName: 'Lia Líder' }]);
+    render(<AcompanhamentoPage />);
+
+    expect((await screen.findByRole('note')).textContent).toContain('Lia Líder, da liderança, liberou o acesso. É só para ver as horas.');
+    expect(screen.queryByRole('button', { name: /Abrir painel da squad/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Quem mais vê esta tela/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Enviar status agora/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Meus avisos no sino/ })).toBeNull();
   });
 });

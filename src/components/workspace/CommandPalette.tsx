@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { ModuleIcon } from '@/components/brand/ModuleIcon';
 import { useUserContext } from '@/context/UserContext';
 import { visibleModules } from '@/lib/modules-registry';
+import { useIsDesignated } from '@/hooks/useDesignatedAccess';
 import { useIsLeader } from '@/hooks/useIsLeader';
 import { PALETTE_GROUPS, paletteItemsOf, paletteSearchValue, type PaletteAction, type PaletteItem } from './palette-items';
 import type { KanbanCardData, StickyNote as StickyNoteData } from './types';
@@ -75,8 +76,9 @@ export function CommandPalette({
   const router = useRouter();
   const { userProfile } = useUserContext();
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
-  // Administrador também vê os módulos de liderança (o Acompanhamento abre com todas as squads).
-  const isLeader = useIsLeader() || isAdmin;
+  // Administrador e quem a liderança designou também veem o Acompanhamento (o único módulo só de liderança).
+  const designated = useIsDesignated();
+  const isLeader = useIsLeader() || isAdmin || designated;
 
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setOpen = setControlledOpen !== undefined ? setControlledOpen : setInternalOpen;

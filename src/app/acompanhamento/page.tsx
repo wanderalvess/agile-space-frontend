@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
+import { useDesignatedAccess } from '@/hooks/useDesignatedAccess';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { AvisosSettings } from './AvisosSettings';
@@ -16,6 +17,7 @@ import { SquadHoursCard } from './SquadHoursCard';
 import { dayLabel, formatHours, summarize } from './hours-model';
 import { useAcompanhamento } from './useAcompanhamento';
 import { useAvisos } from './useAvisos';
+import { useDesignees } from './useDesignees';
 import { useSquadChat } from './useSquadChat';
 
 const PERIODS = [
@@ -41,6 +43,8 @@ export default function AcompanhamentoPage() {
   const { data, loading, refreshing, error, refresh } = useAcompanhamento(dias);
   const chat = useSquadChat();
   const avisos = useAvisos();
+  const designees = useDesignees();
+  const designated = useDesignatedAccess();
 
   const squads = useMemo(() => data?.squads ?? [], [data]);
   const days = useMemo(() => data?.days ?? [], [data]);
@@ -66,6 +70,13 @@ export default function AcompanhamentoPage() {
     },
     [router, activeSquadId, switchProject, toast],
   );
+
+  // Vê a squad só porque a liderança liberou (não lidera e não é admin): a tela diz isso e esconde o que é da liderança.
+  const viewerOf = (squadId: string) => {
+    if (isAdmin || avisos.byId[squadId]) return undefined;
+    const d = designated.find((x) => x.squadId === squadId);
+    return d ? { grantedByName: d.grantedByName } : undefined;
+  };
 
   const lastLabel = summary.lastDay ? dayLabel(summary.lastDay) : '';
 
@@ -154,7 +165,7 @@ export default function AcompanhamentoPage() {
           <AvisosSettings state={avisos} />
 
           {shown.map((s) => (
-            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} chat={chat} avisos={avisos} />
+            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} chat={chat} avisos={avisos} designees={designees} viewerOf={viewerOf(s.squadId)} />
           ))}
 
           <p className="text-xs leading-relaxed text-muted-foreground">

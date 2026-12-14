@@ -291,3 +291,72 @@ export const avisosApi = {
     return (await res.json()) as SendNowResult;
   },
 };
+
+/** Alguém a quem a liderança liberou o Acompanhamento, só para ver. */
+export interface Designee {
+  userId: string;
+  name: string;
+  email: string | null;
+  /** Quem da liderança liberou. */
+  grantedByName: string | null;
+  grantedAt: string | null;
+}
+
+/** Pessoa da squad, com conta no portal, que ainda pode ser designada. */
+export interface DesigneeCandidate {
+  userId: string;
+  name: string;
+  email: string | null;
+}
+
+export interface SquadDesignees {
+  squadId: string;
+  key: string;
+  name: string | null;
+  designees: Designee[];
+  candidates: DesigneeCandidate[];
+}
+
+/** Uma squad que a pessoa vê por designação (e não por liderar). */
+export interface DesignatedAccess {
+  squadId: string;
+  key: string | null;
+  name: string | null;
+  grantedByName: string | null;
+}
+
+async function designadosRequest(path: string, init?: RequestInit): Promise<Response> {
+  const res = await authFetch(`${API_BASE_URL}/me/acompanhamento${path}`, init);
+  if (!res.ok) throw await readError(res);
+  return res;
+}
+
+function normalizeSquadDesignees(s: SquadDesignees): SquadDesignees {
+  return { ...s, designees: s.designees ?? [], candidates: s.candidates ?? [] };
+}
+
+export const designadosApi = {
+  /** Uma entrada por squad que a pessoa lidera. */
+  async list(): Promise<SquadDesignees[]> {
+    const body = (await (await designadosRequest('/designados')).json()) as SquadDesignees[];
+    return Array.isArray(body) ? body.map(normalizeSquadDesignees) : [];
+  },
+  /** Libera a tela a uma pessoa da squad (`userId`) ou, de fora dela, pelo e-mail exato da conta no portal. */
+  async add(squadId: string, who: { userId?: string; email?: string }): Promise<SquadDesignees> {
+    const res = await designadosRequest(`/designados/${encodeURIComponent(squadId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(who),
+    });
+    return normalizeSquadDesignees((await res.json()) as SquadDesignees);
+  },
+  async remove(squadId: string, userId: string): Promise<SquadDesignees> {
+    const res = await designadosRequest(`/designados/${encodeURIComponent(squadId)}/${encodeURIComponent(userId)}`, { method: 'DELETE' });
+    return normalizeSquadDesignees((await res.json()) as SquadDesignees);
+  },
+  /** Em que squads a pessoa logada vê o painel por designação. */
+  async acesso(): Promise<DesignatedAccess[]> {
+    const body = (await (await designadosRequest('/acesso')).json()) as { designated?: DesignatedAccess[] };
+    return body.designated ?? [];
+  },
+};

@@ -8,6 +8,7 @@ import { FOCUS_RING } from '@/components/home/home-ui';
 import { useUserContext } from '@/context/UserContext';
 import { cn } from '@/lib/utils';
 import { searchModules } from '@/lib/modules-registry';
+import { useIsDesignated } from '@/hooks/useDesignatedAccess';
 import { useIsLeader } from '@/hooks/useIsLeader';
 
 const MAX_RESULTS = 8;
@@ -33,8 +34,9 @@ export function ModuleSearch({ query, onQueryChange, id, autoFocus, listPosition
   const router = useRouter();
   const { userProfile } = useUserContext();
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
-  // Administrador também vê os módulos de liderança (o Acompanhamento abre com todas as squads).
-  const isLeader = useIsLeader() || isAdmin;
+  // Administrador e quem a liderança designou também veem o Acompanhamento (o único módulo só de liderança).
+  const designated = useIsDesignated();
+  const isLeader = useIsLeader() || isAdmin || designated;
   const reactId = useId();
   const inputId = id ?? `module-search-${reactId}`;
   const listId = `${inputId}-list`;

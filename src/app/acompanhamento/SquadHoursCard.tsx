@@ -7,10 +7,12 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { DayMark, SquadHours } from './api';
 import { ChatSettings } from './ChatSettings';
+import { DesigneesSettings } from './DesigneesSettings';
 import { SendNowBand, SendNowButton, useSendNow } from './SendNow';
 import { PersonDialog } from './PersonDialog';
 import { ProgressBlock, TrendBlock } from './SquadInsights';
 import type { AvisosState } from './useAvisos';
+import type { DesigneesState } from './useDesignees';
 import type { SquadChat } from './useSquadChat';
 import { cellLabel, dayLabel, formatHours, habitText, markText, riskText, statusNote, timeLabel, typeMixText, zeroOnLastDay } from './hours-model';
 
@@ -24,6 +26,10 @@ interface Props {
   chat?: SquadChat;
   /** Avisos das squads lideradas; `undefined` ou squad que a pessoa não lidera = sem o botão "Enviar status agora". */
   avisos?: AvisosState;
+  /** Quem a liderança liberou, por squad liderada; `undefined` ou squad que a pessoa não lidera = sem o painel "Quem mais vê esta tela". */
+  designees?: DesigneesState;
+  /** A pessoa vê esta squad porque a liderança a liberou (só para ver): quem liberou, ou `null` se não sabe. `undefined` = não é o caso. */
+  viewerOf?: { grantedByName: string | null };
 }
 
 /** O 0h aparece em laranja e escrito, para não depender só da cor. */
@@ -63,7 +69,7 @@ function Cell({ day, hours, capacity, mark }: { day: string; hours: number | nul
 }
 
 /** Uma squad: quem lançou o quê em cada dia útil, em ordem alfabética (sem ranking). */
-export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, chat, avisos }: Props) {
+export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, chat, avisos, designees, viewerOf }: Props) {
   const note = statusNote(squad.status, squad.message, timeLabel(squad.asOf));
   const zeros = zeroOnLastDay(days, squad);
   const lastDay = days.length ? dayLabel(days[days.length - 1]) : '';
@@ -94,13 +100,24 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
               {zeros} {zeros === 1 ? 'pessoa' : 'pessoas'} com 0h em {lastDay}
             </span>
           )}
-          <Button variant="outline" className="min-h-11 w-full sm:w-auto" onClick={() => onOpenSquad(squad.squadId)} disabled={opening}>
-            <ExternalLink className="mr-2 h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            Abrir painel da squad
-          </Button>
+          {!viewerOf && (
+            <Button variant="outline" className="min-h-11 w-full sm:w-auto" onClick={() => onOpenSquad(squad.squadId)} disabled={opening}>
+              <ExternalLink className="mr-2 h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              Abrir painel da squad
+            </Button>
+          )}
           {canSend && <SendNowButton state={send} />}
         </div>
       </div>
+
+      {viewerOf && (
+        <p role="note" className="flex items-center gap-2 border-b border-border bg-muted/40 px-5 py-3 text-[13px] text-muted-foreground">
+          <Info className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span>
+            Você vê esta squad porque {viewerOf.grantedByName ? `${viewerOf.grantedByName}, da liderança, liberou` : 'a liderança liberou'} o acesso. É só para ver as horas.
+          </span>
+        </p>
+      )}
 
       {canSend && <SendNowBand state={send} squadName={squad.name || squad.squadId} chatOn={!!chat?.byId[squad.squadId]?.configured} />}
 
@@ -202,6 +219,7 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
       )}
 
       {chat?.byId[squad.squadId] && <ChatSettings squadId={squad.squadId} status={chat.byId[squad.squadId]} chat={chat} />}
+      {designees?.byId[squad.squadId] && <DesigneesSettings squad={designees.byId[squad.squadId]} state={designees} />}
 
       <PersonDialog squad={squad} person={detail} days={days} onClose={() => setDetailId(null)} />
 
