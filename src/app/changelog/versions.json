@@ -1,5 +1,15 @@
 [
   {
+    "tag": "v4.33.2",
+    "date": "15 de Dezembro, 2026",
+    "title": "Acompanhamento e Avisos dentro de Pessoas",
+    "description": "O Acompanhamento das horas e os avisos da liderança passam a morar na aba Pessoas, cada um na sua seção.",
+    "changes": [
+      "Pessoas › Acompanhamento mostra as horas lançadas no Jira. Quem lidera abre na squad ativa e troca para \"Todas que lidero\" com um clique. O endereço antigo /acompanhamento continua funcionando.",
+      "Pessoas › Avisos reúne os avisos no sino, o envio do status na hora, o Google Chat da squad e quem mais vê o Acompanhamento, só para a liderança."
+    ]
+  },
+  {
     "tag": "v4.33.1",
     "date": "14 de Dezembro, 2026",
     "title": "Cabeçalho da squad mais enxuto",

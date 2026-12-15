@@ -1,19 +1,13 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { AlertCircle, ExternalLink, Info } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { DayMark, SquadHours } from './api';
-import { ChatSettings } from './ChatSettings';
-import { DesigneesSettings } from './DesigneesSettings';
-import { SendNowBand, SendNowButton, useSendNow } from './SendNow';
 import { PersonDialog } from './PersonDialog';
 import { ProgressBlock, TrendBlock } from './SquadInsights';
-import type { AvisosState } from './useAvisos';
-import type { DesigneesState } from './useDesignees';
-import type { SquadChat } from './useSquadChat';
 import { cellLabel, dayLabel, formatHours, habitText, markText, riskText, statusNote, timeLabel, typeMixText, zeroOnLastDay } from './hours-model';
 
 interface Props {
@@ -22,12 +16,6 @@ interface Props {
   opening: boolean;
   onOpenSquad: (squadId: string) => void;
   onRetry: () => void;
-  /** Webhook do Google Chat das squads lideradas; `undefined` = painel do Chat fica de fora. */
-  chat?: SquadChat;
-  /** Avisos das squads lideradas; `undefined` ou squad que a pessoa não lidera = sem o botão "Enviar status agora". */
-  avisos?: AvisosState;
-  /** Quem a liderança liberou, por squad liderada; `undefined` ou squad que a pessoa não lidera = sem o painel "Quem mais vê esta tela". */
-  designees?: DesigneesState;
   /** A pessoa vê esta squad porque a liderança a liberou (só para ver): quem liberou, ou `null` se não sabe. `undefined` = não é o caso. */
   viewerOf?: { grantedByName: string | null };
 }
@@ -69,7 +57,7 @@ function Cell({ day, hours, capacity, mark }: { day: string; hours: number | nul
 }
 
 /** Uma squad: quem lançou o quê em cada dia útil, em ordem alfabética (sem ranking). */
-export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, chat, avisos, designees, viewerOf }: Props) {
+export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, viewerOf }: Props) {
   const note = statusNote(squad.status, squad.message, timeLabel(squad.asOf));
   const zeros = zeroOnLastDay(days, squad);
   const lastDay = days.length ? dayLabel(days[days.length - 1]) : '';
@@ -81,10 +69,6 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
   const activeRole = roleFilter && roles.includes(roleFilter) ? roleFilter : null;
   const visiblePeople = activeRole ? squad.people.filter((p) => p.role === activeRole) : squad.people;
   const detail = squad.people.find((p) => p.accountId === detailId) ?? null;
-  const sendSquadId = squad.squadId;
-  const sendFn = avisos?.sendNow;
-  const send = useSendNow(useCallback(() => (sendFn ? sendFn(sendSquadId) : Promise.reject(new Error('Indisponível.'))), [sendFn, sendSquadId]), onRetry);
-  const canSend = !!avisos?.byId[squad.squadId];
 
   return (
     <section className={cn(PAGE_CARD, 'overflow-hidden')} aria-labelledby={`sq-${squad.squadId}`}>
@@ -110,7 +94,6 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
               Abrir painel da squad
             </Button>
           )}
-          {canSend && <SendNowButton state={send} />}
         </div>
       </div>
 
@@ -122,8 +105,6 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
           </span>
         </p>
       )}
-
-      {canSend && <SendNowBand state={send} squadName={squad.name || squad.squadId} chatOn={!!chat?.byId[squad.squadId]?.configured} />}
 
       {note && (
         <div
@@ -241,9 +222,6 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
           </ul>
         </div>
       )}
-
-      {chat?.byId[squad.squadId] && <ChatSettings squadId={squad.squadId} status={chat.byId[squad.squadId]} chat={chat} />}
-      {designees?.byId[squad.squadId] && <DesigneesSettings squad={designees.byId[squad.squadId]} state={designees} />}
 
       <PersonDialog squad={squad} person={detail} days={days} onClose={() => setDetailId(null)} />
 

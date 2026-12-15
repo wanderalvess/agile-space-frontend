@@ -168,6 +168,23 @@ describe('página Acompanhamento', () => {
     await waitFor(() => expect(api.get).toHaveBeenLastCalledWith(10, false));
   });
 
+  it('quem lidera a squad ativa abre nela, e "Todas que lidero" mostra as outras', async () => {
+    api.get.mockResolvedValue(payload([
+      squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])]),
+      squad('DDWPRIME', [person('Caio Rocha', [6, 6, 6])]),
+    ]));
+    avisosApiMock.get.mockResolvedValue({ consolidate: false, squads: [
+      { squadId: 'DDWMISSI', key: 'DDWMISSI', name: 'DDWMISSI', hoursDigest: true, riskAlert: true },
+      { squadId: 'DDWPRIME', key: 'DDWPRIME', name: 'DDWPRIME', hoursDigest: true, riskAlert: true },
+    ] });
+    render(<AcompanhamentoPage />);
+
+    await waitFor(() => expect(screen.getAllByRole('table')).toHaveLength(1));
+    expect(screen.getByText('Ana Lima')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Todas que lidero/ }));
+    expect(screen.getAllByRole('table')).toHaveLength(2);
+  });
+
   it('abrir o painel de outra squad troca a squad ativa e navega', async () => {
     api.get.mockResolvedValue(payload([squad('DDWPRIME', [person('Caio Rocha', [6, 6, 6])])]));
     nav.switchProject.mockResolvedValue(undefined);
@@ -329,102 +346,6 @@ describe('página Acompanhamento', () => {
     expect(screen.getAllByTestId('squad-trend')).toHaveLength(1);
     expect(screen.getAllByTestId('sprint-progress')).toHaveLength(1);
   });
-  it('o painel do Google Chat aparece só para a squad que a pessoa lidera, desligado, e liga o webhook sem mostrar a URL', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    chatApiMock.save.mockResolvedValue({ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null });
-    render(<AcompanhamentoPage />);
-
-    const toggle = await screen.findByRole('button', { name: /Avisos no Google Chat/ });
-    expect(within(toggle).getByText('Desligado')).toBeTruthy();
-    fireEvent.click(toggle);
-    expect(screen.getByText(/Use um espaço só da liderança/)).toBeTruthy();
-
-    const field = screen.getByLabelText('URL do webhook do Google Chat') as HTMLInputElement;
-    expect(field.type).toBe('password'); // a URL é segredo: não fica legível na tela
-    fireEvent.change(field, { target: { value: '  https://chat.googleapis.com/v1/spaces/AAAAxyz1234/messages?key=k&token=t  ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
-
-    await waitFor(() => expect(chatApiMock.save).toHaveBeenCalledWith('DDWMISSI', 'https://chat.googleapis.com/v1/spaces/AAAAxyz1234/messages?key=k&token=t'));
-    expect(await screen.findByText(/Webhook ligado/)).toBeTruthy();
-    expect(within(screen.getByRole('button', { name: /Avisos no Google Chat/ })).getByText('Ligado · espaço …1234')).toBeTruthy();
-    expect((screen.getByLabelText('Trocar o webhook') as HTMLInputElement).value).toBe(''); // o campo limpa depois de salvar
-    expect(document.body.textContent).not.toContain('token=t');
-  });
-
-  it('URL recusada pelo servidor mostra o motivo e não liga nada', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    chatApiMock.save.mockRejectedValue(new Error('Use a URL copiada do webhook do Google Chat (começa com https://chat.googleapis.com/).'));
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
-    fireEvent.change(screen.getByLabelText('URL do webhook do Google Chat'), { target: { value: 'https://outro.com/x' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
-
-    expect((await screen.findByRole('alert')).textContent).toContain('Use a URL copiada do webhook');
-    expect(within(screen.getByRole('button', { name: /Avisos no Google Chat/ })).getByText('Desligado')).toBeTruthy();
-  });
-
-  it('campo vazio não chama o servidor', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
-
-    expect((await screen.findByRole('alert')).textContent).toContain('Cole a URL');
-    expect(chatApiMock.save).not.toHaveBeenCalled();
-  });
-
-  it('com webhook ligado: mostra o último aviso, o erro do último envio e deixa testar e remover (com confirmação)', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: '2026-12-09', lastError: 'O Google Chat não encontrou o espaço (código 404).', lastErrorAt: '2026-12-10T07:31:00' }]);
-    chatApiMock.test.mockResolvedValue({ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: '2026-12-09', lastError: null, lastErrorAt: null });
-    chatApiMock.remove.mockResolvedValue(undefined);
-    render(<AcompanhamentoPage />);
-
-    const toggle = await screen.findByRole('button', { name: /Avisos no Google Chat/ });
-    expect(within(toggle).getByText('último envio falhou')).toBeTruthy();
-    fireEvent.click(toggle);
-    expect(screen.getByText(/Último aviso de horas enviado: qua 09\/12/)).toBeTruthy();
-    expect(screen.getByRole('alert').textContent).toContain('código 404');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar teste' }));
-    await waitFor(() => expect(chatApiMock.test).toHaveBeenCalledWith('DDWMISSI'));
-    expect(await screen.findByText('Mensagem de teste enviada ao espaço.')).toBeTruthy();
-    expect(screen.queryByText(/código 404/)).toBeNull(); // o erro antigo some quando o teste dá certo
-
-    fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
-    expect(chatApiMock.remove).not.toHaveBeenCalled(); // pede confirmação antes
-    fireEvent.click(screen.getByRole('button', { name: 'Sim, remover' }));
-    await waitFor(() => expect(chatApiMock.remove).toHaveBeenCalledWith('DDWMISSI'));
-    expect(await screen.findByText(/Webhook removido/)).toBeTruthy();
-    expect(within(screen.getByRole('button', { name: /Avisos no Google Chat/ })).getByText('Desligado')).toBeTruthy();
-  });
-
-  it('teste recusado pelo Chat mostra o motivo', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    chatApiMock.test.mockRejectedValue(new Error('O Google Chat não aceitou o webhook (código 403). Ele pode ter sido removido ou desativado.'));
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar teste' }));
-
-    const alerts = await screen.findAllByRole('alert');
-    expect(alerts.some((a) => a.textContent?.includes('código 403'))).toBe(true);
-  });
-
-  it('se o painel do Chat não carrega, a tabela de horas continua inteira e sem o painel', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    chatApiMock.list.mockRejectedValue(new Error('fora do ar'));
-    render(<AcompanhamentoPage />);
-
-    expect(await screen.findByText('Ana Lima')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Avisos no Google Chat/ })).toBeNull();
-  });
   it('administrador vê todas as squads que o servidor devolve e o subtítulo diz isso', async () => {
     profile.role = 'ADMIN';
     api.get.mockResolvedValue(payload([
@@ -445,178 +366,6 @@ describe('página Acompanhamento', () => {
 
     expect(await screen.findByText('Nenhuma squad com projeto do Jira')).toBeTruthy();
     expect(screen.queryByText('Esta tela é para quem lidera squads')).toBeNull();
-  });
-
-  // ---------- avisos do gestor e "Enviar status agora" ----------
-
-  const avisosOf = (squads: Array<{ squadId: string; key: string; hoursDigest?: boolean; riskAlert?: boolean }>, consolidate = false) => ({
-    consolidate,
-    squads: squads.map((q) => ({ squadId: q.squadId, key: q.key, name: q.squadId, hoursDigest: q.hoursDigest ?? true, riskAlert: q.riskAlert ?? true })),
-  });
-
-  it('o painel "Meus avisos" mostra o que está ligado por squad e grava a escolha na hora', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
-    avisosApiMock.save.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI', hoursDigest: false }]));
-    render(<AcompanhamentoPage />);
-
-    const toggle = await screen.findByRole('button', { name: /Meus avisos no sino/ });
-    expect(within(toggle).getByText('Tudo ligado')).toBeTruthy();
-    fireEvent.click(toggle);
-    const sw = screen.getByRole('switch', { name: 'Horas do dia anterior, DDWMISSI' });
-    expect(sw.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(sw);
-
-    await waitFor(() => expect(avisosApiMock.save).toHaveBeenCalledWith({ squads: [{ squadId: 'DDWMISSI', hoursDigest: false }] }));
-    await waitFor(() => expect(screen.getByRole('switch', { name: 'Horas do dia anterior, DDWMISSI' }).getAttribute('aria-checked')).toBe('false'));
-    expect(within(screen.getByRole('button', { name: /Meus avisos no sino/ })).getByText('1 de 2 ligados')).toBeTruthy();
-    // quem lidera uma squad só não vê a opção de juntar squads
-    expect(screen.queryByRole('switch', { name: /Juntar as squads/ })).toBeNull();
-  });
-
-  it('com duas squads aparece "Juntar as squads num aviso só por dia"; se o servidor recusar, volta ao que estava e diz por quê', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])]), squad('DDWPRIME', [person('Caio Rocha', [6, 6, 6])])]));
-    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }, { squadId: 'DDWPRIME', key: 'DDWPRIME' }]));
-    avisosApiMock.save.mockRejectedValue(new Error('Não foi possível salvar agora.'));
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /Meus avisos no sino/ }));
-    const join = screen.getByRole('switch', { name: /Juntar as squads num aviso só por dia/ });
-    fireEvent.click(join);
-
-    expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível salvar agora.');
-    expect(screen.getByRole('switch', { name: /Juntar as squads/ }).getAttribute('aria-checked')).toBe('false');
-  });
-
-  it('sem avisos carregados (ou sem squad liderada) o painel e o botão não aparecem', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    avisosApiMock.get.mockRejectedValue(new Error('falhou'));
-    render(<AcompanhamentoPage />);
-
-    await screen.findByRole('table');
-    expect(screen.queryByRole('button', { name: /Meus avisos no sino/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Enviar status agora/ })).toBeNull();
-  });
-
-  it('"Enviar status agora" pede confirmação, avisa para onde vai, envia e mostra o resultado', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
-    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    avisosApiMock.sendNow.mockResolvedValue({ day: '2026-12-09', people: 7, chat: 'SENT', at: '10:42' });
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Enviar status agora' }));
-    expect(avisosApiMock.sendNow).not.toHaveBeenCalled(); // só depois do "Enviar agora"
-    const confirm = screen.getByRole('group', { name: /Confirmar o envio do status de DDWMISSI/ });
-    expect(confirm.textContent).toContain('Vai para o seu sino e para o Google Chat da squad');
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Enviar agora' }));
-
-    await waitFor(() => expect(avisosApiMock.sendNow).toHaveBeenCalledWith('DDWMISSI'));
-    const status = await screen.findByRole('status');
-    expect(status.textContent).toContain('enviado às 10:42, com 7 pessoas');
-    expect(status.textContent).toContain('Enviado também ao Google Chat da squad.');
-    await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2)); // relê as horas depois do envio
-    expect(api.get).toHaveBeenLastCalledWith(5, true);
-  });
-
-  it('"Enviar status agora": sem Chat ligado a confirmação só fala do sino, e o motivo de um erro aparece', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
-    avisosApiMock.sendNow.mockRejectedValue(new Error('O status desta squad acabou de ser enviado. Espere 40 s para enviar de novo.'));
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Enviar status agora' }));
-    const confirm = screen.getByRole('group', { name: /Confirmar o envio/ });
-    expect(confirm.textContent).not.toContain('Google Chat');
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Enviar agora' }));
-
-    expect((await screen.findByRole('alert')).textContent).toContain('Espere 40 s');
-    expect(screen.getByRole('button', { name: 'Enviar status agora' })).toBeTruthy(); // volta a poder tentar
-  });
-
-  it('"Enviar status agora": cancelar não envia nada', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
-    render(<AcompanhamentoPage />);
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Enviar status agora' }));
-    fireEvent.click(within(screen.getByRole('group', { name: /Confirmar o envio/ })).getByRole('button', { name: 'Cancelar' }));
-
-    expect(screen.queryByRole('group', { name: /Confirmar o envio/ })).toBeNull();
-    expect(avisosApiMock.sendNow).not.toHaveBeenCalled();
-  });
-
-  it('o botão só aparece nas squads que a pessoa lidera (administrador vê as outras sem ele)', async () => {
-    profile.role = 'ADMIN';
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])]), squad('DDWPRIME', [person('Caio Rocha', [6, 6, 6])])]));
-    avisosApiMock.get.mockResolvedValue(avisosOf([{ squadId: 'DDWMISSI', key: 'DDWMISSI' }]));
-    render(<AcompanhamentoPage />);
-
-    await screen.findAllByRole('table');
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Enviar status agora' }).length).toBe(1));
-  });
-
-  // ---------- designados: a liderança libera a tela a outras pessoas, só para ver ----------
-
-  const designeesOf = (designees: Array<{ userId: string; name: string }> = [], candidates: Array<{ userId: string; name: string }> = []) => [{
-    squadId: 'DDWMISSI',
-    key: 'DDWMISSI',
-    name: 'DDWMISSI',
-    designees: designees.map((d) => ({ ...d, email: `${d.userId}@x.com`, grantedByName: 'Lia Líder', grantedAt: '2026-12-14T09:00:00' })),
-    candidates: candidates.map((c) => ({ ...c, email: `${c.userId}@x.com` })),
-  }];
-
-  async function openDesignees() {
-    fireEvent.click(await screen.findByRole('button', { name: /Quem mais vê esta tela/ }));
-  }
-
-  it('a liderança vê "Quem mais vê esta tela" e libera uma pessoa da squad', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    avisosApiMock.get.mockResolvedValue({ consolidate: false, squads: [{ squadId: 'DDWMISSI', key: 'DDWMISSI', name: 'DDWMISSI', hoursDigest: true, riskAlert: true }] });
-    designadosApiMock.list.mockResolvedValue(designeesOf([], [{ userId: 'caio', name: 'Caio Rocha' }]));
-    designadosApiMock.add.mockResolvedValue(designeesOf([{ userId: 'caio', name: 'Caio Rocha' }]) [0]);
-    render(<AcompanhamentoPage />);
-
-    expect(within(await screen.findByRole('button', { name: /Quem mais vê esta tela/ })).getByText('Só a liderança')).toBeTruthy();
-    await openDesignees();
-    fireEvent.change(screen.getByLabelText('Liberar para'), { target: { value: 'caio' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Liberar' }));
-
-    await waitFor(() => expect(designadosApiMock.add).toHaveBeenCalledWith('DDWMISSI', { userId: 'caio' }));
-    expect(await screen.findByText(/caio@x.com · liberado por Lia Líder/)).toBeTruthy();
-    expect(within(screen.getByRole('button', { name: /Quem mais vê esta tela/ })).getByText('1 pessoa')).toBeTruthy();
-  });
-
-  it('libera alguém de fora da squad pelo e-mail e mostra o motivo se o servidor recusar', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    designadosApiMock.list.mockResolvedValue(designeesOf());
-    designadosApiMock.add.mockRejectedValue(new Error('Não encontrei essa pessoa no portal. Ela precisa já ter entrado uma vez.'));
-    render(<AcompanhamentoPage />);
-
-    await openDesignees();
-    const liberar = screen.getByRole('button', { name: 'Liberar' }) as HTMLButtonElement;
-    expect(liberar.disabled).toBe(true); // nada escolhido
-    fireEvent.change(screen.getByLabelText('Liberar para'), { target: { value: '__email__' } });
-    fireEvent.change(screen.getByLabelText('E-mail da conta no portal'), { target: { value: ' dir@x.com ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Liberar' }));
-
-    await waitFor(() => expect(designadosApiMock.add).toHaveBeenCalledWith('DDWMISSI', { email: 'dir@x.com' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('Ela precisa já ter entrado uma vez');
-  });
-
-  it('tirar o acesso pede confirmação antes de chamar o servidor', async () => {
-    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])])]));
-    designadosApiMock.list.mockResolvedValue(designeesOf([{ userId: 'caio', name: 'Caio Rocha' }]));
-    designadosApiMock.remove.mockResolvedValue(designeesOf()[0]);
-    render(<AcompanhamentoPage />);
-
-    await openDesignees();
-    fireEvent.click(screen.getByRole('button', { name: 'Tirar o acesso de Caio Rocha' }));
-    expect(designadosApiMock.remove).not.toHaveBeenCalled();
-    fireEvent.click(within(screen.getByRole('group', { name: /Confirmar a retirada do acesso de Caio Rocha/ })).getByRole('button', { name: 'Sim, tirar' }));
-
-    await waitFor(() => expect(designadosApiMock.remove).toHaveBeenCalledWith('DDWMISSI', 'caio'));
-    await waitFor(() => expect(screen.queryByRole('list', { name: 'Pessoas liberadas' })).toBeNull());
   });
 
   it('quem só foi designado vê a squad, com o aviso de só leitura, sem o painel da liderança nem o botão de abrir a squad', async () => {

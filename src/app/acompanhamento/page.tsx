@@ -12,13 +12,10 @@ import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useDesignatedAccess } from '@/hooks/useDesignatedAccess';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { AvisosSettings } from './AvisosSettings';
 import { SquadHoursCard } from './SquadHoursCard';
 import { dayLabel, formatHours, summarize } from './hours-model';
 import { useAcompanhamento } from './useAcompanhamento';
 import { useAvisos } from './useAvisos';
-import { useDesignees } from './useDesignees';
-import { useSquadChat } from './useSquadChat';
 
 const PERIODS = [
   { dias: 5, label: 'Semana' },
@@ -38,17 +35,18 @@ export default function AcompanhamentoPage() {
   const { userProfile } = useUserContext();
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
   const [dias, setDias] = useState<number>(5);
-  const [scope, setScope] = useState<string | null>(null);
+  // `undefined` = ainda não escolheu (abre na squad ativa); `null` = todas.
+  const [scope, setScope] = useState<string | null | undefined>(undefined);
   const [opening, setOpening] = useState<string | null>(null);
   const { data, loading, refreshing, error, refresh } = useAcompanhamento(dias);
-  const chat = useSquadChat();
   const avisos = useAvisos();
-  const designees = useDesignees();
   const designated = useDesignatedAccess();
 
   const squads = useMemo(() => data?.squads ?? [], [data]);
   const days = useMemo(() => data?.days ?? [], [data]);
-  const effectiveScope = scope && squads.some((s) => s.squadId === scope) ? scope : null;
+  // Quem lidera a squad ativa abre nela ("esta squad"); "Todas que lidero" fica a um clique. Admin e quem só vê por liberação abrem em todas.
+  const activeInList = squads.length > 1 ? squads.find((s) => s.squadId.toUpperCase() === (activeSquadId ?? '').toUpperCase() && avisos.byId[s.squadId])?.squadId ?? null : null;
+  const effectiveScope = scope === undefined ? activeInList : scope && squads.some((s) => s.squadId === scope) ? scope : null;
   const shown = useMemo(() => (effectiveScope ? squads.filter((s) => s.squadId === effectiveScope) : squads), [squads, effectiveScope]);
   const summary = useMemo(() => summarize(days, shown), [days, shown]);
 
@@ -150,7 +148,7 @@ export default function AcompanhamentoPage() {
           {squads.length > 1 && (
             <div role="group" aria-label="Filtrar por squad" className="flex flex-wrap gap-2">
               <Button variant={effectiveScope === null ? 'default' : 'outline'} className="min-h-11 rounded-full" aria-pressed={effectiveScope === null} onClick={() => setScope(null)}>
-                Todas · {squads.length}
+                {isAdmin || viewerCount > 0 ? 'Todas' : 'Todas que lidero'} · {squads.length}
               </Button>
               {squads.map((s) => (
                 <Button
@@ -173,10 +171,8 @@ export default function AcompanhamentoPage() {
             <KpiCard label="Sem lançar há 2 dias úteis ou mais" value={String(summary.longGap)} hint="o nome aparece na tabela da squad" tone="warn" />
           </KpiRow>
 
-          <AvisosSettings state={avisos} />
-
           {shown.map((s) => (
-            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} chat={chat} avisos={avisos} designees={designees} viewerOf={viewerOf(s.squadId)} />
+            <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} viewerOf={viewerOf(s.squadId)} />
           ))}
 
           <p className="text-xs leading-relaxed text-muted-foreground">
