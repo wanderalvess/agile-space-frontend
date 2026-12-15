@@ -119,7 +119,22 @@ export function isWeekendDay(day: number): boolean {
   return w === 0 || w === 6;
 }
 
-/** Soma (ou subtrai) dias ÚTEIS, pulando sábado e domingo. */
+let squadOffDays: ReadonlySet<number> = new Set();
+
+/**
+ * Feriados da squad (dia do Cronograma) que contam como dia não útil, além do fim de semana. Quem carrega os
+ * feriados chama isto antes de montar o cronograma; vazio = só fim de semana.
+ */
+export function setSquadOffDays(days: Iterable<number>): void {
+  squadOffDays = new Set(days);
+}
+
+/** Fim de semana ou feriado da squad. */
+export function isOffDay(day: number): boolean {
+  return isWeekendDay(day) || squadOffDays.has(day);
+}
+
+/** Soma (ou subtrai) dias ÚTEIS, pulando fim de semana e feriado da squad. */
 export function addBusinessDays(day: number, n: number): number {
   if (n === 0) return day;
   const step = n > 0 ? 1 : -1;
@@ -127,15 +142,15 @@ export function addBusinessDays(day: number, n: number): number {
   let cur = day;
   while (left > 0) {
     cur += step;
-    if (!isWeekendDay(cur)) left -= 1;
+    if (!isOffDay(cur)) left -= 1;
   }
   return cur;
 }
 
-/** Se cair em fim de semana, vai para a segunda-feira seguinte. */
+/** Se cair em fim de semana ou feriado, vai para o próximo dia útil. */
 export function nextBusinessDayOnOrAfter(day: number): number {
   let cur = day;
-  while (isWeekendDay(cur)) cur += 1;
+  while (isOffDay(cur)) cur += 1;
   return cur;
 }
 
@@ -148,7 +163,7 @@ export function businessDaysBetween(from: number, to: number): number {
   const sign = to > from ? 1 : -1;
   let count = 0;
   for (let cur = from + sign; sign > 0 ? cur <= to : cur >= to; cur += sign) {
-    if (!isWeekendDay(cur)) count += sign;
+    if (!isOffDay(cur)) count += sign;
   }
   return count;
 }
@@ -165,7 +180,7 @@ export function normalizeStart(p: Pt): Pt {
     day += 1;
     frac = 0;
   }
-  if (isWeekendDay(day)) return { day: nextBusinessDayOnOrAfter(day), frac: 0 };
+  if (isOffDay(day)) return { day: nextBusinessDayOnOrAfter(day), frac: 0 };
   return { day, frac };
 }
 

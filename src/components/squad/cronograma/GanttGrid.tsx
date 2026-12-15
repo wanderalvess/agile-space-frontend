@@ -3,7 +3,7 @@
 import { Fragment, memo, useEffect, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { InitialsAvatar } from '@/components/common/InitialsAvatar';
-import { dowShort, formatDay, formatHours, isWeekendDay, nowFrac, todayDay, ymdOfDay } from '@/lib/cronograma/dates';
+import { dowShort, formatDay, formatHours, isOffDay, nowFrac, todayDay, ymdOfDay } from '@/lib/cronograma/dates';
 import type { PlannedTask, StoryModel } from '@/lib/cronograma/schedule';
 import { isDone } from '@/lib/cronograma/task';
 import { statusLabel, statusTone } from '@/lib/cronograma/status';
@@ -88,7 +88,7 @@ const GanttGridImpl = ({ rows, days, dayWidth, leftWidth, onLeftWidth, grouping,
   }, [axisStart, days.length]);
 
   const dayHeaders = useMemo(
-    () => days.map((d) => ({ d, weekend: isWeekendDay(d), isToday: d === today, n: String(ymdOfDay(d).d), dow: dowShort(d) })),
+    () => days.map((d) => ({ d, weekend: isOffDay(d), isToday: d === today, n: String(ymdOfDay(d).d), dow: dowShort(d) })),
     [days, today],
   );
 

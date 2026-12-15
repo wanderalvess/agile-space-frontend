@@ -176,7 +176,7 @@ describe('varredura dos arquivos tocados', () => {
     'src/components/squad/cronograma/GanttGrid.tsx',
     'src/components/squad/cronograma/GanttBar.tsx',
     'src/components/squad/cronograma/IssueSheet.tsx',
-    'src/components/squad/cronograma/DateFieldsDialog.tsx',
+    'src/components/squad/config/DatesSettings.tsx',
     'src/components/squad/cronograma/InferredBanner.tsx',
     'src/components/squad/cronograma/Summary.tsx',
     'src/components/squad/cronograma/styles.ts',

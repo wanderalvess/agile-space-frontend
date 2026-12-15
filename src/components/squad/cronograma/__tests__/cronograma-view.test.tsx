@@ -4,12 +4,12 @@ import type { SquadIssueSnapshot } from '../../../../lib/types';
 
 const storeState: Record<string, unknown> = {};
 vi.mock('../../../../store/useSquadStore', () => ({ useSquadStore: () => storeState }));
-const getFields = vi.fn();
-const saveFields = vi.fn();
-vi.mock('../../../../lib/cronograma/date-fields-client', async (orig) => ({
-  ...(await orig<typeof import('../../../../lib/cronograma/date-fields-client')>()),
-  getJiraDateFields: (...a: unknown[]) => getFields(...a),
-  saveJiraDateFields: (...a: unknown[]) => saveFields(...a),
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+const listHolidays = vi.fn();
+vi.mock('../../../../lib/squad-holidays/api', async (orig) => ({
+  ...(await orig<typeof import('../../../../lib/squad-holidays/api')>()),
+  listSquadHolidays: (...a: unknown[]) => listHolidays(...a),
 }));
 
 import { buildModel } from '../../../../lib/cronograma/schedule';
@@ -20,7 +20,6 @@ import { dayFromYmd } from '../../../../lib/cronograma/dates';
 import { TaskBar, barAriaLabel } from '../GanttBar';
 import { InferredBanner } from '../InferredBanner';
 import { IssueSheet } from '../IssueSheet';
-import { DateFieldsDialog } from '../DateFieldsDialog';
 import { CronogramaView } from '../CronogramaView';
 
 const NOW = new Date('2026-10-20T12:00:00Z'); // terça 09:00 em Brasília
@@ -66,8 +65,9 @@ function setStore(issues: SquadIssueSnapshot[], extra: Record<string, unknown> =
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
-  getFields.mockReset();
-  saveFields.mockReset();
+  push.mockReset();
+  listHolidays.mockReset();
+  listHolidays.mockResolvedValue([]);
 });
 afterEach(() => {
   cleanup();
@@ -164,44 +164,6 @@ describe('IssueSheet', () => {
   });
 });
 
-describe('DateFieldsDialog', () => {
-  const data = {
-    startFieldId: 'cf_1', endFieldId: null, startFieldName: 'Data e Hora de Início', endFieldName: null, autoDetected: false,
-    candidates: { start: [{ id: 'cf_1', name: 'Data e Hora de Início' }, { id: 'cf_2', name: 'Data de início' }], end: [{ id: 'cf_3', name: 'Data e Hora de Fim' }] },
-    sample: { total: 17, startFilled: 0, endFilled: 0 }, warning: null,
-  };
-
-  it('recurso ainda não disponível não quebra a janela', async () => {
-    getFields.mockResolvedValue({ available: false, reason: 'not-found' });
-    render(<DateFieldsDialog open onOpenChange={() => {}} squadId="S" onSaved={() => {}} />);
-    await waitFor(() => expect(screen.getByText(/ainda não está disponível neste servidor/)).toBeTruthy());
-    expect(screen.queryByRole('button', { name: 'Salvar e sincronizar' })).toBeNull();
-  });
-
-  it('mostra a amostra, grava a escolha e pede a sincronização', async () => {
-    getFields.mockResolvedValue({ available: true, data });
-    saveFields.mockResolvedValue(null);
-    const onSaved = vi.fn();
-    const onOpenChange = vi.fn();
-    render(<DateFieldsDialog open onOpenChange={onOpenChange} squadId="S" onSaved={onSaved} />);
-    await waitFor(() => expect(screen.getByText(/Data e Hora de Início em 0 de 17 subtarefas/)).toBeTruthy());
-    fireEvent.change(screen.getByLabelText('Fim planejado'), { target: { value: 'cf_3' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar e sincronizar' }));
-    await waitFor(() => expect(saveFields).toHaveBeenCalledWith('S', { startFieldId: 'cf_1', endFieldId: 'cf_3' }));
-    await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-  });
-
-  it('erro ao salvar fica na janela', async () => {
-    getFields.mockResolvedValue({ available: true, data });
-    saveFields.mockRejectedValue(new Error('Você não tem permissão para configurar esta squad.'));
-    render(<DateFieldsDialog open onOpenChange={() => {}} squadId="S" onSaved={() => {}} />);
-    await waitFor(() => screen.getByRole('button', { name: 'Salvar e sincronizar' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar e sincronizar' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('permissão'));
-  });
-});
-
 describe('CronogramaView', () => {
   it('com datas reais não mostra a faixa de aviso e desenha as barras como botões', () => {
     setStore(realIssues());
@@ -221,6 +183,23 @@ describe('CronogramaView', () => {
     const after = screen.getByRole('button', { name: /I-2, Codificação, Ana/ });
     expect(after.getAttribute('aria-label')).toContain('sugestão pelas horas');
     expect(screen.getByRole('button', { name: /I-3, Teste QA, Diego/ }).getAttribute('aria-label')).toContain('22/10 09:00');
+  });
+
+  it('"Campos de data" leva para Configurações › Datas, onde a escolha mora agora', () => {
+    setStore(inferredIssues());
+    render(<CronogramaView squadId="S" canConfigure />);
+    fireEvent.click(screen.getByRole('button', { name: 'Campos de data' }));
+    expect(push).toHaveBeenCalledWith('/squad/configuracoes/datas');
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher os campos de data' }));
+    expect(push).toHaveBeenCalledTimes(2);
+  });
+
+  it('com feriado da squad no calendário o Cronograma continua montando as barras', async () => {
+    listHolidays.mockResolvedValue([{ id: 'x', day: '2020-10-21', label: 'Feriado', recurring: true }]);
+    setStore(realIssues());
+    render(<CronogramaView squadId="S" canConfigure />);
+    await waitFor(() => expect(listHolidays).toHaveBeenCalledWith('S'));
+    await waitFor(() => expect(screen.getByRole('button', { name: /H-2, Codificação, Ana/ })).toBeTruthy());
   });
 
   it('quem não pode configurar não vê a escolha dos campos de data', () => {

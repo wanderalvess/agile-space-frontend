@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { FIELD, IconButton, ModalButton } from '@/components/room-kit';
@@ -13,11 +14,14 @@ export function HolidaysPanel({
   sprint,
   canEdit,
   onReplace,
+  squadHolidays = [],
 }: {
   holidays: Holiday[];
   sprint: { startDate: string; endDate: string };
   canEdit: boolean;
   onReplace: (next: Holiday[]) => void;
+  /** Feriados da squad (Configurações › Datas) que caem na sprint: já descontados, só para consulta aqui. */
+  squadHolidays?: Holiday[];
 }) {
   const [day, setDay] = useState('');
   const [label, setLabel] = useState('');
@@ -35,8 +39,24 @@ export function HolidaysPanel({
 
   return (
     <div className="flex flex-col gap-3">
+      {squadHolidays.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <p className="text-[13px] font-semibold text-foreground">Da squad</p>
+          <ul className="flex flex-col gap-1.5">
+            {squadHolidays.map((h) => (
+              <li key={h.day} className="flex items-center gap-3 text-sm">
+                <span className="tabular-nums font-semibold text-foreground">{formatDay(h.day)}</span>
+                <span className="text-muted-foreground">({weekdayOf(h.day)}){h.label ? ` · ${h.label}` : ''}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Cadastrados em <Link href="/squad/configuracoes/datas" className="font-semibold text-primary hover:underline">Configurações › Datas</Link>.
+          </p>
+        </div>
+      )}
       {holidays.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nenhum feriado nesta sprint.</p>
+        <p className="text-sm text-muted-foreground">{squadHolidays.length > 0 ? 'Nenhum feriado extra nesta sprint.' : 'Nenhum feriado nesta sprint.'}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {holidays.map((h) => (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Copy, Info } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
 import { ConfirmDialog, ModalButton } from '@/components/room-kit';
@@ -11,6 +11,8 @@ import { AbsencesPanel } from './AbsencesPanel';
 import { CapacityTable } from './CapacityTable';
 import { CapacityThermometer } from './CapacityThermometer';
 import { HolidaysPanel } from './HolidaysPanel';
+import { expandHolidays } from '@/lib/squad-holidays/api';
+import { useSquadHolidays } from '@/lib/squad-holidays/useSquadHolidays';
 import { ReserveSettings } from './ReserveSettings';
 import { SubtaskTypesSection } from './SubtaskTypesSection';
 
@@ -53,6 +55,11 @@ export function CapacityStep({ plan, onUpdatePerson, onPatch, onAddAbsence, onRe
     }
   };
   const people = plan.capacity.people;
+  const { holidays: squadHolidayList } = useSquadHolidays(plan.squadId);
+  const squadHolidaysInSprint = useMemo(
+    () => expandHolidays(squadHolidayList, plan.sprint.startDate, plan.sprint.endDate),
+    [squadHolidayList, plan.sprint.startDate, plan.sprint.endDate],
+  );
   const dev = plan.capacity.byClass?.DEV ?? 0;
   const qa = plan.capacity.byClass?.QA ?? 0;
   const count = (papel: string) => people.filter((p) => p.included && p.papel === papel).length;
@@ -117,7 +124,7 @@ export function CapacityStep({ plan, onUpdatePerson, onPatch, onAddAbsence, onRe
           />
         </Card>
         <Card id="cap-feriados" title="Feriados da sprint">
-          <HolidaysPanel holidays={plan.holidays} sprint={plan.sprint} canEdit={canEdit} onReplace={onReplaceHolidays} />
+          <HolidaysPanel holidays={plan.holidays} sprint={plan.sprint} canEdit={canEdit} onReplace={onReplaceHolidays} squadHolidays={squadHolidaysInSprint} />
         </Card>
       </div>
 

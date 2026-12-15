@@ -1,12 +1,12 @@
 'use client';
 
-import { DatesSection } from '@/components/squad/shell/ConfigSections';
+import { DatesSettings } from '@/components/squad/config/DatesSettings';
 import { SquadShell } from '@/components/squad/shell/SquadShell';
 
 export default function SquadDatasPage() {
   return (
     <SquadShell area="configuracoes">
-      <DatesSection />
+      <DatesSettings />
     </SquadShell>
   );
 }

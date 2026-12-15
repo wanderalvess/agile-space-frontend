@@ -1,18 +1,20 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CalendarRange } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SquadDataState, deriveSquadDataState } from '@/components/squad/SquadDataState';
 import { useSquadStore } from '@/store/useSquadStore';
-import { formatDay, isoOfDay, parseDay } from '@/lib/cronograma/dates';
+import { dayFromYmd, formatDay, isoOfDay, parseDay, setSquadOffDays } from '@/lib/cronograma/dates';
+import { expandHolidays } from '@/lib/squad-holidays/api';
+import { useSquadHolidays } from '@/lib/squad-holidays/useSquadHolidays';
 import { computeKpis, inferredSubtasks, type DateSource, type Simulation } from '@/lib/cronograma/schedule';
 import {
   EMPTY_FILTERS, axisDays, buildRows, countEmptyClosed, filterStories, presetRange, quickCounts, sprintRange, uniqueValues,
   type DayRange, type Filters, type Grouping, type HierarchyLevel, type PeriodPreset,
 } from '@/lib/cronograma/view';
 import { CronogramaToolbar } from './CronogramaToolbar';
-import { DateFieldsDialog } from './DateFieldsDialog';
 import { GanttGrid, type Selection } from './GanttGrid';
 import { InferredBanner } from './InferredBanner';
 import { IssueSheet } from './IssueSheet';
@@ -29,7 +31,32 @@ export interface CronogramaViewProps {
   canConfigure?: boolean;
 }
 
-export function CronogramaView({ squadId, jiraConnected = true, onConnectJira, onSync, canConfigure = false }: CronogramaViewProps) {
+/** Rota onde ficam os campos de data do Jira e os feriados da squad. */
+export const DATES_SETTINGS_HREF = '/squad/configuracoes/datas';
+
+/**
+ * Cronograma da squad. Os feriados da squad (Configurações › Datas) viram dias não úteis nas contas e no fundo
+ * do quadro; quando eles chegam e mudam o calendário, o corpo é remontado para recalcular tudo com eles.
+ */
+export function CronogramaView(props: CronogramaViewProps) {
+  const { holidays } = useSquadHolidays(props.squadId);
+  // Janela larga o bastante para qualquer sprint ou período livre.
+  const days = useMemo(() => {
+    const year = new Date().getFullYear();
+    return expandHolidays(holidays, `${year - 1}-01-01`, `${year + 1}-12-31`)
+      .map((h) => { const [y, m, d] = h.day.split('-').map(Number); return dayFromYmd(y, m, d); });
+  }, [holidays]);
+  const sig = days.join(',');
+  // O calendário vale para o módulo de datas inteiro e precisa estar pronto antes de o corpo calcular: por isso
+  // é gravado durante a renderização (é idempotente), e a mudança de `sig` remonta o corpo.
+  useMemo(() => setSquadOffDays(days), [days]);
+  useEffect(() => () => setSquadOffDays([]), []);
+  return <CronogramaBody key={sig} {...props} />;
+}
+
+function CronogramaBody({ jiraConnected = true, onConnectJira, onSync, canConfigure = false }: CronogramaViewProps) {
+  const router = useRouter();
+  const openDateSettings = () => router.push(DATES_SETTINGS_HREF);
   const { issuesSnapshot, viewingSprintId, viewedIssuesSnapshot, rollup, viewedRollup, config, isSyncing, members, myClaim } = useSquadStore();
   const myAccountId = myClaim?.jiraAccountId || undefined;
   const issues = viewingSprintId ? viewedIssuesSnapshot : issuesSnapshot;
@@ -53,7 +80,6 @@ export function CronogramaView({ squadId, jiraConnected = true, onConnectJira, o
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [selection, setSelection] = useState<Selection | null>(null);
   const [sim, setSim] = useState<Simulation | null>(null);
-  const [fieldsOpen, setFieldsOpen] = useState(false);
   const [showEmptyClosed, setShowEmptyClosed] = useState(false);
 
   const { tasks, stories } = useCronogramaModel({
@@ -151,7 +177,7 @@ export function CronogramaView({ squadId, jiraConnected = true, onConnectJira, o
               suggesting={source === 'horas'}
               canConfigure={canConfigure}
               onSuggest={() => setSource('horas')}
-              onChooseFields={() => setFieldsOpen(true)}
+              onChooseFields={openDateSettings}
             />
           )}
 
@@ -169,7 +195,7 @@ export function CronogramaView({ squadId, jiraConnected = true, onConnectJira, o
             onCustomStart={setCustomStart} onCustomEnd={setCustomEnd}
             dayWidth={dayWidth} onZoom={zoom}
             simulating={!!sim} onClearSim={() => setSim(null)}
-            canConfigure={canConfigure} onOpenFields={() => setFieldsOpen(true)}
+            canConfigure={canConfigure} onOpenFields={openDateSettings}
             counts={counts} canMine={!!myAccountId}
           />
 
@@ -207,15 +233,6 @@ export function CronogramaView({ squadId, jiraConnected = true, onConnectJira, o
         onSimDays={(d) => { if (selection?.kind === 'task') setSim(d > 0 ? { key: selection.key, days: d } : null); }}
         onClose={close}
       />
-
-      {canConfigure && (
-        <DateFieldsDialog
-          open={fieldsOpen}
-          onOpenChange={setFieldsOpen}
-          squadId={squadId}
-          onSaved={() => onSync?.()}
-        />
-      )}
     </div>
   );
 }
