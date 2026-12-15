@@ -6,7 +6,8 @@
  */
 
 import { useState, type ReactNode } from 'react';
-import { MoreHorizontal, Network, Plug, RefreshCw, RotateCcw, Settings2 } from 'lucide-react';
+import { CloudDownload, MoreHorizontal, Network, Plug, RefreshCw, RotateCcw, Settings2 } from 'lucide-react';
+import { useImportOtherSquad } from '@/components/squad/shell/ImportOtherSquad';
 import { ModuleIntegrationDialog } from '@/components/shared/ModuleIntegrationDialog';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -38,6 +39,7 @@ export function SquadHeader({
   onResync, isResyncing, onConnectJira, hideIntegration,
 }: SquadHeaderProps) {
   const [integrationOpen, setIntegrationOpen] = useState(false);
+  const importOther = useImportOtherSquad();
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
       <div className="flex min-w-0 items-center gap-3">
@@ -84,6 +86,11 @@ export function SquadHeader({
                 <RotateCcw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Ressincronizar a sprint
               </DropdownMenuItem>
             )}
+            {importOther.canImport && (
+              <DropdownMenuItem onSelect={importOther.openDialog} className="gap-2">
+                <CloudDownload className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Importar outra squad do Jira
+              </DropdownMenuItem>
+            )}
             {onConnectJira && (
               <DropdownMenuItem onSelect={onConnectJira} className="gap-2">
                 <Settings2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Conectar o meu Jira
@@ -93,6 +100,7 @@ export function SquadHeader({
         </DropdownMenu>
       </div>
       <ModuleIntegrationDialog moduleId="squad" open={integrationOpen} onOpenChange={setIntegrationOpen} />
+      {importOther.dialog}
     </header>
   );
 }

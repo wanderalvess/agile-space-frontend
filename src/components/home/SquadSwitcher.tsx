@@ -1,12 +1,14 @@
 'use client';
 
-import { ChevronDown, Loader2 } from 'lucide-react';
+import { ChevronDown, CloudDownload, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { SquadSummary } from '@/hooks/home/types';
@@ -27,11 +29,13 @@ interface Props {
   onPick: (squadId: string | null) => void;
   /** Mostra a opção "Todas as squads" (Home). Fora da Home as telas pedem uma squad só: passe false. */
   allowAll?: boolean;
+  /** "Importar outra squad do Jira": só chega para quem pode importar (Agile Master, People Lead, admin). */
+  onImportSquad?: () => void;
   className?: string;
 }
 
 /** Squad atual no cabeçalho. Só vira menu quando a pessoa tem acesso a mais de uma. */
-export function SquadSwitcher({ squads, scope, isMulti, switchingTo, onPick, allowAll = true, className }: Props) {
+export function SquadSwitcher({ squads, scope, isMulti, switchingTo, onPick, allowAll = true, onImportSquad, className }: Props) {
   const active = squads.find((s) => s.isActive) ?? squads[0];
   if (!active) return null;
 
@@ -47,7 +51,7 @@ export function SquadSwitcher({ squads, scope, isMulti, switchingTo, onPick, all
         <SquadIcon aria-hidden="true" className={`h-4 w-4 ${TINT_TEXT}`} strokeWidth={1.5} />
       )}
       <span className="max-w-[160px] truncate max-lg:max-w-[120px] lg:max-xl:max-w-[110px]">{label}</span>
-      {isMulti && <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />}
+      {(isMulti || !!onImportSquad) && <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />}
     </>
   );
 
@@ -56,7 +60,7 @@ export function SquadSwitcher({ squads, scope, isMulti, switchingTo, onPick, all
     className,
   );
 
-  if (!isMulti) {
+  if (!isMulti && !onImportSquad) {
     return (
       <span className={cn('inline-flex items-center', triggerClass)}>
         <span className="sr-only">Squad atual: </span>
@@ -87,6 +91,14 @@ export function SquadSwitcher({ squads, scope, isMulti, switchingTo, onPick, all
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        {onImportSquad && (
+          <>
+            {isMulti && <DropdownMenuSeparator />}
+            <DropdownMenuItem onSelect={onImportSquad} className="cursor-pointer gap-2 rounded-lg py-2 text-[13px]">
+              <CloudDownload className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Importar outra squad do Jira
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

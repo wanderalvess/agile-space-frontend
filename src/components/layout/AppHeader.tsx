@@ -14,6 +14,7 @@ import { ProfileMenu } from '@/components/home/ProfileMenu';
 import { SquadSwitcher } from '@/components/home/SquadSwitcher';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useImportOtherSquad } from '@/components/squad/shell/ImportOtherSquad';
 import { useUserContext } from '@/context/UserContext';
 import type { SquadSummary } from '@/hooks/home/types';
 import { cn } from '@/lib/utils';
@@ -169,6 +170,7 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
   const { userProfile } = useUserContext();
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
   const own = useSquadSwitcher();
+  const importOther = useImportOtherSquad();
   const active = primaryNavFor(pathname ?? '/');
 
   const control: AppHeaderSquadControl | null =
@@ -226,7 +228,9 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
               switchingTo={control.switchingTo}
               onPick={control.onPick}
               allowAll={control.allowAll}
+              onImportSquad={importOther.canImport ? importOther.openDialog : undefined}
             />
+            {importOther.dialog}
           </div>
         )}
 

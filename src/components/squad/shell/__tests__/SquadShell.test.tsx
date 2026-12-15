@@ -19,6 +19,7 @@ vi.mock('@/store/useSquadStore', () => ({
 }));
 vi.mock('../useSquadSync', () => ({ useSquadSync: () => vi.fn() }));
 vi.mock('@/hooks/useActiveSquad', () => ({ useActiveSquad: () => ({ squadId: 'DDW', squadName: 'DDW', roleName: '' }) }));
+vi.mock('@/components/squad/shell/ImportOtherSquad', () => ({ useImportOtherSquad: () => ({ canImport: false, openDialog: () => {}, dialog: null }) }));
 vi.mock('@/components/layout/AppHeader', () => ({ AppHeader: () => null }));
 vi.mock('@/components/layout/AppFooter', () => ({ AppFooter: () => null }));
 vi.mock('@/components/approvals/useSquadLinkRequests', () => ({

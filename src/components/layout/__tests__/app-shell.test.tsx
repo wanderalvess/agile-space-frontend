@@ -26,7 +26,8 @@ import { AppHeader } from '../AppHeader';
 import { AppFooter } from '../AppFooter';
 import { ModuleSearch } from '../ModuleSearch';
 
-const squad = (id: string, name: string) => ({ projectId: id, projectName: name, roleName: 'Scrum Master', directAssignment: true, leadership: false });
+let roleName = 'Scrum Master';
+const squad = (id: string, name: string) => ({ projectId: id, projectName: name, roleName, directAssignment: true, leadership: false });
 
 function setSession(count: 1 | 3) {
   const all = [squad('DDWMISSI', 'Missão Varejo'), squad('DDWPRIME', 'Prime Distribuição'), squad('DDWOMNI', 'Omnicanal Checkout')];
@@ -92,11 +93,19 @@ describe('AppHeader', () => {
     expect(within(nav).getByRole('link', { name: 'Planejamento' }).getAttribute('aria-current')).toBe('page');
   });
 
-  it('um vínculo só: o nome da squad é rótulo, sem seletor', () => {
+  it('um vínculo só e sem poder importar: o nome da squad é rótulo, sem seletor', () => {
+    role = 'member';
+    roleName = 'Developer';
+    setSession(1);
     render(<AppHeader />);
     expect(screen.queryByRole('button', { name: /Trocar de squad/ })).toBeNull();
     expect(screen.getByText('Missão Varejo')).toBeTruthy();
     expect(screen.getAllByText(/Squad atual:/).length).toBeGreaterThan(0);
+  });
+
+  it('um vínculo só, mas Agile Master ou admin: o seletor vira menu com "Importar outra squad do Jira"', () => {
+    render(<AppHeader />);
+    expect(screen.getByRole('button', { name: /Squad atual: Missão Varejo/ })).toBeTruthy();
   });
 
   it('três vínculos: seletor com a squad ativa, sem a opção "Todas as squads"', () => {

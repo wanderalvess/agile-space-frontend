@@ -5,6 +5,12 @@ vi.mock('@/components/shared/ModuleIntegrationDialog', () => ({
   ModuleIntegrationDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">Integrar Squad</div> : null),
 }));
 
+let canImport = false;
+const openDialog = vi.fn();
+vi.mock('@/components/squad/shell/ImportOtherSquad', () => ({
+  useImportOtherSquad: () => ({ canImport, openDialog, dialog: null }),
+}));
+
 import { SquadHeader } from '../SquadHeader';
 
 afterEach(cleanup);
@@ -77,5 +83,21 @@ describe('cabeçalho da squad', () => {
     openMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: /Conectar o meu Jira/ }));
     expect(onConnect).toHaveBeenCalled();
+  });
+
+  it('Agile Master, People Lead e admin têm "Importar outra squad do Jira" no menu', () => {
+    canImport = true;
+    render(<SquadHeader {...base} />);
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: /Importar outra squad do Jira/ }));
+    expect(openDialog).toHaveBeenCalled();
+    canImport = false;
+  });
+
+  it('quem não pode importar não vê o item', () => {
+    canImport = false;
+    render(<SquadHeader {...base} />);
+    openMenu();
+    expect(screen.queryByRole('menuitem', { name: /Importar outra squad do Jira/ })).toBeNull();
   });
 });
