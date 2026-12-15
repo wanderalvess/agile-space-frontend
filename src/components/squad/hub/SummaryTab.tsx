@@ -24,6 +24,9 @@ import { buildAttention, byUpdatedDesc, isCapacityMissing, sprintStats } from '@
 import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
 import { NextCeremonyCard } from './NextCeremonyCard';
 import { SprintCard } from './SprintCard';
+import { cockpitApi } from '@/app/squad/cockpit-api';
+import { useJiraReport } from '@/hooks/useJiraReport';
+import type { CockpitData } from '@/lib/squad-cockpit';
 import { ForaHojeSection } from '@/components/squad/resumo/ForaHojeSection';
 import { SummaryPanels } from '@/components/squad/reports/SummaryPanels';
 import { AttentionSection, ExploreSection, MovementsSection, TeamSection } from './SummaryAside';
@@ -70,6 +73,9 @@ export function SummaryTab({
   const [jiraImportOpen, setJiraImportOpen] = useState(false);
   const [dismissedError, setDismissedError] = useState<string | null>(null);
   const [capacityDismissed, setCapacityDismissed] = useState(true);
+
+  // Veredito da sprint: se o servidor não responder, o cartão da sprint segue como sempre (sem erro na tela).
+  const cockpit = useJiraReport<CockpitData>(squadId ? `${squadId}|cockpit` : null, () => cockpitApi.get(squadId));
 
   const stats = useMemo(() => sprintStats(rollup, issues), [rollup, issues]);
   const movements = useMemo(() => [...issues].sort(byUpdatedDesc).slice(0, 5), [issues]);
@@ -198,7 +204,7 @@ export function SummaryTab({
               </>
             }
           >
-            <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} />
+            <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} cockpit={cockpit.data} />
             <SummaryPanels squadId={squadId} leadership={canOpenPeople} />
           </PageColumns>
         </>

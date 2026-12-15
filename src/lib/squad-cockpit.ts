@@ -1,0 +1,75 @@
+/**
+ * Cockpit da sprint: o veredito, as ações e os critérios vêm prontos do servidor (regra fixa, nunca IA, tudo em
+ * horas). Aqui ficam só os tipos da resposta e os rótulos de estado.
+ */
+
+export type CockpitState = 'ok' | 'atencao' | 'critico' | 'sem-dado';
+
+export interface CockpitCriterio {
+  id: string;
+  titulo: string;
+  estado: CockpitState;
+  valor: number | null;
+  unidade: string;
+  detalhe: string;
+  variacaoOntem: number | null;
+  limites: string;
+}
+
+export interface CockpitAcao {
+  texto: string;
+  porque: string;
+  quem: string;
+}
+
+export interface CockpitSaude {
+  estado: CockpitState;
+  titulo: string;
+  diagnostico: string[];
+  acoes: CockpitAcao[];
+}
+
+export interface CockpitData {
+  squadId: string;
+  sprintId: string | null;
+  sprintNome: string | null;
+  diaUtilAtual: number;
+  diasUteisTotal: number;
+  lideranca: boolean;
+  saude: CockpitSaude;
+  criterios: CockpitCriterio[];
+}
+
+/** Estado em palavras: a cor nunca é o único sinal. */
+export const COCKPIT_STATE_LABEL: Record<CockpitState, string> = {
+  ok: 'No rumo',
+  atencao: 'Atenção',
+  critico: 'Crítica',
+  'sem-dado': 'Sem dado',
+};
+
+/** O veredito é da sprint: "Crítica"; o critério é de um número: "Crítico". */
+export const COCKPIT_CRITERION_LABEL: Record<CockpitState, string> = {
+  ok: 'no rumo',
+  atencao: 'atenção',
+  critico: 'crítico',
+  'sem-dado': 'sem dado',
+};
+
+/** Variação desde ontem em texto curto; null quando o servidor não tem como comparar. */
+export function variationText(value: number | null, unit: string): string | null {
+  if (value === null || value === undefined) return null;
+  if (value === 0) return 'igual a ontem';
+  const n = Math.round(Math.abs(value) * 10) / 10;
+  const text = String(n).replace('.', ',');
+  return `${value > 0 ? '+' : '−'}${text}${unit === '%' ? ' pontos' : unit === 'h' ? ' h' : ''} desde ontem`;
+}
+
+/** Valor do critério para o cartão, com a unidade que o servidor mandou. */
+export function criterionValue(c: CockpitCriterio): string {
+  if (c.valor === null || c.valor === undefined) return '—';
+  const text = String(Math.round(c.valor * 10) / 10).replace('.', ',');
+  if (c.unidade === '%') return `${text}%`;
+  if (c.unidade === 'h') return `${text} h`;
+  return text;
+}

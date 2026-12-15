@@ -6,6 +6,8 @@ import { formatDistanceToNow, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PAGE_CARD } from '@/components/page';
 import { hubHref } from '@/lib/squad-hub';
+import type { CockpitData } from '@/lib/squad-cockpit';
+import { SprintCriteria, SprintVerdict } from './SprintCockpit';
 import { percentOf, sprintTimeProgress } from '@/lib/squad-metrics';
 import type { SprintStats } from '@/lib/squad-summary';
 import type { SquadMetricsRollup } from '@/lib/types';
@@ -56,11 +58,14 @@ export function SprintCard({
   rollup,
   stats,
   lastSync,
+  cockpit,
 }: {
   sprintName: string;
   rollup: SquadMetricsRollup | null;
   stats: SprintStats;
   lastSync: string;
+  /** Veredito, ações e critérios do servidor. Sem ele (carregando ou fora do ar) o cartão é o de sempre. */
+  cockpit?: CockpitData | null;
 }) {
   // Tempo a partir das datas reais da sprint; o servidor nunca grava "dias úteis restantes".
   const time = sprintTimeProgress(
@@ -91,6 +96,8 @@ export function SprintCard({
         </div>
       </div>
 
+      {cockpit && <SprintVerdict cockpit={cockpit} />}
+
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <Bar label="Trabalho concluído" pct={workPct ?? 0} tone="bg-emerald-500" marker={time?.pct} />
         {time && <Bar label="Tempo da sprint" pct={time.pct} tone="bg-primary" />}
@@ -103,6 +110,8 @@ export function SprintCard({
             : 'O trabalho concluído acompanha o tempo da sprint.'}
         </p>
       )}
+
+      {cockpit && <SprintCriteria cockpit={cockpit} />}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-muted-foreground">
         <span>{stats.inProgress} em andamento</span>
