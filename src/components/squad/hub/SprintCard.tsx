@@ -20,7 +20,8 @@ export function timeAgo(iso?: string): string {
   }
 }
 
-function Bar({ label, pct, tone }: { label: string; pct: number; tone: string }) {
+/** `marker`: onde o trabalho deveria estar pelo tempo que já passou (traço sobre a barra). */
+function Bar({ label, pct, tone, marker }: { label: string; pct: number; tone: string; marker?: number }) {
   return (
     <div>
       <div className="mb-1.5 flex justify-between text-[13px] text-muted-foreground">
@@ -33,9 +34,17 @@ function Bar({ label, pct, tone }: { label: string; pct: number; tone: string })
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        className="h-2 overflow-hidden rounded-full bg-muted"
+        className="relative h-2 overflow-hidden rounded-full bg-muted"
       >
         <div className={cn('h-full rounded-full transition-[width] motion-reduce:transition-none', tone)} style={{ width: `${pct}%` }} />
+        {marker !== undefined && (
+          <span
+            title={`Onde deveria estar: ${marker}%`}
+            className="absolute inset-y-0 w-0.5 bg-foreground"
+            style={{ left: `calc(${marker}% - 1px)` }}
+            aria-hidden="true"
+          />
+        )}
       </div>
     </div>
   );
@@ -83,11 +92,12 @@ export function SprintCard({
       </div>
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <Bar label="Trabalho concluído" pct={workPct ?? 0} tone="bg-emerald-500" />
+        <Bar label="Trabalho concluído" pct={workPct ?? 0} tone="bg-emerald-500" marker={time?.pct} />
         {time && <Bar label="Tempo da sprint" pct={time.pct} tone="bg-primary" />}
       </div>
       {time && workPct !== null && (
         <p className="mt-3 text-[13px] text-muted-foreground">
+          <span className="font-semibold text-foreground">Deveria estar em {time.pct}%.</span>{' '}
           {workPct + 5 < time.pct
             ? 'O trabalho concluído está abaixo do tempo que já passou. Vale olhar o que está atrasado ou parado.'
             : 'O trabalho concluído acompanha o tempo da sprint.'}

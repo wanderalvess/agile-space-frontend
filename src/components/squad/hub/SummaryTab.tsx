@@ -24,6 +24,7 @@ import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
 import { NextCeremonyCard } from './NextCeremonyCard';
 import { SprintCard } from './SprintCard';
 import { SummaryPanels } from '@/components/squad/reports/SummaryPanels';
+import { ForaHojeSection } from '@/components/squad/resumo/ForaHojeSection';
 import { AttentionSection, ExploreSection, MovementsSection, TeamSection } from './SummaryAside';
 import { SummaryWelcome, type JiraSyncState } from './SummaryWelcome';
 
@@ -152,7 +153,7 @@ export function SummaryTab({
           onRetry={sync.runJiraSync}
           onConnectJira={() => setJiraImportOpen(true)}
         />
-          <SummaryPanels squadId={squadId} />
+          <SummaryPanels squadId={squadId} leadership={canOpenPeople} />
         </>
       ) : (
         <>
@@ -186,7 +187,8 @@ export function SummaryTab({
             aside={
               <>
                 <NextCeremonyCard squadId={squadId} userKey={userKey} />
-                <AttentionSection items={attention} onSync={onSyncNow} />
+                {canOpenPeople && <AttentionSection items={attention} onSync={onSyncNow} />}
+                <ForaHojeSection squadId={squadId} />
                 <TeamSection people={people} myRole={myRole} avatarFor={avatarFor} canOpenPeople={canOpenPeople} />
                 <MovementsSection items={movements} avatarFor={avatarFor} />
                 <ExploreSection />
@@ -194,7 +196,7 @@ export function SummaryTab({
             }
           >
             <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} />
-            <SummaryPanels squadId={squadId} />
+            <SummaryPanels squadId={squadId} leadership={canOpenPeople} />
           </PageColumns>
         </>
       )}
