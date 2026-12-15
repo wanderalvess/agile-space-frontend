@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SUMMARY_PANELS, REPORT_PANELS, arrangePanels, defaultEpicKey, defaultSprintId, defaultVersionId, formatValue, resolveSummaryPanels,
-  scopeUsesIssueCount, toDisplay, type ScopeReport,
+  scopeUsesIssueCount, toDisplay, velocityEmptyText, type ScopeReport,
 } from '@/lib/jira-reports';
 
 describe('jira-reports', () => {
@@ -53,5 +53,24 @@ describe('jira-reports', () => {
     const totals = { issues: 4, issuesDone: 1, issuesUnestimated: 4, scope: 0, completed: 0, remaining: 0 };
     expect(scopeUsesIssueCount({ ...base, totals })).toBe(true);
     expect(scopeUsesIssueCount({ ...base, totals: { ...totals, scope: 3600 } })).toBe(false);
+  });
+});
+
+describe('velocityEmptyText', () => {
+  const base = { unit: 'seconds' as const, statisticName: 'x', averageCompleted: 0 };
+
+  it('sem sprint encerrada no quadro, diz isso', () => {
+    expect(velocityEmptyText({ ...base, sprints: [], reason: 'sem-encerradas' })).toBe('Ainda não há sprint encerrada neste quadro.');
+    expect(velocityEmptyText({ ...base, sprints: [] })).toBe('Ainda não há sprint encerrada neste quadro.');
+  });
+
+  it('quando o quadro tem sprints encerradas mas o Jira não devolveu a velocidade, não diz que não há sprint', () => {
+    const text = velocityEmptyText({ ...base, sprints: [], reason: 'jira-sem-velocidade' });
+    expect(text).toContain('O Jira não devolveu a velocidade deste quadro');
+    expect(text).not.toContain('Ainda não há sprint encerrada');
+  });
+
+  it('com sprints no gráfico não há texto de vazio', () => {
+    expect(velocityEmptyText({ ...base, sprints: [{ id: 1, name: 'S1', state: 'CLOSED', estimated: 1, completed: 1 }] })).toBeNull();
   });
 });

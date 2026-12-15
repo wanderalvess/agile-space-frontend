@@ -14,7 +14,7 @@ import {
   scopeBurndownConclusion, scopeReportConclusion, sprintReportConclusion, velocityConclusion, type Conclusion,
 } from '@/lib/jira-conclusions';
 import {
-  SPRINT_GROUP_LABEL, formatValue, panelDef, scopeUsesIssueCount, unitLabel,
+  SPRINT_GROUP_LABEL, VELOCITY_FROM_REPORTS_NOTE, formatValue, panelDef, scopeUsesIssueCount, unitLabel, velocityEmptyText,
   type ReportPanelId, type ScopeReport, type SprintIssueGroup, type SprintProgress, type SprintReport,
 } from '@/lib/jira-reports';
 import { PANEL_WHEN_TO_USE } from '@/lib/squad-metrics-questions';
@@ -266,7 +266,7 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
         </Body>
       )}
       {id === 'velocity' && (
-        <Body state={velocity} empty={(d) => (d.sprints.length === 0 ? 'Ainda não há sprint encerrada neste quadro.' : null)}>
+        <Body state={velocity} empty={velocityEmptyText}>
           {(d) => (
             <>
               <ConclusionLine c={velocityConclusion(d)} extra={sayDoText(d)} show={showConclusion} />
@@ -274,6 +274,7 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
                 <Stat label="Média concluída por sprint" value={formatValue(d.averageCompleted, d.unit)} />
                 <Stat label="Sprints no gráfico" value={`${d.sprints.length}`} />
               </Stats>
+              {d.source === 'relatorios-de-sprint' && <p className="text-[12px] text-muted-foreground">{VELOCITY_FROM_REPORTS_NOTE}</p>}
               <VelocityChart data={d} />
             </>
           )}

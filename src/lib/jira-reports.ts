@@ -143,7 +143,23 @@ export interface Velocity {
   statisticName: string;
   sprints: { id: number; name: string; state: string; estimated: number; completed: number }[];
   averageCompleted: number;
+  /** 'jira': gráfico de velocidade do Jira. 'relatorios-de-sprint': montado por nós a partir dos relatórios das últimas sprints encerradas. */
+  source?: 'jira' | 'relatorios-de-sprint';
+  /** Por que não há sprints: o quadro não tem encerrada, ou o Jira não devolveu a velocidade. */
+  reason?: 'sem-encerradas' | 'jira-sem-velocidade';
 }
+
+/** Texto do painel de Velocidade quando não há sprint para mostrar. Só diz "não há sprint encerrada" quando é verdade. */
+export function velocityEmptyText(d: Velocity): string | null {
+  if (d.sprints.length > 0) return null;
+  if (d.reason === 'jira-sem-velocidade') {
+    return 'O Jira não devolveu a velocidade deste quadro, embora ele tenha sprints encerradas. Tente de novo em instantes.';
+  }
+  return 'Ainda não há sprint encerrada neste quadro.';
+}
+
+export const VELOCITY_FROM_REPORTS_NOTE =
+  'Montada a partir do relatório das últimas sprints encerradas, porque o Jira não devolveu o gráfico de velocidade deste quadro.';
 
 export interface CumulativeFlow {
   columns: string[];
