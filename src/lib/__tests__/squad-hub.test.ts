@@ -9,11 +9,12 @@ import {
   resolveSyncJql,
   selectedSprintValue,
   sprintSelectorVisible,
+  SQUAD_SUMMARY_HREF,
 } from '../squad-hub';
 
-describe('abas do hub por URL', () => {
-  it('tem as cinco abas, com Resumo primeiro', () => {
-    expect(HUB_TABS.map((t) => t.id)).toEqual(['resumo', 'quadro', 'cronograma', 'metricas', 'paineis']);
+describe('abas do hub por rota', () => {
+  it('tem as quatro abas do hub, com Resumo primeiro', () => {
+    expect(HUB_TABS.map((t) => t.id)).toEqual(['resumo', 'quadro', 'cronograma', 'metricas']);
     expect(HUB_TABS[0].label).toBe('Resumo');
   });
 
@@ -28,16 +29,16 @@ describe('abas do hub por URL', () => {
     expect(resolveHubLocation('quadro').tab).toBe('quadro');
     expect(resolveHubLocation('Cronograma').tab).toBe('cronograma');
     expect(resolveHubLocation('metricas').tab).toBe('metricas');
-    expect(resolveHubLocation('paineis').tab).toBe('paineis');
   });
 
-  it('atalhos antigos continuam valendo', () => {
+  it('atalhos antigos continuam valendo; Painéis agora é uma visão das Métricas', () => {
     expect(resolveHubLocation('overview').tab).toBe('resumo');
     expect(resolveHubLocation('painel').tab).toBe('resumo');
     expect(resolveHubLocation('board').tab).toBe('quadro');
     expect(resolveHubLocation('plans').tab).toBe('cronograma');
     expect(resolveHubLocation('metrics').tab).toBe('metricas');
-    expect(resolveHubLocation('dashboards').tab).toBe('paineis');
+    expect(resolveHubLocation('dashboards')).toEqual({ tab: 'metricas', metricsView: 'paineis' });
+    expect(resolveHubLocation('paineis')).toEqual({ tab: 'metricas', metricsView: 'paineis' });
   });
 
   it('?tab=pulse e ?tab=performance caem em Métricas, cada um na sua visão', () => {
@@ -45,35 +46,35 @@ describe('abas do hub por URL', () => {
     expect(resolveHubLocation('performance')).toEqual({ tab: 'metricas', metricsView: 'desempenho' });
   });
 
-  it('?view=desempenho escolhe a visão das Métricas', () => {
+  it('?view= escolhe a visão das Métricas', () => {
     expect(resolveHubLocation('metricas', 'desempenho').metricsView).toBe('desempenho');
+    expect(resolveHubLocation('metricas', 'paineis').metricsView).toBe('paineis');
     expect(resolveHubLocation('metricas', 'outra').metricsView).toBe('sprint');
   });
 
-  it('monta o endereço de cada aba', () => {
-    expect(hubHref('resumo')).toBe('/squad?tab=resumo');
-    expect(hubHref('quadro')).toBe('/squad?tab=quadro');
-    expect(hubHref('metricas')).toBe('/squad?tab=metricas');
-    expect(hubHref('metricas', { metricsView: 'desempenho' })).toBe('/squad?tab=metricas&view=desempenho');
-    expect(hubHref('quadro', { metricsView: 'desempenho' })).toBe('/squad?tab=quadro');
+  it('monta o caminho de cada aba, em português e sem query', () => {
+    expect(hubHref('resumo')).toBe('/squad');
+    expect(hubHref('quadro')).toBe('/squad/quadro');
+    expect(hubHref('cronograma')).toBe('/squad/cronograma');
+    expect(hubHref('metricas')).toBe('/squad/metricas');
+    expect(hubHref('metricas', { metricsView: 'desempenho' })).toBe('/squad/metricas?view=desempenho');
+    expect(hubHref('metricas', { metricsView: 'paineis' })).toBe('/squad/metricas?view=paineis');
+    expect(hubHref('quadro', { metricsView: 'desempenho' })).toBe('/squad/quadro');
   });
 
-  it('o endereço montado volta para a mesma aba', () => {
-    for (const t of HUB_TABS) {
-      const query = new URL(hubHref(t.id), 'http://x').searchParams;
-      expect(resolveHubLocation(query.get('tab'), query.get('view')).tab).toBe(t.id);
-    }
+  it('o resumo é o próprio /squad', () => {
+    expect(SQUAD_SUMMARY_HREF).toBe('/squad');
   });
 });
 
 describe('seletor de sprint do cabeçalho', () => {
-  it('aparece no Resumo, no Cronograma e nas Métricas da sprint, mas não no Quadro, nem no Desempenho nem nos Painéis', () => {
+  it('aparece no Resumo, no Cronograma e nas Métricas da sprint, mas não no Quadro, nem no Desempenho nem nos Painéis das Métricas', () => {
     expect(sprintSelectorVisible({ tab: 'resumo', metricsView: 'sprint' })).toBe(true);
     expect(sprintSelectorVisible({ tab: 'cronograma', metricsView: 'sprint' })).toBe(true);
     expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'sprint' })).toBe(false);
     expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'desempenho' })).toBe(false);
     expect(sprintSelectorVisible({ tab: 'quadro', metricsView: 'sprint' })).toBe(false);
-    expect(sprintSelectorVisible({ tab: 'paineis', metricsView: 'sprint' })).toBe(false);
+    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'paineis' })).toBe(false);
   });
 
   const fmt = (iso: string) => iso.slice(0, 10);

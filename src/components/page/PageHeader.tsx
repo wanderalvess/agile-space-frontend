@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { IconTile } from '@/components/room-kit';
 import { getModule, type ModuleKey } from '@/lib/modules-registry';
 import { cn } from '@/lib/utils';
+import { useEmbeddedPage } from './embedded';
 import { ICON_STROKE } from './styles';
 
 export interface Crumb {
@@ -27,7 +28,10 @@ export interface PageHeaderProps {
 
 /** Cabeçalho da página: migalha, título, subtítulo opcional e ações à direita. */
 export function PageHeader({ title, subtitle, breadcrumb, module, badges, actions, className }: PageHeaderProps) {
-  const crumbs = breadcrumb ?? [];
+  const embedded = useEmbeddedPage();
+  // Dentro da casca da Squad a migalha e o ícone do módulo já estão no cabeçalho dela; este vira o título da seção.
+  const crumbs = embedded ? [] : (breadcrumb ?? []);
+  const Heading = embedded ? 'h2' : 'h1';
   return (
     <section className={cn('flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="flex min-w-0 flex-col gap-2">
@@ -57,8 +61,8 @@ export function PageHeader({ title, subtitle, breadcrumb, module, badges, action
           </nav>
         )}
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          {module && <IconTile icon={getModule(module).icon} size="lg" />}
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">{title}</h1>
+          {module && !embedded && <IconTile icon={getModule(module).icon} size="lg" />}
+          <Heading className={cn('font-bold leading-tight tracking-tight text-foreground', embedded ? 'text-[22px] sm:text-[24px]' : 'text-[28px] sm:text-[32px]')}>{title}</Heading>
           {badges}
         </div>
         {subtitle && <p className="max-w-3xl text-sm text-muted-foreground">{subtitle}</p>}

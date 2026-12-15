@@ -57,7 +57,7 @@ export default function AcompanhamentoPage() {
       setOpening(squadId);
       try {
         if (!activeSquadId || activeSquadId.toUpperCase() !== squadId.toUpperCase()) await switchProject(squadId);
-        router.push('/squad?tab=resumo');
+        router.push('/squad');
       } catch (err) {
         toast({
           variant: 'destructive',
@@ -138,7 +138,7 @@ export default function AcompanhamentoPage() {
             ? 'Como administrador você vê todas as squads que têm projeto do Jira configurado, e ainda não há nenhuma. Configure o projeto do Jira na squad para as horas aparecerem aqui.'
             : 'Quem libera esta tela é o seu papel na squad (Agile Master, People Lead, Product Owner ou Tech Lead), não o cargo do perfil. Se o seu papel estiver errado, peça ao Agile Master ou People Lead da squad, ou a um administrador, para ajustar na Equipe da squad.'}
           actions={
-            <Link href="/squad?tab=resumo" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+            <Link href="/squad" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
               Ver o painel da minha squad
             </Link>
           }

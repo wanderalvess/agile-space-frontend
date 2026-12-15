@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { AppFooter } from '@/components/layout/AppFooter';
 import { AppHeader, type AppHeaderProps } from '@/components/layout/AppHeader';
 import { cn } from '@/lib/utils';
+import { useEmbeddedPage } from './embedded';
 import { PAGE_WIDTHS, type PageWidth } from './styles';
 
 export interface PageShellProps {
@@ -46,8 +47,10 @@ export function PageShell({
   className,
   contentClassName,
 }: PageShellProps) {
+  // Dentro da casca da Squad quem pinta cabeçalho, miolo e rodapé é a casca; aqui sobra só o conteúdo.
+  const embedded = useEmbeddedPage();
   useEffect(() => {
-    if (!documentTitle) return;
+    if (embedded || !documentTitle) return;
     const wanted = `${documentTitle} | Portal Tech V&D`;
     document.title = wanted;
     // O metadata estático do layout raiz volta a escrever o <title> depois da hidratação;
@@ -59,7 +62,9 @@ export function PageShell({
     });
     observer.observe(titleEl, { childList: true, characterData: true, subtree: true });
     return () => observer.disconnect();
-  }, [documentTitle]);
+  }, [documentTitle, embedded]);
+
+  if (embedded) return <>{children}</>;
 
   return (
     <div className={cn('relative flex min-h-dvh w-full flex-1 flex-col bg-background text-foreground', className)}>

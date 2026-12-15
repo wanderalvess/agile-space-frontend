@@ -88,7 +88,7 @@ export function RituaisCard({ config, loading }: { config: SquadConfig | null; l
         <p className="text-[13px] text-muted-foreground">
           {fromGoogle ? 'Os rituais desta squad vêm da agenda do Google de cada pessoa.' : 'Nenhum ritual cadastrado para esta squad.'}
         </p>
-        <Link href="/squad?tab=resumo" className={cn('text-[13px] font-bold hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center', BRAND_TEXT)}>
+        <Link href="/squad" className={cn('text-[13px] font-bold hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center', BRAND_TEXT)}>
           {fromGoogle ? 'Ver próxima cerimônia no Painel' : 'Configurar rituais no Painel'}
         </Link>
       </div>
@@ -279,7 +279,7 @@ export function PeopleLeadView({ data }: RoleViewProps) {
         {rows.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
             Nenhuma pessoa no time ainda. Cadastre as pessoas em{' '}
-            <Link href="/squad/roster" className={cn('font-semibold hover:underline', BRAND_TEXT)}>Pessoas do time</Link>.
+            <Link href="/squad/pessoas" className={cn('font-semibold hover:underline', BRAND_TEXT)}>Pessoas do time</Link>.
           </p>
         ) : (
           <WorkloadChart rows={rows} />
@@ -309,7 +309,7 @@ export function PeopleLeadView({ data }: RoleViewProps) {
             <p className="py-3 text-center text-[13px] text-muted-foreground">Nenhuma pessoa no time ainda.</p>
           )}
           {data.members.length > shown.length && (
-            <Link href="/squad/roster" className={cn('inline-flex items-center gap-1.5 self-start text-[13px] font-bold hover:underline', BRAND_TEXT)}>
+            <Link href="/squad/pessoas" className={cn('inline-flex items-center gap-1.5 self-start text-[13px] font-bold hover:underline', BRAND_TEXT)}>
               Ver as {data.members.length} pessoas
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </Link>

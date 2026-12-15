@@ -122,12 +122,12 @@ export const MODULES: readonly PortalModule[] = [
   { key: 'home', label: 'Home', href: '/', icon: House, group: 'inicio', description: 'Suas squads, o que está ao vivo e todos os módulos', aliases: ['início', 'hub'] },
 
   // Squad
-  { key: 'painel', label: 'Painel do time', href: '/squad?tab=resumo', icon: LayoutDashboard, group: 'squad', description: 'Sprint, board e movimentos da squad', aliases: ['resumo', 'painel'], paths: ['/painel'], home: { group: 'flow', order: 1 } },
-  { key: 'squad', label: 'Squad', href: '/squad', icon: Network, group: 'squad', description: 'Quadro, cronograma e métricas da squad', aliases: ['hub da squad'], paths: ['/squad/dashboards', '/squad/panels'] },
-  { key: 'roster', label: 'Time da squad', href: '/squad/roster', icon: Users, group: 'squad', description: 'Quem está no time, cargos e capacidade', aliases: ['roster', 'integrantes', 'equipe'] },
-  { key: 'acompanhamento', label: 'Acompanhamento', href: '/acompanhamento', icon: Activity, group: 'squad', description: 'Horas lançadas no Jira por pessoa e por dia, nas squads que você lidera', aliases: ['horas', 'horas lançadas', 'lançamento de horas', 'worklog', 'gestor', 'people lead', 'liderança', 'quem lançou'], leadershipOnly: true, home: { group: 'flow', order: 4 } },
-  { key: 'subtarefas', label: 'Sub-tarefas do time', href: '/subtarefas', icon: ListTree, group: 'squad', description: 'Quais sub-tarefas o time cria no Jira por tipo de issue', aliases: ['subtasks', 'sub-tarefas', 'jira', 'codificação', 'code review'] },
-  { key: 'envios-jira', label: 'Envios para o Jira', href: '/envios-jira', icon: SendHorizontal, group: 'squad', description: 'O que o Poker mandou para o Jira: o que deu certo, o que deu erro e como tentar de novo', aliases: ['jira', 'fila', 'envios', 'publicação', 'log', 'erro', 'tentar novamente'] },
+  { key: 'painel', label: 'Painel do time', href: '/squad', icon: LayoutDashboard, group: 'squad', description: 'Sprint, board e movimentos da squad', aliases: ['resumo', 'painel'], paths: ['/painel'], home: { group: 'flow', order: 1 } },
+  { key: 'squad', label: 'Squad', href: '/squad/quadro', icon: Network, group: 'squad', description: 'Quadro, cronograma e métricas da squad', aliases: ['hub da squad', 'quadro', 'cronograma', 'métricas', 'painéis'], paths: ['/squad/cronograma', '/squad/metricas', '/squad/dashboards', '/squad/panels'] },
+  { key: 'roster', label: 'Pessoas', href: '/squad/pessoas', icon: Users, group: 'squad', description: 'Time, capacidade, pedidos de vínculo e avisos da squad', aliases: ['time da squad', 'roster', 'integrantes', 'equipe', 'pedidos', 'avisos', 'capacidade'], paths: ['/squad/roster'] },
+  { key: 'acompanhamento', label: 'Acompanhamento', href: '/squad/pessoas/acompanhamento', icon: Activity, group: 'squad', description: 'Horas lançadas no Jira por pessoa e por dia, nas squads que você lidera', aliases: ['horas', 'horas lançadas', 'lançamento de horas', 'worklog', 'gestor', 'people lead', 'liderança', 'quem lançou'], leadershipOnly: true, paths: ['/acompanhamento'], home: { group: 'flow', order: 4 } },
+  { key: 'subtarefas', label: 'Sub-tarefas', href: '/squad/configuracoes/sub-tarefas', icon: ListTree, group: 'squad', description: 'Quais sub-tarefas o time cria no Jira por tipo de issue', paths: ['/subtarefas'], aliases: ['sub-tarefas do time', 'subtasks', 'sub-tarefas', 'jira', 'codificação', 'code review'] },
+  { key: 'envios-jira', label: 'Configurações da squad', href: '/squad/configuracoes', icon: SendHorizontal, group: 'squad', description: 'Jira e envios do Poker, sub-tarefas, fases, cerimônias, quadro e datas', paths: ['/envios-jira'], aliases: ['envios para o jira', 'fases', 'cerimônias', 'datas', 'jira', 'fila', 'envios', 'publicação', 'log', 'erro', 'tentar novamente'] },
   { key: 'workspace', label: 'Meu espaço', href: '/workspace', icon: PanelsTopLeft, group: 'squad', description: 'Kanban pessoal, tarefas e agendas', aliases: ['meu quadro', 'workspace'], home: { group: 'flow', order: 2 } },
 
   // Rituais (os cinco módulos de sessão)
@@ -226,13 +226,13 @@ function underPrefix(pathname: string, prefix: string): boolean {
 
 /**
  * Módulo a que a rota pertence (para marcar o item ativo do menu). Vale o prefixo mais longo:
- * `/squad/roster` é "Time da squad", não "Squad". `/` só casa com a Home exata.
+ * `/squad/pessoas` é "Pessoas", não "Squad". `/` só casa com a Home exata.
  */
 export function moduleForPath(pathname: string): PortalModule | undefined {
   let best: { m: PortalModule; len: number } | undefined;
   for (const m of MODULES) {
     if (m.href === '/') continue;
-    // Rota com query (o Resumo é `/squad?tab=resumo`) não é prefixo de caminho: vale só o que está em `paths`.
+    // Rota com query não é prefixo de caminho: vale só o que está em `paths`.
     const own = m.href.includes('?') ? [] : [m.href];
     for (const prefix of [...own, ...(m.paths ?? [])]) {
       if (underPrefix(pathname, prefix) && (!best || prefix.length > best.len)) best = { m, len: prefix.length };
@@ -255,14 +255,14 @@ export function homeModuleGroups(isLeader = false): Array<{ id: HomeGroupKey; la
 export type PrimaryNavKey = 'home' | 'squad' | 'planejamento' | 'workspace' | 'rituais' | 'admin';
 
 /**
- * Qual item da navegação principal está ativo na rota. Painel, Squad e Time da squad contam como "Squad"; o Sprint Planner é "Planejamento";
+ * Qual item da navegação principal está ativo na rota. Painel, Squad, Pessoas e Configurações da squad contam como "Squad"; o Sprint Planner é "Planejamento";
  * os módulos de sessão (e o Plano de ação) contam como "Rituais".
  */
 export function primaryNavFor(pathname: string): PrimaryNavKey | null {
   const m = moduleForPath(pathname);
   if (!m) return null;
   if (m.key === 'home') return 'home';
-  if (m.key === 'painel' || m.key === 'squad' || m.key === 'roster' || m.key === 'acompanhamento') return 'squad';
+  if (m.key === 'painel' || m.key === 'squad' || m.key === 'roster' || m.key === 'acompanhamento' || m.key === 'subtarefas' || m.key === 'envios-jira') return 'squad';
   if (m.key === 'sprint-planner') return 'planejamento';
   if (m.key === 'workspace') return 'workspace';
   if (m.group === 'rituais') return 'rituais';

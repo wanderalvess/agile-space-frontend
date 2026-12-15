@@ -105,7 +105,7 @@ export function buildAttention(input: {
       tone: 'warn',
       text: 'Nenhuma pessoa do time foi sincronizada ainda.',
       actionLabel: input.canOpenPeople ? 'Abrir Pessoas' : undefined,
-      href: input.canOpenPeople ? '/squad/roster' : undefined,
+      href: input.canOpenPeople ? '/squad/pessoas' : undefined,
     });
   }
   return items;

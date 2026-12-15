@@ -1,5 +1,6 @@
 /**
- * Roteamento do hub da squad (`/squad`): abas por URL, atalhos antigos e o seletor de sprint do cabeçalho.
+ * Roteamento do hub da squad: uma rota por aba (`/squad`, `/squad/quadro`, `/squad/cronograma`, `/squad/metricas`),
+ * os atalhos antigos de `?tab=` e o seletor de sprint do cabeçalho.
  * Só funções puras, para o teste cobrir o que a URL promete sem montar a tela.
  */
 
@@ -8,16 +9,16 @@ export const HUB_TABS = [
   { id: 'quadro', label: 'Quadro' },
   { id: 'cronograma', label: 'Cronograma' },
   { id: 'metricas', label: 'Métricas' },
-  { id: 'paineis', label: 'Painéis' },
 ] as const;
 
 export type HubTab = (typeof HUB_TABS)[number]['id'];
-export type MetricsView = 'sprint' | 'desempenho';
+/** Visões das Métricas. Os painéis por papel (antiga aba Painéis) moram aqui, em `?view=paineis`. */
+export type MetricsView = 'sprint' | 'desempenho' | 'paineis';
 
 export const DEFAULT_HUB_TAB: HubTab = 'resumo';
 
 /** Destino do que antes era o /painel. */
-export const SQUAD_SUMMARY_HREF = '/squad?tab=resumo';
+export const SQUAD_SUMMARY_HREF = '/squad';
 
 const HUB_TAB_IDS: readonly string[] = HUB_TABS.map((t) => t.id);
 
@@ -30,7 +31,8 @@ const LEGACY_TABS: Record<string, { tab: HubTab; view?: MetricsView }> = {
   metrics: { tab: 'metricas' },
   pulse: { tab: 'metricas', view: 'sprint' },
   performance: { tab: 'metricas', view: 'desempenho' },
-  dashboards: { tab: 'paineis' },
+  dashboards: { tab: 'metricas', view: 'paineis' },
+  paineis: { tab: 'metricas', view: 'paineis' },
 };
 
 export interface HubLocation {
@@ -46,7 +48,7 @@ export interface HubLocation {
 export function resolveHubLocation(tab?: string | null, view?: string | null): HubLocation {
   const raw = (tab ?? '').trim().toLowerCase();
   let resolved: HubTab = DEFAULT_HUB_TAB;
-  let metricsView: MetricsView = view === 'desempenho' ? 'desempenho' : 'sprint';
+  let metricsView: MetricsView = view === 'desempenho' || view === 'paineis' ? view : 'sprint';
   if (HUB_TAB_IDS.includes(raw)) {
     resolved = raw as HubTab;
   } else if (LEGACY_TABS[raw]) {
@@ -56,11 +58,20 @@ export function resolveHubLocation(tab?: string | null, view?: string | null): H
   return { tab: resolved, metricsView };
 }
 
+/** Caminho de cada aba do hub. */
+export const HUB_TAB_PATHS: Record<HubTab, string> = {
+  resumo: '/squad',
+  quadro: '/squad/quadro',
+  cronograma: '/squad/cronograma',
+  metricas: '/squad/metricas',
+};
+
 /** Endereço de uma aba do hub. A visão das Métricas só entra quando não é a padrão. */
 export function hubHref(tab: HubTab, opts?: { metricsView?: MetricsView }): string {
-  const params = new URLSearchParams({ tab });
-  if (tab === 'metricas' && opts?.metricsView === 'desempenho') params.set('view', 'desempenho');
-  return `/squad?${params.toString()}`;
+  const path = HUB_TAB_PATHS[tab];
+  const view = opts?.metricsView;
+  if (tab === 'metricas' && (view === 'desempenho' || view === 'paineis')) return `${path}?view=${view}`;
+  return path;
 }
 
 /** As abas em que o seletor de sprint do cabeçalho faz sentido. As Métricas têm o seletor próprio, com as sprints do quadro do Jira. */

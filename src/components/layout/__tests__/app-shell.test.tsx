@@ -76,8 +76,8 @@ describe('AppHeader', () => {
     expect(within(screen.getByRole('navigation', { name: 'Principal' })).queryByText('Admin')).toBeNull();
   });
 
-  it('marca o item ativo: /squad/roster conta como Squad', () => {
-    pathname = '/squad/roster';
+  it('marca o item ativo: /squad/pessoas conta como Squad', () => {
+    pathname = '/squad/pessoas';
     render(<AppHeader />);
     const nav = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(nav).getByRole('link', { name: 'Squad' }).getAttribute('aria-current')).toBe('page');

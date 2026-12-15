@@ -351,7 +351,7 @@ function SendingView({ open, onOpenChange, issues, sendingIndex, jobByIssue, job
                       ? 'Não deu para começar o envio desta tarefa. Abra pelo relatório e tente de novo.'
                       : `${errorStep ? `${stepLabel(errorStep, steps)}: ` : ''}${errorStep?.errorMessage ?? job?.errorMessage ?? 'o Jira recusou o passo.'} Os passos já feitos ficam; a nova tentativa começa daqui.`}
                   </span>
-                  <Link href="/subtarefas" className={cn('whitespace-nowrap text-[13px] font-medium text-primary underline-offset-2 hover:underline [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}>
+                  <Link href="/squad/configuracoes/sub-tarefas" className={cn('whitespace-nowrap text-[13px] font-medium text-primary underline-offset-2 hover:underline [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}>
                     Corrigir em Sub-tarefas do time
                   </Link>
                   {job && (

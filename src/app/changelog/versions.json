@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.33.0",
+    "date": "14 de Dezembro, 2026",
+    "title": "Squad em três áreas: Squad, Pessoas e Configurações",
+    "description": "Primeira etapa do redesenho: a área da squad ganha uma casca única, com rotas próprias para cada tela. O conteúdo das telas não muda.",
+    "changes": [
+      "Abas de área no topo: Resumo, Quadro, Cronograma, Métricas, Pessoas e Configurações. Quem não lidera a squad não vê Configurações, e Pessoas mostra só o Time.",
+      "Pessoas reúne o Time, a Capacidade, o Acompanhamento, os Pedidos de vínculo (com o contador de pendentes) e os Avisos, num menu lateral.",
+      "Configurações reúne o Jira (com os envios para o Jira e o contador de erros), as Sub-tarefas, as Fases, as Cerimônias, o Quadro e as Datas. Capacidade e Datas ainda são avisos de \"em construção\".",
+      "Os painéis por papel passam a morar nas Métricas, em Painéis por papel.",
+      "Os endereços antigos continuam funcionando e levam à tela nova: /squad?tab=..., /squad/roster, /acompanhamento, /subtarefas, /envios-jira, /squad/dashboards e /squad/panels. O menu e a busca usam os nomes novos."
+    ]
+  },
+  {
     "tag": "v4.32.17",
     "date": "14 de Dezembro, 2026",
     "title": "Papéis do time: só o que o Jira diz, ajustado pela liderança",

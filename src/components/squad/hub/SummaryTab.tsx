@@ -210,7 +210,7 @@ export function SummaryTab({
               icon={Clock}
               title="A capacidade da sprint fica mais precisa com as horas do time."
               text={canManageTeam ? 'Leva 1 minuto e não precisa ser agora.' : 'Quem gerencia o time pode preencher.'}
-              action={canManageTeam ? { label: 'Configurar', href: '/squad/roster' } : undefined}
+              action={canManageTeam ? { label: 'Configurar', href: '/squad/pessoas' } : undefined}
               dismissLabel="Dispensar aviso de capacidade"
               onDismiss={dismissCapacity}
             />

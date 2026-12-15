@@ -121,7 +121,7 @@ export function PreviewError({ message }: { message: string }) {
         <p className="font-semibold text-foreground">Não dá para montar o envio</p>
         <p className="text-muted-foreground">{message}</p>
         {/Sub-tarefas do time/i.test(message) && (
-          <a href="/subtarefas" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-2 hover:underline">
+          <a href="/squad/configuracoes/sub-tarefas" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-2 hover:underline">
             Abrir Sub-tarefas do time <ExternalLink className="h-3 w-3" aria-hidden />
           </a>
         )}

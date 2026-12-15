@@ -10,3 +10,4 @@ export * from './DataTable';
 export * from './States';
 export * from './SidePanelSection';
 export { PAGE_CARD, PAGE_WIDTHS, type PageWidth } from './styles';
+export * from './embedded';

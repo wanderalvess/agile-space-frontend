@@ -19,8 +19,8 @@ beforeEach(() => redirect.mockReset());
 describe('rotas antigas /squad/dashboards/*', () => {
   it('o índice abre o painel do próprio papel', () => {
     Index();
-    expect(redirect).toHaveBeenCalledWith('/squad?tab=paineis');
-    expect(getPanelsUrl()).toBe('/squad?tab=paineis');
+    expect(redirect).toHaveBeenCalledWith('/squad/metricas?view=paineis');
+    expect(getPanelsUrl()).toBe('/squad/metricas?view=paineis');
   });
 
   it.each([
@@ -31,9 +31,9 @@ describe('rotas antigas /squad/dashboards/*', () => {
     ['product-owner', ProductOwner],
     ['tech-lead', TechLead],
     ['tribe-level', TribeLevel],
-  ] as const)('/squad/dashboards/%s -> /squad?tab=paineis&papel=%s', (slug, Page) => {
+  ] as const)('/squad/dashboards/%s -> /squad/metricas?view=paineis&papel=%s', (slug, Page) => {
     Page();
-    expect(redirect).toHaveBeenCalledWith(`/squad?tab=paineis&papel=${slug}`);
-    expect(getPanelsUrl(slug)).toBe(`/squad?tab=paineis&papel=${slug}`);
+    expect(redirect).toHaveBeenCalledWith(`/squad/metricas?view=paineis&papel=${slug}`);
+    expect(getPanelsUrl(slug)).toBe(`/squad/metricas?view=paineis&papel=${slug}`);
   });
 });

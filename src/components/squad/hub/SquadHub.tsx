@@ -1,8 +1,9 @@
 'use client';
 
 /**
- * Hub da squad (`/squad`): Resumo, Quadro, Cronograma, Métricas e Painéis numa tela só, com a aba na URL
- * (`?tab=resumo|quadro|cronograma|metricas|paineis`). O Resumo é o antigo /painel.
+ * Hub da squad: Resumo (`/squad`), Quadro (`/squad/quadro`), Cronograma (`/squad/cronograma`) e Métricas
+ * (`/squad/metricas`, com os painéis por papel em `?view=paineis`). Cada rota monta este hub com a sua aba; o
+ * estado da squad é carregado aqui. O Resumo é o antigo /painel. As abas de área ficam na `SquadShell`.
  *
  * O nome da squad aparece uma vez, no seletor do cabeçalho do portal; aqui o título é "Squad".
  */
@@ -11,8 +12,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { RefreshCw, RotateCcw, Settings2, UserCog, Workflow } from 'lucide-react';
-import { EmptyState, LoadingSkeleton, PageHeader, PageShell } from '@/components/page';
-import { ModalButton, SelectField, TabBar } from '@/components/room-kit';
+import { EmptyState, LoadingSkeleton } from '@/components/page';
+import { ModalButton, SelectField } from '@/components/room-kit';
+import { SquadShell } from '@/components/squad/shell/SquadShell';
 import { ModuleIntegrationButton } from '@/components/shared/ModuleIntegrationDialog';
 import { SquadWorkflowPhasesDialog } from '@/components/squad/SquadWorkflowPhasesDialog';
 import { useCanManageTeam } from '@/components/roster/hooks/useRosterData';
@@ -49,22 +51,17 @@ const CronogramaView = dynamic(() => import('@/components/squad/cronograma/Crono
   ssr: false,
   loading: () => <LoadingSkeleton variant="table" label="Carregando o cronograma" />,
 });
-const SquadPanelsTab = dynamic(() => import('@/components/squad/panels/SquadPanelsTab'), {
-  ssr: false,
-  loading: () => <LoadingSkeleton variant="cards" rows={3} label="Carregando os painéis" />,
-});
 
 const ACTION = 'h-9 gap-2 px-2.5 text-[13px] max-sm:min-h-11 max-sm:min-w-11 xl:px-3';
 const LABEL = 'hidden xl:inline';
 
-export function SquadHub() {
+export function SquadHub({ tab }: { tab: HubTab }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { userProfile, isInitializing, isLeadership: isSquadLead } = useUserContext();
   const { toast } = useToast();
 
-  const location = resolveHubLocation(searchParams.get('tab'), searchParams.get('view'));
-  const tab = location.tab;
+  const location = resolveHubLocation(tab, searchParams.get('view'));
 
   const {
     config, rollup, issuesSnapshot, myClaim,
@@ -89,8 +86,7 @@ export function SquadHub() {
   // Enquanto as credenciais carregam, não afirma que o Jira está desconectado.
   const jiraConnected = jiraSettingsLoading || !!jiraSettings?.token;
 
-  // ?settings=1 abre direto a configuração (Jira) — quem quer conectar sem procurar a engrenagem.
-  const [isSettingsOpen, setIsSettingsOpen] = useState(searchParams.get('settings') === '1');
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isPhasesOpen, setIsPhasesOpen] = useState(false);
 
   // Dados do Resumo (placar, issues, time). A mesma sprint em foco vale para o hub inteiro (ver o seletor).
@@ -281,7 +277,7 @@ export function SquadHub() {
         <span className={LABEL}>Sincronizar</span>
       </ModalButton>
       {isPeopleAdmin && (
-        <ModalButton className={ACTION} onClick={() => router.push('/squad/roster')} title="Pessoas do time e horas por dia de cada uma" aria-label="Pessoas do time">
+        <ModalButton className={ACTION} onClick={() => router.push('/squad/pessoas')} title="Pessoas do time e horas por dia de cada uma" aria-label="Pessoas do time">
           <UserCog className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           <span className={LABEL}>Pessoas</span>
         </ModalButton>
@@ -300,14 +296,7 @@ export function SquadHub() {
   ) : undefined;
 
   return (
-    <PageShell documentTitle="Squad" feedbackName="Squad">
-      <PageHeader
-        title="Squad"
-        module="squad"
-        breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Squad', href: hasSquad ? hubHref('resumo') : undefined }, { label: tabLabel }]}
-        subtitle={subtitle}
-        actions={actions}
-      />
+    <SquadShell area={tab} subtitle={subtitle} actions={actions} hideTabs={isInitializing || !hasSquad} crumb={tab === 'resumo' ? undefined : tabLabel}>
 
       {isInitializing ? (
         <LoadingSkeleton variant="cards" rows={3} label="Carregando a squad" />
@@ -323,17 +312,7 @@ export function SquadHub() {
         />
       ) : (
         <>
-          <TabBar
-            tabs={HUB_TABS}
-            value={tab}
-            onChange={(next) => goTo(next)}
-            label="Seções da squad"
-            idPrefix="hub"
-            className="overflow-y-hidden overflow-x-auto px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            tabClassName="shrink-0 px-1 max-sm:h-11"
-          />
-
-          <div role="tabpanel" id={`hub-panel-${tab}`} aria-labelledby={`hub-tab-${tab}`} className="flex flex-col gap-5 animate-in fade-in duration-300 motion-reduce:animate-none">
+          <div className="flex flex-col gap-5 animate-in fade-in duration-300 motion-reduce:animate-none">
             {tab === 'resumo' && (
               <SummaryTab
                 data={data}
@@ -379,7 +358,6 @@ export function SquadHub() {
               />
             )}
 
-            {tab === 'paineis' && <SquadPanelsTab />}
           </div>
         </>
       )}
@@ -402,6 +380,6 @@ export function SquadHub() {
         availableIssueTypes={availableIssueTypes}
         onSave={handleSavePhases}
       />
-    </PageShell>
+    </SquadShell>
   );
 }

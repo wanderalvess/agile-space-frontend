@@ -56,7 +56,7 @@ describe('helpers da migração', () => {
     expect(appliedMessage(report())).toBe('Nenhuma conta foi rebaixada.');
     expect(restoredMessage({ restored: 2, skipped: 1, users: [] })).toBe('2 contas voltaram ao nível LEAD. 1 conta ignorada.');
     expect(restoredMessage({ restored: 0, skipped: 0, users: [] })).toBe('Nada para restaurar.');
-    expect(rosterHref('DDW X')).toBe('/squad/roster?squadId=DDW%20X');
+    expect(rosterHref('DDW X')).toBe('/squad/pessoas?squadId=DDW%20X');
     expect(rosterHref('')).toBeNull();
   });
 });
@@ -97,7 +97,7 @@ describe('LeadMigrationPanel', () => {
     expect(screen.getByText(/Ficaria sem liderança em nenhuma squad/)).toBeTruthy();
     expect(screen.getByText(/Lidera DDWMISSI/)).toBeTruthy();
     expect(screen.getByText(/2 chaves de API ativas/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Adicionar vínculo' }).getAttribute('href')).toBe('/squad/roster?squadId=DDWPRIME');
+    expect(screen.getByRole('link', { name: 'Adicionar vínculo' }).getAttribute('href')).toBe('/squad/pessoas?squadId=DDWPRIME');
     expect(screen.getByRole('button', { name: /Rebaixar os seguros \(1\)/ })).toBeTruthy();
   });
 

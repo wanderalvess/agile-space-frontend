@@ -176,7 +176,7 @@ describe('página Acompanhamento', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Abrir painel da squad/ }));
 
     await waitFor(() => expect(nav.switchProject).toHaveBeenCalledWith('DDWPRIME'));
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/squad?tab=resumo'));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/squad'));
   });
 
   it('abrir o painel da squad já ativa só navega', async () => {
@@ -185,7 +185,7 @@ describe('página Acompanhamento', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Abrir painel da squad/ }));
 
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/squad?tab=resumo'));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/squad'));
     expect(nav.switchProject).not.toHaveBeenCalled();
   });
 

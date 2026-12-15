@@ -23,14 +23,14 @@ describe('ModuleGrid e o módulo Acompanhamento', () => {
     leader.role = 'MEMBER';
     render(<ModuleGrid query="" />);
     const link = screen.getByText('Acompanhamento').closest('a');
-    expect(link?.getAttribute('href')).toBe('/acompanhamento');
+    expect(link?.getAttribute('href')).toBe('/squad/pessoas/acompanhamento');
     expect(screen.getByText('12 módulos')).toBeTruthy();
   });
   it('administrador também vê o cartão, mesmo sem liderar nenhuma squad', () => {
     leader.value = false;
     leader.role = 'ADMIN';
     render(<ModuleGrid query="" />);
-    expect(screen.getByText('Acompanhamento').closest('a')?.getAttribute('href')).toBe('/acompanhamento');
+    expect(screen.getByText('Acompanhamento').closest('a')?.getAttribute('href')).toBe('/squad/pessoas/acompanhamento');
   });
 
   it('quem foi designado por uma liderança também vê o cartão, mesmo sem liderar', () => {
@@ -38,7 +38,7 @@ describe('ModuleGrid e o módulo Acompanhamento', () => {
     leader.role = 'MEMBER';
     leader.designated = true;
     render(<ModuleGrid query="" />);
-    expect(screen.getByText('Acompanhamento').closest('a')?.getAttribute('href')).toBe('/acompanhamento');
+    expect(screen.getByText('Acompanhamento').closest('a')?.getAttribute('href')).toBe('/squad/pessoas/acompanhamento');
     leader.designated = false;
   });
 });

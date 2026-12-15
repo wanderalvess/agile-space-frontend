@@ -46,7 +46,7 @@ import { SuggestionStep } from './SuggestionStep';
 import { Spinner, StepCard, StepHeading } from './ui';
 
 /** Destino de todo caminho concluído: a squad por dentro, sem tarefa no meio. */
-export const DONE_ROUTE = '/squad?tab=resumo';
+export const DONE_ROUTE = '/squad';
 
 export function OnboardingFlow() {
   const router = useRouter();
@@ -266,7 +266,7 @@ export function OnboardingFlow() {
   const handleIssueAction = useCallback(
     (issue: ImportIssue) => {
       if (issue.action.kind === 'invite') {
-        router.push('/squad/roster');
+        router.push('/squad/pessoas');
       } else if (issue.action.kind === 'import') {
         setImportSeed((s) => ({ id: s.id + 1, key: issue.projectKey ?? '' }));
         setStep('jira');

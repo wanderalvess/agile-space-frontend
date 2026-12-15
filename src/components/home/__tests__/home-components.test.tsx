@@ -26,7 +26,7 @@ describe('módulos', () => {
     const hrefs = MODULE_GROUPS.flatMap((g) => g.items.map((m) => m.href));
     expect(hrefs).toEqual([
       '/jolt', '/devtools',
-      '/squad?tab=resumo', '/workspace', '/sprint-planner',
+      '/squad', '/workspace', '/sprint-planner',
       '/health-check', '/brainstorming', '/action-plan',
       '/knowledge/kb', '/prompt-hub', '/support',
     ]);

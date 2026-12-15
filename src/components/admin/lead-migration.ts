@@ -65,7 +65,7 @@ export function restoredMessage(report: LeadRestoreReport): string {
 /** Link do roster da squad, onde se cria o vínculo; sem squad conhecida não há link. */
 export function rosterHref(squadId?: string | null): string | null {
   const id = (squadId || '').trim();
-  return id ? `/squad/roster?squadId=${encodeURIComponent(id)}` : null;
+  return id ? `/squad/pessoas?squadId=${encodeURIComponent(id)}` : null;
 }
 
 /** Nome para a tela: nome, senão e-mail, senão id. */

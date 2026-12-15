@@ -41,7 +41,7 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**Time da squad:** em [Time da squad](/squad/roster) ficam as pessoas, os papéis, as horas por dia e a capacidade. A liderança edita; todos veem.',
+    text: '**Time da squad:** em [Time da squad](/squad/pessoas) ficam as pessoas, os papéis, as horas por dia e a capacidade. A liderança edita; todos veem.',
   },
   { kind: 'h2', text: 'Cronograma com data e hora' },
   {

@@ -1,27 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import nextConfig from '../../../next.config';
 import { LEGACY_REDIRECTS } from '../legacy-redirects';
-import { hubHref, resolveHubLocation } from '../squad-hub';
+import { CONFIG_SECTIONS, PESSOAS_SECTIONS, SQUAD_AREAS } from '../squad-areas';
 
 const rule = (source: string) => LEGACY_REDIRECTS.find((r) => r.source === source);
 
 describe('redirects das rotas antigas', () => {
-  it('/painel vira o Resumo do hub, permanente (308)', () => {
-    expect(rule('/painel')).toEqual({ source: '/painel', destination: '/squad?tab=resumo', permanent: true });
+  it('/painel vira o Resumo da squad, permanente (308)', () => {
+    expect(rule('/painel')).toEqual({ source: '/painel', destination: '/squad', permanent: true });
   });
 
-  it('/dashboards e tudo que vem depois caem na aba Painéis', () => {
-    expect(rule('/dashboards/:path*')?.destination).toBe('/squad?tab=paineis');
+  it('/dashboards e tudo que vem depois caem nos painéis por papel, dentro das Métricas', () => {
+    expect(rule('/dashboards/:path*')?.destination).toBe('/squad/metricas?view=paineis');
   });
 
   it('/projects vai para a administração', () => {
     expect(rule('/projects')?.destination).toBe('/admin?tab=jira');
   });
 
-  it('todo destino do hub abre a aba que o redirect promete', () => {
-    for (const r of LEGACY_REDIRECTS.filter((x) => x.destination.startsWith('/squad?'))) {
-      const query = new URL(r.destination, 'http://x').searchParams;
-      expect(hubHref(resolveHubLocation(query.get('tab'), query.get('view')).tab)).toBe(r.destination);
+  it('todo destino de /squad cai numa rota que existe', () => {
+    const known = new Set(SQUAD_AREAS.map((a) => a.href));
+    for (const r of LEGACY_REDIRECTS.filter((x) => x.destination.startsWith('/squad'))) {
+      const path = new URL(r.destination, 'http://x').pathname;
+      const inside = known.has(path) || [...PESSOAS_SECTIONS, ...CONFIG_SECTIONS].some((s) => s.href === path);
+      expect(inside, r.destination).toBe(true);
     }
   });
 

@@ -24,9 +24,11 @@ describe('registro de módulos', () => {
     const hrefs = Object.fromEntries(MODULES.map((m) => [m.key, m.href]));
     expect(hrefs).toMatchObject({
       home: '/',
-      painel: '/squad?tab=resumo',
-      squad: '/squad',
-      roster: '/squad/roster',
+      painel: '/squad',
+      squad: '/squad/quadro',
+      roster: '/squad/pessoas',
+      subtarefas: '/squad/configuracoes/sub-tarefas',
+      'envios-jira': '/squad/configuracoes',
       workspace: '/workspace',
       poker: '/room',
       retro: '/retro',
@@ -51,7 +53,7 @@ describe('registro de módulos', () => {
     const text = JSON.stringify(MODULES.map((m) => [m.label, m.description, m.aliases])).toLowerCase();
     expect(text).not.toContain('engenharia');
     expect(getModule('governance').label).toBe('Segurança e dados');
-    expect(getModule('roster').label).toBe('Time da squad');
+    expect(getModule('roster').label).toBe('Pessoas');
     expect(getModule('workspace').label).toBe('Meu espaço');
   });
 
@@ -81,7 +83,7 @@ describe('cartões da Home', () => {
     expect(groups.map((g) => g.id)).toEqual(HOME_GROUP_ORDER);
     expect(groups.flatMap((g) => g.items.map((m) => m.href))).toEqual([
       '/jolt', '/devtools',
-      '/squad?tab=resumo', '/workspace', '/sprint-planner',
+      '/squad', '/workspace', '/sprint-planner',
       '/health-check', '/brainstorming', '/action-plan',
       '/knowledge/kb', '/prompt-hub', '/support',
     ]);
@@ -89,13 +91,14 @@ describe('cartões da Home', () => {
 });
 
 describe('módulo Acompanhamento (só liderança)', () => {
-  it('fica fora de /squad, com rota própria e marcado como só para liderança', () => {
+  it('fica em Pessoas, com rota própria e marcado como só para liderança', () => {
     const m = getModule('acompanhamento');
-    expect(m.href).toBe('/acompanhamento');
+    expect(m.href).toBe('/squad/pessoas/acompanhamento');
     expect(m.leadershipOnly).toBe(true);
     expect(MODULES.filter((x) => x.leadershipOnly).map((x) => x.key)).toEqual(['acompanhamento']);
+    expect(moduleForPath('/squad/pessoas/acompanhamento')?.key).toBe('acompanhamento');
     expect(moduleForPath('/acompanhamento')?.key).toBe('acompanhamento');
-    expect(primaryNavFor('/acompanhamento')).toBe('squad');
+    expect(primaryNavFor('/squad/pessoas/acompanhamento')).toBe('squad');
   });
 
   it('só aparece na busca, na paleta e na Home de quem lidera', () => {
@@ -133,8 +136,14 @@ describe('searchModules', () => {
 
 describe('moduleForPath', () => {
   it('casa pelo prefixo mais longo', () => {
-    expect(moduleForPath('/squad/roster')?.key).toBe('roster');
-    expect(moduleForPath('/squad')?.key).toBe('squad');
+    expect(moduleForPath('/squad/pessoas')?.key).toBe('roster');
+    expect(moduleForPath('/squad/pessoas/capacidade')?.key).toBe('roster');
+    expect(moduleForPath('/squad/pessoas/acompanhamento')?.key).toBe('acompanhamento');
+    expect(moduleForPath('/squad/configuracoes/sub-tarefas')?.key).toBe('subtarefas');
+    expect(moduleForPath('/squad/configuracoes/fases')?.key).toBe('envios-jira');
+    expect(moduleForPath('/squad')?.key).toBe('painel');
+    expect(moduleForPath('/squad/quadro')?.key).toBe('squad');
+    expect(moduleForPath('/squad/metricas')?.key).toBe('squad');
     expect(moduleForPath('/squad/dashboards/member')?.key).toBe('squad');
     expect(moduleForPath('/knowledge/chat/abc')?.key).toBe('knowledge');
     expect(moduleForPath('/room/123')?.key).toBe('poker');
@@ -157,11 +166,26 @@ describe('primaryNavFor', () => {
     expect(primaryNavFor('/')).toBe('home');
     expect(primaryNavFor('/painel')).toBe('squad');
     expect(primaryNavFor('/squad')).toBe('squad');
-    expect(primaryNavFor('/squad/roster')).toBe('squad');
+    expect(primaryNavFor('/squad/pessoas')).toBe('squad');
+    expect(primaryNavFor('/squad/configuracoes/fases')).toBe('squad');
     expect(primaryNavFor('/workspace')).toBe('workspace');
     expect(primaryNavFor('/room/abc')).toBe('rituais');
     expect(primaryNavFor('/action-plan/1')).toBe('rituais');
     expect(primaryNavFor('/admin')).toBe('admin');
     expect(primaryNavFor('/devtools/json')).toBeNull();
+  });
+});
+
+describe('módulos da squad apontam para as rotas novas', () => {
+  it('nenhum href é uma rota que só redireciona', async () => {
+    const { LEGACY_REDIRECTS } = await import('../legacy-redirects');
+    const sources = new Set(LEGACY_REDIRECTS.map((r) => r.source));
+    for (const m of MODULES) expect(sources.has(m.href.split('?')[0]), `${m.key}: ${m.href}`).toBe(false);
+  });
+
+  it('a busca acha as seções pelos nomes novos', () => {
+    expect(searchModules('pessoas')[0].key).toBe('roster');
+    expect(searchModules('sub-tarefas')[0].key).toBe('subtarefas');
+    expect(searchModules('cerimônias')[0].key).toBe('envios-jira');
   });
 });

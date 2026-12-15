@@ -98,7 +98,7 @@ export function TeamSection({
         </div>
       )}
       {canOpenPeople && (
-        <Link href="/squad/roster" className={cn(LINK, 'inline-flex items-center gap-1 self-start')}>
+        <Link href="/squad/pessoas" className={cn(LINK, 'inline-flex items-center gap-1 self-start')}>
           Gestão do time <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
         </Link>
       )}

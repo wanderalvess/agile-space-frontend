@@ -8,7 +8,7 @@ import { IconTile } from '@/components/room-kit';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-// Gestão de roster/membros de squad mudou de casa: agora vive em /squad/roster,
+// Gestão de roster/membros de squad mudou de casa: agora vive em /squad/pessoas,
 // com gate de negócio (Agile Master/Tech Lead/etc), não mais atrás do admin de
 // sistema. Aqui fica só a importação do Jira, a MESMA do onboarding e do Resumo da squad
 // (Profields: projeto, pessoas e papéis, com prévia antes de gravar). Havia um segundo

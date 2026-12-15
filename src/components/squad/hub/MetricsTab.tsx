@@ -2,7 +2,7 @@
 
 /**
  * Aba Métricas do hub: os relatórios ágeis do Jira (Burndown, Burnup, Velocidade, Relatório de sprint, Fluxo
- * cumulativo, Controle, épico e versão) e o "Desempenho do time". Substituem o placar antigo, montado só com o que a
+ * cumulativo, Controle, épico e versão), o "Desempenho do time" e os painéis por papel (antiga aba Painéis). Substituem o placar antigo, montado só com o que a
  * sincronização guardava.
  */
 
@@ -17,9 +17,15 @@ const JiraReportsView = dynamic(() => import('@/components/squad/reports/JiraRep
   loading: () => <LoadingSkeleton variant="cards" rows={3} label="Carregando os relatórios" />,
 });
 
+const SquadPanelsTab = dynamic(() => import('@/components/squad/panels/SquadPanelsTab'), {
+  ssr: false,
+  loading: () => <LoadingSkeleton variant="cards" rows={3} label="Carregando os painéis" />,
+});
+
 const VIEWS: { id: MetricsView; label: string }[] = [
   { id: 'sprint', label: 'Relatórios do Jira' },
   { id: 'desempenho', label: 'Desempenho do time' },
+  { id: 'paineis', label: 'Painéis por papel' },
 ];
 
 export interface MetricsTabProps {
@@ -50,7 +56,13 @@ export function MetricsTab({ view, onViewChange, squadId, onOpenSettings }: Metr
         ))}
       </div>
 
-      {view === 'desempenho' ? <SquadPerformanceView /> : <JiraReportsView squadId={squadId} onOpenSettings={onOpenSettings} />}
+      {view === 'desempenho' ? (
+        <SquadPerformanceView />
+      ) : view === 'paineis' ? (
+        <SquadPanelsTab />
+      ) : (
+        <JiraReportsView squadId={squadId} onOpenSettings={onOpenSettings} />
+      )}
     </div>
   );
 }

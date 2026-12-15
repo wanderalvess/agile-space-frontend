@@ -51,9 +51,9 @@ describe('buildAttention', () => {
   });
   it('atrasados levam ao Cronograma e parados às Métricas, com singular e plural', () => {
     const items = buildAttention({ ...base, overdue: 1, stale: 3 });
-    expect(items[0]).toMatchObject({ id: 'overdue', href: '/squad?tab=cronograma' });
+    expect(items[0]).toMatchObject({ id: 'overdue', href: '/squad/cronograma' });
     expect(items[0].text).toContain('1 item está');
-    expect(items[1]).toMatchObject({ id: 'stale', href: '/squad?tab=metricas' });
+    expect(items[1]).toMatchObject({ id: 'stale', href: '/squad/metricas' });
     expect(items[1].text).toContain('3 itens estão');
   });
   it('sprint não sincronizada oferece sincronizar só a quem pode', () => {
@@ -61,7 +61,7 @@ describe('buildAttention', () => {
     expect(buildAttention({ ...base, hasRollup: false, canSync: false })[0].action).toBeUndefined();
   });
   it('sem pessoas: "Abrir Pessoas" só para quem gerencia; os outros veem só o texto', () => {
-    expect(buildAttention({ ...base, peopleCount: 0 })[0]).toMatchObject({ id: 'no-people', actionLabel: 'Abrir Pessoas', href: '/squad/roster' });
+    expect(buildAttention({ ...base, peopleCount: 0 })[0]).toMatchObject({ id: 'no-people', actionLabel: 'Abrir Pessoas', href: '/squad/pessoas' });
     const plain = buildAttention({ ...base, peopleCount: 0, canOpenPeople: false })[0];
     expect(plain.href).toBeUndefined();
     expect(plain.actionLabel).toBeUndefined();
