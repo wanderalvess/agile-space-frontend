@@ -12,7 +12,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { CalendarClock, Plus, Trash2 } from 'lucide-react';
-import { Modal, ModalButton } from '@/components/room-kit';
+import { ModalButton } from '@/components/room-kit';
+import { panelFor } from '@/components/squad/shell/InlinePanel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -45,6 +46,7 @@ export function CeremonySettingsDialog({
   ceremonies,
   estimationUnit,
   onSave,
+  inline,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -52,7 +54,10 @@ export function CeremonySettingsDialog({
   ceremonies: SquadCeremony[];
   estimationUnit?: SquadConfig['estimationUnit'];
   onSave: (patch: Partial<Pick<SquadConfig, 'ceremonyMode' | 'ceremonies' | 'estimationUnit'>>) => Promise<void>;
+  /** Desenha como cartão da página (Configurações › Cerimônias) em vez de janela. */
+  inline?: boolean;
 }) {
+  const Panel = panelFor(inline);
   const { toast } = useToast();
   const [draftMode, setDraftMode] = useState<'google_calendar' | 'manual'>(mode);
   const [draftCeremonies, setDraftCeremonies] = useState<SquadCeremony[]>(ceremonies);
@@ -131,7 +136,7 @@ export function CeremonySettingsDialog({
   };
 
   return (
-    <Modal
+    <Panel
       open={open}
       onOpenChange={onOpenChange}
       icon={CalendarClock}
@@ -275,6 +280,6 @@ export function CeremonySettingsDialog({
             </div>
           )}
         </div>
-    </Modal>
+    </Panel>
   );
 }

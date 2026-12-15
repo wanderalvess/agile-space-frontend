@@ -1,12 +1,12 @@
 'use client';
 
-import { BoardSection } from '@/components/squad/shell/ConfigSections';
+import { BoardConfigSection } from '@/components/squad/config/BoardConfigSection';
 import { SquadShell } from '@/components/squad/shell/SquadShell';
 
 export default function SquadConfigQuadroPage() {
   return (
     <SquadShell area="configuracoes">
-      <BoardSection />
+      <BoardConfigSection />
     </SquadShell>
   );
 }

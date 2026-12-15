@@ -3,6 +3,8 @@
 import { SquadDataState } from '@/components/squad/SquadDataState';
 import { SQUAD_SYNCED_EVENT } from '@/lib/squad-header';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import Link from 'next/link';
+import { useUserContext } from '@/context/UserContext';
 import {
   RefreshCw,
   SlidersHorizontal,
@@ -51,18 +53,14 @@ import {
   type GreenhopperSwimlane,
   type GreenhopperQuickFilter,
 } from '@/services/greenhopperService';
-import { BoardConfigModal } from './BoardConfigModal';
 import { InitialsAvatar } from '@/components/common/InitialsAvatar';
 import { squadApi } from '@/app/squad/api';
 import { matchesPersonFilter } from '@/lib/board-filters';
 import {
   applyBoardConfig,
   boardConfigApi,
-  clearLegacyBoardConfig,
   effectiveBoardConfig,
-  saveLegacyBoardConfig,
   type BoardConfig,
-  type BoardConfigPatch,
   type SwimlaneStrategy,
 } from '@/lib/squad-board-config';
 
@@ -93,6 +91,7 @@ export function SquadScrumBoard({
 }: SquadScrumBoardProps) {
   const { toast } = useToast();
   const { settings: jiraSettings } = useJiraSettings();
+  const { isLeadership } = useUserContext();
 
   const [rapidViewId, setRapidViewId] = useState<number | string>(
     initialRapidViewId || ''
@@ -104,8 +103,6 @@ export function SquadScrumBoard({
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedSwimlanes, setCollapsedSwimlanes] = useState<Record<string, boolean>>({});
-  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
-  const [configModalTab, setConfigModalTab] = useState<'filters' | 'columns' | 'swimlanes'>('filters');
   const [selectedIssue, setSelectedIssue] = useState<GreenhopperIssue | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [swimlaneStrategy, setSwimlaneStrategy] = useState<SwimlaneStrategy>(
@@ -378,42 +375,7 @@ export function SquadScrumBoard({
     return defaultSwimlane ? defaultSwimlane.id : 104;
   };
 
-  // Salva a personalização do quadro NO SERVIDOR (vale para toda a squad; só a liderança grava). O quadro só muda na
-  // tela quando o servidor aceita, e o aviso diz onde ficou salvo: antes tudo ia para o navegador de quem editou e
-  // o aviso dizia "atualizados no quadro".
-  const saveBoardConfig = async (patch: BoardConfigPatch) => {
-    const applyHere = (config: BoardConfig) => {
-      setBoardData(prev => applyBoardConfig(prev, config));
-      if (config.swimlaneStrategy) setSwimlaneStrategy(config.swimlaneStrategy);
-    };
-    try {
-      const saved = await boardConfigApi.save(squadId, patch);
-      sharedConfigRef.current = saved;
-      clearLegacyBoardConfig(squadId, Object.keys(patch) as (keyof BoardConfig)[]);
-      applyHere(effectiveBoardConfig(saved, squadId));
-      toast({
-        title: 'Quadro salvo para a squad',
-        description: 'Filtros, raias e limites de WIP agora valem para todos que abrem este quadro.',
-      });
-    } catch (err) {
-      const status = (err as { status?: number })?.status;
-      if (status === 404 || status === 405) {
-        // Servidor antigo, sem a configuração do quadro: guarda só neste navegador e diz isso.
-        saveLegacyBoardConfig(squadId, patch);
-        applyHere(patch);
-        toast({
-          title: 'Salvo só neste navegador',
-          description: 'O servidor ainda não guarda a configuração do quadro; as outras pessoas não verão a mudança.',
-        });
-        return;
-      }
-      toast({
-        title: 'Não foi possível salvar o quadro',
-        description: err instanceof Error ? err.message : 'Tente de novo em instantes.',
-        variant: 'destructive',
-      });
-    }
-  };
+  // A personalização (filtros, raias, WIP) é editada em Configurações › Quadro e vale para a squad inteira.
 
   // Agrupa issues por swimlane e por coluna
   const columns = boardData.columnsData.columns || [];
@@ -620,18 +582,19 @@ export function SquadScrumBoard({
             </Button>
 
             {/* Configuração de Colunas & WIP */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setConfigModalTab('columns');
-                setIsConfigModalOpen(true);
-              }}
-              className="h-8 text-xs font-bold rounded-xl gap-1.5 border-primary/30 text-primary bg-primary/10 hover:bg-primary/10"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              Configurar Quadro & WIP
-            </Button>
+            {isLeadership && (
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs font-bold rounded-xl gap-1.5 border-primary/30 text-primary bg-primary/10 hover:bg-primary/10"
+              >
+                <Link href="/squad/configuracoes/quadro">
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Configurar Quadro & WIP
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -644,19 +607,19 @@ export function SquadScrumBoard({
               <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                 <Filter className="h-3 w-3" /> Filtros Rápidos:
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setConfigModalTab('filters');
-                  setIsConfigModalOpen(true);
-                }}
-                className="h-6 px-2 text-xs font-bold text-primary hover:text-primary/80 hover:bg-primary/10 rounded-lg gap-1"
-                title="Configurar consultas JQL e filtros rápidos"
-              >
-                <SlidersHorizontal className="h-2.5 w-2.5" />
-                Configurar
-              </Button>
+              {isLeadership && (
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 px-2 text-xs font-bold text-primary hover:text-primary/80 hover:bg-primary/10 rounded-lg gap-1"
+                >
+                  <Link href="/squad/configuracoes/quadro" title="Configurar consultas JQL e filtros rápidos">
+                    <SlidersHorizontal className="h-2.5 w-2.5" />
+                    Configurar
+                  </Link>
+                </Button>
+              )}
             </div>
             <div className="flex items-center gap-1.5 flex-nowrap">
               {boardData.quickFiltersData.quickFilters.map(filter => {
@@ -993,31 +956,6 @@ export function SquadScrumBoard({
             </div>
           )}
       </Modal>
-
-      {/* ═══════════════════════════════════════════════════════════════════
-          PAINEL / MODAL DE CONFIGURAÇÃO DO QUADRO (FILTROS JQL & COLUNAS WIP)
-         ═══════════════════════════════════════════════════════════════════ */}
-      <BoardConfigModal
-        open={isConfigModalOpen}
-        onOpenChange={setIsConfigModalOpen}
-        columns={columns}
-        issues={boardData.issuesData.issues}
-        quickFilters={boardData.quickFiltersData.quickFilters}
-        swimlanes={boardData.swimlanesData.swimlanes}
-        swimlaneStrategy={swimlaneStrategy}
-        rapidViewId={rapidViewId}
-        boardName={boardData.boardName}
-        initialTab={configModalTab}
-        onSaveAll={({ quickFilters, columns: columnList, swimlanes, strategy }) => {
-          const patch: BoardConfigPatch = {
-            quickFilters,
-            swimlanes,
-            swimlaneStrategy: strategy as SwimlaneStrategy,
-            columns: columnList.map(c => ({ id: c.id, min: c.min, max: c.max })),
-          };
-          void saveBoardConfig(patch);
-        }}
-      />
     </div>
   );
 }

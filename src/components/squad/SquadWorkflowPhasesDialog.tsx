@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Workflow, Plus, Trash2, ChevronUp, ChevronDown, X } from 'lucide-react';
-import { Modal, ModalButton } from '@/components/room-kit';
+import { ModalButton } from '@/components/room-kit';
+import { panelFor } from '@/components/squad/shell/InlinePanel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -190,11 +191,14 @@ interface SquadWorkflowPhasesDialogProps {
   phases: SquadWorkflowPhase[];
   availableIssueTypes: string[];
   onSave: (phases: SquadWorkflowPhase[]) => Promise<void>;
+  /** Desenha como cartão da página (Configurações › Fases) em vez de janela. */
+  inline?: boolean;
 }
 
 export function SquadWorkflowPhasesDialog({
-  open, onOpenChange, squadId, phases, availableIssueTypes, onSave,
+  open, onOpenChange, squadId, phases, availableIssueTypes, onSave, inline,
 }: SquadWorkflowPhasesDialogProps) {
+  const Panel = panelFor(inline);
   const [rows, setRows] = useState<SquadWorkflowPhase[]>(phases);
   const [isSaving, setIsSaving] = useState(false);
   // Só resemeia `rows` na TRANSIÇÃO fechado->aberto, não em todo re-render
@@ -273,7 +277,7 @@ export function SquadWorkflowPhasesDialog({
   };
 
   return (
-    <Modal
+    <Panel
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
@@ -327,6 +331,6 @@ export function SquadWorkflowPhasesDialog({
             <Plus className="h-3.5 w-3.5" /> Adicionar Fase
           </Button>
         </div>
-    </Modal>
+    </Panel>
   );
 }

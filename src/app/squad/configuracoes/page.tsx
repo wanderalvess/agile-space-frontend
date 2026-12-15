@@ -1,12 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { JiraSection } from '@/components/squad/shell/ConfigSections';
-import { SquadShell } from '@/components/squad/shell/SquadShell';
-
+/** A primeira seção de Configurações é o Jira: o endereço-base leva para ela. */
 export default function SquadConfiguracoesPage() {
-  return (
-    <SquadShell area="configuracoes">
-      <JiraSection />
-    </SquadShell>
-  );
+  redirect('/squad/configuracoes/jira');
 }

@@ -1,12 +1,12 @@
 'use client';
 
-import { CeremoniesSection } from '@/components/squad/shell/ConfigSections';
+import { CeremoniesConfigSection } from '@/components/squad/config/CeremoniesConfigSection';
 import { SquadShell } from '@/components/squad/shell/SquadShell';
 
 export default function SquadCerimoniasPage() {
   return (
     <SquadShell area="configuracoes">
-      <CeremoniesSection />
+      <CeremoniesConfigSection />
     </SquadShell>
   );
 }

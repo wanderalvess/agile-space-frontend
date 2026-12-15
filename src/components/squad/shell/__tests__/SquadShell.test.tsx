@@ -117,7 +117,7 @@ describe('casca da Squad: menu de seção', () => {
     render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
     const nav = screen.getByRole('navigation', { name: 'Seções de Configurações' });
     expect(within(nav).getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual([
-      '/squad/configuracoes',
+      '/squad/configuracoes/jira',
       '/squad/configuracoes/sub-tarefas',
       '/squad/configuracoes/fases',
       '/squad/configuracoes/cerimonias',

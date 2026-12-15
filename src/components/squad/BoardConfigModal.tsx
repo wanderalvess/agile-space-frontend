@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Modal, ModalButton } from '@/components/room-kit';
+import { ModalButton } from '@/components/room-kit';
+import { panelFor } from '@/components/squad/shell/InlinePanel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -137,6 +138,8 @@ interface BoardConfigModalProps {
   onSaveSwimlanes?: (swimlanes: GreenhopperSwimlane[], strategy: string) => void;
   /** Salvar tudo de uma vez (uma gravação só no servidor). Quando existe, substitui os três callbacks acima. */
   onSaveAll?: (config: { quickFilters: GreenhopperQuickFilter[]; columns: ColumnConfigDetail[]; swimlanes: GreenhopperSwimlane[]; strategy: string }) => void;
+  /** Desenha como cartão da página (Configurações › Quadro) em vez de janela. */
+  inline?: boolean;
 }
 
 export function BoardConfigModal({
@@ -154,7 +157,9 @@ export function BoardConfigModal({
   onSaveColumns,
   onSaveSwimlanes,
   onSaveAll,
+  inline,
 }: BoardConfigModalProps) {
+  const Panel = panelFor(inline);
   const [activeTab, setActiveTab] = useState<'filters' | 'columns' | 'swimlanes'>(initialTab);
   const [columnList, setColumnList] = useState<ColumnConfigDetail[]>(() =>
     columns && columns.length > 0 ? buildColumnListFromLive(columns, issues || []) : []
@@ -361,7 +366,7 @@ export function BoardConfigModal({
   };
 
   return (
-    <Modal
+    <Panel
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
@@ -1125,7 +1130,7 @@ export function BoardConfigModal({
             )}
           </div>
         </div>
-    </Modal>
+    </Panel>
   );
 }
 

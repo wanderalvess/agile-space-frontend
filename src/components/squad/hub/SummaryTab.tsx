@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { CircleAlert, Clock, CloudDownload } from 'lucide-react';
 import { LinkedTeamWelcome } from '@/components/home/LinkedTeamWelcome';
 import { Notice } from '@/components/home/Notice';
+import { JiraErrorsNotice } from './JiraErrorsNotice';
 import { EmptyState, LoadingSkeleton, PageColumns } from '@/components/page';
 import { Modal, ModalButton } from '@/components/room-kit';
 import { JiraProfieldsImport } from '@/components/jira/JiraProfieldsImport';
@@ -23,8 +24,8 @@ import { buildAttention, byUpdatedDesc, isCapacityMissing, sprintStats } from '@
 import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
 import { NextCeremonyCard } from './NextCeremonyCard';
 import { SprintCard } from './SprintCard';
-import { SummaryPanels } from '@/components/squad/reports/SummaryPanels';
 import { ForaHojeSection } from '@/components/squad/resumo/ForaHojeSection';
+import { SummaryPanels } from '@/components/squad/reports/SummaryPanels';
 import { AttentionSection, ExploreSection, MovementsSection, TeamSection } from './SummaryAside';
 import { SummaryWelcome, type JiraSyncState } from './SummaryWelcome';
 
@@ -168,6 +169,8 @@ export function SummaryTab({
               onDismiss={() => setDismissedError(error)}
             />
           )}
+
+          <JiraErrorsNotice squadId={squadId} enabled={canOpenPeople} />
 
           {capacityMissing && !capacityDismissed && (
             <Notice

@@ -8,7 +8,8 @@
 import { useEffect, useState } from 'react';
 import { Settings2 } from 'lucide-react';
 import { JiraTokenInProfile } from '@/components/profile/JiraTokenInProfile';
-import { Modal, ModalButton } from '@/components/room-kit';
+import { ModalButton } from '@/components/room-kit';
+import { panelFor } from '@/components/squad/shell/InlinePanel';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -29,9 +30,12 @@ export interface SquadConfigDialogProps {
   isLeadership: boolean;
   jiraSettings: JiraSettingsLike | null | undefined;
   saveSquadConfig: ReturnType<typeof useSquadStore.getState>['saveSquadConfig'];
+  /** Desenha como cartão da página (Configurações › Jira) em vez de janela. */
+  inline?: boolean;
 }
 
-export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeadership, jiraSettings, saveSquadConfig }: SquadConfigDialogProps) {
+export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeadership, jiraSettings, saveSquadConfig, inline }: SquadConfigDialogProps) {
+  const Panel = panelFor(inline);
   const { toast } = useToast();
   const [projectKey, setProjectKey] = useState('');
   const [jql, setJql] = useState('');
@@ -80,7 +84,7 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
   };
 
   return (
-    <Modal
+    <Panel
       open={open}
       onOpenChange={onOpenChange}
       icon={Settings2}
@@ -167,6 +171,6 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
             </>
           )}
         </div>
-    </Modal>
+    </Panel>
   );
 }

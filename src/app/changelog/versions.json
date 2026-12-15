@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.33.3",
+    "date": "15 de Dezembro, 2026",
+    "title": "Configurações da squad em seções",
+    "description": "Jira, Fases, Cerimônias e Quadro deixam de ser janelas e viram seções de Configurações, só para a liderança.",
+    "changes": [
+      "Configurações › Jira reúne a conexão, o projeto e a fila de envios ao Jira. Os endereços antigos /envios-jira e /subtarefas continuam funcionando.",
+      "Fases, Cerimônias e Quadro abrem como formulários na própria página. O Quadro é sempre da squad: o que ficou guardado só neste navegador pode ser enviado para a squad com um botão.",
+      "O Resumo avisa a liderança quando há envios ao Jira com erro, com link para Configurações › Jira."
+    ]
+  },
+  {
     "tag": "v4.33.2",
     "date": "15 de Dezembro, 2026",
     "title": "Acompanhamento e Avisos dentro de Pessoas",

@@ -12,7 +12,7 @@
  * bloco "Cerimônias combinadas" da Visão geral).
  */
 
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CalendarClock, Link2, RefreshCw, Settings, Users, Video } from 'lucide-react';
 import { SidePanelSection } from '@/components/page';
 import { ModalButton } from '@/components/room-kit';
@@ -23,7 +23,7 @@ import { safeHref } from '@/lib/safe-url';
 import { cn } from '@/lib/utils';
 import type { SquadCeremony } from '@/lib/types';
 import { describeDays } from '@/components/squad/SquadRituals';
-import { CeremonySettingsDialog } from './CeremonySettingsDialog';
+import { useUserContext } from '@/context/UserContext';
 
 function formatTimeRange(start: Date, end: Date, isAllDay: boolean) {
   if (isAllDay) return 'Dia inteiro';
@@ -66,14 +66,14 @@ function Shell({ onOpenSettings, children }: { onOpenSettings?: () => void; chil
 }
 
 export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKey: string }) {
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const router = useRouter();
+  const { isLeadership } = useUserContext();
   const {
     isGoogleConfigured,
     mode,
     isLoadingConfig,
     configError,
     manualCeremonies,
-    estimationUnit,
     isConnected,
     isConnecting,
     isLoadingEvents,
@@ -84,20 +84,10 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
     connect,
     disconnect,
     refresh,
-    saveConfig,
   } = useNextCeremony(squadId, userKey);
 
-  const openSettings = () => setSettingsOpen(true);
-  const settingsDialog = (
-    <CeremonySettingsDialog
-      open={settingsOpen}
-      onOpenChange={setSettingsOpen}
-      mode={mode || 'google_calendar'}
-      ceremonies={manualCeremonies}
-      estimationUnit={estimationUnit}
-      onSave={saveConfig}
-    />
-  );
+  // A configuração das cerimônias mora em Configurações › Cerimônias (só liderança).
+  const openSettings = isLeadership ? () => router.push('/squad/configuracoes/cerimonias') : undefined;
 
   if (isLoadingConfig) {
     return (
@@ -114,7 +104,6 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
     return (
       <Shell onOpenSettings={openSettings}>
         <p role="alert" className="text-[13px] leading-relaxed text-destructive">{configError}</p>
-        {settingsDialog}
       </Shell>
     );
   }
@@ -129,11 +118,12 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
               ? 'Nenhuma cerimônia cadastrada ainda para esta squad.'
               : 'Nenhuma cerimônia cadastrada cai nos próximos 7 dias.'}
           </p>
-          <ModalButton onClick={openSettings} className={cn(SMALL_BUTTON, 'self-start')}>
-            <Settings className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Cadastrar cerimônia
-          </ModalButton>
+          {openSettings && (
+            <ModalButton onClick={openSettings} className={cn(SMALL_BUTTON, 'self-start')}>
+              <Settings className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Cadastrar cerimônia
+            </ModalButton>
+          )}
           <CombinedList ceremonies={manualCeremonies} />
-          {settingsDialog}
         </Shell>
       );
     }
@@ -141,7 +131,6 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
       <Shell onOpenSettings={openSettings}>
         <CeremonyBody ceremony={ceremony} now={now} />
         <CombinedList ceremonies={manualCeremonies} />
-        {settingsDialog}
       </Shell>
     );
   }
@@ -156,10 +145,11 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
           A conexão automática com o Google Calendar ainda não está disponível para esta squad.
           Enquanto isso, dá para cadastrar o horário manualmente.
         </p>
-        <ModalButton onClick={openSettings} className={cn(SMALL_BUTTON, 'self-start')}>
-          <Settings className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Cadastrar manualmente
-        </ModalButton>
-        {settingsDialog}
+        {openSettings && (
+          <ModalButton onClick={openSettings} className={cn(SMALL_BUTTON, 'self-start')}>
+            <Settings className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Cadastrar manualmente
+          </ModalButton>
+        )}
       </Shell>
     );
   }
@@ -176,7 +166,6 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
           {isConnecting ? <AgileSpinner size="xs" variant="white" /> : <Link2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
           {isConnecting ? 'Conectando…' : 'Conectar minha agenda'}
         </ModalButton>
-        {settingsDialog}
       </Shell>
     );
   }
@@ -188,7 +177,6 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
           <AgileSpinner size="sm" />
           <p className="text-[13px] text-muted-foreground">Lendo sua agenda…</p>
         </div>
-        {settingsDialog}
       </Shell>
     );
   }
@@ -200,7 +188,6 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
         <ModalButton onClick={refresh} className={cn(SMALL_BUTTON, 'self-start')}>
           <RefreshCw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Tentar de novo
         </ModalButton>
-        {settingsDialog}
       </Shell>
     );
   }
@@ -216,7 +203,6 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
         >
           Desconectar agenda
         </button>
-        {settingsDialog}
       </Shell>
     );
   }
@@ -224,7 +210,6 @@ export function NextCeremonyCard({ squadId, userKey }: { squadId: string; userKe
   return (
     <Shell onOpenSettings={openSettings}>
       <CeremonyBody ceremony={ceremony} now={now} />
-      {settingsDialog}
     </Shell>
   );
 }

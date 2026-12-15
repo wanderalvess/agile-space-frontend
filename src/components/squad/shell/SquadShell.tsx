@@ -127,7 +127,7 @@ function StandaloneHeader() {
   const rollup = useSquadStore((s) => s.rollup);
   const isSyncing = useSquadStore((s) => s.isSyncing);
   const fetchSquad = useSquadStore((s) => s.fetchSquad);
-  const sync = useSquadSync(squadId, { onNeedToken: () => router.push('/squad/configuracoes') });
+  const sync = useSquadSync(squadId, { onNeedToken: () => router.push('/squad/configuracoes/jira') });
 
   useEffect(() => {
     if (squadId) fetchSquad(squadId);
