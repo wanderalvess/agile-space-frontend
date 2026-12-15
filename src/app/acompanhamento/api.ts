@@ -101,6 +101,8 @@ export interface PersonHours {
   soleOwnerOf: string[];
   /** Uma por dia de `days`: `null` = dia normal; lista vazia = a squad não tem calendário. */
   marks: Array<DayMark | null>;
+  /** Papel na squad (nome canônico); ausente em resposta antiga. PL, PO, SME e Agile Master nem vêm: não lançam horas. */
+  role?: string | null;
 }
 
 export interface OutsiderHours {

@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_SUMMARY_PANELS, REPORT_PANELS, defaultEpicKey, defaultSprintId, defaultVersionId, formatValue, resolveSummaryPanels,
+  DEFAULT_SUMMARY_PANELS, REPORT_PANELS, arrangePanels, defaultEpicKey, defaultSprintId, defaultVersionId, formatValue, resolveSummaryPanels,
   scopeUsesIssueCount, toDisplay, type ScopeReport,
 } from '@/lib/jira-reports';
 
 describe('jira-reports', () => {
+  it('arruma a grade sem buraco: meia largura aos pares, o que sobra ocupa a linha, os largos fecham o grupo', () => {
+    const by = (scope: string) => arrangePanels(REPORT_PANELS.filter((p) => p.scope === scope)).map((x) => [x.def.id, x.full]);
+    // quadro: Velocidade e Gráfico de controle lado a lado, depois o Fluxo cumulativo largo
+    expect(by('board')).toEqual([['velocity', false], ['control-chart', false], ['cumulative-flow', true]]);
+    // sprint: Burndown e Burnup lado a lado, depois o Relatório de sprint largo
+    expect(by('sprint')).toEqual([['burndown', false], ['burnup', false], ['sprint-report', true]]);
+    // um painel de meia largura sozinho ocupa a linha toda
+    expect(arrangePanels([REPORT_PANELS[0]]).map((x) => x.full)).toEqual([true]);
+  });
+
   it('quem nunca escolheu vê os painéis padrão', () => {
     expect(resolveSummaryPanels(null)).toEqual([...DEFAULT_SUMMARY_PANELS]);
     expect(resolveSummaryPanels('burndown')).toEqual([...DEFAULT_SUMMARY_PANELS]);

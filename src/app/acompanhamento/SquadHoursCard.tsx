@@ -76,6 +76,10 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
   const hasCapacity = squad.people.some((p) => p.capacityHoursPerDay !== null);
   const holidayByDay = new Map((squad.holidays ?? []).map((h) => [h.day, h.label]));
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [roleFilter, setRoleFilter] = useState<string | null>(null);
+  const roles = Array.from(new Set(squad.people.map((p) => p.role).filter((r): r is string => !!r))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const activeRole = roleFilter && roles.includes(roleFilter) ? roleFilter : null;
+  const visiblePeople = activeRole ? squad.people.filter((p) => p.role === activeRole) : squad.people;
   const detail = squad.people.find((p) => p.accountId === detailId) ?? null;
   const sendSquadId = squad.squadId;
   const sendFn = avisos?.sendNow;
@@ -139,6 +143,26 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
         </div>
       )}
 
+      {roles.length > 1 && (
+        <div role="group" aria-label="Filtrar por papel" className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+          <span className="text-xs font-semibold text-muted-foreground">Papel</span>
+          {[null, ...roles].map((r) => (
+            <button
+              key={r ?? 'todos'}
+              type="button"
+              aria-pressed={activeRole === r}
+              onClick={() => setRoleFilter(r)}
+              className={cn(
+                'h-7 rounded-full border px-3 text-xs font-medium transition-colors',
+                activeRole === r ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:bg-muted',
+              )}
+            >
+              {r ?? 'Todos'}
+            </button>
+          ))}
+        </div>
+      )}
+
       {squad.people.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-muted-foreground">
           Nenhuma pessoa no time desta squad ainda. Cadastre as pessoas em Time da squad.
@@ -163,7 +187,7 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, cha
               </tr>
             </thead>
             <tbody>
-              {squad.people.map((p) => (
+              {visiblePeople.map((p) => (
                 <tr key={p.accountId} className="border-t border-border">
                   <th scope="row" className="px-5 py-2.5 text-left font-semibold text-foreground">{p.name}</th>
                   {days.map((d, i) => (

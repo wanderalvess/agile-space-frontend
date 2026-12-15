@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { EmptyState } from '@/components/page';
 import { ModalButton, SelectField } from '@/components/room-kit';
-import { REPORT_PANELS, defaultEpicKey, defaultSprintId, defaultVersionId, type ReportScope } from '@/lib/jira-reports';
+import { REPORT_PANELS, arrangePanels, defaultEpicKey, defaultSprintId, defaultVersionId, type ReportScope } from '@/lib/jira-reports';
 import { ReportPanel, type ReportContext } from './ReportPanel';
 import { useReportChoices } from './useReportChoices';
 
@@ -100,8 +100,8 @@ export function JiraReportsView({ squadId, onOpenSettings }: { squadId: string; 
             {selector[g.scope]}
           </div>
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-            {REPORT_PANELS.filter((p) => p.scope === g.scope).map((p) => (
-              <ReportPanel key={p.id} id={p.id} ctx={ctx} className={p.wide ? 'xl:col-span-2' : undefined} />
+            {arrangePanels(REPORT_PANELS.filter((p) => p.scope === g.scope)).map(({ def, full }) => (
+              <ReportPanel key={def.id} id={def.id} ctx={ctx} className={full ? 'xl:col-span-2' : undefined} />
             ))}
           </div>
         </section>

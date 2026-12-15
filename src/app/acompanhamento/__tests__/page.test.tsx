@@ -197,6 +197,34 @@ describe('página Acompanhamento', () => {
     expect(await screen.findByText(/Fulano de Fora \(4h\)/)).toBeTruthy();
   });
 
+  it('filtra as pessoas por papel; sem mais de um papel não mostra o filtro', async () => {
+    api.get.mockResolvedValue(payload([
+      squad('DDWMISSI', [
+        person('Ana Lima', [6, 6, 6], { role: 'Developer' }),
+        person('Beto Souza', [4, 4, 4], { role: 'QA' }),
+      ]),
+    ]));
+    render(<AcompanhamentoPage />);
+
+    const group = await screen.findByRole('group', { name: 'Filtrar por papel' });
+    expect(screen.getByText('Ana Lima')).toBeTruthy();
+    expect(screen.getByText('Beto Souza')).toBeTruthy();
+
+    fireEvent.click(within(group).getByRole('button', { name: 'QA' }));
+    expect(screen.queryByText('Ana Lima')).toBeNull();
+    expect(screen.getByText('Beto Souza')).toBeTruthy();
+
+    fireEvent.click(within(group).getByRole('button', { name: 'Todos' }));
+    expect(screen.getByText('Ana Lima')).toBeTruthy();
+  });
+
+  it('com um papel só (ou sem papel na resposta) não mostra o filtro', async () => {
+    api.get.mockResolvedValue(payload([squad('DDWMISSI', [person('Ana Lima', [6, 6, 6], { role: 'Developer' })])]));
+    render(<AcompanhamentoPage />);
+    expect(await screen.findByText('Ana Lima')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Filtrar por papel' })).toBeNull();
+  });
+
   it('mostra a mistura de tipos da squad e as entregas que dependem de uma pessoa só, com aviso de que não é avaliação', async () => {
     api.get.mockResolvedValue(payload([
       squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])], {

@@ -42,6 +42,20 @@ export const REPORT_PANELS: readonly ReportPanelDef[] = [
   { id: 'release-burndown', title: 'Release burndown', description: 'Quanto da versão cada sprint concluiu e quanto resta.', scope: 'version' },
 ];
 
+/**
+ * Ordem e largura dos painéis de um grupo na grade de duas colunas, sem buraco: os de meia largura vêm primeiro, de dois
+ * em dois; se sobra um, ele ocupa a linha toda; os de largura total fecham o grupo.
+ */
+export function arrangePanels(defs: readonly ReportPanelDef[]): Array<{ def: ReportPanelDef; full: boolean }> {
+  const half = defs.filter((d) => !d.wide);
+  const wide = defs.filter((d) => d.wide);
+  const odd = half.length % 2 === 1;
+  return [
+    ...half.map((def, i) => ({ def, full: odd && i === half.length - 1 })),
+    ...wide.map((def) => ({ def, full: true })),
+  ];
+}
+
 const PANEL_IDS = new Set<string>(REPORT_PANELS.map((p) => p.id));
 
 /** Painéis do Resumo para quem ainda não escolheu. */
