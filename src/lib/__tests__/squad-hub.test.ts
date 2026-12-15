@@ -70,7 +70,7 @@ describe('seletor de sprint do cabeçalho', () => {
   it('aparece no Resumo, no Cronograma e nas Métricas da sprint, mas não no Quadro, nem no Desempenho nem nos Painéis', () => {
     expect(sprintSelectorVisible({ tab: 'resumo', metricsView: 'sprint' })).toBe(true);
     expect(sprintSelectorVisible({ tab: 'cronograma', metricsView: 'sprint' })).toBe(true);
-    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'sprint' })).toBe(true);
+    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'sprint' })).toBe(false);
     expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'desempenho' })).toBe(false);
     expect(sprintSelectorVisible({ tab: 'quadro', metricsView: 'sprint' })).toBe(false);
     expect(sprintSelectorVisible({ tab: 'paineis', metricsView: 'sprint' })).toBe(false);

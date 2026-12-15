@@ -19,12 +19,12 @@ import { JiraProfieldsImport } from '@/components/jira/JiraProfieldsImport';
 import { useToast } from '@/hooks/use-toast';
 import { invalidateTeamAvatars, useTeamAvatars } from '@/hooks/useTeamAvatars';
 import type { SquadDashboardData } from '@/hooks/useSquadDashboardData';
-import { buildAttention, boardColumns, byUpdatedDesc, isCapacityMissing, sprintStats } from '@/lib/squad-summary';
+import { buildAttention, byUpdatedDesc, isCapacityMissing, sprintStats } from '@/lib/squad-summary';
 import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
 import { cn } from '@/lib/utils';
 import { NextCeremonyCard } from './NextCeremonyCard';
-import { SprintBoard } from './SprintBoard';
 import { SprintCard } from './SprintCard';
+import { SummaryPanels } from '@/components/squad/reports/SummaryPanels';
 import { AttentionSection, ExploreSection, MovementsSection, TeamSection } from './SummaryAside';
 import { SummaryWelcome, type JiraSyncState } from './SummaryWelcome';
 
@@ -64,7 +64,7 @@ export function SummaryTab({
 }: SummaryTabProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const { squadId, hasSquad, loading, error, rollup, issues, members, myIssues, sprintName, refresh } = data;
+  const { squadId, hasSquad, loading, error, rollup, issues, members, sprintName, refresh } = data;
   const { avatarFor, members: rosterMembers } = useTeamAvatars(squadId);
   // Uma única contagem de pessoas: Jira + cadastro do projeto, sem repetir ninguém (ver lib/team-people).
   const people = useMemo(() => mergeTeamPeople(members, rosterMembers), [members, rosterMembers]);
@@ -84,8 +84,6 @@ export function SummaryTab({
   }, [refresh]);
 
   const stats = useMemo(() => sprintStats(rollup, issues), [rollup, issues]);
-  const myKeys = useMemo(() => new Set(myIssues.map((i) => i.key)), [myIssues]);
-  const columns = useMemo(() => boardColumns(issues), [issues]);
   const movements = useMemo(() => [...issues].sort(byUpdatedDesc).slice(0, 5), [issues]);
   const lastSync = useMemo(() => latestSyncAt(...issues.map((i) => i.syncedAt), rollup?.computedAt), [issues, rollup]);
 
@@ -179,6 +177,7 @@ export function SummaryTab({
       </div>
 
       {!hasData ? (
+        <>
         <SummaryWelcome
           squadId={squadId}
           syncState={sync.syncState}
@@ -188,6 +187,8 @@ export function SummaryTab({
           onRetry={sync.runJiraSync}
           onConnectJira={() => setJiraImportOpen(true)}
         />
+          <SummaryPanels squadId={squadId} />
+        </>
       ) : (
         <>
           {staleDataVisible && (
@@ -228,7 +229,7 @@ export function SummaryTab({
             }
           >
             <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} />
-            <SprintBoard columns={columns} myKeys={myKeys} />
+            <SummaryPanels squadId={squadId} />
           </PageColumns>
         </>
       )}

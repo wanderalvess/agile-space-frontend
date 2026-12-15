@@ -1,0 +1,261 @@
+'use client';
+
+/**
+ * Um painel de relatório do Jira: carrega os dados do que foi pedido (sprint, épico, versão ou o quadro) e desenha
+ * o gráfico. Usado na aba Métricas (todos os painéis) e no Resumo (os que a pessoa escolheu).
+ */
+
+import { RefreshCw } from 'lucide-react';
+import { PAGE_CARD } from '@/components/page';
+import { jiraReportsApi } from '@/app/squad/jira-reports-api';
+import { useJiraReport, type ReportState } from '@/hooks/useJiraReport';
+import {
+  SPRINT_GROUP_LABEL, formatValue, panelDef, scopeUsesIssueCount, unitLabel,
+  type ReportPanelId, type ScopeReport, type SprintIssueGroup, type SprintProgress, type SprintReport,
+} from '@/lib/jira-reports';
+import { cn } from '@/lib/utils';
+import {
+  BurndownChart, BurnupChart, ControlScatterChart, CumulativeFlowChart, ScopeProgressChart, SprintBarsChart, VelocityChart,
+} from './charts';
+
+export interface ReportContext {
+  squadId: string;
+  sprintId: number | null;
+  epicKey: string | null;
+  versionId: number | null;
+  /** Janela, em dias, do Fluxo cumulativo e do Gráfico de controle. */
+  days: number;
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="truncate text-[13px] text-muted-foreground">{label}</p>
+      <p className="text-lg font-bold tabular-nums text-foreground">{value}</p>
+    </div>
+  );
+}
+
+function Stats({ children }: { children: React.ReactNode }) {
+  return <div className="mb-3 flex flex-wrap gap-x-8 gap-y-2">{children}</div>;
+}
+
+function Body<T>({ state, missing, empty, children }: {
+  state: ReportState<T>;
+  /** Texto quando falta escolher algo (sprint, épico, versão). */
+  missing?: string | null;
+  empty?: (data: T) => string | null;
+  children: (data: T) => React.ReactNode;
+}) {
+  if (missing) return <p className="py-10 text-center text-sm text-muted-foreground">{missing}</p>;
+  if (state.error) {
+    return (
+      <div role="alert" className="py-8 text-center">
+        <p className="text-sm text-foreground">{state.error}</p>
+        <button type="button" onClick={state.reload} className="mt-2 rounded-md text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Tentar de novo
+        </button>
+      </div>
+    );
+  }
+  if (!state.data) {
+    return <div aria-busy="true" aria-label="Carregando o relatório" className="h-[260px] animate-pulse rounded-lg bg-muted/50 motion-reduce:animate-none" />;
+  }
+  const emptyText = empty?.(state.data);
+  if (emptyText) return <p className="py-10 text-center text-sm text-muted-foreground">{emptyText}</p>;
+  return <>{children(state.data)}</>;
+}
+
+const noPoints = (d: SprintProgress) => (d.points.every((p) => p.scope === 0) ? 'Esta sprint não tem estimativa nem horas lançadas no Jira.' : null);
+
+function SprintReportBody({ data }: { data: SprintReport }) {
+  const groups = (Object.keys(SPRINT_GROUP_LABEL) as SprintIssueGroup[]).filter((g) => data.groups[g]?.count > 0);
+  return (
+    <>
+      <Stats>
+        {(Object.keys(SPRINT_GROUP_LABEL) as SprintIssueGroup[]).map((g) => (
+          <Stat key={g} label={SPRINT_GROUP_LABEL[g]} value={`${data.groups[g]?.count ?? 0}`} />
+        ))}
+        <Stat label="Entraram depois do início" value={`${data.addedDuringSprint}`} />
+      </Stats>
+      {data.sprint.goal && <p className="mb-3 whitespace-pre-line text-sm text-muted-foreground"><span className="font-semibold text-foreground">Objetivo: </span>{data.sprint.goal}</p>}
+      <div className="max-h-[360px] overflow-auto rounded-lg border border-border">
+        <table className="w-full text-left text-[13px]">
+          <thead className="sticky top-0 bg-muted text-muted-foreground">
+            <tr>
+              <th scope="col" className="px-3 py-2 font-semibold">Item</th>
+              <th scope="col" className="px-3 py-2 font-semibold">Situação</th>
+              <th scope="col" className="hidden px-3 py-2 font-semibold md:table-cell">Responsável</th>
+              <th scope="col" className="px-3 py-2 text-right font-semibold">Estimativa</th>
+            </tr>
+          </thead>
+          {groups.map((g) => (
+            <tbody key={g}>
+              <tr className="bg-muted/40">
+                <th scope="colgroup" colSpan={4} className="px-3 py-1.5 text-left font-semibold text-foreground">
+                  {SPRINT_GROUP_LABEL[g]} ({data.groups[g].count}{data.groups[g].estimate > 0 ? ` · ${formatValue(data.groups[g].estimate, data.unit)}` : ''})
+                </th>
+              </tr>
+              {data.issues.filter((i) => i.group === g).map((i) => (
+                <tr key={i.key} className="border-t border-border">
+                  <td className="px-3 py-2">
+                    <span className="font-semibold text-foreground">{i.key}</span>
+                    {i.addedDuringSprint && <span className="ml-1.5 rounded border border-border px-1 text-[12px] text-muted-foreground" title="Entrou na sprint depois do início">entrou depois</span>}
+                    <span className="block text-muted-foreground">{i.summary}</span>
+                  </td>
+                  <td className="px-3 py-2 text-foreground">{i.status || '-'}<span className="block text-muted-foreground">{i.type}</span></td>
+                  <td className="hidden px-3 py-2 text-foreground md:table-cell">{i.assignee || 'Sem responsável'}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-foreground">{formatValue(i.estimate, data.unit)}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </>
+  );
+}
+
+function ScopeStats({ data }: { data: ScopeReport }) {
+  const byCount = scopeUsesIssueCount(data);
+  return (
+    <Stats>
+      <Stat label="Itens concluídos" value={`${data.totals.issuesDone} de ${data.totals.issues}`} />
+      {!byCount && <Stat label={`Concluído (${unitLabel(data.unit)})`} value={`${formatValue(data.totals.completed, data.unit)} de ${formatValue(data.totals.scope, data.unit)}`} />}
+      <Stat label="Itens sem estimativa" value={`${data.totals.issuesUnestimated}`} />
+    </Stats>
+  );
+}
+
+export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: ReportContext; className?: string }) {
+  const def = panelDef(id);
+  const { squadId, sprintId, epicKey, versionId, days } = ctx;
+  const sprintKey = squadId && sprintId ? `${squadId}|sprint|${sprintId}` : null;
+
+  const progress = useJiraReport(
+    (id === 'burndown' || id === 'burnup') && sprintKey ? `${sprintKey}|progress` : null,
+    (r) => jiraReportsApi.sprintProgress(squadId, sprintId!, r));
+  const sprintReport = useJiraReport(id === 'sprint-report' && sprintKey ? `${sprintKey}|report` : null,
+    (r) => jiraReportsApi.sprintReport(squadId, sprintId!, r));
+  const velocity = useJiraReport(id === 'velocity' && squadId ? `${squadId}|velocity` : null, (r) => jiraReportsApi.velocity(squadId, r));
+  const flow = useJiraReport(id === 'cumulative-flow' && squadId ? `${squadId}|cfd|${days}` : null, (r) => jiraReportsApi.cumulativeFlow(squadId, days, r));
+  const control = useJiraReport(id === 'control-chart' && squadId ? `${squadId}|control|${days}` : null, (r) => jiraReportsApi.controlChart(squadId, days, r));
+  const epic = useJiraReport(def.scope === 'epic' && squadId && epicKey ? `${squadId}|epic|${epicKey}` : null, (r) => jiraReportsApi.epic(squadId, epicKey!, r));
+  const version = useJiraReport(def.scope === 'version' && squadId && versionId ? `${squadId}|version|${versionId}` : null, (r) => jiraReportsApi.version(squadId, versionId!, r));
+
+  const active: ReportState<unknown> =
+    def.scope === 'epic' ? epic : def.scope === 'version' ? version
+      : id === 'sprint-report' ? sprintReport : id === 'velocity' ? velocity
+        : id === 'cumulative-flow' ? flow : id === 'control-chart' ? control : progress;
+
+  const needsSprint = def.scope === 'sprint' && !sprintId ? 'O quadro desta squad ainda não tem sprint no Jira.' : null;
+  const needsEpic = !epicKey ? 'O quadro desta squad não tem épico no Jira.' : null;
+  const needsVersion = !versionId ? 'O projeto desta squad não tem versão no Jira.' : null;
+  const noSprintBars = (d: ScopeReport) => (d.sprints.length === 0 ? 'Nenhuma sprint trabalhou neste escopo ainda.' : null);
+  const noScope = (d: ScopeReport) => (d.totals.issues === 0 ? 'Ainda não há itens neste escopo.' : null);
+
+  return (
+    <section className={cn(PAGE_CARD, 'min-w-0 p-5', className)} aria-label={def.title}>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-base font-bold text-foreground">{def.title}</h3>
+          <p className="text-[13px] text-muted-foreground">{def.description}</p>
+        </div>
+        <button
+          type="button"
+          onClick={active.reload}
+          disabled={active.loading}
+          title="Buscar de novo no Jira"
+          aria-label={`Atualizar ${def.title}`}
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 max-sm:h-11 max-sm:w-11"
+        >
+          <RefreshCw className={cn('h-4 w-4', active.loading && 'animate-spin motion-reduce:animate-none')} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      </div>
+
+      {id === 'burndown' && (
+        <Body state={progress} missing={needsSprint} empty={noPoints}>
+          {(d) => (
+            <>
+              <Stats>
+                <Stat label="Restante agora" value={formatValue(d.points[d.points.length - 1].remaining, d.unit)} />
+                <Stat label="No início da sprint" value={formatValue(d.points[0].remaining, d.unit)} />
+              </Stats>
+              <BurndownChart data={d} />
+            </>
+          )}
+        </Body>
+      )}
+      {id === 'burnup' && (
+        <Body state={progress} missing={needsSprint} empty={noPoints}>
+          {(d) => (
+            <>
+              <Stats>
+                <Stat label={d.timeTracking ? 'Horas lançadas' : 'Concluído'} value={formatValue(d.points[d.points.length - 1].completed, d.unit)} />
+                <Stat label="Escopo" value={formatValue(d.points[d.points.length - 1].scope, d.unit)} />
+              </Stats>
+              <BurnupChart data={d} />
+            </>
+          )}
+        </Body>
+      )}
+      {id === 'sprint-report' && (
+        <Body state={sprintReport} missing={needsSprint} empty={(d) => (d.issues.length === 0 ? 'Esta sprint não tem itens.' : null)}>
+          {(d) => <SprintReportBody data={d} />}
+        </Body>
+      )}
+      {id === 'velocity' && (
+        <Body state={velocity} empty={(d) => (d.sprints.length === 0 ? 'Ainda não há sprint encerrada neste quadro.' : null)}>
+          {(d) => (
+            <>
+              <Stats>
+                <Stat label="Média concluída por sprint" value={formatValue(d.averageCompleted, d.unit)} />
+                <Stat label="Sprints no gráfico" value={`${d.sprints.length}`} />
+              </Stats>
+              <VelocityChart data={d} />
+            </>
+          )}
+        </Body>
+      )}
+      {id === 'cumulative-flow' && (
+        <Body state={flow} empty={(d) => (d.columns.length === 0 || d.days.length === 0 ? 'O quadro ainda não tem movimentação.' : null)}>
+          {(d) => <CumulativeFlowChart data={d} />}
+        </Body>
+      )}
+      {id === 'control-chart' && (
+        <Body state={control} empty={(d) => (d.points.length === 0 ? `Nenhum item foi concluído nos últimos ${d.windowDays} dias.` : null)}>
+          {(d) => (
+            <>
+              <Stats>
+                <Stat label="Tempo de ciclo médio" value={`${d.averageDays} dias`} />
+                <Stat label="Mediana" value={`${d.medianDays} dias`} />
+                <Stat label="Itens concluídos" value={`${d.points.length}`} />
+              </Stats>
+              <ControlScatterChart data={d} />
+            </>
+          )}
+        </Body>
+      )}
+      {(id === 'epic-report' || id === 'version-report') && (
+        <Body state={id === 'epic-report' ? epic : version} missing={id === 'epic-report' ? needsEpic : needsVersion} empty={noScope}>
+          {(d) => (
+            <>
+              <ScopeStats data={d} />
+              <ScopeProgressChart data={d} deadline={(d as ScopeReport & { releaseDate?: number }).releaseDate} />
+            </>
+          )}
+        </Body>
+      )}
+      {(id === 'epic-burndown' || id === 'release-burndown') && (
+        <Body state={id === 'epic-burndown' ? epic : version} missing={id === 'epic-burndown' ? needsEpic : needsVersion} empty={(d) => noScope(d) ?? noSprintBars(d)}>
+          {(d) => (
+            <>
+              <ScopeStats data={d} />
+              <SprintBarsChart data={d} />
+            </>
+          )}
+        </Body>
+      )}
+    </section>
+  );
+}

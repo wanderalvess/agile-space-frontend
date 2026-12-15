@@ -67,9 +67,9 @@ export function SquadHub() {
   const tab = location.tab;
 
   const {
-    config, rollup, issuesSnapshot, myClaim, dailySnapshots,
-    viewingSprintId, viewedRollup, isForceResyncingSprint,
-    isLoading, isSyncing,
+    config, rollup, issuesSnapshot, myClaim,
+    viewingSprintId, isForceResyncingSprint,
+    isSyncing,
     fetchSquad, fetchSquadDetail, fetchMembers, fetchMyIssues, fetchDailySnapshots,
     saveSquadConfig, syncSquad, selectSprint, forceResyncSprint, reset: resetSquadStore,
   } = useSquadStore();
@@ -229,7 +229,6 @@ export function SquadHub() {
   };
 
   // ── Cabeçalho da página ──
-  const displayRollup = viewingSprintId ? viewedRollup : rollup;
   const dataSyncedAt = latestSyncAt(config?.lastSyncAt, rollup?.computedAt);
   const time = sprintTimeProgress(
     data.rollup?.extraMetrics?.activeSprintStart as string | undefined,
@@ -375,16 +374,8 @@ export function SquadHub() {
               <MetricsTab
                 view={location.metricsView}
                 onViewChange={(view) => goTo('metricas', { metricsView: view })}
-                displayRollup={displayRollup}
-                currentRollup={rollup}
-                config={config}
-                dailySnapshots={dailySnapshots}
-                role={role}
-                isLoading={isLoading}
-                isSyncing={isSyncing}
-                jiraConnected={jiraConnected}
+                squadId={squadId}
                 onOpenSettings={() => setIsSettingsOpen(true)}
-                onSync={() => handleSync(true)}
               />
             )}
 

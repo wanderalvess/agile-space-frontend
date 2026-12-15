@@ -63,9 +63,9 @@ export function hubHref(tab: HubTab, opts?: { metricsView?: MetricsView }): stri
   return `/squad?${params.toString()}`;
 }
 
-/** As abas em que o seletor de sprint do cabeçalho faz sentido (a de Métricas só na visão da sprint). */
+/** As abas em que o seletor de sprint do cabeçalho faz sentido. As Métricas têm o seletor próprio, com as sprints do quadro do Jira. */
 export function sprintSelectorVisible(loc: HubLocation): boolean {
-  return loc.tab === 'resumo' || loc.tab === 'cronograma' || (loc.tab === 'metricas' && loc.metricsView === 'sprint');
+  return loc.tab === 'resumo' || loc.tab === 'cronograma';
 }
 
 // ── Seletor de sprint ──────────────────────────────────────────────────────────────
