@@ -35,6 +35,7 @@ vi.mock('../../home/ProfileMenu', () => ({ ProfileMenu: () => <button aria-label
 vi.mock('../../layout/ThemeToggle', () => ({ ThemeToggle: () => <button aria-label="Tema" /> }));
 vi.mock('../../feedback-widget', () => ({ FeedbackWidget: () => null }));
 vi.mock('../../../lib/auth-client', () => ({
+  getAuthToken: () => null, // sem sessão: o cabeçalho não consulta o acesso designado
   authFetch: async () => ({ ok: false, status: 404, clone() { return this; }, json: async () => ({}) }),
 }));
 vi.mock('sonner', () => ({
