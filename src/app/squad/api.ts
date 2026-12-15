@@ -383,7 +383,19 @@ export const teamApi = {
   removeMember(squadId: string, jiraAccountId: string): Promise<void> {
     return req<void>(`/squads/${encodeURIComponent(squadId)}/team/members/${encodeURIComponent(jiraAccountId)}`, { method: 'DELETE' });
   },
+
+  /** Junta duas linhas do time que são a mesma pessoa (só a liderança). `choices`: de qual linha vem cada campo. */
+  unifyMembers(squadId: string, body: UnifyMembersBody): Promise<SquadMember> {
+    return req<SquadMember>(`/squads/${encodeURIComponent(squadId)}/team/members/unify`, { method: 'POST', body: JSON.stringify(body) });
+  },
 };
+
+export type UnifyChoice = 'keep' | 'drop';
+export interface UnifyMembersBody {
+  keepId: string;
+  dropId: string;
+  choices: { role: UnifyChoice; hours: UnifyChoice; access: UnifyChoice; email: UnifyChoice };
+}
 
 // Espelha SquadCapacityService.ResolvedPersonConfig no backend.
 export interface ResolvedPersonConfig {

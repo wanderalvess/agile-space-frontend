@@ -232,7 +232,6 @@ export function SquadHub({ tab }: { tab: HubTab }) {
                 userRole={role}
                 sync={summarySync}
                 canManageTeam={canManageTeam && isPeopleAdmin}
-                canImportJira={canManageTeam}
                 canOpenPeople={isPeopleAdmin}
                 canSyncNow={viewingSprintId === null && !isSyncing}
                 onSyncNow={() => handleSync()}

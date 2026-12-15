@@ -14,8 +14,7 @@ export const FIELD_32 = `${FIELD} h-8 rounded-lg px-2 text-[13px]`;
 export const FIELD_INVALID = 'border-red-500/70 focus-visible:border-red-500 focus-visible:ring-red-500/40';
 
 /**
- * Colunas da tabela do time a partir de 1280 px: pessoa, cargo, sugeridas, reais, semanal, sprint, variação, fonte,
- * ações. Abaixo disso cada pessoa vira um cartão (a tabela não rola de lado em tela estreita).
+ * Colunas da tabela do time a partir de 1280 px: pessoa, papel, situação e ações. As horas moram em Capacidade.
+ * Abaixo disso cada pessoa vira um cartão (a tabela não rola de lado em tela estreita).
  */
-export const ROSTER_GRID_COLS =
-  'xl:grid-cols-[minmax(0,1.6fr)_140px_104px_124px_72px_84px_72px_144px_200px]';
+export const ROSTER_GRID_COLS = 'xl:grid-cols-[minmax(0,1.6fr)_200px_160px_240px]';

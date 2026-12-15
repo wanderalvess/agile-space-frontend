@@ -19,7 +19,7 @@ vi.mock('../SummaryWelcome', () => ({ SummaryWelcome: () => null }));
 
 import { SummaryTab } from '../SummaryTab';
 
-function renderTab(canImportJira: boolean) {
+function renderTab() {
   const data = {
     squadId: 'MISSI', hasSquad: true, loading: false, error: null, rollup: null, issues: [], members: [], myIssues: [],
     sprintName: '', refresh: vi.fn(async () => {}),
@@ -30,7 +30,6 @@ function renderTab(canImportJira: boolean) {
       userKey="a@b.c"
       sync={{ syncState: 'idle', syncError: null, runJiraSync: vi.fn(async () => {}) } as never}
       canManageTeam={false}
-      canImportJira={canImportJira}
       canOpenPeople={false}
       canSyncNow
       onSyncNow={vi.fn()}
@@ -39,15 +38,10 @@ function renderTab(canImportJira: boolean) {
 }
 
 describe('Resumo: Importar do Jira', () => {
-  it('esconde o botão de quem o servidor recusaria (membro comum)', () => {
-    renderTab(false);
+  it('o botão saiu do Resumo: a importação mora em Pessoas › Time', () => {
+    renderTab();
     expect(screen.queryByRole('button', { name: /Importar do Jira/ })).toBeNull();
     // O Atualizar saiu: o Sincronizar do cabeçalho da squad é a única ação de atualizar.
     expect(screen.queryByRole('button', { name: /Atualizar/ })).toBeNull();
-  });
-
-  it('mostra o botão para quem pode reimportar o time', () => {
-    renderTab(true);
-    expect(screen.getByRole('button', { name: /Importar do Jira/ })).toBeTruthy();
   });
 });

@@ -11,7 +11,10 @@ import { useSquadStore } from '@/store/useSquadStore';
 import { useToast } from '@/hooks/use-toast';
 import type { SquadMember } from '@/lib/types';
 import { DEFAULT_DAILY_HOURS } from '@/lib/roster/constants';
-import { filterMembers, rosterKpis, type RosterFilters } from '@/lib/roster/calc';
+import { filterMembers, type RosterFilters } from '@/lib/roster/calc';
+import { duplicateCount, findDuplicates } from '@/lib/roster/duplicates';
+import { teamApi } from '@/app/squad/api';
+import type { UnifyMembersBody } from '@/app/squad/api';
 
 import { PageHeader, PageShell } from '@/components/page';
 import { ConfirmDialog, TabBar } from '@/components/room-kit';
@@ -20,6 +23,8 @@ import { ROSTER_TAB_PEDIDOS, resolveRosterTab, type RosterTabId } from '@/compon
 import { useApprovalAccess, useSquadLinkRequests } from '@/components/approvals/useSquadLinkRequests';
 import { AddMemberDialog } from '@/components/roster/AddMemberDialog';
 import { ImportDialog } from '@/components/roster/ImportDialog';
+import { ImportJiraDialog } from '@/components/roster/ImportJiraDialog';
+import { UnifyDialog } from '@/components/roster/UnifyDialog';
 import { InviteDialog } from '@/components/roster/InviteDialog';
 import { OnboardingBanner } from '@/components/roster/OnboardingBanner';
 import { PendingInvites } from '@/components/roster/PendingInvites';
@@ -28,10 +33,8 @@ import { RosterKpis } from '@/components/roster/RosterKpis';
 import { RosterTable } from '@/components/roster/RosterTable';
 import { RosterToolbar } from '@/components/roster/RosterToolbar';
 import { EmptyTeam, NoAccess, NoResults, RosterLoadError, RosterSkeleton } from '@/components/roster/RosterStates';
-import { RuleSheet } from '@/components/roster/RuleSheet';
 import { useAddMember } from '@/components/roster/hooks/useAddMember';
 import { useMemberEdits } from '@/components/roster/hooks/useMemberEdits';
-import { usePersonConfig } from '@/components/roster/hooks/usePersonConfig';
 import { useCanManageTeam, useRosterData } from '@/components/roster/hooks/useRosterData';
 import { useRosterExport } from '@/components/roster/hooks/useRosterExport';
 import { useRosterImport } from '@/components/roster/hooks/useRosterImport';
@@ -122,7 +125,6 @@ export function RosterScreen({ section }: RosterScreenProps = {}) {
   const rule = useRosterRule(squadId, config, members);
   const refresh = useCallback(() => refreshMembers(), [refreshMembers]);
   const edits = useMemberEdits({ squadId, rule: rule.rule, canManageTeam, refreshMembers: refresh });
-  const person = usePersonConfig(squadId, config?.activeSprintId || undefined);
   const importInputRef = useRef<HTMLInputElement>(null);
   const importer = useRosterImport({ squadId, members, rule: rule.rule, inputRef: importInputRef });
   const addForm = useAddMember({ squadId, canManageTeam, refreshMembers: refresh });
@@ -134,12 +136,31 @@ export function RosterScreen({ section }: RosterScreenProps = {}) {
   const inviteEligible = permissionLoaded && (isAdminRole || canManageTeam || (isPeopleAdmin && isOwnSquad));
   const invites = useRosterInvites(squadId, inviteEligible);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [ruleOpen, setRuleOpen] = useState(false);
+  const [importJiraOpen, setImportJiraOpen] = useState(false);
+  const [unifyPair, setUnifyPair] = useState<{ a: SquadMember; b: SquadMember } | null>(null);
+  const [unifying, setUnifying] = useState(false);
 
   const [filters, setFilters] = useState<RosterFilters>(NO_FILTERS);
   const baseHours = rule.rule.baseHours || DEFAULT_DAILY_HOURS;
   const filtered = useMemo(() => filterMembers(members, filters, baseHours), [members, filters, baseHours]);
-  const kpis = useMemo(() => rosterKpis(members, rule.rule), [members, rule.rule]);
+  const duplicates = useMemo(() => findDuplicates(members), [members]);
+  const withoutRole = useMemo(() => members.filter((m) => m.inTeam === false).length, [members]);
+
+  // Unificar é da liderança da squad; o servidor confere de novo.
+  const confirmUnify = async (body: UnifyMembersBody) => {
+    if (!squadId) return;
+    setUnifying(true);
+    try {
+      const kept = await teamApi.unifyMembers(squadId, body);
+      await refreshMembers();
+      setUnifyPair(null);
+      toast({ title: 'Pessoa unificada', description: `${kept.displayName} agora tem uma linha só no time.` });
+    } catch (err: unknown) {
+      toast({ title: 'Erro ao unificar', description: (err as Error)?.message || 'Tente novamente.', variant: 'destructive' });
+    } finally {
+      setUnifying(false);
+    }
+  };
 
   const [removeTarget, setRemoveTarget] = useState<SquadMember | null>(null);
   const [removing, setRemoving] = useState(false);
@@ -215,6 +236,7 @@ export function RosterScreen({ section }: RosterScreenProps = {}) {
         onImport={importer.pickFile}
         onAddMember={() => addForm.setOpen(true)}
         onInvite={() => setInviteOpen(true)}
+        onImportJira={isPeopleAdmin ? () => setImportJiraOpen(true) : undefined}
       />
       <input ref={importInputRef} type="file" accept=".csv,.txt" hidden onChange={importer.onFileChange} data-testid="import-file" />
 
@@ -258,22 +280,21 @@ export function RosterScreen({ section }: RosterScreenProps = {}) {
 
         {phase === 'ready' && (
           <>
-            <RosterKpis kpis={kpis} method={rule.method} />
+            {isPeopleAdmin && <RosterKpis count={members.length} withoutRole={withoutRole} duplicates={duplicateCount(duplicates)} />}
             <RosterToolbar
               filters={filters}
               onChange={setFilters}
               shown={filtered.length}
               total={members.length}
-              onOpenRule={() => setRuleOpen(true)}
             />
             <RosterTable
               members={filtered}
-              rule={rule.rule}
               isAdmin={isAdminRole}
               canManageTeam={canManageTeam}
+              isLeadership={isPeopleAdmin}
               edits={edits}
-              person={person}
-              sprintId={config?.activeSprintId || undefined}
+              duplicates={isPeopleAdmin ? duplicates : {}}
+              onUnify={(a, b) => setUnifyPair({ a, b })}
               onRemove={setRemoveTarget}
               footer={
                 empty ? (
@@ -288,7 +309,24 @@ export function RosterScreen({ section }: RosterScreenProps = {}) {
         </div>
       )}
 
-      <RuleSheet open={ruleOpen} onOpenChange={setRuleOpen} rule={rule} jqlPlaceholder={`project = ${config?.jiraProjectKey || squadId} AND worklogDate >= -30d`} />
+      <ImportJiraDialog
+        open={importJiraOpen}
+        onOpenChange={setImportJiraOpen}
+        squadId={squadId}
+        onImported={(projectId) => {
+          void refresh();
+          toast({ title: `${projectId} importado`, description: 'Pessoas e papéis vieram do Jira.' });
+        }}
+      />
+      <UnifyDialog
+        key={unifyPair ? `${unifyPair.a.jiraAccountId}|${unifyPair.b.jiraAccountId}` : 'none'}
+        open={!!unifyPair}
+        onOpenChange={(o) => { if (!o) setUnifyPair(null); }}
+        a={unifyPair?.a ?? null}
+        b={unifyPair?.b ?? null}
+        saving={unifying}
+        onConfirm={confirmUnify}
+      />
       <ImportDialog importer={importer} />
       <AddMemberDialog form={addForm} isAdmin={isAdminRole} />
       <InviteDialog

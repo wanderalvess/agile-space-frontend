@@ -105,6 +105,26 @@ export function useMemberEdits(args: {
     [draftOf, rule, canManageTeam, squadId, refreshMembers, saveMemberCapacity, toast]
   );
 
+  /** "Salvar" do Time: só o papel (as horas moram em Capacidade). Quem está só no roster entra no time ao ganhar um papel. */
+  const saveRole = useCallback(
+    async (m: SquadMember) => {
+      const role = draftOf(m).role;
+      if (!canManageTeam || !role || role === baseRoleOf(m)) return;
+      setSavingId(m.jiraAccountId);
+      try {
+        await teamApi.changeRole(squadId, m.jiraAccountId, role);
+        clear(m.jiraAccountId);
+        await refreshMembers();
+        toast({ title: 'Papel salvo', description: `${m.displayName} agora é ${role}.` });
+      } catch (err: unknown) {
+        toast({ title: 'Erro ao salvar', description: (err as Error)?.message || 'Tente novamente.', variant: 'destructive' });
+      } finally {
+        setSavingId(null);
+      }
+    },
+    [draftOf, canManageTeam, squadId, refreshMembers, toast]
+  );
+
   /** Volta a pessoa para a hora sugerida pelo sistema e limpa a observação. */
   const restoreRow = useCallback(
     async (m: SquadMember) => {
@@ -136,5 +156,5 @@ export function useMemberEdits(args: {
     [rule, squadId, saveMemberCapacity, toast]
   );
 
-  return { draftOf, setCapacityText, setRole, saveRow, restoreRow, savingId };
+  return { draftOf, setCapacityText, setRole, saveRow, saveRole, restoreRow, savingId };
 }

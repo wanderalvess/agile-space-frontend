@@ -4,8 +4,6 @@ import type { SquadMember } from '@/lib/types';
 import { RosterTable } from '../RosterTable';
 import { baseRoleOf } from '../hooks/useMemberEdits';
 
-const rule = { baseHours: 6 } as unknown as Parameters<typeof RosterTable>[0]['rule'];
-
 const member = (over: Partial<SquadMember>): SquadMember => ({
   dbId: `S_${over.jiraAccountId}`,
   squadId: 'S',
@@ -24,13 +22,9 @@ const edits = {
   savingId: null,
 } as unknown as Parameters<typeof RosterTable>[0]['edits'];
 
-const person = {
-  openId: null, loadingId: null, savingId: null, resolved: {}, drafts: {}, toggle: vi.fn(), patch: vi.fn(), save: vi.fn(),
-} as unknown as Parameters<typeof RosterTable>[0]['person'];
-
 function renderTable(members: SquadMember[], canManageTeam: boolean) {
   return render(
-    <RosterTable members={members} rule={rule} isAdmin={false} canManageTeam={canManageTeam} edits={edits} person={person} onRemove={vi.fn()} />
+    <RosterTable members={members} isAdmin={false} canManageTeam={canManageTeam} isLeadership edits={edits} duplicates={{}} onUnify={vi.fn()} onRemove={vi.fn()} />
   );
 }
 
