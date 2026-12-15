@@ -131,10 +131,10 @@ export default function AcompanhamentoPage() {
 
       {!loading && data && squads.length === 0 && (
         <EmptyState
-          title={isAdmin ? 'Nenhuma squad com projeto do Jira' : 'Esta tela é para quem lidera squads'}
+          title={isAdmin ? 'Nenhuma squad com projeto do Jira' : 'Nenhuma squad para acompanhar ainda'}
           description={isAdmin
             ? 'Como administrador você vê todas as squads que têm projeto do Jira configurado, e ainda não há nenhuma. Configure o projeto do Jira na squad para as horas aparecerem aqui.'
-            : 'Quem libera esta tela é o seu papel na squad (Agile Master, People Lead, Product Owner ou Tech Lead), não o cargo do perfil. Se o seu papel estiver errado, peça ao Agile Master ou People Lead da squad, ou a um administrador, para ajustar na Equipe da squad.'}
+            : 'Aqui aparecem as squads que você lidera e que já têm projeto do Jira configurado. Se você lidera uma squad e ela não aparece, configure o projeto do Jira em Configurações › Jira. Se não aparece nenhuma, confira o seu papel na squad: a tela é para Agile Master, People Lead, Product Owner ou Tech Lead (vale o papel na squad, não o cargo do perfil). Quem pode ajustar o papel é o Agile Master, o People Lead ou um administrador, na aba Pessoas da squad.'}
           actions={
             <Link href="/squad" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
               Ver o painel da minha squad

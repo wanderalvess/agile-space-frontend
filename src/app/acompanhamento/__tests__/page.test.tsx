@@ -139,7 +139,7 @@ describe('página Acompanhamento', () => {
   it('quem não lidera nenhuma squad vê o estado vazio com a explicação', async () => {
     api.get.mockResolvedValue(payload([]));
     render(<AcompanhamentoPage />);
-    expect(await screen.findByText('Esta tela é para quem lidera squads')).toBeTruthy();
+    expect(await screen.findByText('Nenhuma squad para acompanhar ainda')).toBeTruthy();
   });
 
   it('erro de carga mostra o erro e tenta de novo', async () => {
@@ -148,7 +148,7 @@ describe('página Acompanhamento', () => {
 
     expect(await screen.findByText('Sua sessão expirou. Entre de novo.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Tentar de novo/ }));
-    expect(await screen.findByText('Esta tela é para quem lidera squads')).toBeTruthy();
+    expect(await screen.findByText('Nenhuma squad para acompanhar ainda')).toBeTruthy();
   });
 
   it('trocar para 2 semanas pede 10 dias; o filtro por squad esconde as outras', async () => {
@@ -365,7 +365,7 @@ describe('página Acompanhamento', () => {
     render(<AcompanhamentoPage />);
 
     expect(await screen.findByText('Nenhuma squad com projeto do Jira')).toBeTruthy();
-    expect(screen.queryByText('Esta tela é para quem lidera squads')).toBeNull();
+    expect(screen.queryByText('Nenhuma squad para acompanhar ainda')).toBeNull();
   });
 
   it('quem só foi designado vê a squad, com o aviso de só leitura, sem o painel da liderança nem o botão de abrir a squad', async () => {
