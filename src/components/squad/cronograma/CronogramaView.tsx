@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { CalendarRange, RefreshCw } from 'lucide-react';
+import { CalendarRange } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SquadDataState, deriveSquadDataState } from '@/components/squad/SquadDataState';
 import { useSquadStore } from '@/store/useSquadStore';
@@ -27,18 +27,6 @@ export interface CronogramaViewProps {
   onSync?: () => void;
   /** Quem pode configurar a squad (escolhe os campos de data do Jira). */
   canConfigure?: boolean;
-}
-
-function timeAgo(iso: string | undefined, nowMs: number): string {
-  if (!iso) return 'nunca';
-  const ms = nowMs - new Date(iso).getTime();
-  if (Number.isNaN(ms)) return 'nunca';
-  const minutes = Math.floor(ms / 60_000);
-  if (minutes < 1) return 'agora mesmo';
-  if (minutes < 60) return `há ${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `há ${hours}h`;
-  return `há ${Math.floor(hours / 24)}d`;
 }
 
 export function CronogramaView({ squadId, jiraConnected = true, onConnectJira, onSync, canConfigure = false }: CronogramaViewProps) {
@@ -142,18 +130,6 @@ export function CronogramaView({ squadId, jiraConnected = true, onConnectJira, o
             <h2 className="m-0 text-xl font-bold text-foreground">Cronograma</h2>
             <p className="m-0 text-sm text-muted-foreground">{subtitle}</p>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-            <span className={`h-2 w-2 rounded-full ${isSyncing ? 'bg-primary' : 'bg-emerald-600 dark:bg-emerald-400'}`} aria-hidden="true" />
-            {isSyncing ? 'Sincronizando…' : `Sincronizado ${timeAgo(config?.lastSyncAt, nowMs)}`}
-          </span>
-          {onSync && (
-            <Button type="button" variant="outline" onClick={onSync} disabled={isSyncing} className="h-10 gap-2 rounded-xl font-semibold">
-              <RefreshCw className={`h-4 w-4 ${isSyncing ? 'motion-safe:animate-spin' : ''}`} strokeWidth={1.5} aria-hidden="true" />
-              Sincronizar agora
-            </Button>
-          )}
         </div>
       </header>
 

@@ -11,20 +11,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { RefreshCw, RotateCcw, Settings2, UserCog, Workflow } from 'lucide-react';
 import { EmptyState, LoadingSkeleton } from '@/components/page';
 import { ModalButton, SelectField } from '@/components/room-kit';
+import { useSquadSync } from '@/components/squad/shell/useSquadSync';
 import { SquadShell } from '@/components/squad/shell/SquadShell';
-import { ModuleIntegrationButton } from '@/components/shared/ModuleIntegrationDialog';
-import { SquadWorkflowPhasesDialog } from '@/components/squad/SquadWorkflowPhasesDialog';
 import { useCanManageTeam } from '@/components/roster/hooks/useRosterData';
 import { useUserContext } from '@/context/UserContext';
+import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useToast } from '@/hooks/use-toast';
-import { getJiraCredentials, useJiraSettings } from '@/hooks/useJiraSettings';
+import { useJiraSettings } from '@/hooks/useJiraSettings';
 import { useSquadDashboardData } from '@/hooks/useSquadDashboardData';
 import {
   CURRENT_SPRINT,
-  HUB_TABS,
   buildSprintChoices,
   hubHref,
   resolveHubLocation,
@@ -33,14 +31,13 @@ import {
   type HubTab,
   type MetricsView,
 } from '@/lib/squad-hub';
-import { formatShortDate, sprintTimeProgress } from '@/lib/squad-metrics';
+import { sprintHeaderLine, syncedLabel } from '@/lib/squad-header';
+import { formatShortDate } from '@/lib/squad-metrics';
 import { latestSyncAt } from '@/lib/team-people';
-import type { SquadWorkflowPhase } from '@/lib/types';
 import { useSquadStore } from '@/store/useSquadStore';
 import { MetricsTab } from './MetricsTab';
 import { SquadConfigDialog } from './SquadConfigDialog';
 import { SummaryTab } from './SummaryTab';
-import { timeAgo } from './SprintCard';
 import { useSummarySync } from './useSummarySync';
 
 const SquadScrumBoard = dynamic(() => import('@/components/squad/SquadScrumBoard').then((m) => m.SquadScrumBoard), {
@@ -52,23 +49,21 @@ const CronogramaView = dynamic(() => import('@/components/squad/cronograma/Crono
   loading: () => <LoadingSkeleton variant="table" label="Carregando o cronograma" />,
 });
 
-const ACTION = 'h-9 gap-2 px-2.5 text-[13px] max-sm:min-h-11 max-sm:min-w-11 xl:px-3';
-const LABEL = 'hidden xl:inline';
-
 export function SquadHub({ tab }: { tab: HubTab }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { userProfile, isInitializing, isLeadership: isSquadLead } = useUserContext();
   const { toast } = useToast();
+  const { squadName: activeSquadName } = useActiveSquad();
 
   const location = resolveHubLocation(tab, searchParams.get('view'));
 
   const {
-    config, rollup, issuesSnapshot, myClaim,
+    config, rollup, myClaim,
     viewingSprintId, isForceResyncingSprint,
     isSyncing,
     fetchSquad, fetchSquadDetail, fetchMembers, fetchMyIssues, fetchDailySnapshots,
-    saveSquadConfig, syncSquad, selectSprint, forceResyncSprint, reset: resetSquadStore,
+    saveSquadConfig, selectSprint, forceResyncSprint, reset: resetSquadStore,
   } = useSquadStore();
 
   const rawSquadId = userProfile?.squadId || '';
@@ -87,7 +82,6 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   const jiraConnected = jiraSettingsLoading || !!jiraSettings?.token;
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isPhasesOpen, setIsPhasesOpen] = useState(false);
 
   // Dados do Resumo (placar, issues, time). A mesma sprint em foco vale para o hub inteiro (ver o seletor).
   const data = useSquadDashboardData();
@@ -158,32 +152,12 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   };
 
   // ── Ações do cabeçalho ──
-  const handleSync = async (forceFull?: boolean) => {
-    const userIdentifier = userProfile?.id || userProfile?.email;
-    if (!userIdentifier || !squadId) return;
-
-    const creds = await getJiraCredentials(userIdentifier);
-    if (!creds || !creds.token) {
-      toast({
-        title: 'Token do Jira não encontrado',
-        description: 'Informe seu token de acesso (PAT) em Configurar a squad antes de sincronizar.',
-        variant: 'destructive',
-      });
-      setIsSettingsOpen(true);
-      return;
-    }
-
-    try {
-      await syncSquad(userIdentifier, squadId, forceFull);
-      fetchSquadDetail(squadId);
-      fetchMembers(squadId, userIdentifier, { email: userProfile?.email, jiraAccountId: userProfile?.jiraAccountId, name: userProfile?.name });
-      fetchDailySnapshots(squadId);
-      void data.refresh();
-      toast({ title: 'Sincronizado', description: 'Métricas da squad atualizadas a partir do Jira.' });
-    } catch (err: unknown) {
-      toast({ title: 'Erro ao sincronizar', description: (err as Error)?.message || 'Tente novamente.', variant: 'destructive' });
-    }
-  };
+  // A mesma ação de sincronizar serve ao botão do cabeçalho, ao Resumo e ao Cronograma.
+  const refreshData = data.refresh;
+  const handleSync = useSquadSync(squadId, {
+    onNeedToken: () => setIsSettingsOpen(true),
+    afterSync: () => { void refreshData(); },
+  });
 
   const handleResyncSprint = async () => {
     const userIdentifier = userProfile?.id || userProfile?.email;
@@ -197,106 +171,42 @@ export function SquadHub({ tab }: { tab: HubTab }) {
     }
   };
 
-  // Tipos de issue distintos já sincronizados — sugestão pronta na UI de fases em vez de digitar o nome exato.
-  const availableIssueTypes = useMemo(() => {
-    const set = new Set<string>();
-    issuesSnapshot.forEach((i) => { if (i.type) set.add(i.type); });
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [issuesSnapshot]);
-
-  // Referência estável: o diálogo de fases usa isto para saber quando resemear o formulário local.
-  const squadWorkflowPhases = useMemo(() => config?.phases || [], [config?.phases]);
-
-  const handleSavePhases = async (phases: SquadWorkflowPhase[]) => {
-    if (!squadId) return;
-    // Squad sem config salva ainda não tem projeto/JQL para reenviar, nem tipo de issue sincronizado para mapear.
-    if (!config) {
-      toast({ title: 'Configure a squad primeiro', description: 'Defina o projeto e o filtro do Jira em Configurar a squad antes de mapear fases.', variant: 'destructive' });
-      return;
-    }
-    try {
-      // Escrita parcial: só as fases. O servidor preserva o resto da configuração.
-      await saveSquadConfig(squadId, { phases });
-      setIsPhasesOpen(false);
-      toast({ title: 'Fases salvas', description: 'O cronograma passa a usar essa ordem e cor.' });
-    } catch (err: unknown) {
-      toast({ title: 'Erro ao salvar fases', description: (err as Error)?.message || 'Tente novamente.', variant: 'destructive' });
-    }
-  };
-
   // ── Cabeçalho da página ──
   const dataSyncedAt = latestSyncAt(config?.lastSyncAt, rollup?.computedAt);
-  const time = sprintTimeProgress(
-    data.rollup?.extraMetrics?.activeSprintStart as string | undefined,
-    data.rollup?.extraMetrics?.activeSprintEnd as string | undefined
-  );
   const subtitle = hasSquad
-    ? [
-        data.rollup?.sprintName || (config?.activeSprintId ? `Sprint ${config.activeSprintId}` : ''),
-        time && `faltam ${time.remaining} de ${time.total} dias úteis`,
-        dataSyncedAt ? `sincronizado com o Jira ${timeAgo(dataSyncedAt) || 'agora'}` : 'ainda não sincronizado com o Jira',
-      ]
-        .filter(Boolean)
-        .join(' · ')
+    ? sprintHeaderLine({
+        sprintName: data.rollup?.sprintName || (config?.activeSprintId ? `Sprint ${config.activeSprintId}` : ''),
+        start: data.rollup?.extraMetrics?.activeSprintStart as string | undefined,
+        end: data.rollup?.extraMetrics?.activeSprintEnd as string | undefined,
+      })
     : undefined;
 
-  const tabLabel = HUB_TABS.find((t) => t.id === tab)?.label ?? 'Resumo';
-
-  const actions = hasSquad ? (
-    <>
-      <ModuleIntegrationButton moduleId="squad" variant="ghost" className="hidden lg:inline-flex" />
-      {showSprintSelector && (
-        <SelectField
-          value={sprintValue}
-          onChange={handleSelectSprint}
-          options={sprintChoices}
-          aria-label="Escolher a sprint"
-          className="h-9 w-44 sm:w-56"
-        />
-      )}
-      {viewingSprintId && isLeadership && (
-        <ModalButton
-          className={ACTION}
-          onClick={handleResyncSprint}
-          disabled={isForceResyncingSprint}
-          title="Refazer os números desta sprint encerrada a partir do Jira"
-          aria-label="Ressincronizar esta sprint"
-        >
-          <RotateCcw className={isForceResyncingSprint ? 'h-4 w-4 animate-spin motion-reduce:animate-none' : 'h-4 w-4'} strokeWidth={1.5} aria-hidden="true" />
-          <span className={LABEL}>Ressincronizar sprint</span>
-        </ModalButton>
-      )}
-      <ModalButton
-        className={ACTION}
-        onClick={() => handleSync()}
-        disabled={isSyncing || viewingSprintId !== null}
-        title={viewingSprintId ? 'Volte para a sprint atual para sincronizar' : 'Sincronizar os dados da squad agora com o Jira'}
-        aria-label="Sincronizar com o Jira"
-      >
-        <RefreshCw className={isSyncing ? 'h-4 w-4 animate-spin motion-reduce:animate-none' : 'h-4 w-4'} strokeWidth={1.5} aria-hidden="true" />
-        <span className={LABEL}>Sincronizar</span>
-      </ModalButton>
-      {isPeopleAdmin && (
-        <ModalButton className={ACTION} onClick={() => router.push('/squad/pessoas')} title="Pessoas do time e horas por dia de cada uma" aria-label="Pessoas do time">
-          <UserCog className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-          <span className={LABEL}>Pessoas</span>
-        </ModalButton>
-      )}
-      <ModalButton className={ACTION} onClick={() => setIsSettingsOpen(true)} title={isLeadership ? 'Configurar a squad (projeto e conexão com o Jira)' : 'Conectar o seu Jira (a configuração da squad é da liderança)'} aria-label="Configurar a squad">
-        <Settings2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-        <span className={LABEL}>Configurar</span>
-      </ModalButton>
-      {isLeadership && (
-        <ModalButton className={ACTION} onClick={() => setIsPhasesOpen(true)} title="Fases e cores das barras do Cronograma" aria-label="Fases do Cronograma">
-          <Workflow className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-          <span className={LABEL}>Fases</span>
-        </ModalButton>
-      )}
-    </>
+  const sprintControl = showSprintSelector ? (
+    <SelectField
+      value={sprintValue}
+      onChange={handleSelectSprint}
+      options={sprintChoices}
+      aria-label="Escolher a sprint"
+      className="h-9 w-44 sm:w-56"
+    />
   ) : undefined;
 
+  const header = {
+    squadName: activeSquadName,
+    subtitle,
+    sprintControl,
+    syncLabel: syncedLabel(dataSyncedAt || null),
+    onSync: () => void handleSync(),
+    isSyncing,
+    syncDisabled: viewingSprintId !== null,
+    syncDisabledHint: 'Volte para a sprint atual para sincronizar',
+    onResync: viewingSprintId && isLeadership ? () => void handleResyncSprint() : undefined,
+    isResyncing: isForceResyncingSprint,
+    onConnectJira: isLeadership ? undefined : () => setIsSettingsOpen(true),
+  };
+
   return (
-    <SquadShell area={tab} subtitle={subtitle} actions={actions} hideTabs={isInitializing || !hasSquad} crumb={tab === 'resumo' ? undefined : tabLabel}>
+    <SquadShell area={tab} header={header} hideTabs={isInitializing || !hasSquad}>
 
       {isInitializing ? (
         <LoadingSkeleton variant="cards" rows={3} label="Carregando a squad" />
@@ -370,15 +280,6 @@ export function SquadHub({ tab }: { tab: HubTab }) {
         isLeadership={isLeadership}
         jiraSettings={jiraSettings}
         saveSquadConfig={saveSquadConfig}
-      />
-
-      <SquadWorkflowPhasesDialog
-        open={isPhasesOpen}
-        onOpenChange={setIsPhasesOpen}
-        squadId={squadId}
-        phases={squadWorkflowPhases}
-        availableIssueTypes={availableIssueTypes}
-        onSave={handleSavePhases}
       />
     </SquadShell>
   );

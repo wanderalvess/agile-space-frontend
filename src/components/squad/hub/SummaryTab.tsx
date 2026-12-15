@@ -10,7 +10,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CircleAlert, Clock, CloudDownload, RefreshCw, Users } from 'lucide-react';
+import { CircleAlert, Clock, CloudDownload, Users } from 'lucide-react';
 import { LinkedTeamWelcome } from '@/components/home/LinkedTeamWelcome';
 import { Notice } from '@/components/home/Notice';
 import { EmptyState, LoadingSkeleton, PageColumns } from '@/components/page';
@@ -21,7 +21,6 @@ import { invalidateTeamAvatars, useTeamAvatars } from '@/hooks/useTeamAvatars';
 import type { SquadDashboardData } from '@/hooks/useSquadDashboardData';
 import { buildAttention, byUpdatedDesc, isCapacityMissing, sprintStats } from '@/lib/squad-summary';
 import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
-import { cn } from '@/lib/utils';
 import { NextCeremonyCard } from './NextCeremonyCard';
 import { SprintCard } from './SprintCard';
 import { SummaryPanels } from '@/components/squad/reports/SummaryPanels';
@@ -64,24 +63,14 @@ export function SummaryTab({
 }: SummaryTabProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const { squadId, hasSquad, loading, error, rollup, issues, members, sprintName, refresh } = data;
+  const { squadId, hasSquad, loading, error, rollup, issues, members, sprintName } = data;
   const { avatarFor, members: rosterMembers } = useTeamAvatars(squadId);
   // Uma única contagem de pessoas: Jira + cadastro do projeto, sem repetir ninguém (ver lib/team-people).
   const people = useMemo(() => mergeTeamPeople(members, rosterMembers), [members, rosterMembers]);
 
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [jiraImportOpen, setJiraImportOpen] = useState(false);
   const [dismissedError, setDismissedError] = useState<string | null>(null);
   const [capacityDismissed, setCapacityDismissed] = useState(true);
-
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    try {
-      await refresh();
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, [refresh]);
 
   const stats = useMemo(() => sprintStats(rollup, issues), [rollup, issues]);
   const movements = useMemo(() => [...issues].sort(byUpdatedDesc).slice(0, 5), [issues]);
@@ -166,14 +155,6 @@ export function SummaryTab({
             <Users className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Importar do Jira
           </ModalButton>
         )}
-        <ModalButton
-          onClick={handleRefresh}
-          disabled={isRefreshing || !hasSquad}
-          className="h-9 gap-2 px-3 text-[13px] max-sm:min-h-11"
-          title="Recarregar os dados da squad"
-        >
-          <RefreshCw className={cn('h-4 w-4', isRefreshing && 'animate-spin motion-reduce:animate-none')} strokeWidth={1.5} aria-hidden="true" /> Atualizar
-        </ModalButton>
       </div>
 
       {!hasData ? (

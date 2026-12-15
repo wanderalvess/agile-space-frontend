@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.33.1",
+    "date": "14 de Dezembro, 2026",
+    "title": "Cabeçalho da squad mais enxuto",
+    "description": "O cabeçalho da área Squad passa a ser o mesmo em todas as abas: identidade, um Sincronizar e o menu de mais ações.",
+    "changes": [
+      "Uma linha de identidade com o nome da squad e a sprint (\"Sprint 12 · 01/12 a 14/12 · dia 3 de 10\") no lugar do título grande e do caminho.",
+      "Um só botão Sincronizar, com o estado ao lado (\"Sincronizado há 12 h\"). O Atualizar do Resumo e do Quadro e o Sincronizar agora do Cronograma saem: todos usam essa mesma ação.",
+      "Novo menu \"Mais ações\" com API & MCP e Ressincronizar a sprint (só liderança e só em sprint encerrada). Quem não lidera encontra ali \"Conectar o meu Jira\".",
+      "Pessoas, Configurar e Fases saem do cabeçalho: agora são as abas Pessoas e Configurações."
+    ]
+  },
+  {
     "tag": "v4.33.0",
     "date": "14 de Dezembro, 2026",
     "title": "Squad em três áreas: Squad, Pessoas e Configurações",

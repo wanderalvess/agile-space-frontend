@@ -284,15 +284,15 @@ describe('CronogramaView', () => {
     expect(onConnect).toHaveBeenCalled();
   });
 
-  it('mostra a sprint vista (histórico) em vez da atual e o estado de sincronização', () => {
+  it('mostra a sprint vista (histórico) em vez da atual; o Sincronizar é só do cabeçalho da squad', () => {
     setStore(realIssues().slice(0, 1), {
       viewingSprintId: '41', viewedIssuesSnapshot: inferredIssues(), isSyncing: true,
       viewedRollup: { sprintName: 'Sprint 41', extraMetrics: { activeSprintStart: '2026-10-01', activeSprintEnd: '2026-10-12' } },
     });
     render(<CronogramaView squadId="S" onSync={() => {}} />);
     expect(screen.getByText(/Sprint 41/)).toBeTruthy();
-    expect(screen.getByText('Sincronizando…')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Sincronizar agora' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText('Sincronizando…')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sincronizar agora' })).toBeNull();
   });
 
   const lateIssues = (): SquadIssueSnapshot[] => [

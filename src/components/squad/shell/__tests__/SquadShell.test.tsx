@@ -14,6 +14,10 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/context/UserContext', () => ({
   useUserContext: () => ({ isLeadership: leadership, isInitializing: false, userProfile: { role: 'dev' } }),
 }));
+vi.mock('@/store/useSquadStore', () => ({
+  useSquadStore: (sel: (s: unknown) => unknown) => sel({ config: null, rollup: null, isSyncing: false, fetchSquad: vi.fn() }),
+}));
+vi.mock('../useSquadSync', () => ({ useSquadSync: () => vi.fn() }));
 vi.mock('@/hooks/useActiveSquad', () => ({ useActiveSquad: () => ({ squadId: 'DDW', squadName: 'DDW', roleName: '' }) }));
 vi.mock('@/components/layout/AppHeader', () => ({ AppHeader: () => null }));
 vi.mock('@/components/layout/AppFooter', () => ({ AppFooter: () => null }));
@@ -69,6 +73,17 @@ describe('casca da Squad: abas de área por papel', () => {
   it('hideTabs esconde as abas (pessoa sem squad)', () => {
     render(<SquadShell area="resumo" hideTabs><p>conteudo</p></SquadShell>);
     expect(screen.queryByRole('tablist')).toBeNull();
+  });
+});
+
+describe('casca da Squad: cabeçalho', () => {
+  it('Pessoas e Configurações têm a mesma identidade e o mesmo Sincronizar, sem seletor de sprint', () => {
+    pathname = '/squad/pessoas';
+    render(<SquadShell area="pessoas"><p>conteudo</p></SquadShell>);
+    expect(screen.getByRole('heading', { level: 1, name: 'DDW' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sincronizar com o Jira' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Mais ações' })).toBeTruthy();
+    expect(screen.queryByLabelText('Escolher a sprint')).toBeNull();
   });
 });
 

@@ -9,10 +9,12 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { PageHeader, PageShell } from '@/components/page';
+import { PageShell } from '@/components/page';
 import { EmbeddedPageProvider } from '@/components/page/embedded';
 import { useApprovalAccess, useSquadLinkRequests } from '@/components/approvals/useSquadLinkRequests';
 import { Badge } from '@/components/ui/badge';
+import { SquadHeader, type SquadHeaderProps } from '@/components/squad/shell/SquadHeader';
+import { useSquadSync } from '@/components/squad/shell/useSquadSync';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUserContext } from '@/context/UserContext';
@@ -28,6 +30,9 @@ import {
   type SquadAreaId,
   type SquadSection,
 } from '@/lib/squad-areas';
+import { sprintHeaderLine, syncedLabel } from '@/lib/squad-header';
+import { latestSyncAt } from '@/lib/team-people';
+import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
 
 export interface SquadAreaTabsProps {
@@ -108,16 +113,43 @@ function useJiraErrorCount(squadId: string, enabled: boolean): number | null {
 export interface SquadShellProps {
   area: SquadAreaId;
   children: ReactNode;
-  subtitle?: ReactNode;
-  /** Botões do cabeçalho (o hub usa para Sincronizar, sprint etc.). */
-  actions?: ReactNode;
-  /** Esconde as abas (a pessoa ainda não está em uma squad). */
+  /** Cabeçalho da squad vindo de quem já tem os dados (o hub). Sem isto a casca monta o dela, com os mesmos controles. */
+  header?: SquadHeaderProps;
+  /** Esconde as abas e os controles (a pessoa ainda não está em uma squad). */
   hideTabs?: boolean;
-  /** Rótulo da última migalha, quando difere do nome da área. */
-  crumb?: string;
 }
 
-export function SquadShell({ area, children, subtitle, actions, hideTabs, crumb }: SquadShellProps) {
+/** Cabeçalho das áreas sem dados próprios (Pessoas e Configurações): mesma identidade, mesmo Sincronizar, sem seletor de sprint. */
+function StandaloneHeader() {
+  const router = useRouter();
+  const { squadId, squadName } = useActiveSquad();
+  const config = useSquadStore((s) => s.config);
+  const rollup = useSquadStore((s) => s.rollup);
+  const isSyncing = useSquadStore((s) => s.isSyncing);
+  const fetchSquad = useSquadStore((s) => s.fetchSquad);
+  const sync = useSquadSync(squadId, { onNeedToken: () => router.push('/squad/configuracoes') });
+
+  useEffect(() => {
+    if (squadId) fetchSquad(squadId);
+  }, [squadId, fetchSquad]);
+
+  const subtitle = sprintHeaderLine({
+    sprintName: rollup?.sprintName || (config?.activeSprintId ? `Sprint ${config.activeSprintId}` : ''),
+    start: rollup?.extraMetrics?.activeSprintStart as string | undefined,
+    end: rollup?.extraMetrics?.activeSprintEnd as string | undefined,
+  });
+  return (
+    <SquadHeader
+      squadName={squadName}
+      subtitle={subtitle}
+      syncLabel={syncedLabel(latestSyncAt(config?.lastSyncAt, rollup?.computedAt) || null)}
+      onSync={() => void sync()}
+      isSyncing={isSyncing}
+    />
+  );
+}
+
+export function SquadShell({ area, children, header, hideTabs }: SquadShellProps) {
   const pathname = usePathname() ?? '';
   const { isLeadership: isLead, isInitializing } = useUserContext();
   const isLeadership = !!isLead;
@@ -154,18 +186,17 @@ export function SquadShell({ area, children, subtitle, actions, hideTabs, crumb 
     menu = <SquadSectionMenu label="Seções de Configurações" items={items} activeId={activeId} />;
   }
 
-  const breadcrumb = [
-    { label: 'Home', href: '/' },
-    { label: 'Squad', href: area === 'resumo' && !crumb ? undefined : '/squad' },
-    ...(area === 'resumo' && !crumb ? [] : [{ label: crumb ?? areaLabel, href: sectionLabel ? SQUAD_AREAS.find((a) => a.id === area)?.href : undefined }]),
-    ...(sectionLabel ? [{ label: sectionLabel }] : []),
-  ];
-
   const blocked = inConfig && !isLeadership && !isInitializing;
 
   return (
     <PageShell documentTitle={title} feedbackName={sectionLabel ? `Squad · ${areaLabel} · ${sectionLabel}` : `Squad · ${areaLabel}`}>
-      <PageHeader title={title} module="squad" breadcrumb={breadcrumb} subtitle={subtitle} actions={actions} />
+      {hideTabs ? (
+        <h1 className="font-headline text-[18px] font-semibold text-foreground">Squad</h1>
+      ) : header ? (
+        <SquadHeader {...header} />
+      ) : (
+        <StandaloneHeader />
+      )}
 
       {!hideTabs && <SquadAreaTabs area={area} isLeadership={isLeadership} />}
 

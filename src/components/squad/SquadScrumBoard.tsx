@@ -1,6 +1,7 @@
 'use client';
 
 import { SquadDataState } from '@/components/squad/SquadDataState';
+import { SQUAD_SYNCED_EVENT } from '@/lib/squad-header';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   RefreshCw,
@@ -205,6 +206,15 @@ export function SquadScrumBoard({
   useEffect(() => {
     loadBoardData(false);
   }, [squadId, rapidViewId, jiraProjectKey, activeDomain, activeToken]);
+
+  // O botão Sincronizar do cabeçalho da squad é o único: ao terminar, o Quadro recarrega os dados do Jira.
+  const loadBoardRef = useRef(loadBoardData);
+  useEffect(() => { loadBoardRef.current = loadBoardData; });
+  useEffect(() => {
+    const onSynced = () => { void loadBoardRef.current(false); };
+    window.addEventListener(SQUAD_SYNCED_EVENT, onSynced);
+    return () => window.removeEventListener(SQUAD_SYNCED_EVENT, onSynced);
+  }, []);
 
   // Alterna filtro rápido
   const toggleFilter = (filterName: string) => {
@@ -621,17 +631,6 @@ export function SquadScrumBoard({
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Configurar Quadro & WIP
-            </Button>
-
-            {/* Sincronização */}
-            <Button
-              size="sm"
-              onClick={() => loadBoardData(true)}
-              disabled={isLoading}
-              className="h-8 text-xs font-semibold rounded-xl bg-foreground hover:bg-foreground/90 text-background gap-1.5 shadow-sm"
-            >
-              <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
-              {isLoading ? 'Atualizando...' : 'Atualizar'}
             </Button>
           </div>
         </div>

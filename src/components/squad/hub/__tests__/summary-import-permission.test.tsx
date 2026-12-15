@@ -42,7 +42,8 @@ describe('Resumo: Importar do Jira', () => {
   it('esconde o botão de quem o servidor recusaria (membro comum)', () => {
     renderTab(false);
     expect(screen.queryByRole('button', { name: /Importar do Jira/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Atualizar/ })).toBeTruthy();
+    // O Atualizar saiu: o Sincronizar do cabeçalho da squad é a única ação de atualizar.
+    expect(screen.queryByRole('button', { name: /Atualizar/ })).toBeNull();
   });
 
   it('mostra o botão para quem pode reimportar o time', () => {
