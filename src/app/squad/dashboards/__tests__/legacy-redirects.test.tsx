@@ -15,12 +15,12 @@ import { getPanelsUrl } from '../../../../lib/dashboard-roles';
 
 beforeEach(() => redirect.mockReset());
 
-// As rotas antigas viram atalhos para a aba do papel no painel único (Squad Hub > Painéis).
+// As rotas antigas viram atalhos para perguntas das Métricas.
 describe('rotas antigas /squad/dashboards/*', () => {
   it('o índice abre o painel do próprio papel', () => {
     Index();
-    expect(redirect).toHaveBeenCalledWith('/squad/metricas?view=paineis');
-    expect(getPanelsUrl()).toBe('/squad/metricas?view=paineis');
+    expect(redirect).toHaveBeenCalledWith('/squad/metricas?pergunta=papel');
+    expect(getPanelsUrl()).toBe('/squad/metricas?pergunta=papel');
   });
 
   it.each([
@@ -29,11 +29,18 @@ describe('rotas antigas /squad/dashboards/*', () => {
     ['member', Member],
     ['people-lead', PeopleLead],
     ['product-owner', ProductOwner],
-    ['tech-lead', TechLead],
-    ['tribe-level', TribeLevel],
-  ] as const)('/squad/dashboards/%s -> /squad/metricas?view=paineis&papel=%s', (slug, Page) => {
+  ] as const)('/squad/dashboards/%s -> pergunta dos painéis por papel, na aba do papel', (slug, Page) => {
     Page();
-    expect(redirect).toHaveBeenCalledWith(`/squad/metricas?view=paineis&papel=${slug}`);
-    expect(getPanelsUrl(slug)).toBe(`/squad/metricas?view=paineis&papel=${slug}`);
+    expect(redirect).toHaveBeenCalledWith(`/squad/metricas?pergunta=papel&papel=${slug}`);
+    expect(getPanelsUrl(slug)).toBe(`/squad/metricas?pergunta=papel&papel=${slug}`);
+  });
+
+  it('Tech Lead e Tribo viram as perguntas de qualidade e da tribo', () => {
+    TechLead();
+    expect(redirect).toHaveBeenLastCalledWith('/squad/metricas?pergunta=qualidade');
+    TribeLevel();
+    expect(redirect).toHaveBeenLastCalledWith('/squad/metricas?pergunta=tribo');
+    expect(getPanelsUrl('tech-lead')).toBe('/squad/metricas?pergunta=qualidade');
+    expect(getPanelsUrl('tribe-level')).toBe('/squad/metricas?pergunta=tribo');
   });
 });

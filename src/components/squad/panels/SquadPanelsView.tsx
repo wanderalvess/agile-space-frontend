@@ -30,6 +30,8 @@ export interface SquadPanelsViewProps {
   config: SquadConfig | null;
   configLoading: boolean;
   tribe: TribeState;
+  /** Mostra só o painel ativo, sob este título (pergunta das Métricas): sem o cartão "Meu painel" e sem as abas por papel. */
+  focusTitle?: string;
   onSelectTab: (id: DashboardTabId) => void;
   onBackToHub: () => void;
 }
@@ -47,6 +49,7 @@ export function SquadPanelsView({
   config,
   configLoading,
   tribe,
+  focusTitle,
   onSelectTab,
   onBackToHub,
 }: SquadPanelsViewProps) {
@@ -102,8 +105,34 @@ export function SquadPanelsView({
   const showSprintFilter = !isTribe && !isJql && !active.denied;
   const showNotice = !isTribe && !isJql && !active.denied && !initializing;
 
+  const focus = focusTitle !== undefined;
+  const sprintFilter = showSprintFilter && (
+    <div className="flex flex-col gap-1">
+      <label htmlFor="painel-sprint" className="text-xs font-bold text-muted-foreground">
+        Sprint
+      </label>
+      <SelectField
+        id="painel-sprint"
+        value={data.selectedSprint}
+        onChange={data.setSelectedSprint}
+        options={data.sprintOptions}
+        className="h-10 w-[220px] max-w-full"
+      />
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-5">
+      {focus && (
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-xl font-bold text-foreground">{focusTitle}</h2>
+          <div className="flex flex-wrap items-end gap-3">
+            <EstimationChip unitLabel={unitLabel} />
+            {sprintFilter}
+          </div>
+        </div>
+      )}
+      {!focus && (
       <section className={cn(PAGE_CARD, 'flex flex-wrap items-center justify-between gap-4 rounded-3xl px-6 py-5')}>
         <div className="flex min-w-0 flex-col gap-1.5">
           <StatusChip className="h-6 self-start px-2.5 font-bold">{roleLabel}</StatusChip>
@@ -114,31 +143,19 @@ export function SquadPanelsView({
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <EstimationChip unitLabel={unitLabel} />
-          {showSprintFilter && (
-            <div className="flex flex-col gap-1">
-              <label htmlFor="painel-sprint" className="text-xs font-bold text-muted-foreground">
-                Sprint
-              </label>
-              <SelectField
-                id="painel-sprint"
-                value={data.selectedSprint}
-                onChange={data.setSelectedSprint}
-                options={data.sprintOptions}
-                className="h-10 w-[220px] max-w-full"
-              />
-            </div>
-          )}
+          {sprintFilter}
         </div>
       </section>
+      )}
 
-      <PanelRoleTabs tabs={access.tabs} activeId={active.denied ? null : active.tabId} onChange={onSelectTab} showLeadershipTag={access.isLeadershipView} />
+      {!focus && <PanelRoleTabs tabs={access.tabs} activeId={active.denied ? null : active.tabId} onChange={onSelectTab} showLeadershipTag={access.isLeadershipView} />}
 
       {showNotice && <PanelDataNotice kind={noticeKind} error={data.error} onRetry={data.error ? () => void data.refresh() : undefined} />}
 
       <div
         id={PANEL_ID}
-        role="tabpanel"
-        aria-labelledby={active.denied ? undefined : `painel-tab-${active.tabId}`}
+        role={focus ? undefined : 'tabpanel'}
+        aria-labelledby={focus || active.denied ? undefined : `painel-tab-${active.tabId}`}
         className="flex flex-col gap-5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300"
       >
         {content}

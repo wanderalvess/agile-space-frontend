@@ -62,7 +62,8 @@ describe('painel único por papel: quem vê qual aba', () => {
   it('cada rota antiga /squad/dashboards/<id> tem uma aba com o mesmo id', () => {
     for (const tab of ALL_DASHBOARD_TABS) {
       expect(tab.href).toBe(`/squad/dashboards/${tab.id}`);
-      expect(getPanelsUrl(tab.id)).toBe(`/squad/metricas?view=paineis&papel=${tab.id}`);
+      const expected = tab.id === 'tech-lead' ? '/squad/metricas?pergunta=qualidade' : tab.id === 'tribe-level' ? '/squad/metricas?pergunta=tribo' : `/squad/metricas?pergunta=papel&papel=${tab.id}`;
+      expect(getPanelsUrl(tab.id)).toBe(expected);
     }
   });
 
@@ -154,7 +155,7 @@ describe('aba aberta pelo ?papel=', () => {
   });
 
   it('getPanelsUrl sem papel abre o painel do próprio papel', () => {
-    expect(getPanelsUrl()).toBe('/squad/metricas?view=paineis');
+    expect(getPanelsUrl()).toBe('/squad/metricas?pergunta=papel');
   });
 });
 

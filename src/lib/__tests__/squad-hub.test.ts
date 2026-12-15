@@ -37,19 +37,25 @@ describe('abas do hub por rota', () => {
     expect(resolveHubLocation('board').tab).toBe('quadro');
     expect(resolveHubLocation('plans').tab).toBe('cronograma');
     expect(resolveHubLocation('metrics').tab).toBe('metricas');
-    expect(resolveHubLocation('dashboards')).toEqual({ tab: 'metricas', metricsView: 'paineis' });
-    expect(resolveHubLocation('paineis')).toEqual({ tab: 'metricas', metricsView: 'paineis' });
+    expect(resolveHubLocation('dashboards')).toEqual({ tab: 'metricas', metricsView: 'paineis', question: 'papel' });
+    expect(resolveHubLocation('paineis')).toEqual({ tab: 'metricas', metricsView: 'paineis', question: 'papel' });
   });
 
   it('?tab=pulse e ?tab=performance caem em Métricas, cada um na sua visão', () => {
-    expect(resolveHubLocation('pulse')).toEqual({ tab: 'metricas', metricsView: 'sprint' });
-    expect(resolveHubLocation('performance')).toEqual({ tab: 'metricas', metricsView: 'desempenho' });
+    expect(resolveHubLocation('pulse')).toEqual({ tab: 'metricas', metricsView: 'sprint', question: 'sprint' });
+    expect(resolveHubLocation('performance')).toEqual({ tab: 'metricas', metricsView: 'desempenho', question: 'desempenho' });
   });
 
-  it('?view= escolhe a visão das Métricas', () => {
-    expect(resolveHubLocation('metricas', 'desempenho').metricsView).toBe('desempenho');
-    expect(resolveHubLocation('metricas', 'paineis').metricsView).toBe('paineis');
-    expect(resolveHubLocation('metricas', 'outra').metricsView).toBe('sprint');
+  it('?view= antigo abre a pergunta equivalente das Métricas', () => {
+    expect(resolveHubLocation('metricas', 'desempenho').question).toBe('desempenho');
+    expect(resolveHubLocation('metricas', 'paineis').question).toBe('papel');
+    expect(resolveHubLocation('metricas', 'outra').question).toBe('sprint');
+  });
+
+  it('?pergunta= escolhe a pergunta e vale mais que o ?view= antigo', () => {
+    expect(resolveHubLocation('metricas', null, 'trava').question).toBe('trava');
+    expect(resolveHubLocation('metricas', 'desempenho', 'tempo').question).toBe('tempo');
+    expect(resolveHubLocation('metricas', null, 'inexistente').question).toBe('sprint');
   });
 
   it('monta o caminho de cada aba, em português e sem query', () => {
@@ -57,9 +63,10 @@ describe('abas do hub por rota', () => {
     expect(hubHref('quadro')).toBe('/squad/quadro');
     expect(hubHref('cronograma')).toBe('/squad/cronograma');
     expect(hubHref('metricas')).toBe('/squad/metricas');
-    expect(hubHref('metricas', { metricsView: 'desempenho' })).toBe('/squad/metricas?view=desempenho');
-    expect(hubHref('metricas', { metricsView: 'paineis' })).toBe('/squad/metricas?view=paineis');
-    expect(hubHref('quadro', { metricsView: 'desempenho' })).toBe('/squad/quadro');
+    expect(hubHref('metricas', { question: 'desempenho' })).toBe('/squad/metricas?pergunta=desempenho');
+    expect(hubHref('metricas', { question: 'papel', papel: 'member' })).toBe('/squad/metricas?pergunta=papel&papel=member');
+    expect(hubHref('metricas', { question: 'sprint' })).toBe('/squad/metricas');
+    expect(hubHref('quadro', { question: 'desempenho' })).toBe('/squad/quadro');
   });
 
   it('o resumo é o próprio /squad', () => {
@@ -69,12 +76,12 @@ describe('abas do hub por rota', () => {
 
 describe('seletor de sprint do cabeçalho', () => {
   it('aparece no Resumo, no Cronograma e nas Métricas da sprint, mas não no Quadro, nem no Desempenho nem nos Painéis das Métricas', () => {
-    expect(sprintSelectorVisible({ tab: 'resumo', metricsView: 'sprint' })).toBe(true);
-    expect(sprintSelectorVisible({ tab: 'cronograma', metricsView: 'sprint' })).toBe(true);
-    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'sprint' })).toBe(false);
-    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'desempenho' })).toBe(false);
-    expect(sprintSelectorVisible({ tab: 'quadro', metricsView: 'sprint' })).toBe(false);
-    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'paineis' })).toBe(false);
+    expect(sprintSelectorVisible({ tab: 'resumo', metricsView: 'sprint', question: 'sprint' })).toBe(true);
+    expect(sprintSelectorVisible({ tab: 'cronograma', metricsView: 'sprint', question: 'sprint' })).toBe(true);
+    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'sprint', question: 'sprint' })).toBe(false);
+    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'desempenho', question: 'desempenho' })).toBe(false);
+    expect(sprintSelectorVisible({ tab: 'quadro', metricsView: 'sprint', question: 'sprint' })).toBe(false);
+    expect(sprintSelectorVisible({ tab: 'metricas', metricsView: 'paineis', question: 'papel' })).toBe(false);
   });
 
   const fmt = (iso: string) => iso.slice(0, 10);

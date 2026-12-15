@@ -2,13 +2,13 @@
 
 /**
  * Hub da squad: Resumo (`/squad`), Quadro (`/squad/quadro`), Cronograma (`/squad/cronograma`) e Métricas
- * (`/squad/metricas`, com os painéis por papel em `?view=paineis`). Cada rota monta este hub com a sua aba; o
+ * (`/squad/metricas`, por perguntas: `?pergunta=`). Cada rota monta este hub com a sua aba; o
  * estado da squad é carregado aqui. O Resumo é o antigo /painel. As abas de área ficam na `SquadShell`.
  *
  * O nome da squad aparece uma vez, no seletor do cabeçalho do portal; aqui o título é "Squad".
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { EmptyState, LoadingSkeleton } from '@/components/page';
@@ -24,12 +24,10 @@ import { useSquadDashboardData } from '@/hooks/useSquadDashboardData';
 import {
   CURRENT_SPRINT,
   buildSprintChoices,
-  hubHref,
   resolveHubLocation,
   selectedSprintValue,
   sprintSelectorVisible,
   type HubTab,
-  type MetricsView,
 } from '@/lib/squad-hub';
 import { sprintHeaderLine, syncedLabel } from '@/lib/squad-header';
 import { formatShortDate } from '@/lib/squad-metrics';
@@ -56,7 +54,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   const { toast } = useToast();
   const { squadName: activeSquadName } = useActiveSquad();
 
-  const location = resolveHubLocation(tab, searchParams.get('view'));
+  const location = resolveHubLocation(tab, searchParams.get('view'), searchParams.get('pergunta'));
 
   const {
     config, rollup, myClaim,
@@ -82,6 +80,8 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   const jiraConnected = jiraSettingsLoading || !!jiraSettings?.token;
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Liderança configura em Configurações › Jira; quem não lidera só conecta o próprio Jira (janela).
+  const openJiraSettings = () => (isLeadership ? router.push('/squad/configuracoes/jira') : setIsSettingsOpen(true));
 
   // Dados do Resumo (placar, issues, time). A mesma sprint em foco vale para o hub inteiro (ver o seletor).
   const data = useSquadDashboardData();
@@ -115,14 +115,6 @@ export function SquadHub({ tab }: { tab: HubTab }) {
     if (squadId) fetchDailySnapshots(squadId);
   }, [squadId, fetchDailySnapshots]);
 
-  // ── Navegação por abas (URL) ──
-  const goTo = useCallback(
-    (next: HubTab, opts?: { metricsView?: MetricsView }) => {
-      router.push(hubHref(next, opts), { scroll: false });
-    },
-    [router]
-  );
-
   // ── Sprint em foco (um seletor só, no cabeçalho) ──
   const sprintChoices = useMemo(
     () =>
@@ -155,7 +147,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   // A mesma ação de sincronizar serve ao botão do cabeçalho, ao Resumo e ao Cronograma.
   const refreshData = data.refresh;
   const handleSync = useSquadSync(squadId, {
-    onNeedToken: () => setIsSettingsOpen(true),
+    onNeedToken: openJiraSettings,
     afterSync: () => { void refreshData(); },
   });
 
@@ -244,7 +236,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
                 jiraProjectKey={config?.jiraProjectKey || squadId}
                 rapidViewId={config?.rapidViewId || ''}
                 jiraDomain={config?.jiraDomain || jiraSettings?.domain || ''}
-                onOpenSettings={() => setIsSettingsOpen(true)}
+                onOpenSettings={openJiraSettings}
               />
             )}
 
@@ -252,7 +244,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
               <CronogramaView
                 squadId={squadId}
                 jiraConnected={jiraConnected}
-                onConnectJira={() => setIsSettingsOpen(true)}
+                onConnectJira={openJiraSettings}
                 onSync={() => handleSync()}
                 canConfigure={isLeadership}
               />
@@ -260,10 +252,9 @@ export function SquadHub({ tab }: { tab: HubTab }) {
 
             {tab === 'metricas' && (
               <MetricsTab
-                view={location.metricsView}
-                onViewChange={(view) => goTo('metricas', { metricsView: view })}
+                question={location.question}
                 squadId={squadId}
-                onOpenSettings={() => setIsSettingsOpen(true)}
+                onOpenSettings={openJiraSettings}
               />
             )}
 

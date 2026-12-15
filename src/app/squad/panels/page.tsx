@@ -7,7 +7,7 @@ export default function SquadPanelsRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace("/squad/dashboards/custom");
+    router.replace("/squad/metricas?pergunta=papel&papel=custom");
   }, [router]);
 
   return null;

@@ -10,9 +10,14 @@ import { PAGE_CARD } from '@/components/page';
 import { jiraReportsApi } from '@/app/squad/jira-reports-api';
 import { useJiraReport, type ReportState } from '@/hooks/useJiraReport';
 import {
+  burndownConclusion, burndownPace, burnupConclusion, controlConclusion, flowConclusion, formatRate, sayDoText,
+  scopeBurndownConclusion, scopeReportConclusion, sprintReportConclusion, velocityConclusion, type Conclusion,
+} from '@/lib/jira-conclusions';
+import {
   SPRINT_GROUP_LABEL, formatValue, panelDef, scopeUsesIssueCount, unitLabel,
   type ReportPanelId, type ScopeReport, type SprintIssueGroup, type SprintProgress, type SprintReport,
 } from '@/lib/jira-reports';
+import { PANEL_WHEN_TO_USE } from '@/lib/squad-metrics-questions';
 import { cn } from '@/lib/utils';
 import {
   BurndownChart, BurnupChart, ControlScatterChart, CumulativeFlowChart, ScopeProgressChart, SprintBarsChart, VelocityChart,
@@ -33,6 +38,27 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="truncate text-[13px] text-muted-foreground">{label}</p>
       <p className="text-lg font-bold tabular-nums text-foreground">{value}</p>
     </div>
+  );
+}
+
+const TONE_DOT: Record<Conclusion['tone'], string> = {
+  good: 'bg-emerald-500',
+  warn: 'bg-amber-500',
+  bad: 'bg-destructive',
+  neutral: 'bg-primary',
+};
+
+/** A conclusão do painel em uma frase, montada com os números que o servidor devolveu. "Sem dado" fica discreto. */
+function ConclusionLine({ c, extra, show }: { c: Conclusion; extra?: string | null; show: boolean }) {
+  if (!show) return null;
+  return (
+    <p data-testid="report-conclusion" data-tone={c.tone} className="mb-3 flex items-start gap-2 text-sm">
+      <span aria-hidden="true" className={cn('mt-[7px] h-2 w-2 shrink-0 rounded-full', c.noData ? 'bg-muted-foreground/40' : TONE_DOT[c.tone])} />
+      <span className={c.noData ? 'text-muted-foreground' : 'font-semibold text-foreground'}>
+        {c.text}
+        {extra && <span className="font-normal text-muted-foreground"> {extra}</span>}
+      </span>
+    </p>
   );
 }
 
@@ -116,6 +142,23 @@ function SprintReportBody({ data }: { data: SprintReport }) {
   );
 }
 
+/** "Ritmo para fechar": quanto é preciso concluir por dia útil, contra o ritmo de hoje. Some quando não há base. */
+function BurndownPaceStat({ data }: { data: SprintProgress }) {
+  const pace = burndownPace(data);
+  if (!pace || pace.required == null) return null;
+  return (
+    <div className="min-w-0">
+      <p className="truncate text-[13px] text-muted-foreground">Ritmo para fechar</p>
+      <p className="text-lg font-bold tabular-nums text-foreground">
+        {formatRate(pace.required, data.unit)}
+        <span className="ml-1.5 text-[13px] font-medium text-muted-foreground">
+          {pace.current == null ? 'ritmo de hoje: sem dado' : `hoje ${formatRate(pace.current, data.unit)}`}
+        </span>
+      </p>
+    </div>
+  );
+}
+
 function ScopeStats({ data }: { data: ScopeReport }) {
   const byCount = scopeUsesIssueCount(data);
   return (
@@ -127,7 +170,17 @@ function ScopeStats({ data }: { data: ScopeReport }) {
   );
 }
 
-export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: ReportContext; className?: string }) {
+export interface ReportPanelProps {
+  id: ReportPanelId;
+  ctx: ReportContext;
+  className?: string;
+  /** Escreve a conclusão do painel em uma frase acima dos números. Padrão: sim. */
+  showConclusion?: boolean;
+  /** Mostra no rodapé a frase "Quando usar". Padrão: não (o Resumo é enxuto). */
+  showWhenToUse?: boolean;
+}
+
+export function ReportPanel({ id, ctx, className, showConclusion = true, showWhenToUse = false }: ReportPanelProps) {
   const def = panelDef(id);
   const { squadId, sprintId, epicKey, versionId, days } = ctx;
   const sprintKey = squadId && sprintId ? `${squadId}|sprint|${sprintId}` : null;
@@ -155,7 +208,7 @@ export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: Re
   const noScope = (d: ScopeReport) => (d.totals.issues === 0 ? 'Ainda não há itens neste escopo.' : null);
 
   return (
-    <section className={cn(PAGE_CARD, 'min-w-0 p-5', className)} aria-label={def.title}>
+    <section className={cn(PAGE_CARD, 'flex min-w-0 flex-col p-5', className)} aria-label={def.title}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-base font-bold text-foreground">{def.title}</h3>
@@ -177,9 +230,11 @@ export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: Re
         <Body state={progress} missing={needsSprint} empty={noPoints}>
           {(d) => (
             <>
+              <ConclusionLine c={burndownConclusion(d)} show={showConclusion} />
               <Stats>
                 <Stat label="Restante agora" value={formatValue(d.points[d.points.length - 1].remaining, d.unit)} />
                 <Stat label="No início da sprint" value={formatValue(d.points[0].remaining, d.unit)} />
+                <BurndownPaceStat data={d} />
               </Stats>
               <BurndownChart data={d} />
             </>
@@ -190,6 +245,7 @@ export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: Re
         <Body state={progress} missing={needsSprint} empty={noPoints}>
           {(d) => (
             <>
+              <ConclusionLine c={burnupConclusion(d)} show={showConclusion} />
               <Stats>
                 <Stat label={d.timeTracking ? 'Horas lançadas' : 'Concluído'} value={formatValue(d.points[d.points.length - 1].completed, d.unit)} />
                 <Stat label="Escopo" value={formatValue(d.points[d.points.length - 1].scope, d.unit)} />
@@ -201,13 +257,19 @@ export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: Re
       )}
       {id === 'sprint-report' && (
         <Body state={sprintReport} missing={needsSprint} empty={(d) => (d.issues.length === 0 ? 'Esta sprint não tem itens.' : null)}>
-          {(d) => <SprintReportBody data={d} />}
+          {(d) => (
+            <>
+              <ConclusionLine c={sprintReportConclusion(d)} show={showConclusion} />
+              <SprintReportBody data={d} />
+            </>
+          )}
         </Body>
       )}
       {id === 'velocity' && (
         <Body state={velocity} empty={(d) => (d.sprints.length === 0 ? 'Ainda não há sprint encerrada neste quadro.' : null)}>
           {(d) => (
             <>
+              <ConclusionLine c={velocityConclusion(d)} extra={sayDoText(d)} show={showConclusion} />
               <Stats>
                 <Stat label="Média concluída por sprint" value={formatValue(d.averageCompleted, d.unit)} />
                 <Stat label="Sprints no gráfico" value={`${d.sprints.length}`} />
@@ -219,13 +281,19 @@ export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: Re
       )}
       {id === 'cumulative-flow' && (
         <Body state={flow} empty={(d) => (d.columns.length === 0 || d.days.length === 0 ? 'O quadro ainda não tem movimentação.' : null)}>
-          {(d) => <CumulativeFlowChart data={d} />}
+          {(d) => (
+            <>
+              <ConclusionLine c={flowConclusion(d)} show={showConclusion} />
+              <CumulativeFlowChart data={d} />
+            </>
+          )}
         </Body>
       )}
       {id === 'control-chart' && (
         <Body state={control} empty={(d) => (d.points.length === 0 ? `Nenhum item foi concluído nos últimos ${d.windowDays} dias.` : null)}>
           {(d) => (
             <>
+              <ConclusionLine c={controlConclusion(d)} show={showConclusion} />
               <Stats>
                 <Stat label="Tempo de ciclo médio" value={`${d.averageDays} dias`} />
                 <Stat label="Mediana" value={`${d.medianDays} dias`} />
@@ -240,6 +308,7 @@ export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: Re
         <Body state={id === 'epic-report' ? epic : version} missing={id === 'epic-report' ? needsEpic : needsVersion} empty={noScope}>
           {(d) => (
             <>
+              <ConclusionLine c={scopeReportConclusion(d as ScopeReport & { releaseDate?: number }, id === 'epic-report' ? 'épico' : 'versão')} show={showConclusion} />
               <ScopeStats data={d} />
               <ScopeProgressChart data={d} deadline={(d as ScopeReport & { releaseDate?: number }).releaseDate} />
             </>
@@ -250,11 +319,17 @@ export function ReportPanel({ id, ctx, className }: { id: ReportPanelId; ctx: Re
         <Body state={id === 'epic-burndown' ? epic : version} missing={id === 'epic-burndown' ? needsEpic : needsVersion} empty={(d) => noScope(d) ?? noSprintBars(d)}>
           {(d) => (
             <>
+              <ConclusionLine c={scopeBurndownConclusion(d, id === 'epic-burndown' ? 'épico' : 'versão')} show={showConclusion} />
               <ScopeStats data={d} />
               <SprintBarsChart data={d} />
             </>
           )}
         </Body>
+      )}
+      {showWhenToUse && (
+        <div className="mt-auto pt-3">
+          <p className="border-t border-border pt-3 text-[13px] text-muted-foreground">{PANEL_WHEN_TO_USE[id]}</p>
+        </div>
       )}
     </section>
   );

@@ -11,6 +11,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   PieChart, Pie, Cell, ComposedChart, Line
 } from 'recharts';
+import Link from 'next/link';
 import { useSquadStore } from '@/store/useSquadStore';
 import { WidgetCard } from '@/components/ui/WidgetCard';
 import { RetroHistoryPanel } from '@/components/retro/RetroHistoryPanel';
@@ -25,9 +26,7 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { InitialsAvatar } from '@/components/common/InitialsAvatar';
 import { isWeekend } from '@/lib/date-utils';
-import { useUserContext } from '@/context/UserContext';
 import { dailyDeltas, isDoneIssue, percentOf, workTypeBreakdown } from '@/lib/squad-metrics';
 
 // Mínimo de horas registradas pelo time em um dia útil para o dia contar na "meta de ritmo".
@@ -47,11 +46,7 @@ export function SquadPerformanceView() {
     activeSquadId
   } = useSquadStore();
 
-  // Horas e carga por pessoa são dado nominal: só a liderança vê (o servidor também recusa as horas por pessoa).
-  const { isLeadership: canSeePeople } = useUserContext();
-
   const [periodFilter, setPeriodFilter] = useState<'hoje' | 'semana' | 'quinzena' | 'mes'>('semana');
-  const [selectedMember, setSelectedMember] = useState<string>('all');
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -184,66 +179,6 @@ export function SquadPerformanceView() {
     return count;
   }, [dailySnapshots]);
 
-  // Lista formatada de Membros da Squad
-  const squadMemberList = useMemo(() => {
-    if (!members || members.length === 0) {
-      // Se não houver roster populado, agrupa por assignee do issuesSnapshot
-      const assigneesMap = new Map<string, { name: string; total: number; done: number; loggedSec: number }>();
-      activeIssues.forEach(iss => {
-        const name = iss.assigneeName || 'Não Atribuído';
-        const curr = assigneesMap.get(name) || { name, total: 0, done: 0, loggedSec: 0 };
-        curr.total += 1;
-        if (isDoneIssue(iss)) {
-          curr.done += 1;
-        }
-        curr.loggedSec += iss.loggedSec || 0;
-        assigneesMap.set(name, curr);
-      });
-
-      return Array.from(assigneesMap.values()).map(item => ({
-        jiraAccountId: item.name,
-        claimedByUid: undefined as string | undefined,
-        displayName: item.name,
-        role: 'Membro',
-        capacityHoursPerDay: 0,
-        doneIssues: item.done,
-        totalIssues: item.total,
-        loggedHours: (item.loggedSec / 3600).toFixed(1),
-        progress: item.total > 0 ? Math.round((item.done / item.total) * 100) : 0
-      }));
-    }
-
-    return members.map(m => {
-      const metric = memberMetrics.find(mm => mm.assigneeId === m.jiraAccountId);
-      const myItems = activeIssues.filter(iss => iss.assigneeId === m.jiraAccountId || iss.assigneeName === m.displayName);
-      const doneCount = myItems.filter(isDoneIssue).length;
-      const totalCount = myItems.length;
-      const loggedHours = metric?.hoursLogged != null
-        ? metric.hoursLogged.toFixed(1)
-        : (myItems.reduce((sum, i) => sum + (i.loggedSec || 0), 0) / 3600).toFixed(1);
-      const metricTotalCount = (metric?.issuesCompleted || 0) + (metric?.issuesInProgress || 0);
-      const progress = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : (metric?.issuesCompleted ? 100 : 0);
-
-      return {
-        jiraAccountId: m.jiraAccountId,
-        claimedByUid: m.claimedByUid,
-        displayName: m.displayName || 'Membro',
-        role: m.role || 'Desenvolvedor',
-        capacityHoursPerDay: m.capacityHoursPerDay || 0,
-        doneIssues: doneCount || metric?.issuesCompleted || 0,
-        totalIssues: totalCount || metricTotalCount || 0,
-        loggedHours,
-        progress
-      };
-    });
-  }, [members, memberMetrics, activeIssues]);
-
-  const filteredMemberList = useMemo(() => {
-    if (!canSeePeople) return [];
-    if (selectedMember === 'all') return squadMemberList;
-    return squadMemberList.filter(m => m.jiraAccountId === selectedMember || m.displayName === selectedMember);
-  }, [squadMemberList, selectedMember, canSeePeople]);
-
   if (!isMounted) return null;
 
   return (
@@ -264,7 +199,7 @@ export function SquadPerformanceView() {
             Desempenho do time
           </h2>
           <p className="text-xs text-muted-foreground mt-1 font-medium max-w-2xl leading-relaxed">
-            Horas registradas, itens concluídos e a carga de cada pessoa no período escolhido.
+            Horas registradas e itens concluídos do time no período escolhido. A carga de cada pessoa fica em Pessoas › Capacidade.
           </p>
         </div>
 
@@ -285,26 +220,6 @@ export function SquadPerformanceView() {
               </SelectContent>
             </Select>
           </div>
-
-          {/* Integrante */}
-          {canSeePeople && squadMemberList.length > 0 && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-muted-foreground">Pessoa:</span>
-              <Select value={selectedMember} onValueChange={setSelectedMember}>
-                <SelectTrigger className="w-40 h-8 text-xs font-semibold bg-muted/50 border-border rounded-xl focus:ring-1 focus:ring-ring">
-                  <SelectValue placeholder="Integrante" />
-                </SelectTrigger>
-                <SelectContent className="bg-card border-border rounded-xl">
-                  <SelectItem value="all" className="text-xs font-semibold">Todo o time</SelectItem>
-                  {squadMemberList.map(m => (
-                    <SelectItem key={m.jiraAccountId} value={m.jiraAccountId} className="text-xs font-bold">
-                      {m.displayName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
 
         </div>
       </div>
@@ -330,7 +245,7 @@ export function SquadPerformanceView() {
           <div className="mt-3">
             {sprintCapacityHours === null ? (
               <p className="text-xs font-medium text-muted-foreground">
-                Para comparar com a capacidade, cadastre as horas por dia de cada pessoa em Pessoas do time e sincronize a sprint.
+                Para comparar com a capacidade, cadastre as horas por dia de cada pessoa em <Link href="/squad/pessoas/capacidade" className="font-semibold text-primary hover:underline">Pessoas › Capacidade</Link> e sincronize a sprint.
               </p>
             ) : (
               <>
@@ -509,85 +424,16 @@ export function SquadPerformanceView() {
 
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════════════
-          DESEMPENHO E ALOCAÇÃO DOS INTEGRANTES DA SQUAD
-         ═══════════════════════════════════════════════════════════════════ */}
-      {canSeePeople ? (
-      <WidgetCard
-        title="Carga de cada pessoa"
-        headerIcon={<Users className="h-4 w-4 text-primary" />}
-      >
-        {filteredMemberList.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground text-xs font-medium">
-            Nenhum integrante encontrado com os filtros selecionados.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-1">
-            {filteredMemberList.map(m => (
-              <div
-                key={m.jiraAccountId}
-                className="p-4 rounded-2xl border border-border/60 bg-muted/50 flex flex-col justify-between hover:border-primary/60 transition-all"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2.5">
-                      <InitialsAvatar name={m.displayName} userId={m.claimedByUid} className="h-8 w-8 text-xs" />
-                      <div>
-                        <h4 className="text-xs font-bold text-foreground truncate max-w-[140px]">
-                          {m.displayName}
-                        </h4>
-                        <span className="text-xs text-muted-foreground font-medium block">
-                          {m.role}
-                        </span>
-                      </div>
-                    </div>
-                    <Badge variant="outline" className={cn(
-                      "text-xs font-semibold px-2 py-0.5",
-                      m.progress >= 70 ? "bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300" :
-                      m.progress >= 40 ? "bg-primary/10 text-primary border-primary/40" :
-                      "bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300"
-                    )}>
-                      {m.progress}% Concluído
-                    </Badge>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 my-3 text-xs">
-                    <div className="bg-card p-2 rounded-xl border border-border/40">
-                      <span className="text-xs text-muted-foreground font-bold block">Issues</span>
-                      <span className="font-extrabold text-foreground">{m.doneIssues} / {m.totalIssues}</span>
-                    </div>
-                    <div className="bg-card p-2 rounded-xl border border-border/40">
-                      <span className="text-xs text-muted-foreground font-bold block">Horas</span>
-                      <span className="font-extrabold text-foreground">{m.loggedHours}h</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between items-center text-xs font-bold text-muted-foreground mb-1">
-                    <span>Progresso de Entregas</span>
-                    <span>{m.progress}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${m.progress}%` }}
-                      className={cn(
-                        "h-full rounded-full transition-all duration-500",
-                        m.progress >= 70 ? "bg-emerald-500" : m.progress >= 40 ? "bg-primary" : "bg-amber-500"
-                      )}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      {/* A carga por pessoa não mora nas Métricas: é da Capacidade (Pessoas). Aqui fica só o caminho. */}
+      <WidgetCard title="Carga de cada pessoa" headerIcon={<Users className="h-4 w-4 text-primary" />}>
+        <p className="text-sm text-muted-foreground">
+          A carga, as horas e a capacidade de cada pessoa ficam em{' '}
+          <Link href="/squad/pessoas/capacidade" className="font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Pessoas &rsaquo; Capacidade
+          </Link>
+          .
+        </p>
       </WidgetCard>
-      ) : (
-        <WidgetCard title="Carga de cada pessoa" headerIcon={<Users className="h-4 w-4 text-primary" />}>
-          <p className="py-6 text-center text-sm text-muted-foreground">A carga e as horas por pessoa são vistas só pela liderança da squad.</p>
-        </WidgetCard>
-      )}
 
       {/* ═══════════════════════════════════════════════════════════════════
           HISTÓRICO DE RETROSPECTIVAS — tendência de check-in e follow-through

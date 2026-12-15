@@ -76,10 +76,12 @@ describe('mapa de redirecionamento das rotas soltas', () => {
     expect(rule('/squad/roster', 'pedidos')?.destination).toBe('/squad/pessoas/pedidos');
     expect(rule('/acompanhamento')?.destination).toBe('/squad/pessoas/acompanhamento');
     expect(rule('/subtarefas')?.destination).toBe('/squad/configuracoes/sub-tarefas');
-    expect(rule('/envios-jira')?.destination).toBe('/squad/configuracoes');
-    expect(rule('/squad/dashboards')?.destination).toBe('/squad/metricas?view=paineis');
-    expect(rule('/squad/dashboards/:papel')?.destination).toBe('/squad/metricas?view=paineis&papel=:papel');
-    expect(rule('/squad/panels')?.destination).toBe('/squad/metricas?view=paineis');
+    expect(rule('/envios-jira')?.destination).toBe('/squad/configuracoes/jira');
+    expect(rule('/squad/dashboards')?.destination).toBe('/squad/metricas?pergunta=papel');
+    expect(rule('/squad/dashboards/:papel')?.destination).toBe('/squad/metricas?pergunta=papel&papel=:papel');
+    expect(rule('/squad/dashboards/tech-lead')?.destination).toBe('/squad/metricas?pergunta=qualidade');
+    expect(rule('/squad/dashboards/tribe-level')?.destination).toBe('/squad/metricas?pergunta=tribo');
+    expect(rule('/squad/panels')?.destination).toBe('/squad/metricas?pergunta=papel');
   });
 
   it('a regra com ?tab=pedidos vem antes da regra geral do /squad/roster', () => {
@@ -114,26 +116,27 @@ describe('/squad?tab= antigo', () => {
     ['metricas', '/squad/metricas'],
     ['metrics', '/squad/metricas'],
     ['pulse', '/squad/metricas'],
-    ['performance', '/squad/metricas?view=desempenho'],
-    ['paineis', '/squad/metricas?view=paineis'],
-    ['dashboards', '/squad/metricas?view=paineis'],
+    ['performance', '/squad/metricas?pergunta=desempenho'],
+    ['paineis', '/squad/metricas?pergunta=papel'],
+    ['dashboards', '/squad/metricas?pergunta=papel'],
     ['qualquer-coisa', '/squad'],
   ])('?tab=%s vai para %s', (tab, destination) => {
     expect(legacySquadRedirect({ tab })).toBe(destination);
   });
 
-  it('?tab=metricas&view=desempenho mantém a visão', () => {
-    expect(legacySquadRedirect({ tab: 'metricas', view: 'desempenho' })).toBe('/squad/metricas?view=desempenho');
+  it('?tab=metricas&view=desempenho mantém a visão, agora como pergunta', () => {
+    expect(legacySquadRedirect({ tab: 'metricas', view: 'desempenho' })).toBe('/squad/metricas?pergunta=desempenho');
+    expect(legacySquadRedirect({ tab: 'metricas', pergunta: 'trava' })).toBe('/squad/metricas?pergunta=trava');
   });
 
   it('preserva os outros parâmetros (sprint, papel) e solta o tab', () => {
     expect(legacySquadRedirect({ tab: 'cronograma', sprint: '10' })).toBe('/squad/cronograma?sprint=10');
-    expect(legacySquadRedirect({ tab: 'paineis', papel: 'tech-lead' })).toBe('/squad/metricas?view=paineis&papel=tech-lead');
+    expect(legacySquadRedirect({ tab: 'paineis', papel: 'tech-lead' })).toBe('/squad/metricas?pergunta=papel&papel=tech-lead');
     expect(legacySquadRedirect({ tab: 'resumo', sprint: ['1', '2'] })).toBe('/squad?sprint=1&sprint=2');
   });
 
   it('?settings=1 abre as Configurações', () => {
-    expect(legacySquadRedirect({ settings: '1' })).toBe('/squad/configuracoes');
+    expect(legacySquadRedirect({ settings: '1' })).toBe('/squad/configuracoes/jira');
   });
 
   it('nunca devolve uma rota com ?tab= (sem laço)', () => {

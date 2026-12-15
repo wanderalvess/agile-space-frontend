@@ -5,7 +5,7 @@
  * Regra de acesso: sempre `isLeadership` do UserContext (a bandeira do vínculo no servidor), nunca o nome do cargo.
  */
 
-import { HUB_TABS, resolveHubLocation, hubHref, type HubTab, type MetricsView } from './squad-hub';
+import { HUB_TABS, resolveHubLocation, hubHref, type HubTab } from './squad-hub';
 
 export type SquadAreaId = HubTab | 'pessoas' | 'configuracoes';
 
@@ -48,7 +48,7 @@ export const PESSOAS_SECTIONS: readonly SquadSection<PessoasSectionId>[] = [
 ];
 
 export const CONFIG_SECTIONS: readonly SquadSection<ConfigSectionId>[] = [
-  { id: 'jira', label: 'Jira', href: '/squad/configuracoes' },
+  { id: 'jira', label: 'Jira', href: '/squad/configuracoes/jira' },
   { id: 'sub-tarefas', label: 'Sub-tarefas', href: '/squad/configuracoes/sub-tarefas' },
   { id: 'fases', label: 'Fases', href: '/squad/configuracoes/fases' },
   { id: 'cerimonias', label: 'Cerimônias', href: '/squad/configuracoes/cerimonias' },
@@ -115,10 +115,13 @@ export const SQUAD_REDIRECTS: SquadRedirect[] = [
   { source: '/squad/roster', destination: '/squad/pessoas', permanent: true },
   { source: '/acompanhamento', destination: '/squad/pessoas/acompanhamento', permanent: true },
   { source: '/subtarefas', destination: '/squad/configuracoes/sub-tarefas', permanent: true },
-  { source: '/envios-jira', destination: '/squad/configuracoes', permanent: true },
-  { source: '/squad/dashboards/:papel', destination: '/squad/metricas?view=paineis&papel=:papel', permanent: true },
-  { source: '/squad/dashboards', destination: '/squad/metricas?view=paineis', permanent: true },
-  { source: '/squad/panels', destination: '/squad/metricas?view=paineis', permanent: true },
+  { source: '/envios-jira', destination: '/squad/configuracoes/jira', permanent: true },
+  // Os painéis por papel viraram atalhos para perguntas das Métricas. Tech Lead e Tribo têm pergunta própria.
+  { source: '/squad/dashboards/tech-lead', destination: '/squad/metricas?pergunta=qualidade', permanent: true },
+  { source: '/squad/dashboards/tribe-level', destination: '/squad/metricas?pergunta=tribo', permanent: true },
+  { source: '/squad/dashboards/:papel', destination: '/squad/metricas?pergunta=papel&papel=:papel', permanent: true },
+  { source: '/squad/dashboards', destination: '/squad/metricas?pergunta=papel', permanent: true },
+  { source: '/squad/panels', destination: '/squad/metricas?pergunta=papel', permanent: true },
 ];
 
 type SearchParamValue = string | string[] | undefined;
@@ -136,15 +139,17 @@ export function legacySquadRedirect(searchParams: Record<string, SearchParamValu
   const rest = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
     if (key === 'tab' || key === 'view' || key === 'settings' || value === undefined) continue;
+    // Na aba Métricas, `pergunta` e `papel` fazem parte do destino (resolvidos abaixo), não são sobra.
+    if (hasTab && key === 'pergunta') continue;
     for (const v of Array.isArray(value) ? value : [value]) rest.append(key, v);
   }
 
   let base: string;
   if (hasTab) {
-    const loc = resolveHubLocation(first(searchParams.tab), first(searchParams.view));
-    base = hubHref(loc.tab, { metricsView: loc.metricsView as MetricsView });
+    const loc = resolveHubLocation(first(searchParams.tab), first(searchParams.view), first(searchParams.pergunta));
+    base = hubHref(loc.tab, { question: loc.question });
   } else {
-    base = '/squad/configuracoes';
+    base = '/squad/configuracoes/jira';
   }
   const query = rest.toString();
   if (!query) return base;

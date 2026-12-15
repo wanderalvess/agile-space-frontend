@@ -1,68 +1,90 @@
 'use client';
 
 /**
- * Aba Métricas do hub: os relatórios ágeis do Jira (Burndown, Burnup, Velocidade, Relatório de sprint, Fluxo
- * cumulativo, Controle, épico e versão), o "Desempenho do time" e os painéis por papel (antiga aba Painéis). Substituem o placar antigo, montado só com o que a
- * sincronização guardava.
+ * Aba Métricas, por perguntas: à esquerda a lista de perguntas do time ("A sprint vai fechar?", "Onde o trabalho
+ * trava?"), à direita o painel que responde a escolhida. Cada painel escreve a conclusão em uma frase e diz quando usar.
+ * A pergunta mora na URL (`?pergunta=`), então o link de uma pergunta se compartilha.
+ *
+ * A carga por pessoa não é daqui: é da Capacidade (Pessoas > Capacidade).
  */
 
+import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { LoadingSkeleton } from '@/components/page';
-import type { MetricsView } from '@/lib/squad-hub';
+import { Card } from '@/components/ui/card';
+import { useUserContext } from '@/context/UserContext';
+import { resolvePanelsAccess } from '@/lib/dashboard-roles';
+import { isSuggestedFor, questionById, questionHref, visibleQuestions, type MetricQuestionId } from '@/lib/squad-metrics-questions';
 import { cn } from '@/lib/utils';
 
-const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerformanceView').then((m) => m.SquadPerformanceView), { ssr: false });
-const JiraReportsView = dynamic(() => import('@/components/squad/reports/JiraReportsView').then((m) => m.JiraReportsView), {
+const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerformanceView').then((m) => m.SquadPerformanceView), {
+  ssr: false,
+  loading: () => <LoadingSkeleton variant="cards" rows={3} label="Carregando o ritmo do time" />,
+});
+const QuestionReports = dynamic(() => import('@/components/squad/reports/QuestionReports').then((m) => m.QuestionReports), {
   ssr: false,
   loading: () => <LoadingSkeleton variant="cards" rows={3} label="Carregando os relatórios" />,
 });
-
 const SquadPanelsTab = dynamic(() => import('@/components/squad/panels/SquadPanelsTab'), {
   ssr: false,
   loading: () => <LoadingSkeleton variant="cards" rows={3} label="Carregando os painéis" />,
 });
 
-const VIEWS: { id: MetricsView; label: string }[] = [
-  { id: 'sprint', label: 'Relatórios do Jira' },
-  { id: 'desempenho', label: 'Desempenho do time' },
-  { id: 'paineis', label: 'Painéis por papel' },
-];
-
 export interface MetricsTabProps {
-  view: MetricsView;
-  onViewChange: (view: MetricsView) => void;
+  question: MetricQuestionId;
   squadId: string;
   onOpenSettings: () => void;
 }
 
-export function MetricsTab({ view, onViewChange, squadId, onOpenSettings }: MetricsTabProps) {
-  return (
-    <div className="flex flex-col gap-5">
-      <div role="group" aria-label="O que mostrar nas métricas" className="inline-flex self-start overflow-hidden rounded-[10px] border border-border">
-        {VIEWS.map((v, i) => (
-          <button
-            key={v.id}
-            type="button"
-            aria-pressed={view === v.id}
-            onClick={() => onViewChange(v.id)}
-            className={cn(
-              'h-10 px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-              i > 0 && 'border-l border-border',
-              view === v.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-            )}
-          >
-            {v.label}
-          </button>
-        ))}
-      </div>
+export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProps) {
+  const { userProfile, isLeadership } = useUserContext();
+  const access = useMemo(() => resolvePanelsAccess(userProfile?.role as string | undefined, isLeadership), [userProfile?.role, isLeadership]);
+  const list = useMemo(() => visibleQuestions(access.tabs.map((t) => t.id)), [access.tabs]);
+  // Pergunta que a pessoa não pode ver (link de outro papel): abre a primeira, sem tela de erro.
+  const current = questionById(list.some((q) => q.id === question) ? question : list[0].id);
 
-      {view === 'desempenho' ? (
-        <SquadPerformanceView />
-      ) : view === 'paineis' ? (
-        <SquadPanelsTab />
-      ) : (
-        <JiraReportsView squadId={squadId} onOpenSettings={onOpenSettings} />
-      )}
+  return (
+    <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <Card className="p-2 lg:sticky lg:top-4 lg:self-start">
+        <nav aria-label="Perguntas" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+          <p className="hidden px-3 pb-1 pt-2 text-xs font-semibold text-muted-foreground lg:block">Perguntas</p>
+          {list.map((q) => {
+            const active = q.id === current.id;
+            const suggested = isSuggestedFor(q, access.defaultTabId);
+            return (
+              <Link
+                key={q.id}
+                href={questionHref(q.id)}
+                scroll={false}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex shrink-0 flex-col rounded-md px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11',
+                  active ? 'bg-accent' : 'hover:bg-accent/60'
+                )}
+              >
+                <span className={cn('text-sm font-semibold', active ? 'text-foreground' : 'text-muted-foreground')}>{q.title}</span>
+                <span className="text-xs text-muted-foreground">
+                  {q.hint}
+                  {suggested && <span className="ml-1.5 font-semibold text-primary">· para o seu papel</span>}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
+      </Card>
+
+      <div className="flex min-w-0 flex-col gap-5">
+        {current.kind === 'reports' ? (
+          <QuestionReports key={current.id} question={current} squadId={squadId} onOpenSettings={onOpenSettings} />
+        ) : current.kind === 'desempenho' ? (
+          <SquadPerformanceView />
+        ) : current.panelTab ? (
+          <SquadPanelsTab key={current.id} only={current.panelTab} focusTitle={current.title} />
+        ) : (
+          <SquadPanelsTab key={current.id} />
+        )}
+      </div>
     </div>
   );
 }

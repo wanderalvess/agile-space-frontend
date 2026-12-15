@@ -1,0 +1,215 @@
+/**
+ * Métricas por perguntas: em vez de abas de gráficos, a área Métricas lista as perguntas que o time faz
+ * ("A sprint vai fechar?", "Onde o trabalho trava?") e cada uma abre o painel que responde. Só funções e listas
+ * puras: o teste cobre o que a URL promete sem montar a tela.
+ *
+ * URL: `/squad/metricas?pergunta=<id>` (e `&papel=<aba>` na pergunta dos painéis por papel). O antigo `?view=`
+ * (sprint, desempenho, paineis) ainda abre a pergunta equivalente.
+ */
+
+import type { DashboardTabId } from './dashboard-roles';
+import type { ReportPanelId, ReportScope } from './jira-reports';
+
+export const METRICS_PATH = '/squad/metricas';
+export const QUESTION_PARAM = 'pergunta';
+
+export type MetricQuestionId =
+  | 'sprint'
+  | 'entrega'
+  | 'trava'
+  | 'tempo'
+  | 'escopo'
+  | 'epico'
+  | 'versao'
+  | 'qualidade'
+  | 'tribo'
+  | 'desempenho'
+  | 'papel';
+
+/** Escolha que a pergunta pede no topo: a sprint, o épico, a versão ou o período (Fluxo cumulativo e Controle). */
+export type QuestionPicker = ReportScope | 'window' | null;
+
+export interface MetricQuestion {
+  id: MetricQuestionId;
+  /** A pergunta, como aparece na lista e no título. */
+  title: string;
+  /** O que a pergunta abre, em poucas palavras (linha de baixo na lista). */
+  hint: string;
+  /** Quando usar, em uma frase. */
+  whenToUse: string;
+  /**
+   * `reports`: gráficos do Jira (`panels`); `desempenho`: horas e entregas do time; `painel`: painel por papel
+   * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis).
+   */
+  kind: 'reports' | 'desempenho' | 'painel';
+  panels?: readonly ReportPanelId[];
+  picker?: QuestionPicker;
+  panelTab?: DashboardTabId;
+  /** Papéis para quem a pergunta é o atalho natural (aba do painel do papel). Só uma marca na lista. */
+  suggestedFor?: readonly DashboardTabId[];
+}
+
+export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
+  {
+    id: 'sprint',
+    title: 'A sprint vai fechar?',
+    hint: 'Burndown e burnup',
+    whenToUse: 'Use no meio da sprint, para decidir se dá para manter o combinado ou se é hora de renegociar o escopo.',
+    kind: 'reports',
+    panels: ['burndown', 'burnup'],
+    picker: 'sprint',
+    suggestedFor: ['agile-master', 'product-owner'],
+  },
+  {
+    id: 'entrega',
+    title: 'Quanto o time entrega?',
+    hint: 'Velocidade e Say/Do',
+    whenToUse: 'Use no planejamento, para comprometer a próxima sprint com o que o time costuma concluir.',
+    kind: 'reports',
+    panels: ['velocity'],
+    picker: null,
+    suggestedFor: ['agile-master', 'product-owner'],
+  },
+  {
+    id: 'trava',
+    title: 'Onde o trabalho trava?',
+    hint: 'Fluxo cumulativo',
+    whenToUse: 'Use quando os itens demoram para fechar, para achar a coluna do quadro onde eles se acumulam.',
+    kind: 'reports',
+    panels: ['cumulative-flow'],
+    picker: 'window',
+    suggestedFor: ['agile-master'],
+  },
+  {
+    id: 'tempo',
+    title: 'Quanto tempo leva um item?',
+    hint: 'Tempo de ciclo',
+    whenToUse: 'Use para prometer prazo: mostra quanto os itens levam do início ao fim e quais fugiram do normal.',
+    kind: 'reports',
+    panels: ['control-chart'],
+    picker: 'window',
+    suggestedFor: ['agile-master', 'tech-lead'],
+  },
+  {
+    id: 'escopo',
+    title: 'O que mudou na sprint?',
+    hint: 'Relatório de sprint',
+    whenToUse: 'Use na revisão da sprint, para ver o que foi concluído, o que ficou e o que entrou ou saiu no meio.',
+    kind: 'reports',
+    panels: ['sprint-report'],
+    picker: 'sprint',
+    suggestedFor: ['product-owner'],
+  },
+  {
+    id: 'epico',
+    title: 'Como anda o épico?',
+    hint: 'Relatório e burndown de épico',
+    whenToUse: 'Use para saber quanto de uma entrega maior já foi feito e em quantas sprints ela deve terminar.',
+    kind: 'reports',
+    panels: ['epic-report', 'epic-burndown'],
+    picker: 'epic',
+    suggestedFor: ['product-owner'],
+  },
+  {
+    id: 'versao',
+    title: 'A versão sai no prazo?',
+    hint: 'Relatório de versão e release burndown',
+    whenToUse: 'Use perto de um lançamento, para comparar o que falta com o ritmo das últimas sprints.',
+    kind: 'reports',
+    panels: ['version-report', 'release-burndown'],
+    picker: 'version',
+    suggestedFor: ['product-owner'],
+  },
+  {
+    id: 'qualidade',
+    title: 'Como está a qualidade?',
+    hint: 'Bugs, débito técnico e fila de revisão',
+    whenToUse: 'Use antes de fechar a sprint ou liberar uma versão, para ver o que ainda pede correção ou revisão.',
+    kind: 'painel',
+    panelTab: 'tech-lead',
+    suggestedFor: ['tech-lead'],
+  },
+  {
+    id: 'tribo',
+    title: 'Como estão as squads da tribo?',
+    hint: 'Visão de várias squads',
+    whenToUse: 'Use para comparar o andamento das squads e ver qual precisa de apoio.',
+    kind: 'painel',
+    panelTab: 'tribe-level',
+    suggestedFor: ['tribe-level'],
+  },
+  {
+    id: 'desempenho',
+    title: 'Como está o ritmo do time?',
+    hint: 'Horas lançadas e itens concluídos',
+    whenToUse: 'Use na semana, para ver se o time está registrando e concluindo no ritmo que a sprint pede.',
+    kind: 'desempenho',
+    suggestedFor: ['member', 'people-lead'],
+  },
+  {
+    id: 'papel',
+    title: 'Meu painel por papel',
+    hint: 'Execução, PO, Agile Master e consultas JQL',
+    whenToUse: 'Use para abrir o painel do seu papel ou as consultas do Jira que você montou.',
+    kind: 'painel',
+  },
+];
+
+export const DEFAULT_QUESTION: MetricQuestionId = 'sprint';
+
+const IDS: readonly string[] = METRIC_QUESTIONS.map((q) => q.id);
+
+export function isQuestionId(value: unknown): value is MetricQuestionId {
+  return typeof value === 'string' && IDS.includes(value);
+}
+
+export function questionById(id: MetricQuestionId): MetricQuestion {
+  return METRIC_QUESTIONS.find((q) => q.id === id)!;
+}
+
+/** Valores antigos de `?view=` e a pergunta em que cada um cai. */
+const LEGACY_VIEWS: Record<string, MetricQuestionId> = {
+  sprint: 'sprint',
+  desempenho: 'desempenho',
+  paineis: 'papel',
+};
+
+/** `?pergunta=` (ou, na falta dele, o antigo `?view=`) -> pergunta. Valor ausente ou desconhecido: a primeira. */
+export function resolveQuestion(pergunta?: string | null, legacyView?: string | null): MetricQuestionId {
+  const wanted = (pergunta ?? '').trim().toLowerCase();
+  if (isQuestionId(wanted)) return wanted;
+  const legacy = LEGACY_VIEWS[(legacyView ?? '').trim().toLowerCase()];
+  return legacy ?? DEFAULT_QUESTION;
+}
+
+/** Endereço de uma pergunta. A primeira (a padrão) fica sem query; `papel` só vale na pergunta dos painéis por papel. */
+export function questionHref(id: MetricQuestionId = DEFAULT_QUESTION, opts?: { papel?: DashboardTabId | null }): string {
+  if (id === DEFAULT_QUESTION) return METRICS_PATH;
+  const params = new URLSearchParams({ [QUESTION_PARAM]: id });
+  if (id === 'papel' && opts?.papel) params.set('papel', opts.papel);
+  return `${METRICS_PATH}?${params.toString()}`;
+}
+
+/** Perguntas que a pessoa vê: as de painel com aba fixa só aparecem para quem pode ver aquela aba. */
+export function visibleQuestions(allowedTabs: readonly DashboardTabId[]): MetricQuestion[] {
+  return METRIC_QUESTIONS.filter((q) => !(q.kind === 'painel' && q.panelTab && !allowedTabs.includes(q.panelTab)));
+}
+
+/** Pergunta sugerida para um papel (a aba do painel dele): marca na lista, sem esconder as outras. */
+export function isSuggestedFor(q: MetricQuestion, tabId: DashboardTabId | null | undefined): boolean {
+  return !!tabId && !!q.suggestedFor?.includes(tabId);
+}
+
+/** Frases "quando usar" de cada gráfico, para o rodapé de cada painel. */
+export const PANEL_WHEN_TO_USE: Record<ReportPanelId, string> = {
+  burndown: 'Quando usar: para ver, no meio da sprint, se o que resta está acima ou abaixo da linha ideal.',
+  burnup: 'Quando usar: para separar o que foi concluído do que cresceu no escopo da sprint.',
+  velocity: 'Quando usar: no planejamento, para comprometer a próxima sprint com o que o time costuma concluir.',
+  'sprint-report': 'Quando usar: na revisão, para listar o que foi concluído, o que ficou e o que entrou no meio.',
+  'cumulative-flow': 'Quando usar: quando os itens demoram, para achar a coluna onde eles se acumulam.',
+  'control-chart': 'Quando usar: para prometer prazo com base no que os itens realmente levaram.',
+  'epic-report': 'Quando usar: para ver quanto de uma entrega grande já foi concluído.',
+  'epic-burndown': 'Quando usar: para estimar em quantas sprints o épico termina no ritmo atual.',
+  'version-report': 'Quando usar: perto do lançamento, para ver quanto da versão já foi concluído.',
+  'release-burndown': 'Quando usar: para comparar o que falta da versão com o que cada sprint conclui.',
+};

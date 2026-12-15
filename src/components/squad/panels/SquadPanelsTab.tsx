@@ -25,9 +25,14 @@ export interface SquadPanelsTabProps {
   papel?: string | null;
   /** Avisa o hub quando a pessoa troca de aba. Sem isso, o painel troca ?papel= direto na URL. */
   onPapelChange?: (id: DashboardTabId) => void;
+  /** Mostra só o painel desse papel, sem o cabeçalho "Meu painel" nem as abas dos outros papéis (perguntas das Métricas). */
+  only?: DashboardTabId;
+  /** Título que substitui "Meu painel" quando `only` está ligado. */
+  focusTitle?: string;
 }
 
-export default function SquadPanelsTab({ papel, onPapelChange }: SquadPanelsTabProps) {
+export default function SquadPanelsTab({ papel: papelProp, onPapelChange, only, focusTitle }: SquadPanelsTabProps) {
+  const papel = only ?? papelProp;
   const router = useRouter();
   const { userProfile, isLeadership, isInitializing } = useUser();
   const data = useSquadDashboardData();
@@ -77,6 +82,7 @@ export default function SquadPanelsTab({ papel, onPapelChange }: SquadPanelsTabP
       config={config}
       configLoading={configLoading}
       tribe={tribe}
+      focusTitle={only ? focusTitle ?? '' : undefined}
       onSelectTab={selectTab}
       onBackToHub={() => router.replace('/squad')}
     />

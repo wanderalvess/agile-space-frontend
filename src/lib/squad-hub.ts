@@ -1,3 +1,6 @@
+import { questionHref, resolveQuestion, type MetricQuestionId } from './squad-metrics-questions';
+import type { DashboardTabId } from './dashboard-roles';
+
 /**
  * Roteamento do hub da squad: uma rota por aba (`/squad`, `/squad/quadro`, `/squad/cronograma`, `/squad/metricas`),
  * os atalhos antigos de `?tab=` e o seletor de sprint do cabeçalho.
@@ -12,7 +15,7 @@ export const HUB_TABS = [
 ] as const;
 
 export type HubTab = (typeof HUB_TABS)[number]['id'];
-/** Visões das Métricas. Os painéis por papel (antiga aba Painéis) moram aqui, em `?view=paineis`. */
+/** Visões antigas das Métricas (`?view=`). Hoje cada visão é uma pergunta (`?pergunta=`); o valor antigo ainda abre a pergunta equivalente. */
 export type MetricsView = 'sprint' | 'desempenho' | 'paineis';
 
 export const DEFAULT_HUB_TAB: HubTab = 'resumo';
@@ -39,13 +42,15 @@ export interface HubLocation {
   tab: HubTab;
   /** Só vale na aba Métricas. */
   metricsView: MetricsView;
+  /** Pergunta aberta nas Métricas (`?pergunta=`, ou o `?view=` antigo). */
+  question: MetricQuestionId;
 }
 
 /**
  * Aba e visão pedidas pela URL. Valor desconhecido ou ausente cai no Resumo; atalhos antigos
  * (`overview`, `board`, `plans`, `metrics`, `pulse`, `performance`, `dashboards`) continuam valendo.
  */
-export function resolveHubLocation(tab?: string | null, view?: string | null): HubLocation {
+export function resolveHubLocation(tab?: string | null, view?: string | null, pergunta?: string | null): HubLocation {
   const raw = (tab ?? '').trim().toLowerCase();
   let resolved: HubTab = DEFAULT_HUB_TAB;
   let metricsView: MetricsView = view === 'desempenho' || view === 'paineis' ? view : 'sprint';
@@ -55,7 +60,7 @@ export function resolveHubLocation(tab?: string | null, view?: string | null): H
     resolved = LEGACY_TABS[raw].tab;
     if (LEGACY_TABS[raw].view) metricsView = LEGACY_TABS[raw].view!;
   }
-  return { tab: resolved, metricsView };
+  return { tab: resolved, metricsView, question: resolveQuestion(pergunta, metricsView) };
 }
 
 /** Caminho de cada aba do hub. */
@@ -66,12 +71,10 @@ export const HUB_TAB_PATHS: Record<HubTab, string> = {
   metricas: '/squad/metricas',
 };
 
-/** Endereço de uma aba do hub. A visão das Métricas só entra quando não é a padrão. */
-export function hubHref(tab: HubTab, opts?: { metricsView?: MetricsView }): string {
-  const path = HUB_TAB_PATHS[tab];
-  const view = opts?.metricsView;
-  if (tab === 'metricas' && (view === 'desempenho' || view === 'paineis')) return `${path}?view=${view}`;
-  return path;
+/** Endereço de uma aba do hub. Nas Métricas, `question` escolhe a pergunta (a primeira fica sem query). */
+export function hubHref(tab: HubTab, opts?: { question?: MetricQuestionId; papel?: DashboardTabId | null }): string {
+  if (tab === 'metricas') return questionHref(opts?.question, { papel: opts?.papel });
+  return HUB_TAB_PATHS[tab];
 }
 
 /** As abas em que o seletor de sprint do cabeçalho faz sentido. As Métricas têm o seletor próprio, com as sprints do quadro do Jira. */

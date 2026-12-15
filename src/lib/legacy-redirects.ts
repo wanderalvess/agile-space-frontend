@@ -15,7 +15,7 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
   // /painel virou o Resumo da squad.
   { source: '/painel', destination: '/squad', permanent: true },
   // /dashboards/* (atalhos antigos do painel do PO) caem nos painéis por papel, dentro das Métricas.
-  { source: '/dashboards/:path*', destination: '/squad/metricas?view=paineis', permanent: true },
+  { source: '/dashboards/:path*', destination: '/squad/metricas?pergunta=papel', permanent: true },
   // /projects só repassava para a administração.
   { source: '/projects', destination: '/admin?tab=jira', permanent: true },
   // Telas soltas da squad viraram abas e seções de /squad (ver squad-areas.ts).

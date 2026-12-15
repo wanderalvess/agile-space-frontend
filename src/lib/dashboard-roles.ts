@@ -195,9 +195,16 @@ export function parsePapelParam(value?: string | null): DashboardTabId | null {
   return isDashboardTabId(v) ? v : null;
 }
 
-/** URL do painel único. Sem id, abre o painel do papel de quem está logado. */
+/**
+ * URL do painel por papel dentro das Métricas. Tech Lead e Tribo viram as perguntas "Como está a qualidade?" e
+ * "Como estão as squads da tribo?"; os demais papéis abrem a pergunta dos painéis por papel, já na aba do papel.
+ * Sem id, abre o painel do papel de quem está logado.
+ */
 export function getPanelsUrl(tabId?: DashboardTabId | null): string {
-  return tabId ? `/squad/metricas?view=paineis&${PANELS_PAPEL_PARAM}=${tabId}` : "/squad/metricas?view=paineis";
+  if (!tabId) return "/squad/metricas?pergunta=papel";
+  if (tabId === "tech-lead") return "/squad/metricas?pergunta=qualidade";
+  if (tabId === "tribe-level") return "/squad/metricas?pergunta=tribo";
+  return `/squad/metricas?pergunta=papel&${PANELS_PAPEL_PARAM}=${tabId}`;
 }
 
 /** Id da aba que é o painel do papel (o que abre primeiro). */

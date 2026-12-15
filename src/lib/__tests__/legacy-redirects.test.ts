@@ -11,7 +11,7 @@ describe('redirects das rotas antigas', () => {
   });
 
   it('/dashboards e tudo que vem depois caem nos painéis por papel, dentro das Métricas', () => {
-    expect(rule('/dashboards/:path*')?.destination).toBe('/squad/metricas?view=paineis');
+    expect(rule('/dashboards/:path*')?.destination).toBe('/squad/metricas?pergunta=papel');
   });
 
   it('/projects vai para a administração', () => {
