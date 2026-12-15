@@ -66,7 +66,7 @@ export interface SectionMenuItem extends SquadSection {
 /** Menu de seções (à esquerda, dentro de um Card). */
 export function SquadSectionMenu({ label, items, activeId }: { label: string; items: SectionMenuItem[]; activeId: string }) {
   return (
-    <Card className="p-2 lg:sticky lg:top-4 lg:self-start">
+    <Card className="p-2 lg:self-start">
       <nav aria-label={label} className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
         {items.map((item) => {
           const active = item.id === activeId;
