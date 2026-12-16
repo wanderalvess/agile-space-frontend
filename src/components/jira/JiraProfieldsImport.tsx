@@ -21,6 +21,7 @@ import { ImportPreview } from '@/components/onboarding/ImportPreview';
 import { JiraCredentialsForm } from '@/components/onboarding/JiraCredentialsForm';
 import { cleanJiraDomain } from '@/lib/jira-import';
 import { isLeadershipRoleName } from '@/lib/roles';
+import { isImportRowMe } from '@/lib/import-identity';
 import {
   hasJiraFormErrors,
   jiraFormToastTitle,
@@ -98,10 +99,9 @@ export function JiraProfieldsImport({ initialProjectKey = '', onImported, skipAc
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jiraSettings]);
 
-  const myEmail = (userProfile?.email || '').toLowerCase().trim();
   const isMe = useCallback(
-    (m: ProjectMemberRoleItem) => (!!userProfile?.id && m.userId === userProfile.id) || (!!myEmail && (m.email || '').toLowerCase().trim() === myEmail),
-    [userProfile?.id, myEmail],
+    (m: ProjectMemberRoleItem) => isImportRowMe(userProfile, m),
+    [userProfile],
   );
 
   useEffect(() => {
