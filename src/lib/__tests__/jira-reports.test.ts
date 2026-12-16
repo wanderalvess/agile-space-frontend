@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SUMMARY_PANELS, REPORT_PANELS, arrangePanels, defaultEpicKey, defaultSprintId, defaultVersionId, formatValue, resolveSummaryPanels,
-  scopeUsesIssueCount, toDisplay, velocityEmptyText, type ScopeReport,
+  progressByItems, scopeUsesIssueCount, toDisplay, velocityEmptyText, type ScopeReport, type SprintProgress,
 } from '@/lib/jira-reports';
 
 describe('jira-reports', () => {
@@ -72,5 +72,30 @@ describe('velocityEmptyText', () => {
 
   it('com sprints no gráfico não há texto de vazio', () => {
     expect(velocityEmptyText({ ...base, sprints: [{ id: 1, name: 'S1', state: 'CLOSED', estimated: 1, completed: 1 }] })).toBeNull();
+  });
+});
+
+describe('progressByItems', () => {
+  const base: SprintProgress = {
+    sprintId: 1, unit: 'seconds', statisticName: 'Estimativa de Tempo Restante', timeTracking: true, startTime: 0, endTime: 10, completeTime: null, now: 5,
+    points: [
+      { t: 0, remaining: 158400, completed: 0, scope: 158400, issues: 19, issuesDone: 4, issuesUnestimated: 13 },
+      { t: 5, remaining: 158400, completed: 18000, scope: 176400, issues: 19, issuesDone: 7, issuesUnestimated: 13 },
+    ],
+    guideline: [{ t: 0, value: 158400 }, { t: 10, value: 0 }],
+    nonWorking: [],
+  };
+
+  it('conta o restante em itens (itens menos concluídos) e escala a linha ideal para o total do início', () => {
+    const d = progressByItems(base);
+    expect(d.unit).toBe('number');
+    expect(d.points.map((p) => p.remaining)).toEqual([15, 12]);
+    expect(d.points[1].completed).toBe(7);
+    expect(d.points[1].scope).toBe(19);
+    expect(d.guideline).toEqual([{ t: 0, value: 15 }, { t: 10, value: 0 }]);
+  });
+
+  it('sem linha ideal do Jira não inventa uma', () => {
+    expect(progressByItems({ ...base, guideline: [] }).guideline).toEqual([]);
   });
 });

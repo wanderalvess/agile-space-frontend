@@ -5,6 +5,7 @@
  * o gráfico. Usado na aba Métricas (todos os painéis) e no Resumo (os que a pessoa escolheu).
  */
 
+import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
 import { jiraReportsApi } from '@/app/squad/jira-reports-api';
@@ -14,8 +15,8 @@ import {
   scopeBurndownConclusion, scopeReportConclusion, sprintReportConclusion, velocityConclusion, type Conclusion,
 } from '@/lib/jira-conclusions';
 import {
-  SPRINT_GROUP_LABEL, VELOCITY_FROM_REPORTS_NOTE, formatValue, panelDef, scopeUsesIssueCount, unitLabel, velocityEmptyText,
-  type ReportPanelId, type ScopeReport, type SprintIssueGroup, type SprintProgress, type SprintReport,
+  SPRINT_GROUP_LABEL, VELOCITY_FROM_REPORTS_NOTE, formatValue, panelDef, progressByItems, scopeUsesIssueCount, unitLabel, velocityEmptyText,
+  type BurndownMeasure, type BurndownView, type ReportPanelId, type ScopeReport, type SprintIssueGroup, type SprintProgress, type SprintReport,
 } from '@/lib/jira-reports';
 import { PANEL_WHEN_TO_USE } from '@/lib/squad-metrics-questions';
 import { cn } from '@/lib/utils';
@@ -59,6 +60,30 @@ function ConclusionLine({ c, extra, show }: { c: Conclusion; extra?: string | nu
         {extra && <span className="font-normal text-muted-foreground"> {extra}</span>}
       </span>
     </p>
+  );
+}
+
+/** Escolha do usuário entre poucas opções (medida e visão do burndown). */
+function Choice<T extends string>({ label, value, options, onChange }: {
+  label: string; value: T; options: { id: T; text: string }[]; onChange: (v: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex items-center gap-1 rounded-lg border border-border p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={cn(
+            'h-8 rounded-md px-3 text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-11',
+            value === o.id ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {o.text}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -184,6 +209,8 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
   const def = panelDef(id);
   const { squadId, sprintId, epicKey, versionId, days } = ctx;
   const sprintKey = squadId && sprintId ? `${squadId}|sprint|${sprintId}` : null;
+  const [measure, setMeasure] = useState<BurndownMeasure>('time');
+  const [view, setView] = useState<BurndownView>('restante');
 
   const progress = useJiraReport(
     (id === 'burndown' || id === 'burnup') && sprintKey ? `${sprintKey}|progress` : null,
@@ -228,17 +255,30 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
 
       {id === 'burndown' && (
         <Body state={progress} missing={needsSprint} empty={noPoints}>
-          {(d) => (
-            <>
-              <ConclusionLine c={burndownConclusion(d)} show={showConclusion} />
-              <Stats>
-                <Stat label="Restante agora" value={formatValue(d.points[d.points.length - 1].remaining, d.unit)} />
-                <Stat label="No início da sprint" value={formatValue(d.points[0].remaining, d.unit)} />
-                <BurndownPaceStat data={d} />
-              </Stats>
-              <BurndownChart data={d} />
-            </>
-          )}
+          {(raw) => {
+            const byItems = measure === 'items';
+            const d = byItems ? progressByItems(raw) : raw;
+            const last = d.points[d.points.length - 1];
+            const semEstimativa = raw.points[raw.points.length - 1].issuesUnestimated;
+            return (
+              <>
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <Choice<BurndownMeasure> label="Medir por" value={measure} onChange={setMeasure}
+                    options={[{ id: 'time', text: 'Horas' }, { id: 'items', text: 'Itens' }]} />
+                  <Choice<BurndownView> label="Mostrar" value={view} onChange={setView}
+                    options={[{ id: 'restante', text: 'O que falta' }, { id: 'escopo', text: 'Escopo e concluído' }]} />
+                </div>
+                {!byItems && <ConclusionLine c={burndownConclusion(raw)} show={showConclusion} />}
+                <Stats>
+                  <Stat label={byItems ? 'Itens restantes agora' : 'Restante agora'} value={byItems ? `${last.remaining} de ${last.scope}` : formatValue(last.remaining, d.unit)} />
+                  <Stat label={byItems ? 'Itens no início da sprint' : 'No início da sprint'} value={byItems ? `${d.points[0].remaining}` : formatValue(d.points[0].remaining, d.unit)} />
+                  {byItems ? <Stat label="Itens concluídos" value={`${last.completed}`} /> : <BurndownPaceStat data={d} />}
+                  {!byItems && semEstimativa > 0 && <Stat label="Itens sem estimativa" value={`${semEstimativa} de ${last.issues}`} />}
+                </Stats>
+                {view === 'restante' ? <BurndownChart data={d} /> : <BurnupChart data={d} />}
+              </>
+            );
+          }}
         </Body>
       )}
       {id === 'burnup' && (

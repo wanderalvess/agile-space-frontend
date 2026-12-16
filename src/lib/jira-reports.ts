@@ -128,6 +128,28 @@ export interface SprintProgress {
   nonWorking: { start: number; end: number }[];
 }
 
+/** O que o burndown mede (horas do Jira ou quantidade de itens) e o que mostra (o que falta ou escopo contra concluído). */
+export type BurndownMeasure = 'time' | 'items';
+export type BurndownView = 'restante' | 'escopo';
+
+/**
+ * O mesmo relatório do Jira contado em itens: restante = itens da sprint menos os concluídos. A linha ideal é a do Jira
+ * reescalada para o total de itens do início. Nada é estimado: tudo sai dos pontos que o Jira já devolveu.
+ */
+export function progressByItems(d: SprintProgress): SprintProgress {
+  const first = d.points[0];
+  const startLeft = first ? first.issues - first.issuesDone : 0;
+  const guideStart = d.guideline[0]?.value ?? 0;
+  const factor = guideStart > 0 ? startLeft / guideStart : 0;
+  return {
+    ...d,
+    unit: 'number',
+    statisticName: 'Itens',
+    points: d.points.map((p) => ({ ...p, remaining: p.issues - p.issuesDone, completed: p.issuesDone, scope: p.issues })),
+    guideline: d.guideline.map((g) => ({ t: g.t, value: Math.round(g.value * factor * 10) / 10 })),
+  };
+}
+
 export type SprintIssueGroup = 'completed' | 'notCompleted' | 'removed' | 'completedElsewhere';
 
 export interface SprintReport {

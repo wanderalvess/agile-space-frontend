@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../charts', () => ({
@@ -8,8 +8,9 @@ vi.mock('../charts', () => ({
 
 const velocity = vi.fn();
 const controlChart = vi.fn();
+const sprintProgress = vi.fn();
 vi.mock('../../../../app/squad/jira-reports-api', () => ({
-  jiraReportsApi: { velocity: (...a: unknown[]) => velocity(...a), controlChart: (...a: unknown[]) => controlChart(...a) },
+  jiraReportsApi: { velocity: (...a: unknown[]) => velocity(...a), controlChart: (...a: unknown[]) => controlChart(...a), sprintProgress: (...a: unknown[]) => sprintProgress(...a) },
 }));
 
 import { ReportPanel } from '../ReportPanel';
@@ -57,5 +58,32 @@ describe('painel de relatório: conclusão e "quando usar"', () => {
     render(<ReportPanel id="control-chart" ctx={{ ...ctx, squadId: 'S-oculto' }} showConclusion={false} />);
     await screen.findByText('Itens concluídos');
     expect(screen.queryByTestId('report-conclusion')).toBeNull();
+  });
+});
+
+describe('burndown: o usuário escolhe o que ver', () => {
+  const progress = {
+    sprintId: 1, unit: 'seconds', statisticName: 'Estimativa de Tempo Restante', timeTracking: true,
+    startTime: Date.UTC(2026, 11, 14), endTime: Date.UTC(2026, 11, 31), completeTime: null, now: Date.UTC(2026, 11, 16),
+    points: [
+      { t: Date.UTC(2026, 11, 14), remaining: 158400, completed: 0, scope: 158400, issues: 19, issuesDone: 4, issuesUnestimated: 13 },
+      { t: Date.UTC(2026, 11, 16), remaining: 158400, completed: 18000, scope: 176400, issues: 19, issuesDone: 7, issuesUnestimated: 13 },
+    ],
+    guideline: [{ t: Date.UTC(2026, 11, 14), value: 158400 }, { t: Date.UTC(2026, 11, 31), value: 0 }],
+    nonWorking: [],
+  };
+
+  it('começa em horas e avisa quantos itens estão sem estimativa; trocar para Itens conta itens', async () => {
+    sprintProgress.mockResolvedValue(progress);
+    render(<ReportPanel id='burndown' ctx={{ ...ctx, squadId: 'S-burndown' }} />);
+    expect(await screen.findByText('Restante agora')).toBeTruthy();
+    expect(screen.getAllByText('44h').length).toBe(2);
+    expect(screen.getByText('13 de 19')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Itens' }));
+    expect(screen.getByText('Itens restantes agora')).toBeTruthy();
+    expect(screen.getByText('12 de 19')).toBeTruthy();
+    expect(screen.queryByText('Itens sem estimativa')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Itens' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
