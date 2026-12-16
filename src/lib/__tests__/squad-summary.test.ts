@@ -45,6 +45,13 @@ describe('isCapacityMissing', () => {
 });
 
 describe('buildAttention', () => {
+  it('itens fora do normal apontam para a pergunta das Métricas', () => {
+    const items = buildAttention({ overdue: 0, stale: 0, hasRollup: true, peopleCount: 3, canSync: false, canOpenPeople: true, discrepancies: 4 });
+    expect(items).toHaveLength(1);
+    expect(items[0].text).toContain('4 itens estão fora do normal');
+    expect(items[0].href).toBe('/squad/metricas?pergunta=discrepancias');
+  });
+
   const base = { overdue: 0, stale: 0, hasRollup: true, peopleCount: 5, canSync: true, canOpenPeople: true };
   it('sem nada pendente, lista vazia', () => {
     expect(buildAttention(base)).toEqual([]);

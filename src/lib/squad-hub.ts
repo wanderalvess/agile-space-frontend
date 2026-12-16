@@ -72,8 +72,8 @@ export const HUB_TAB_PATHS: Record<HubTab, string> = {
 };
 
 /** Endereço de uma aba do hub. Nas Métricas, `question` escolhe a pergunta (a primeira fica sem query). */
-export function hubHref(tab: HubTab, opts?: { question?: MetricQuestionId; papel?: DashboardTabId | null }): string {
-  if (tab === 'metricas') return questionHref(opts?.question, { papel: opts?.papel });
+export function hubHref(tab: HubTab, opts?: { question?: MetricQuestionId; papel?: DashboardTabId | null; tipo?: string | null }): string {
+  if (tab === 'metricas') return questionHref(opts?.question, { papel: opts?.papel, tipo: opts?.tipo });
   return HUB_TAB_PATHS[tab];
 }
 

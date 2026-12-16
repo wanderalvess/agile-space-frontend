@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  burndownConclusion, burndownPace, burnupConclusion, comparisonConclusion, controlConclusion, flowConclusion, sayDoRate, sayDoText,
+  burndownConclusion, burndownPace, burnupConclusion, comparisonConclusion, comparisonRowWarning, controlConclusion, flowConclusion, sayDoRate, sayDoText,
   scopeBurndownConclusion, scopeReportConclusion, sprintReportConclusion, velocityConclusion, workingMs,
 } from '../jira-conclusions';
 import type { ControlChart, CumulativeFlow, ScopeReport, SeriesPoint, SprintProgress, SprintReport, Velocity } from '../jira-reports';
@@ -239,6 +239,32 @@ describe('comparisonConclusion', () => {
     expect(c.text).toContain('S3 concluiu 50% do que combinou');
     expect(c.text).toContain('35 pontos abaixo da média das 2 anteriores (85%)');
     expect(c.tone).toBe('bad');
+  });
+
+  it('% acima de 100 ou mais da metade dos itens sem estimativa não vira elogio: Sem dado confiável', () => {
+    const over = comparisonConclusion({ unit: 'seconds', sprints: [item('S1', 90), item('S2', 80), item('S3', 214)] });
+    expect(over.noData).toBe(true);
+    expect(over.tone).toBe('neutral');
+    expect(over.text).toMatch(/^Sem dado confiável: S3 aparece com 214% concluído/);
+
+    const half = comparisonConclusion({ unit: 'seconds', sprints: [item('S1', 90), item('S2', 80), { ...item('S3', 95), itemsCommitted: 10, itemsAdded: 0, itemsUnestimated: 6 }] });
+    expect(half.noData).toBe(true);
+    expect(half.text).toMatch(/^Sem dado confiável: S3 tem 6 de 10 itens sem estimativa/);
+  });
+
+  it('sprint anterior enganosa sai da base; sem base suficiente diz Sem dado confiável', () => {
+    const ok = comparisonConclusion({ unit: 'seconds', sprints: [item('S1', 90), item('S0', 300), item('S2', 90), item('S3', 90)] });
+    expect(ok.noData).toBeFalsy();
+    expect(ok.text).toContain('na média das 2 anteriores (90%)');
+    const none = comparisonConclusion({ unit: 'seconds', sprints: [item('S1', 300), item('S2', 90)] });
+    expect(none.text).toMatch(/^Sem dado confiável:/);
+  });
+
+  it('o aviso da linha cita os itens sem estimativa ou a divergência entre horas e itens', () => {
+    expect(comparisonRowWarning({ ...item('S1', 90), itemsUnestimated: 13 })).toBe('13 itens sem estimativa: horas subestimam a sprint');
+    expect(comparisonRowWarning({ ...item('S1', 90), itemsUnestimated: 1 })).toBe('1 item sem estimativa: horas subestimam a sprint');
+    expect(comparisonRowWarning({ ...item('S1', 214), itemsCommitted: 12, itemsDone: 3 })).toMatch(/as horas dizem 214% e os itens dizem 25%/);
+    expect(comparisonRowWarning(item('S1', 70))).toBeNull();
   });
 
   it('com menos de duas sprints estimadas diz Sem dado', () => {

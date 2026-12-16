@@ -16,6 +16,7 @@ import { Card } from '@/components/ui/card';
 import { useUserContext } from '@/context/UserContext';
 import { resolvePanelsAccess } from '@/lib/dashboard-roles';
 import { isSuggestedFor, questionById, questionHref, visibleQuestions, type MetricQuestionId } from '@/lib/squad-metrics-questions';
+import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
 
 const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerformanceView').then((m) => m.SquadPerformanceView), {
@@ -25,6 +26,10 @@ const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerfo
 const RoleMetrics = dynamic(() => import('@/components/squad/hub/RoleMetrics').then((m) => m.RoleMetrics), {
   ssr: false,
   loading: () => <LoadingSkeleton variant="cards" rows={2} label="Carregando as métricas por papel" />,
+});
+const Discrepancies = dynamic(() => import('@/components/squad/hub/Discrepancies').then((m) => m.Discrepancies), {
+  ssr: false,
+  loading: () => <LoadingSkeleton variant="cards" rows={2} label="Carregando o que está fora do normal" />,
 });
 const QuestionReports = dynamic(() => import('@/components/squad/reports/QuestionReports').then((m) => m.QuestionReports), {
   ssr: false,
@@ -43,10 +48,11 @@ export interface MetricsTabProps {
 
 export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProps) {
   const { userProfile, isLeadership } = useUserContext();
+  const jiraDomain = useSquadStore((s) => s.config?.jiraDomain);
   const access = useMemo(() => resolvePanelsAccess(userProfile?.role as string | undefined, isLeadership), [userProfile?.role, isLeadership]);
-  // As métricas por papel somam horas de pessoas: só a liderança vê (o servidor também recusa).
+  // As métricas por papel e as discrepâncias citam pessoas: só a liderança vê (o servidor também recusa).
   const list = useMemo(
-    () => visibleQuestions(access.tabs.map((t) => t.id)).filter((q) => q.kind !== 'papeis' || isLeadership),
+    () => visibleQuestions(access.tabs.map((t) => t.id)).filter((q) => (q.kind !== 'papeis' && q.kind !== 'discrepancias') || isLeadership),
     [access.tabs, isLeadership],
   );
   // Pergunta que a pessoa não pode ver (link de outro papel): abre a primeira, sem tela de erro.
@@ -87,6 +93,8 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
           <QuestionReports key={current.id} question={current} squadId={squadId} onOpenSettings={onOpenSettings} />
         ) : current.kind === 'papeis' ? (
           <RoleMetrics squadId={squadId} />
+        ) : current.kind === 'discrepancias' ? (
+          <Discrepancies squadId={squadId} jiraDomain={jiraDomain} />
         ) : current.kind === 'desempenho' ? (
           <SquadPerformanceView />
         ) : current.panelTab ? (

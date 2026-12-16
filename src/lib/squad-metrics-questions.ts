@@ -20,6 +20,7 @@ export type MetricQuestionId =
   | 'tempo'
   | 'comparar'
   | 'papeis'
+  | 'discrepancias'
   | 'escopo'
   | 'epico'
   | 'versao'
@@ -41,9 +42,9 @@ export interface MetricQuestion {
   whenToUse: string;
   /**
    * `reports`: gráficos do Jira (`panels`); `desempenho`: horas e entregas do time; `painel`: painel por papel
-   * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis).
+   * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis); `discrepancias`: itens fora do normal (só liderança).
    */
-  kind: 'reports' | 'desempenho' | 'painel' | 'papeis';
+  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias';
   panels?: readonly ReportPanelId[];
   picker?: QuestionPicker;
   panelTab?: DashboardTabId;
@@ -88,6 +89,14 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     hint: 'Horas, itens e carga por papel',
     whenToUse: 'Use no meio da sprint, para ver se o Dev, o QA ou outro papel está com folga, no ritmo ou sobrecarregado.',
     kind: 'papeis',
+    suggestedFor: ['agile-master', 'people-lead'],
+  },
+  {
+    id: 'discrepancias',
+    title: 'O que está fora do normal na sprint?',
+    hint: 'Itens sem estimativa, parados ou sem responsável',
+    whenToUse: 'Use no meio da sprint, para achar itens com dado faltando ou parados além do normal e avisar a pessoa no Jira.',
+    kind: 'discrepancias',
     suggestedFor: ['agile-master', 'people-lead'],
   },
   {
@@ -203,10 +212,11 @@ export function resolveQuestion(pergunta?: string | null, legacyView?: string | 
 }
 
 /** Endereço de uma pergunta. A primeira (a padrão) fica sem query; `papel` só vale na pergunta dos painéis por papel. */
-export function questionHref(id: MetricQuestionId = DEFAULT_QUESTION, opts?: { papel?: DashboardTabId | null }): string {
+export function questionHref(id: MetricQuestionId = DEFAULT_QUESTION, opts?: { papel?: DashboardTabId | null; tipo?: string | null }): string {
   if (id === DEFAULT_QUESTION) return METRICS_PATH;
   const params = new URLSearchParams({ [QUESTION_PARAM]: id });
   if (id === 'papel' && opts?.papel) params.set('papel', opts.papel);
+  if (id === 'discrepancias' && opts?.tipo) params.set('tipo', opts.tipo);
   return `${METRICS_PATH}?${params.toString()}`;
 }
 

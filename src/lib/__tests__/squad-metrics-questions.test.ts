@@ -15,6 +15,13 @@ describe('perguntas das Métricas', () => {
     }
   });
 
+  it('a pergunta das discrepâncias leva o filtro de tipo na URL', () => {
+    expect(questionById('discrepancias').kind).toBe('discrepancias');
+    expect(questionHref('discrepancias')).toBe('/squad/metricas?pergunta=discrepancias');
+    expect(questionHref('discrepancias', { tipo: 'SEM_ESTIMATIVA' })).toBe('/squad/metricas?pergunta=discrepancias&tipo=SEM_ESTIMATIVA');
+    expect(resolveQuestion('discrepancias')).toBe('discrepancias');
+  });
+
   it('nenhum texto usa a palavra "engenharia"', () => {
     const all = JSON.stringify([METRIC_QUESTIONS, PANEL_WHEN_TO_USE]).toLowerCase();
     expect(all).not.toContain('engenharia');

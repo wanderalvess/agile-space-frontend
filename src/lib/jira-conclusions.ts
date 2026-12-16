@@ -26,6 +26,8 @@ const NUMBER = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 const INT = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
 const noData = (why: string): Conclusion => ({ text: `Sem dado: ${why}.`, tone: 'neutral', noData: true });
+/** Há número, mas ele engana: não vira elogio nem alerta. Mesmo visual de "Sem dado". */
+const unreliable = (why: string): Conclusion => ({ text: `Sem dado confiável: ${why}.`, tone: 'neutral', noData: true });
 const say = (text: string, tone: ConclusionTone = 'neutral'): Conclusion => ({ text, tone });
 
 const plural = (n: number, one: string, many: string) => `${INT.format(n)} ${Math.abs(n) === 1 ? one : many}`;
@@ -288,12 +290,46 @@ export function scopeBurndownConclusion(d: ScopeReport, what: 'épico' | 'versã
   );
 }
 
+/** Itens da sprint que contam para o feito/combinado (combinados no início mais os que entraram). */
+const comparedItems = (s: SprintComparison['sprints'][number]) => s.itemsCommitted + s.itemsAdded;
+
+/** O % concluído em horas só vale quando as horas representam a sprint: passa de 100% ou muitos itens sem estimativa, não. */
+export function comparisonUnreliable(s: SprintComparison['sprints'][number]): boolean {
+  const total = comparedItems(s);
+  return (s.completionPct !== null && s.completionPct > 100) || (total > 0 && s.itemsUnestimated * 2 > total);
+}
+
+/** Aviso da linha da comparação quando as horas e os itens contam histórias diferentes. Nulo quando está tudo certo. */
+export function comparisonRowWarning(s: SprintComparison['sprints'][number]): string | null {
+  if (s.itemsUnestimated > 0) {
+    return `${plural(s.itemsUnestimated, 'item sem estimativa', 'itens sem estimativa')}: horas subestimam a sprint`;
+  }
+  const total = comparedItems(s);
+  if (s.completionPct !== null && total > 0) {
+    const itemsPct = Math.round((s.itemsDone / total) * 100);
+    if (Math.abs(itemsPct - s.completionPct) > 30) return `as horas dizem ${Math.round(s.completionPct)}% e os itens dizem ${itemsPct}%: confira as estimativas`;
+  }
+  return null;
+}
+
 /** Comparação de sprints: a última contra a média das anteriores, em % do combinado que foi concluído. */
 export function comparisonConclusion(d: SprintComparison): Conclusion {
   const withPct = d.sprints.filter((s) => s.completionPct !== null);
   if (withPct.length < 2) return noData('é preciso ao menos duas sprints encerradas com estimativa para comparar');
-  const last = withPct[withPct.length - 1];
-  const before = withPct.slice(0, -1);
+  const lastRow = withPct[withPct.length - 1];
+  if (comparisonUnreliable(lastRow)) {
+    const total = comparedItems(lastRow);
+    const why =
+      lastRow.completionPct !== null && lastRow.completionPct > 100
+        ? `${lastRow.name} aparece com ${Math.round(lastRow.completionPct)}% concluído, o que passa do combinado`
+        : `${lastRow.name} tem ${lastRow.itemsUnestimated} de ${total} itens sem estimativa`;
+    return unreliable(`${why}, e as horas não representam a sprint. Estime os itens para comparar`);
+  }
+  // Sprints anteriores com horas enganosas não servem de base.
+  const reliable = withPct.filter((s) => !comparisonUnreliable(s));
+  if (reliable.length < 2) return unreliable('as sprints anteriores têm itens sem estimativa ou % acima de 100, então não servem de base para comparar');
+  const last = reliable[reliable.length - 1];
+  const before = reliable.slice(0, -1);
   const avg = before.reduce((t, s) => t + (s.completionPct as number), 0) / before.length;
   const diff = Math.round((last.completionPct as number) - avg);
   const lastText = `${last.name} concluiu ${Math.round(last.completionPct as number)}% do que combinou`;

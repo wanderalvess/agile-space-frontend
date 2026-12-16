@@ -51,7 +51,7 @@ export function isCapacityMissing(members: Pick<SquadMember, 'capacityHoursPerDa
 export type AttentionTone = 'danger' | 'warn' | 'info';
 
 export interface AttentionItem {
-  id: 'overdue' | 'stale' | 'not-synced' | 'no-people';
+  id: 'overdue' | 'stale' | 'discrepancies' | 'not-synced' | 'no-people';
   tone: AttentionTone;
   text: string;
   /** Rótulo e destino do link; sem eles o item é só texto. */
@@ -69,6 +69,8 @@ export function buildAttention(input: {
   canSync: boolean;
   /** Quem pode abrir a tela de Pessoas (liderança da squad). */
   canOpenPeople: boolean;
+  /** Itens fora do normal (sem estimativa, parados...), do servidor; só a liderança recebe. */
+  discrepancies?: number;
 }): AttentionItem[] {
   const items: AttentionItem[] = [];
   const { overdue, stale } = input;
@@ -88,6 +90,16 @@ export function buildAttention(input: {
       text: `${stale} ${stale === 1 ? 'item está' : 'itens estão'} sem nenhuma mudança há mais de 3 dias.`,
       actionLabel: 'Ver nas Métricas',
       href: hubHref('metricas'),
+    });
+  }
+  const disc = input.discrepancies ?? 0;
+  if (disc > 0) {
+    items.push({
+      id: 'discrepancies',
+      tone: 'warn',
+      text: `${disc} ${disc === 1 ? 'item está' : 'itens estão'} fora do normal nos dados do Jira (sem estimativa, parados ou sem responsável).`,
+      actionLabel: 'Ver o que está fora do normal',
+      href: hubHref('metricas', { question: 'discrepancias' }),
     });
   }
   if (!input.hasRollup) {

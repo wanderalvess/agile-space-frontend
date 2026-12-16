@@ -20,6 +20,8 @@ import { JiraProfieldsImport } from '@/components/jira/JiraProfieldsImport';
 import { useToast } from '@/hooks/use-toast';
 import { invalidateTeamAvatars, useTeamAvatars } from '@/hooks/useTeamAvatars';
 import type { SquadDashboardData } from '@/hooks/useSquadDashboardData';
+import { discrepanciasApi } from '@/app/squad/discrepancias-api';
+import { totalDiscrepancies, type DiscrepancyReport } from '@/lib/discrepancias';
 import { buildAttention, byUpdatedDesc, isCapacityMissing, sprintStats } from '@/lib/squad-summary';
 import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
 import { NextCeremonyCard } from './NextCeremonyCard';
@@ -77,6 +79,9 @@ export function SummaryTab({
   // Veredito da sprint: se o servidor não responder, o cartão da sprint segue como sempre (sem erro na tela).
   const cockpit = useJiraReport<CockpitData>(squadId ? `${squadId}|cockpit` : null, () => cockpitApi.get(squadId));
 
+  // Itens fora do normal (só liderança): se o servidor não responder, o cartão simplesmente não os cita.
+  const discrepancies = useJiraReport<DiscrepancyReport>(squadId && canOpenPeople ? `${squadId}|discrepancias` : null, () => discrepanciasApi.list(squadId));
+
   const stats = useMemo(() => sprintStats(rollup, issues), [rollup, issues]);
   const movements = useMemo(() => [...issues].sort(byUpdatedDesc).slice(0, 5), [issues]);
   const lastSync = useMemo(() => latestSyncAt(...issues.map((i) => i.syncedAt), rollup?.computedAt), [issues, rollup]);
@@ -123,8 +128,9 @@ export function SummaryTab({
         peopleCount: people.length,
         canSync: canSyncNow,
         canOpenPeople,
+        discrepancies: totalDiscrepancies(discrepancies.data),
       }),
-    [rollup, people.length, canSyncNow, canOpenPeople]
+    [rollup, people.length, canSyncNow, canOpenPeople, discrepancies.data]
   );
 
   if (!hasSquad) {

@@ -6,19 +6,21 @@
  */
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { RefreshCw } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
 import { jiraReportsApi } from '@/app/squad/jira-reports-api';
 import { useJiraReport, type ReportState } from '@/hooks/useJiraReport';
 import {
-  burndownConclusion, burndownPace, burnupConclusion, comparisonConclusion, controlConclusion, flowConclusion, formatRate, sayDoText,
+  burndownConclusion, burndownPace, burnupConclusion, comparisonConclusion, comparisonRowWarning, comparisonUnreliable, controlConclusion, flowConclusion, formatRate, sayDoText,
   scopeBurndownConclusion, scopeReportConclusion, sprintReportConclusion, velocityConclusion, type Conclusion,
 } from '@/lib/jira-conclusions';
 import {
   SPRINT_GROUP_LABEL, VELOCITY_FROM_REPORTS_NOTE, formatValue, formatDay, panelDef, progressByItems, scopeUsesIssueCount, unitLabel, velocityEmptyText,
   type BurndownMeasure, type BurndownView, type ComparisonMeasure, type ReportPanelId, type SprintComparison, type ScopeReport, type SprintIssueGroup, type SprintProgress, type SprintReport,
 } from '@/lib/jira-reports';
-import { PANEL_WHEN_TO_USE } from '@/lib/squad-metrics-questions';
+import { SEM_ESTIMATIVA } from '@/lib/discrepancias';
+import { PANEL_WHEN_TO_USE, questionHref } from '@/lib/squad-metrics-questions';
 import { cn } from '@/lib/utils';
 import {
   BurndownChart, BurnupChart, ControlScatterChart, CumulativeFlowChart, ScopeProgressChart, SprintBarsChart, SprintComparisonChart, VelocityChart,
@@ -189,7 +191,7 @@ function ComparisonTable({ data }: { data: SprintComparison }) {
   const est = (v: number, unit: SprintComparison['unit']) => formatValue(v, unit);
   return (
     <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[640px] text-left text-sm">
+      <table className="w-full min-w-[760px] text-left text-sm">
         <thead>
           <tr className="border-b border-border text-[13px] text-muted-foreground">
             <th scope="col" className="py-2 pr-3 font-semibold">Sprint</th>
@@ -199,25 +201,34 @@ function ComparisonTable({ data }: { data: SprintComparison }) {
             <th scope="col" className="py-2 pr-3 text-right font-semibold">Concluído</th>
             <th scope="col" className="py-2 pr-3 text-right font-semibold">Ficou</th>
             <th scope="col" className="py-2 pr-3 text-right font-semibold">% concluído</th>
+            <th scope="col" className="py-2 pr-3 text-right font-semibold">Sem estimativa</th>
             <th scope="col" className="py-2 text-right font-semibold">Itens (feitos/combinados)</th>
           </tr>
         </thead>
         <tbody>
-          {data.sprints.map((s) => (
+          {data.sprints.map((s) => {
+            const warning = comparisonRowWarning(s);
+            return (
             <tr key={s.id} className="border-b border-border/60 last:border-0">
               <th scope="row" className="py-2 pr-3 font-medium text-foreground">
                 {s.name}
                 {Number.isFinite(Date.parse(s.endDate ?? "")) && <span className="ml-1.5 text-[12px] font-normal text-muted-foreground">até {formatDay(Date.parse(s.endDate as string))}</span>}
+                {warning && <span className="mt-0.5 block break-words text-[13px] font-normal text-amber-700 dark:text-amber-400">Atenção: {warning}.</span>}
               </th>
               <td className="py-2 pr-3 text-right tabular-nums">{est(s.committed, s.unit)}</td>
               <td className="py-2 pr-3 text-right tabular-nums">{est(s.added, s.unit)}</td>
               <td className="py-2 pr-3 text-right tabular-nums">{est(s.removed, s.unit)}</td>
               <td className="py-2 pr-3 text-right tabular-nums">{est(s.completed, s.unit)}</td>
               <td className="py-2 pr-3 text-right tabular-nums">{est(s.carried, s.unit)}</td>
-              <td className="py-2 pr-3 text-right tabular-nums">{s.completionPct === null ? 'sem estimativa' : `${String(s.completionPct).replace('.', ',')}%`}</td>
+              <td className="py-2 pr-3 text-right tabular-nums">
+                {s.completionPct === null ? 'sem estimativa' : `${String(s.completionPct).replace('.', ',')}%`}
+                {comparisonUnreliable(s) && <span className="block text-[13px] font-normal text-amber-700 dark:text-amber-400">não confiável</span>}
+              </td>
+              <td className="py-2 pr-3 text-right tabular-nums">{s.itemsUnestimated}</td>
               <td className="py-2 text-right tabular-nums">{s.itemsDone}/{s.itemsCommitted + s.itemsAdded}</td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -373,6 +384,16 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
               </div>
               <SprintComparisonChart data={d} measure={cmpMeasure} />
               <ComparisonTable data={d} />
+              {d.sprints.some((s) => s.itemsUnestimated > 0) && (
+                <p className="mt-3 text-[13px]">
+                  <Link
+                    href={questionHref('discrepancias', { tipo: SEM_ESTIMATIVA })}
+                    className="font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+                  >
+                    Ver itens sem estimativa
+                  </Link>
+                </p>
+              )}
             </>
           )}
         </Body>

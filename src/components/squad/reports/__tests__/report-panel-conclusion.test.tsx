@@ -108,6 +108,30 @@ describe('comparação de sprints', () => {
     expect(screen.getByRole('button', { name: 'Itens' })).toBeTruthy();
   });
 
+  it('214% com itens sem estimativa: conclusão sem elogio, aviso na linha, coluna e link para a pergunta', async () => {
+    sprintComparison.mockResolvedValue({
+      unit: 'seconds',
+      sprints: [item(1, 'S1', 90), item(2, 'S2', 80), { ...item(3, 'S3', 214), itemsCommitted: 19, itemsAdded: 0, itemsDone: 7, itemsUnestimated: 13 }],
+    });
+    render(<ReportPanel id='sprint-comparison' ctx={{ ...ctx, squadId: 'S-cmp-4' }} />);
+    const line = await screen.findByTestId('report-conclusion');
+    expect(line.textContent).toMatch(/^Sem dado confiável: S3 aparece com 214% concluído/);
+    expect(line.textContent).not.toMatch(/acima da média|abaixo da média/);
+    expect(screen.getByRole('columnheader', { name: 'Sem estimativa' })).toBeTruthy();
+    expect(screen.getByText(/13 itens sem estimativa: horas subestimam a sprint/)).toBeTruthy();
+    expect(screen.getByText('não confiável')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Ver itens sem estimativa' });
+    expect(link.getAttribute('href')).toBe('/squad/metricas?pergunta=discrepancias&tipo=SEM_ESTIMATIVA');
+  });
+
+  it('sem item sem estimativa não mostra o link nem avisos', async () => {
+    sprintComparison.mockResolvedValue({ unit: 'seconds', sprints: [item(1, 'S1', 90), item(2, 'S2', 90)] });
+    render(<ReportPanel id='sprint-comparison' ctx={{ ...ctx, squadId: 'S-cmp-5' }} />);
+    await screen.findByTestId('report-conclusion');
+    expect(screen.queryByRole('link', { name: 'Ver itens sem estimativa' })).toBeNull();
+    expect(screen.queryByText(/Atenção:/)).toBeNull();
+  });
+
   it('data de fim em texto do Jira (nao ISO) nao derruba a tabela', async () => {
     sprintComparison.mockResolvedValue({ unit: 'seconds', sprints: [{ ...item(1, 'S1', 90), endDate: '11/dez/26 9:00 AM' }, item(2, 'S2', 70)] });
     render(<ReportPanel id='sprint-comparison' ctx={{ ...ctx, squadId: 'S-cmp-3' }} />);
