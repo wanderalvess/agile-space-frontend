@@ -357,6 +357,7 @@ export function Discrepancies({ squadId, jiraDomain }: { squadId: string; jiraDo
         <p className="text-[13px] text-muted-foreground">
           Itens do Jira com dado faltando ou parados além do normal. Escolha os itens, confira a prévia e avise o responsável com um comentário no Jira.
           {data?.sprintNome ? ` Sprint: ${data.sprintNome}.` : ''}
+          {' '}Itens de gestão ("Horas de gestão", "Refinamento" e "Apoio - Diversos") não entram na lista.
         </p>
       </div>
       <DiscrepancyAlertSettings squadId={squadId} typeTitles={Object.fromEntries((data?.resumo ?? []).map((r) => [r.tipo, r.titulo]))} />
