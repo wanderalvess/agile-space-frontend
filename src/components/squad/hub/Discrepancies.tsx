@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LEADERSHIP_ONLY, discrepanciasApi } from '@/app/squad/discrepancias-api';
+import { DiscrepancyAlertSettings } from './DiscrepancyAlertSettings';
 import { PAGE_CARD } from '@/components/page';
 import { useJiraReport } from '@/hooks/useJiraReport';
 import {
@@ -358,6 +359,7 @@ export function Discrepancies({ squadId, jiraDomain }: { squadId: string; jiraDo
           {data?.sprintNome ? ` Sprint: ${data.sprintNome}.` : ''}
         </p>
       </div>
+      <DiscrepancyAlertSettings squadId={squadId} typeTitles={Object.fromEntries((data?.resumo ?? []).map((r) => [r.tipo, r.titulo]))} />
       {body}
     </section>
   );
