@@ -108,6 +108,12 @@ describe('comparação de sprints', () => {
     expect(screen.getByRole('button', { name: 'Itens' })).toBeTruthy();
   });
 
+  it('data de fim em texto do Jira (nao ISO) nao derruba a tabela', async () => {
+    sprintComparison.mockResolvedValue({ unit: 'seconds', sprints: [{ ...item(1, 'S1', 90), endDate: '11/dez/26 9:00 AM' }, item(2, 'S2', 70)] });
+    render(<ReportPanel id='sprint-comparison' ctx={{ ...ctx, squadId: 'S-cmp-3' }} />);
+    expect(await screen.findByText('S1')).toBeTruthy();
+  });
+
   it('sem sprint encerrada diz o motivo em vez de uma tabela vazia', async () => {
     sprintComparison.mockResolvedValue({ unit: 'number', sprints: [] });
     render(<ReportPanel id='sprint-comparison' ctx={{ ...ctx, squadId: 'S-cmp-2' }} />);

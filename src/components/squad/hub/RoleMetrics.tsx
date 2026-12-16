@@ -25,7 +25,7 @@ function loadTone(pct: number | null): string {
 function Metric({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-[13px] text-muted-foreground">{label}</p>
+      <p className="text-[13px] leading-tight text-muted-foreground">{label}</p>
       <p className="text-lg font-bold tabular-nums text-foreground">{value}</p>
       {note && <p className="text-[12px] text-muted-foreground">{note}</p>}
     </div>
@@ -47,14 +47,14 @@ function RoleCard({ p, selected, onPick }: { p: CockpitPapel; selected: boolean;
         <h3 className="text-base font-bold text-foreground">{p.papel}</h3>
         <span className="text-[13px] text-muted-foreground">{p.pessoas} {p.pessoas === 1 ? 'pessoa' : 'pessoas'}</span>
       </div>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
         <Metric label="Horas lançadas" value={nf(p.horasLancadas, ' h')} note={`de ${nf(p.horasEsperadas, ' h')} esperadas`} />
         <Metric label="Aderência" value={nf(p.aderenciaPct, '%')} />
         <Metric label="Horas restantes" value={nf(p.horasRestantes, ' h')} note={`de ${nf(p.horasEstimadas, ' h')} estimadas`} />
         <Metric label="Itens concluídos" value={String(p.itensConcluidos)} />
         <Metric label="Em andamento" value={String(p.itensEmAndamento)} note={`${p.itensAFazer} a fazer`} />
         <div className="min-w-0">
-          <p className="truncate text-[13px] text-muted-foreground">Carga do que resta</p>
+          <p className="text-[13px] leading-tight text-muted-foreground">Carga do que resta</p>
           <p className={cn('text-lg font-bold tabular-nums', loadTone(p.cargaPercentual))}>{nf(p.cargaPercentual, '%')}</p>
         </div>
       </div>

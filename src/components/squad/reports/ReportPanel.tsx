@@ -207,7 +207,7 @@ function ComparisonTable({ data }: { data: SprintComparison }) {
             <tr key={s.id} className="border-b border-border/60 last:border-0">
               <th scope="row" className="py-2 pr-3 font-medium text-foreground">
                 {s.name}
-                {s.endDate && <span className="ml-1.5 text-[12px] font-normal text-muted-foreground">até {formatDay(Date.parse(s.endDate))}</span>}
+                {Number.isFinite(Date.parse(s.endDate ?? "")) && <span className="ml-1.5 text-[12px] font-normal text-muted-foreground">até {formatDay(Date.parse(s.endDate as string))}</span>}
               </th>
               <td className="py-2 pr-3 text-right tabular-nums">{est(s.committed, s.unit)}</td>
               <td className="py-2 pr-3 text-right tabular-nums">{est(s.added, s.unit)}</td>
