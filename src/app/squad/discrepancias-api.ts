@@ -1,6 +1,6 @@
 import { authFetch } from '@/lib/auth-client';
 import type { DiscrepancyReport, NotifyPreviewItem, NotifyResultItem } from '@/lib/discrepancias';
-import type { AvisoConfig, AvisoState, AvisoTestResult } from '@/lib/discrepancias-aviso';
+import type { AvisoConfig, AvisoState, AvisoTestResult, PessoalConfig, PessoalState } from '@/lib/discrepancias-aviso';
 import { SquadApiError } from './api';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
@@ -59,6 +59,11 @@ export const discrepanciasApi = {
   saveAviso: (squadId: string, config: AvisoConfig) =>
     call<AvisoState>(`${base(squadId)}/aviso`, 'Não foi possível salvar o aviso automático.', { method: 'PUT', body: JSON.stringify(config) }),
   /** Escreve numa conversa real: só chamar no clique explícito do botão de teste. */
+  /** Preferências do aviso da própria pessoa (qualquer membro da squad; só sino). */
+  getMeuAviso: (squadId: string) =>
+    call<PessoalState>(`${base(squadId)}/meu-aviso`, 'Não foi possível carregar os seus avisos.'),
+  saveMeuAviso: (squadId: string, config: PessoalConfig) =>
+    call<PessoalState>(`${base(squadId)}/meu-aviso`, 'Não foi possível salvar os seus avisos.', { method: 'PUT', body: JSON.stringify(config) }),
   testAviso: (squadId: string) =>
     call<AvisoTestResult>(`${base(squadId)}/aviso/testar`, 'Não foi possível enviar o teste.', { method: 'POST' }),
 };

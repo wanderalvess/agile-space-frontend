@@ -18,6 +18,7 @@ import { resolvePanelsAccess } from '@/lib/dashboard-roles';
 import { isSuggestedFor, questionById, questionHref, visibleQuestions, type MetricQuestionId } from '@/lib/squad-metrics-questions';
 import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
+import { MyAlertSettings } from '@/components/squad/hub/MyAlertSettings';
 
 const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerformanceView').then((m) => m.SquadPerformanceView), {
   ssr: false,
@@ -95,6 +96,8 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
           <RoleMetrics squadId={squadId} />
         ) : current.kind === 'discrepancias' ? (
           <Discrepancies squadId={squadId} jiraDomain={jiraDomain} />
+        ) : current.kind === 'avisos' ? (
+          <MyAlertSettings squadId={squadId} />
         ) : current.kind === 'desempenho' ? (
           <SquadPerformanceView />
         ) : current.panelTab ? (

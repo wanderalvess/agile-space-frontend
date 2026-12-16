@@ -21,6 +21,7 @@ export type MetricQuestionId =
   | 'comparar'
   | 'papeis'
   | 'discrepancias'
+  | 'avisos'
   | 'escopo'
   | 'epico'
   | 'versao'
@@ -42,9 +43,9 @@ export interface MetricQuestion {
   whenToUse: string;
   /**
    * `reports`: gráficos do Jira (`panels`); `desempenho`: horas e entregas do time; `painel`: painel por papel
-   * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis); `discrepancias`: itens fora do normal (só liderança).
+   * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis); `discrepancias`: itens fora do normal (só liderança); `avisos`: cada pessoa escolhe o que quer receber no sino (todos os membros).
    */
-  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias';
+  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias' | 'avisos';
   panels?: readonly ReportPanelId[];
   picker?: QuestionPicker;
   panelTab?: DashboardTabId;
@@ -98,6 +99,13 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     whenToUse: 'Use no meio da sprint, para achar itens com dado faltando ou parados além do normal e avisar a pessoa no Jira.',
     kind: 'discrepancias',
     suggestedFor: ['agile-master', 'people-lead'],
+  },
+  {
+    id: 'avisos',
+    title: 'Como quero ser avisado do que está fora do normal?',
+    hint: 'Escolha o que, quando e a que horas',
+    whenToUse: 'Use para receber no sino só o que importa para o seu papel: os seus itens sem estimativa ou parados, ou o panorama da squad.',
+    kind: 'avisos',
   },
   {
     id: 'trava',

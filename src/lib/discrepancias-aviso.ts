@@ -89,3 +89,46 @@ export function formatAvisoDate(iso: string | null): string {
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
+
+// ---------------------------------------------------------------- aviso pessoal ("Meus avisos")
+
+export type PessoalEscopo = 'MEUS' | 'SQUAD';
+
+/** Preferência de aviso de uma pessoa (só sino). `MEUS` = itens atribuídos a ela; `SQUAD` = panorama (só liderança). */
+export interface PessoalConfig {
+  ativo: boolean;
+  escopo: PessoalEscopo;
+  frequencia: AvisoFrequencia;
+  diasSemana: number[];
+  hora: string;
+  tipos: string[];
+}
+
+export interface PessoalState extends PessoalConfig {
+  podeEscopoSquad: boolean;
+  contaJiraCadastrada: boolean;
+  ultimoEnvioEm: string | null;
+  proximoEnvioEm: string | null;
+}
+
+/** Itens sem responsável não são de ninguém: o tipo não se aplica aos "meus itens". */
+export const TIPO_SEM_DONO = 'SEM_RESPONSAVEL';
+
+export function typesForScope(all: readonly string[], escopo: PessoalEscopo): string[] {
+  return escopo === 'MEUS' ? all.filter((t) => t !== TIPO_SEM_DONO) : [...all];
+}
+
+export function validatePessoal(c: PessoalConfig, contaJiraCadastrada: boolean): string | null {
+  if (c.frequencia === 'SEMANAL' && c.diasSemana.length === 0) return 'Escolha ao menos um dia da semana.';
+  if (typesForScope(c.tipos, c.escopo).length === 0) return 'Escolha ao menos um tipo de discrepância.';
+  if (!isHourInRange(c.hora)) return 'Escolha uma hora entre 06:00 e 20:00.';
+  if (c.ativo && c.escopo === 'MEUS' && !contaJiraCadastrada) return 'Cadastre a sua conta do Jira em Configurações para receber o aviso dos seus itens.';
+  return null;
+}
+
+export function toPessoalConfig(s: PessoalState): PessoalConfig {
+  return {
+    ativo: s.ativo, escopo: s.escopo, frequencia: s.frequencia, diasSemana: [...s.diasSemana].sort((a, b) => a - b),
+    hora: s.hora, tipos: [...s.tipos],
+  };
+}
