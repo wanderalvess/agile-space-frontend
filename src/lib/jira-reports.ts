@@ -10,6 +10,7 @@ export type ReportPanelId =
   | 'burnup'
   | 'sprint-report'
   | 'velocity'
+  | 'sprint-comparison'
   | 'cumulative-flow'
   | 'control-chart'
   | 'epic-report'
@@ -35,6 +36,7 @@ export const REPORT_PANELS: readonly ReportPanelDef[] = [
   { id: 'velocity', title: 'Velocidade', description: 'Comprometido e concluído nas últimas sprints.', scope: 'board' },
   { id: 'sprint-report', title: 'Relatório de sprint', description: 'O que foi concluído, o que ficou e o que saiu da sprint.', scope: 'sprint', wide: true },
   { id: 'cumulative-flow', title: 'Fluxo cumulativo', description: 'Itens em cada coluna do quadro ao longo do tempo.', scope: 'board', wide: true },
+  { id: 'sprint-comparison', title: 'Comparação de sprints', description: 'As últimas sprints lado a lado: o que foi combinado, o que entrou, o que terminou e o que ficou.', scope: 'board', wide: true },
   { id: 'control-chart', title: 'Gráfico de controle', description: 'Tempo de ciclo de cada item concluído.', scope: 'board' },
   { id: 'epic-report', title: 'Relatório de épico', description: 'Escopo e concluído do épico ao longo do tempo.', scope: 'epic' },
   { id: 'epic-burndown', title: 'Burndown de épico', description: 'Quanto do épico cada sprint concluiu e quanto resta.', scope: 'epic' },
@@ -158,6 +160,52 @@ export interface SprintReport {
   groups: Record<SprintIssueGroup, { count: number; estimate: number }>;
   addedDuringSprint: number;
   issues: { key: string; summary: string; type: string; status: string; assignee: string; estimate: number | null; group: SprintIssueGroup; addedDuringSprint: boolean }[];
+}
+
+/** Uma sprint encerrada na comparação. Estimativas na unidade do quadro (segundos ou pontos); itens em quantidade. */
+export interface SprintComparisonItem {
+  id: number;
+  name: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  unit: ReportUnit;
+  committed: number;
+  added: number;
+  removed: number;
+  completed: number;
+  carried: number;
+  /** Concluído sobre o combinado no início, em %. Nulo quando nada foi combinado com estimativa. */
+  completionPct: number | null;
+  itemsCommitted: number;
+  itemsAdded: number;
+  itemsRemoved: number;
+  itemsDone: number;
+  itemsCarried: number;
+  bugsDone: number;
+  itemsUnestimated: number;
+}
+
+export interface SprintComparison {
+  unit: ReportUnit;
+  sprints: SprintComparisonItem[];
+}
+
+/** O que a comparação mede: a estimativa do quadro ou a quantidade de itens. */
+export type ComparisonMeasure = 'estimate' | 'items';
+
+/** Séries da comparação para o gráfico, na medida escolhida (horas já convertidas para exibição). */
+export function comparisonRows(d: SprintComparison, measure: ComparisonMeasure) {
+  return d.sprints.map((s) =>
+    measure === 'items'
+      ? { name: s.name, combinado: s.itemsCommitted, entrou: s.itemsAdded, concluido: s.itemsDone, ficou: s.itemsCarried }
+      : {
+          name: s.name,
+          combinado: toDisplay(s.committed, s.unit),
+          entrou: toDisplay(s.added, s.unit),
+          concluido: toDisplay(s.completed, s.unit),
+          ficou: toDisplay(s.carried, s.unit),
+        },
+  );
 }
 
 export interface Velocity {

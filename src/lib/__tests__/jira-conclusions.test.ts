@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  burndownConclusion, burndownPace, burnupConclusion, controlConclusion, flowConclusion, sayDoRate, sayDoText,
+  burndownConclusion, burndownPace, burnupConclusion, comparisonConclusion, controlConclusion, flowConclusion, sayDoRate, sayDoText,
   scopeBurndownConclusion, scopeReportConclusion, sprintReportConclusion, velocityConclusion, workingMs,
 } from '../jira-conclusions';
 import type { ControlChart, CumulativeFlow, ScopeReport, SeriesPoint, SprintProgress, SprintReport, Velocity } from '../jira-reports';
@@ -228,5 +228,22 @@ describe('épico e versão', () => {
     expect(scopeBurndownConclusion(scope({}, []), 'versão').noData).toBe(true);
     expect(scopeBurndownConclusion(scope({}, [sp(1, 'CLOSED', 0)]), 'versão').noData).toBe(true);
     expect(scopeBurndownConclusion(scope({ remaining: 0, scope: 40, completed: 40 }), 'versão').tone).toBe('good');
+  });
+});
+
+describe('comparisonConclusion', () => {
+  const item = (name: string, pct: number | null) => ({ id: 1, name, unit: 'seconds', committed: 1, added: 0, removed: 0, completed: 1, carried: 0, completionPct: pct, itemsCommitted: 1, itemsAdded: 0, itemsRemoved: 0, itemsDone: 1, itemsCarried: 0, bugsDone: 0, itemsUnestimated: 0 });
+
+  it('compara a última com a média das anteriores e avisa a queda', () => {
+    const c = comparisonConclusion({ unit: 'seconds', sprints: [item('S1', 90), item('S2', 80), item('S3', 50)] });
+    expect(c.text).toContain('S3 concluiu 50% do que combinou');
+    expect(c.text).toContain('35 pontos abaixo da média das 2 anteriores (85%)');
+    expect(c.tone).toBe('bad');
+  });
+
+  it('com menos de duas sprints estimadas diz Sem dado', () => {
+    const c = comparisonConclusion({ unit: 'seconds', sprints: [item('S1', 90), item('S2', null)] });
+    expect(c.noData).toBe(true);
+    expect(c.text).toMatch(/^Sem dado:/);
   });
 });

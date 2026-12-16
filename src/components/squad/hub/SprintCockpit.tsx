@@ -46,7 +46,7 @@ export function SprintVerdict({ cockpit }: { cockpit: CockpitData }) {
     <div className="mt-5 grid gap-5 border-t border-border pt-5 lg:grid-cols-2" data-testid="sprint-verdict">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Saúde da sprint</span>
+          <span className="text-[12px] font-semibold text-muted-foreground">Saúde da sprint</span>
           <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold', STATE_BADGE[saude.estado])}>
             <Icon className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             {COCKPIT_STATE_LABEL[saude.estado]}
@@ -73,7 +73,7 @@ export function SprintVerdict({ cockpit }: { cockpit: CockpitData }) {
                 <li key={a.texto} className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-2.5 first:pt-0">
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-background"
+                    className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-[12px] font-bold text-background"
                   >
                     {i + 1}
                   </span>
@@ -81,7 +81,7 @@ export function SprintVerdict({ cockpit }: { cockpit: CockpitData }) {
                     <span className="font-semibold">{a.texto}</span>
                     <span className="mt-0.5 block text-[12px] text-muted-foreground">{a.porque}</span>
                   </span>
-                  <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">{a.quem}</span>
+                  <span className="rounded-full border border-border px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">{a.quem}</span>
                 </li>
               ))}
             </ol>
@@ -113,7 +113,7 @@ function CriterionCard({ c }: { c: CockpitCriterio }) {
           {variation && <p className={cn('text-[12px] font-semibold', c.variacaoOntem === 0 ? 'text-muted-foreground' : STATE_TEXT[c.estado])}>{variation}</p>}
         </>
       )}
-      <p className="mt-auto border-t border-dashed border-border pt-1.5 text-[11px] text-muted-foreground">{c.limites}</p>
+      <p className="mt-auto border-t border-dashed border-border pt-1.5 text-[12px] text-muted-foreground">{c.limites}</p>
     </li>
   );
 }

@@ -18,6 +18,8 @@ export type MetricQuestionId =
   | 'entrega'
   | 'trava'
   | 'tempo'
+  | 'comparar'
+  | 'papeis'
   | 'escopo'
   | 'epico'
   | 'versao'
@@ -41,7 +43,7 @@ export interface MetricQuestion {
    * `reports`: gráficos do Jira (`panels`); `desempenho`: horas e entregas do time; `painel`: painel por papel
    * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis).
    */
-  kind: 'reports' | 'desempenho' | 'painel';
+  kind: 'reports' | 'desempenho' | 'painel' | 'papeis';
   panels?: readonly ReportPanelId[];
   picker?: QuestionPicker;
   panelTab?: DashboardTabId;
@@ -69,6 +71,24 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     panels: ['velocity'],
     picker: null,
     suggestedFor: ['agile-master', 'product-owner'],
+  },
+  {
+    id: 'comparar',
+    title: 'Esta sprint foi melhor que as anteriores?',
+    hint: 'Sprints lado a lado',
+    whenToUse: 'Use na retrospectiva e no planejamento, para ver se o time combina e entrega mais ou menos do que nas sprints anteriores.',
+    kind: 'reports',
+    panels: ['sprint-comparison'],
+    picker: null,
+    suggestedFor: ['agile-master', 'product-owner'],
+  },
+  {
+    id: 'papeis',
+    title: 'Como está cada papel (Dev, QA...)?',
+    hint: 'Horas, itens e carga por papel',
+    whenToUse: 'Use no meio da sprint, para ver se o Dev, o QA ou outro papel está com folga, no ritmo ou sobrecarregado.',
+    kind: 'papeis',
+    suggestedFor: ['agile-master', 'people-lead'],
   },
   {
     id: 'trava',
@@ -207,6 +227,7 @@ export const PANEL_WHEN_TO_USE: Record<ReportPanelId, string> = {
   velocity: 'Quando usar: no planejamento, para comprometer a próxima sprint com o que o time costuma concluir.',
   'sprint-report': 'Quando usar: na revisão, para listar o que foi concluído, o que ficou e o que entrou no meio.',
   'cumulative-flow': 'Quando usar: quando os itens demoram, para achar a coluna onde eles se acumulam.',
+  'sprint-comparison': 'Quando usar: na retrospectiva, para comparar o que o time combinou e concluiu em cada sprint.',
   'control-chart': 'Quando usar: para prometer prazo com base no que os itens realmente levaram.',
   'epic-report': 'Quando usar: para ver quanto de uma entrega grande já foi concluído.',
   'epic-burndown': 'Quando usar: para estimar em quantas sprints o épico termina no ritmo atual.',

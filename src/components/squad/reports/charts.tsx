@@ -10,8 +10,8 @@ import {
   ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import {
-  formatDay, formatDayTime, scopeUsesIssueCount, toDisplay, unitLabel,
-  type ControlChart, type CumulativeFlow, type ReportUnit, type ScopeReport, type SprintProgress, type Velocity,
+  comparisonRows, formatDay, formatDayTime, scopeUsesIssueCount, toDisplay, unitLabel,
+  type ComparisonMeasure, type ControlChart, type CumulativeFlow, type ReportUnit, type ScopeReport, type SprintComparison, type SprintProgress, type Velocity,
 } from '@/lib/jira-reports';
 import { cn } from '@/lib/utils';
 
@@ -258,6 +258,28 @@ export function ControlScatterChart({ data }: { data: ControlChart }) {
         <ReferenceLine y={data.averageDays} stroke={GUIDE} strokeDasharray="5 4" />
         <Scatter data={rows} fill={S(1)} fillOpacity={0.75} stroke="hsl(var(--card))" strokeWidth={1} isAnimationActive={false} />
       </ScatterChart>
+    </Frame>
+  );
+}
+
+// ── Comparação de sprints ──────────────────────────────────────────────────────────
+
+export function SprintComparisonChart({ data, measure }: { data: SprintComparison; measure: ComparisonMeasure }) {
+  const rows = comparisonRows(data, measure);
+  const u = measure === 'items' ? '' : suffix(data.unit);
+  return (
+    <Frame label={`Comparação das últimas sprints: combinado, o que entrou, concluído e o que ficou, em ${measure === 'items' ? 'itens' : unitLabel(data.unit)}`}>
+      <BarChart data={rows} margin={{ top: 8, right: 12, left: -8, bottom: 0 }} barGap={2} barCategoryGap="22%">
+        <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
+        <XAxis dataKey="name" tickFormatter={shortSprint} interval="preserveStartEnd" minTickGap={12} {...axisProps} />
+        <YAxis unit={u} allowDecimals={false} {...axisProps} />
+        <Tooltip cursor={{ fill: 'hsl(var(--muted))', fillOpacity: 0.5 }} contentStyle={TOOLTIP_STYLE} itemStyle={TOOLTIP_ITEM} formatter={(v: number, n: string) => [`${v}${u}`, n]} />
+        <Legend verticalAlign="top" height={28} iconType="square" iconSize={10} wrapperStyle={LEGEND_STYLE} formatter={legendText} />
+        <Bar name="Combinado" dataKey="combinado" fill={S(1)} radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+        <Bar name="Entrou depois" dataKey="entrou" fill={S(3)} radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+        <Bar name="Concluído" dataKey="concluido" fill={S(2)} radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+        <Bar name="Ficou" dataKey="ficou" fill={GUIDE} radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+      </BarChart>
     </Frame>
   );
 }

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SUMMARY_PANELS, REPORT_PANELS, arrangePanels, defaultEpicKey, defaultSprintId, defaultVersionId, formatValue, resolveSummaryPanels,
-  progressByItems, scopeUsesIssueCount, toDisplay, velocityEmptyText, type ScopeReport, type SprintProgress,
+  comparisonRows, progressByItems, scopeUsesIssueCount, toDisplay, velocityEmptyText, type ScopeReport, type SprintComparison, type SprintProgress,
 } from '@/lib/jira-reports';
 
 describe('jira-reports', () => {
   it('arruma a grade sem buraco: meia largura aos pares, o que sobra ocupa a linha, os largos fecham o grupo', () => {
     const by = (scope: string) => arrangePanels(REPORT_PANELS.filter((p) => p.scope === scope)).map((x) => [x.def.id, x.full]);
-    // quadro: Velocidade e Gráfico de controle lado a lado, depois o Fluxo cumulativo largo
-    expect(by('board')).toEqual([['velocity', false], ['control-chart', false], ['cumulative-flow', true]]);
+    // quadro: Velocidade e Gráfico de controle lado a lado, depois o Fluxo cumulativo e a Comparação de sprints largos
+    expect(by('board')).toEqual([['velocity', false], ['control-chart', false], ['cumulative-flow', true], ['sprint-comparison', true]]);
     // sprint: Burndown e Burnup lado a lado, depois o Relatório de sprint largo
     expect(by('sprint')).toEqual([['burndown', false], ['burnup', false], ['sprint-report', true]]);
     // um painel de meia largura sozinho ocupa a linha toda
@@ -28,9 +28,9 @@ describe('jira-reports', () => {
     expect(resolveSummaryPanels([])).toEqual([]);
   });
 
-  it('o catálogo cobre os dez relatórios ágeis do Jira, sem id repetido', () => {
-    expect(REPORT_PANELS).toHaveLength(10);
-    expect(new Set(REPORT_PANELS.map((p) => p.id)).size).toBe(10);
+  it('o catálogo cobre os onze relatórios ágeis do Jira, sem id repetido', () => {
+    expect(REPORT_PANELS).toHaveLength(11);
+    expect(new Set(REPORT_PANELS.map((p) => p.id)).size).toBe(11);
   });
 
   it('quadro por tempo mostra horas; por pontos mostra o número', () => {
@@ -97,5 +97,15 @@ describe('progressByItems', () => {
 
   it('sem linha ideal do Jira não inventa uma', () => {
     expect(progressByItems({ ...base, guideline: [] }).guideline).toEqual([]);
+  });
+});
+
+describe('comparação de sprints', () => {
+  const sp = (over: object) => ({ id: 1, name: 'S1', unit: 'seconds', committed: 360000, added: 36000, removed: 0, completed: 288000, carried: 72000, completionPct: 80, itemsCommitted: 10, itemsAdded: 2, itemsRemoved: 0, itemsDone: 8, itemsCarried: 2, bugsDone: 1, itemsUnestimated: 0, ...over });
+  const d = { unit: 'seconds', sprints: [sp({}), sp({ id: 2, name: 'S2', completionPct: 60 })] } as SprintComparison;
+
+  it('converte para horas ou fica em itens, conforme a escolha', () => {
+    expect(comparisonRows(d, 'estimate')[0]).toEqual({ name: 'S1', combinado: 100, entrou: 10, concluido: 80, ficou: 20 });
+    expect(comparisonRows(d, 'items')[0]).toEqual({ name: 'S1', combinado: 10, entrou: 2, concluido: 8, ficou: 2 });
   });
 });

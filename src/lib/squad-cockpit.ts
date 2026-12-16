@@ -29,6 +29,31 @@ export interface CockpitSaude {
   acoes: CockpitAcao[];
 }
 
+export interface CockpitPessoa {
+  nome: string;
+  papel: string | null;
+  horasLancadas: number | null;
+  horasEsperadas: number | null;
+  cargaPercentual: number | null;
+  emAndamento: number;
+  sinal: string | null;
+}
+
+/** Um papel inteiro na sprint (só liderança): horas, itens e carga somados das pessoas do papel. */
+export interface CockpitPapel {
+  papel: string;
+  pessoas: number;
+  horasLancadas: number | null;
+  horasEsperadas: number | null;
+  aderenciaPct: number | null;
+  itensConcluidos: number;
+  itensEmAndamento: number;
+  itensAFazer: number;
+  horasEstimadas: number | null;
+  horasRestantes: number | null;
+  cargaPercentual: number | null;
+}
+
 export interface CockpitData {
   squadId: string;
   sprintId: string | null;
@@ -38,6 +63,8 @@ export interface CockpitData {
   lideranca: boolean;
   saude: CockpitSaude;
   criterios: CockpitCriterio[];
+  pessoas?: CockpitPessoa[];
+  papeis?: CockpitPapel[];
 }
 
 /** Estado em palavras: a cor nunca é o único sinal. */

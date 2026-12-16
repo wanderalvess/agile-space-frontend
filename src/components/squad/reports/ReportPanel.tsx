@@ -11,17 +11,17 @@ import { PAGE_CARD } from '@/components/page';
 import { jiraReportsApi } from '@/app/squad/jira-reports-api';
 import { useJiraReport, type ReportState } from '@/hooks/useJiraReport';
 import {
-  burndownConclusion, burndownPace, burnupConclusion, controlConclusion, flowConclusion, formatRate, sayDoText,
+  burndownConclusion, burndownPace, burnupConclusion, comparisonConclusion, controlConclusion, flowConclusion, formatRate, sayDoText,
   scopeBurndownConclusion, scopeReportConclusion, sprintReportConclusion, velocityConclusion, type Conclusion,
 } from '@/lib/jira-conclusions';
 import {
-  SPRINT_GROUP_LABEL, VELOCITY_FROM_REPORTS_NOTE, formatValue, panelDef, progressByItems, scopeUsesIssueCount, unitLabel, velocityEmptyText,
-  type BurndownMeasure, type BurndownView, type ReportPanelId, type ScopeReport, type SprintIssueGroup, type SprintProgress, type SprintReport,
+  SPRINT_GROUP_LABEL, VELOCITY_FROM_REPORTS_NOTE, formatValue, formatDay, panelDef, progressByItems, scopeUsesIssueCount, unitLabel, velocityEmptyText,
+  type BurndownMeasure, type BurndownView, type ComparisonMeasure, type ReportPanelId, type SprintComparison, type ScopeReport, type SprintIssueGroup, type SprintProgress, type SprintReport,
 } from '@/lib/jira-reports';
 import { PANEL_WHEN_TO_USE } from '@/lib/squad-metrics-questions';
 import { cn } from '@/lib/utils';
 import {
-  BurndownChart, BurnupChart, ControlScatterChart, CumulativeFlowChart, ScopeProgressChart, SprintBarsChart, VelocityChart,
+  BurndownChart, BurnupChart, ControlScatterChart, CumulativeFlowChart, ScopeProgressChart, SprintBarsChart, SprintComparisonChart, VelocityChart,
 } from './charts';
 
 export interface ReportContext {
@@ -184,6 +184,46 @@ function BurndownPaceStat({ data }: { data: SprintProgress }) {
   );
 }
 
+/** As mesmas sprints em tabela: combinado, o que entrou e saiu, concluído, o que ficou e o % concluído. */
+function ComparisonTable({ data }: { data: SprintComparison }) {
+  const est = (v: number, unit: SprintComparison['unit']) => formatValue(v, unit);
+  return (
+    <div className="mt-4 overflow-x-auto">
+      <table className="w-full min-w-[640px] text-left text-sm">
+        <thead>
+          <tr className="border-b border-border text-[13px] text-muted-foreground">
+            <th scope="col" className="py-2 pr-3 font-semibold">Sprint</th>
+            <th scope="col" className="py-2 pr-3 text-right font-semibold">Combinado</th>
+            <th scope="col" className="py-2 pr-3 text-right font-semibold">Entrou</th>
+            <th scope="col" className="py-2 pr-3 text-right font-semibold">Saiu</th>
+            <th scope="col" className="py-2 pr-3 text-right font-semibold">Concluído</th>
+            <th scope="col" className="py-2 pr-3 text-right font-semibold">Ficou</th>
+            <th scope="col" className="py-2 pr-3 text-right font-semibold">% concluído</th>
+            <th scope="col" className="py-2 text-right font-semibold">Itens (feitos/combinados)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.sprints.map((s) => (
+            <tr key={s.id} className="border-b border-border/60 last:border-0">
+              <th scope="row" className="py-2 pr-3 font-medium text-foreground">
+                {s.name}
+                {s.endDate && <span className="ml-1.5 text-[12px] font-normal text-muted-foreground">até {formatDay(Date.parse(s.endDate))}</span>}
+              </th>
+              <td className="py-2 pr-3 text-right tabular-nums">{est(s.committed, s.unit)}</td>
+              <td className="py-2 pr-3 text-right tabular-nums">{est(s.added, s.unit)}</td>
+              <td className="py-2 pr-3 text-right tabular-nums">{est(s.removed, s.unit)}</td>
+              <td className="py-2 pr-3 text-right tabular-nums">{est(s.completed, s.unit)}</td>
+              <td className="py-2 pr-3 text-right tabular-nums">{est(s.carried, s.unit)}</td>
+              <td className="py-2 pr-3 text-right tabular-nums">{s.completionPct === null ? 'sem estimativa' : `${String(s.completionPct).replace('.', ',')}%`}</td>
+              <td className="py-2 text-right tabular-nums">{s.itemsDone}/{s.itemsCommitted + s.itemsAdded}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function ScopeStats({ data }: { data: ScopeReport }) {
   const byCount = scopeUsesIssueCount(data);
   return (
@@ -211,6 +251,7 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
   const sprintKey = squadId && sprintId ? `${squadId}|sprint|${sprintId}` : null;
   const [measure, setMeasure] = useState<BurndownMeasure>('time');
   const [view, setView] = useState<BurndownView>('restante');
+  const [cmpMeasure, setCmpMeasure] = useState<ComparisonMeasure>('estimate');
 
   const progress = useJiraReport(
     (id === 'burndown' || id === 'burnup') && sprintKey ? `${sprintKey}|progress` : null,
@@ -218,6 +259,7 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
   const sprintReport = useJiraReport(id === 'sprint-report' && sprintKey ? `${sprintKey}|report` : null,
     (r) => jiraReportsApi.sprintReport(squadId, sprintId!, r));
   const velocity = useJiraReport(id === 'velocity' && squadId ? `${squadId}|velocity` : null, (r) => jiraReportsApi.velocity(squadId, r));
+  const comparison = useJiraReport(id === 'sprint-comparison' && squadId ? `${squadId}|comparison` : null, (r) => jiraReportsApi.sprintComparison(squadId, r));
   const flow = useJiraReport(id === 'cumulative-flow' && squadId ? `${squadId}|cfd|${days}` : null, (r) => jiraReportsApi.cumulativeFlow(squadId, days, r));
   const control = useJiraReport(id === 'control-chart' && squadId ? `${squadId}|control|${days}` : null, (r) => jiraReportsApi.controlChart(squadId, days, r));
   const epic = useJiraReport(def.scope === 'epic' && squadId && epicKey ? `${squadId}|epic|${epicKey}` : null, (r) => jiraReportsApi.epic(squadId, epicKey!, r));
@@ -225,7 +267,7 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
 
   const active: ReportState<unknown> =
     def.scope === 'epic' ? epic : def.scope === 'version' ? version
-      : id === 'sprint-report' ? sprintReport : id === 'velocity' ? velocity
+      : id === 'sprint-report' ? sprintReport : id === 'velocity' ? velocity : id === 'sprint-comparison' ? comparison
         : id === 'cumulative-flow' ? flow : id === 'control-chart' ? control : progress;
 
   const needsSprint = def.scope === 'sprint' && !sprintId ? 'O quadro desta squad ainda não tem sprint no Jira.' : null;
@@ -316,6 +358,21 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
               </Stats>
               {d.source === 'relatorios-de-sprint' && <p className="text-[12px] text-muted-foreground">{VELOCITY_FROM_REPORTS_NOTE}</p>}
               <VelocityChart data={d} />
+            </>
+          )}
+        </Body>
+      )}
+      {id === 'sprint-comparison' && (
+        <Body state={comparison} empty={(d) => (d.sprints.length === 0 ? 'Ainda não há sprint encerrada neste quadro para comparar.' : null)}>
+          {(d) => (
+            <>
+              <ConclusionLine c={comparisonConclusion(d)} show={showConclusion} />
+              <div className="mb-3">
+                <Choice<ComparisonMeasure> label="Medir por" value={cmpMeasure} onChange={setCmpMeasure}
+                  options={[{ id: 'estimate', text: 'Estimativa' }, { id: 'items', text: 'Itens' }]} />
+              </div>
+              <SprintComparisonChart data={d} measure={cmpMeasure} />
+              <ComparisonTable data={d} />
             </>
           )}
         </Body>

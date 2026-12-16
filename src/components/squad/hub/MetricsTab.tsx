@@ -22,6 +22,10 @@ const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerfo
   ssr: false,
   loading: () => <LoadingSkeleton variant="cards" rows={3} label="Carregando o ritmo do time" />,
 });
+const RoleMetrics = dynamic(() => import('@/components/squad/hub/RoleMetrics').then((m) => m.RoleMetrics), {
+  ssr: false,
+  loading: () => <LoadingSkeleton variant="cards" rows={2} label="Carregando as métricas por papel" />,
+});
 const QuestionReports = dynamic(() => import('@/components/squad/reports/QuestionReports').then((m) => m.QuestionReports), {
   ssr: false,
   loading: () => <LoadingSkeleton variant="cards" rows={3} label="Carregando os relatórios" />,
@@ -40,7 +44,11 @@ export interface MetricsTabProps {
 export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProps) {
   const { userProfile, isLeadership } = useUserContext();
   const access = useMemo(() => resolvePanelsAccess(userProfile?.role as string | undefined, isLeadership), [userProfile?.role, isLeadership]);
-  const list = useMemo(() => visibleQuestions(access.tabs.map((t) => t.id)), [access.tabs]);
+  // As métricas por papel somam horas de pessoas: só a liderança vê (o servidor também recusa).
+  const list = useMemo(
+    () => visibleQuestions(access.tabs.map((t) => t.id)).filter((q) => q.kind !== 'papeis' || isLeadership),
+    [access.tabs, isLeadership],
+  );
   // Pergunta que a pessoa não pode ver (link de outro papel): abre a primeira, sem tela de erro.
   const current = questionById(list.some((q) => q.id === question) ? question : list[0].id);
 
@@ -77,6 +85,8 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
       <div className="flex min-w-0 flex-col gap-5">
         {current.kind === 'reports' ? (
           <QuestionReports key={current.id} question={current} squadId={squadId} onOpenSettings={onOpenSettings} />
+        ) : current.kind === 'papeis' ? (
+          <RoleMetrics squadId={squadId} />
         ) : current.kind === 'desempenho' ? (
           <SquadPerformanceView />
         ) : current.panelTab ? (

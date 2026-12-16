@@ -3,14 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../charts', () => ({
   BurndownChart: () => null, BurnupChart: () => null, ControlScatterChart: () => null, CumulativeFlowChart: () => null,
-  ScopeProgressChart: () => null, SprintBarsChart: () => null, VelocityChart: () => null,
+  ScopeProgressChart: () => null, SprintBarsChart: () => null, SprintComparisonChart: () => null, VelocityChart: () => null,
 }));
 
 const velocity = vi.fn();
 const controlChart = vi.fn();
 const sprintProgress = vi.fn();
+const sprintComparison = vi.fn();
 vi.mock('../../../../app/squad/jira-reports-api', () => ({
-  jiraReportsApi: { velocity: (...a: unknown[]) => velocity(...a), controlChart: (...a: unknown[]) => controlChart(...a), sprintProgress: (...a: unknown[]) => sprintProgress(...a) },
+  jiraReportsApi: { velocity: (...a: unknown[]) => velocity(...a), controlChart: (...a: unknown[]) => controlChart(...a), sprintProgress: (...a: unknown[]) => sprintProgress(...a), sprintComparison: (...a: unknown[]) => sprintComparison(...a) },
 }));
 
 import { ReportPanel } from '../ReportPanel';
@@ -20,6 +21,8 @@ const ctx = { squadId: 'S-conclusao', sprintId: 1, epicKey: null, versionId: nul
 beforeEach(() => {
   velocity.mockReset();
   controlChart.mockReset();
+  sprintProgress.mockReset();
+  sprintComparison.mockReset();
 });
 
 describe('painel de relatório: conclusão e "quando usar"', () => {
@@ -85,5 +88,29 @@ describe('burndown: o usuário escolhe o que ver', () => {
     expect(screen.getByText('12 de 19')).toBeTruthy();
     expect(screen.queryByText('Itens sem estimativa')).toBeNull();
     expect(screen.getByRole('button', { name: 'Itens' }).getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('comparação de sprints', () => {
+  const item = (id: number, name: string, pct: number | null) => ({
+    id, name, unit: 'seconds', endDate: '2026-12-11T12:00:00.000Z', committed: 360000, added: 36000, removed: 0, completed: 288000, carried: 72000,
+    completionPct: pct, itemsCommitted: 10, itemsAdded: 2, itemsRemoved: 0, itemsDone: 8, itemsCarried: 2, bugsDone: 1, itemsUnestimated: 0,
+  });
+
+  it('escreve a conclusão e mostra as sprints em tabela, em horas', async () => {
+    sprintComparison.mockResolvedValue({ unit: 'seconds', sprints: [item(1, 'S1', 90), item(2, 'S2', 70)] });
+    render(<ReportPanel id='sprint-comparison' ctx={{ ...ctx, squadId: 'S-cmp-1' }} />);
+    const line = await screen.findByTestId('report-conclusion');
+    expect(line.textContent).toContain('S2 concluiu 70% do que combinou');
+    expect(screen.getByRole('columnheader', { name: 'Combinado' })).toBeTruthy();
+    expect(screen.getAllByText('100h').length).toBe(2);
+    expect(screen.getAllByText('8/12').length).toBe(2);
+    expect(screen.getByRole('button', { name: 'Itens' })).toBeTruthy();
+  });
+
+  it('sem sprint encerrada diz o motivo em vez de uma tabela vazia', async () => {
+    sprintComparison.mockResolvedValue({ unit: 'number', sprints: [] });
+    render(<ReportPanel id='sprint-comparison' ctx={{ ...ctx, squadId: 'S-cmp-2' }} />);
+    expect(await screen.findByText(/Ainda não há sprint encerrada/)).toBeTruthy();
   });
 });

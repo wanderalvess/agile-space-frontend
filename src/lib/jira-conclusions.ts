@@ -9,7 +9,7 @@
 
 import {
   formatValue, scopeUsesIssueCount, unitLabel,
-  type ControlChart, type CumulativeFlow, type ReportUnit, type ScopeReport, type SprintProgress, type SprintReport, type Velocity,
+  type ControlChart, type CumulativeFlow, type ReportUnit, type ScopeReport, type SprintComparison, type SprintProgress, type SprintReport, type Velocity,
 } from './jira-reports';
 
 export type ConclusionTone = 'good' | 'warn' | 'bad' | 'neutral';
@@ -286,4 +286,18 @@ export function scopeBurndownConclusion(d: ScopeReport, what: 'épico' | 'versã
     `Restam ${scopeValue(remaining, d, byCount)} e, no ritmo ${basis}, faltam cerca de ${plural(sprints, 'sprint', 'sprints')}.`,
     sprints > 6 ? 'warn' : 'neutral'
   );
+}
+
+/** Comparação de sprints: a última contra a média das anteriores, em % do combinado que foi concluído. */
+export function comparisonConclusion(d: SprintComparison): Conclusion {
+  const withPct = d.sprints.filter((s) => s.completionPct !== null);
+  if (withPct.length < 2) return noData('é preciso ao menos duas sprints encerradas com estimativa para comparar');
+  const last = withPct[withPct.length - 1];
+  const before = withPct.slice(0, -1);
+  const avg = before.reduce((t, s) => t + (s.completionPct as number), 0) / before.length;
+  const diff = Math.round((last.completionPct as number) - avg);
+  const lastText = `${last.name} concluiu ${Math.round(last.completionPct as number)}% do que combinou`;
+  if (Math.abs(diff) < 5) return say(`${lastText}, na média das ${before.length} anteriores (${Math.round(avg)}%).`, 'good');
+  if (diff > 0) return say(`${lastText}, ${diff} pontos acima da média das ${before.length} anteriores (${Math.round(avg)}%).`, 'good');
+  return say(`${lastText}, ${Math.abs(diff)} pontos abaixo da média das ${before.length} anteriores (${Math.round(avg)}%).`, Math.abs(diff) > 15 ? 'bad' : 'warn');
 }

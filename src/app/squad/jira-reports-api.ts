@@ -1,6 +1,6 @@
 import { authFetch } from '@/lib/auth-client';
 import type {
-  ControlChart, CumulativeFlow, EpicOption, ScopeReport, SprintOption, SprintProgress, SprintReport, Velocity, VersionOption,
+  ControlChart, CumulativeFlow, EpicOption, ScopeReport, SprintComparison, SprintOption, SprintProgress, SprintReport, Velocity, VersionOption,
 } from '@/lib/jira-reports';
 import { SquadApiError } from './api';
 
@@ -42,6 +42,7 @@ export const jiraReportsApi = {
     call<SprintProgress>(reportUrl(squadId, 'sprint-progress', { sprintId, refresh })),
   sprintReport: (squadId: string, sprintId: number, refresh?: boolean) =>
     call<SprintReport>(reportUrl(squadId, 'sprint-report', { sprintId, refresh })),
+  sprintComparison: (squadId: string, refresh?: boolean) => call<SprintComparison>(reportUrl(squadId, 'sprint-comparison', { refresh })),
   velocity: (squadId: string, refresh?: boolean) => call<Velocity>(reportUrl(squadId, 'velocity', { refresh })),
   cumulativeFlow: (squadId: string, days: number, refresh?: boolean) =>
     call<CumulativeFlow>(reportUrl(squadId, 'cumulative-flow', { days, refresh })),
