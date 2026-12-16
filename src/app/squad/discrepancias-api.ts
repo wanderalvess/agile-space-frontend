@@ -19,6 +19,13 @@ async function call<T>(path: string, fallback: string, init?: RequestInit): Prom
   return res.json();
 }
 
+/** O servidor responde com a prévia e os resultados no mesmo objeto; só um dos dois vem preenchido. */
+interface NotifyResponse {
+  confirmado: boolean;
+  previa?: NotifyPreviewItem[];
+  resultados?: NotifyResultItem[];
+}
+
 /** Mensagem da recusa 403: a tela a reconhece e mostra o aviso de "só liderança". */
 export const LEADERSHIP_ONLY = 'Esta lista é só da liderança da squad.';
 
@@ -33,12 +40,12 @@ export const discrepanciasApi = {
     }),
   /** Prévia: devolve o texto exato de cada comentário e quem será pulado. Não envia nada. */
   preview: (squadId: string, chaves: string[], tipo: string) =>
-    call<NotifyPreviewItem[]>(`${base(squadId)}/notificar`, 'Não foi possível montar a prévia.', {
+    call<NotifyResponse>(`${base(squadId)}/notificar`, 'Não foi possível montar a prévia.', {
       method: 'POST', body: JSON.stringify({ chaves, tipo, confirmar: false }),
-    }),
+    }).then((r) => r.previa ?? []),
   /** Envia de verdade os comentários no Jira. Só chamar depois do clique de confirmação do usuário. */
   send: (squadId: string, chaves: string[], tipo: string) =>
-    call<NotifyResultItem[]>(`${base(squadId)}/notificar`, 'Não foi possível enviar os avisos.', {
+    call<NotifyResponse>(`${base(squadId)}/notificar`, 'Não foi possível enviar os avisos.', {
       method: 'POST', body: JSON.stringify({ chaves, tipo, confirmar: true }),
-    }),
+    }).then((r) => r.resultados ?? []),
 };
