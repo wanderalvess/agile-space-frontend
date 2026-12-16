@@ -22,6 +22,8 @@ export type MetricQuestionId =
   | 'papeis'
   | 'discrepancias'
   | 'avisos'
+  | 'meutrabalho'
+  | 'estimativas'
   | 'escopo'
   | 'epico'
   | 'versao'
@@ -43,9 +45,9 @@ export interface MetricQuestion {
   whenToUse: string;
   /**
    * `reports`: gráficos do Jira (`panels`); `desempenho`: horas e entregas do time; `painel`: painel por papel
-   * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis); `discrepancias`: itens fora do normal (só liderança); `avisos`: cada pessoa escolhe o que quer receber no sino (todos os membros).
+   * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis); `discrepancias`: itens fora do normal (só liderança); `avisos`: cada pessoa escolhe o que quer receber no sino (todos os membros); `meutrabalho`: só os itens de quem pergunta (todos os membros); `estimativas`: estimado x lançado dos concluídos, sem nomes (todos os membros).
    */
-  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias' | 'avisos';
+  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias' | 'avisos' | 'meutrabalho' | 'estimativas';
   panels?: readonly ReportPanelId[];
   picker?: QuestionPicker;
   panelTab?: DashboardTabId;
@@ -99,6 +101,22 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     whenToUse: 'Use no meio da sprint, para achar itens com dado faltando ou parados além do normal e avisar a pessoa no Jira.',
     kind: 'discrepancias',
     suggestedFor: ['agile-master', 'people-lead'],
+  },
+  {
+    id: 'meutrabalho',
+    title: 'O que está comigo?',
+    hint: 'Meus itens, horas e carga',
+    whenToUse: 'Use todo dia, para ver o que falta nos seus itens, se cabe no tempo que resta e o que está fora do normal neles.',
+    kind: 'meutrabalho',
+    suggestedFor: ['member', 'tech-lead'],
+  },
+  {
+    id: 'estimativas',
+    title: 'Estamos estimando bem?',
+    hint: 'Estimado x lançado nos itens concluídos',
+    whenToUse: 'Use antes de planejar a próxima sprint, para ver se a squad estima a mais ou a menos e calibrar as estimativas.',
+    kind: 'estimativas',
+    suggestedFor: ['agile-master', 'people-lead', 'tech-lead'],
   },
   {
     id: 'avisos',

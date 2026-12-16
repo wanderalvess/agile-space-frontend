@@ -19,6 +19,8 @@ import { isSuggestedFor, questionById, questionHref, visibleQuestions, type Metr
 import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
 import { MyAlertSettings } from '@/components/squad/hub/MyAlertSettings';
+import { MyWork } from '@/components/squad/hub/MyWork';
+import { EstimateAccuracy } from '@/components/squad/hub/EstimateAccuracy';
 
 const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerformanceView').then((m) => m.SquadPerformanceView), {
   ssr: false,
@@ -96,6 +98,10 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
           <RoleMetrics squadId={squadId} />
         ) : current.kind === 'discrepancias' ? (
           <Discrepancies squadId={squadId} jiraDomain={jiraDomain} />
+        ) : current.kind === 'meutrabalho' ? (
+          <MyWork squadId={squadId} jiraDomain={jiraDomain} />
+        ) : current.kind === 'estimativas' ? (
+          <EstimateAccuracy squadId={squadId} jiraDomain={jiraDomain} />
         ) : current.kind === 'avisos' ? (
           <MyAlertSettings squadId={squadId} />
         ) : current.kind === 'desempenho' ? (

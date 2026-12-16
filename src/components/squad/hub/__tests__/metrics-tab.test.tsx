@@ -43,6 +43,8 @@ describe('Métricas por perguntas', () => {
     leadership = false;
     const { unmount } = render(<MetricsTab question="sprint" squadId="MISSI" onOpenSettings={vi.fn()} />);
     expect(nav().getByText('Como quero ser avisado do que está fora do normal?')).toBeTruthy();
+    expect(nav().getByText('O que está comigo?')).toBeTruthy();
+    expect(nav().getByText('Estamos estimando bem?')).toBeTruthy();
     expect(nav().queryByText('O que está fora do normal na sprint?')).toBeNull();
     expect(nav().queryByText('Como está cada papel (Dev, QA...)?')).toBeNull();
     unmount();
