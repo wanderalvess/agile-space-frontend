@@ -4,7 +4,8 @@
  * Prévia da importação do Jira: a pessoa confere e ajusta antes de gravar.
  *  - Dados da squad editáveis (o que o Jira não trouxe fica em branco para preencher).
  *  - Pessoas com seleção, busca, cargo ajustável e "Sou eu".
- * Cargos de liderança vêm travados: só o Jira os atribui (o backend também recusa promoção).
+ * Cargos de liderança de outras pessoas vêm travados: só o Jira os atribui. Quem importa pode se vincular a uma linha
+ * ('Sou eu') e escolher o próprio cargo, inclusive Agile Master/People Lead (o backend confere quem pode importar).
  */
 
 import { useMemo, useState } from 'react';
@@ -23,6 +24,9 @@ import { Caption, InlineNotice, Spinner } from './ui';
 
 /** Cargos que a pessoa pode atribuir na prévia (sem governança). Espelha o backend. */
 export const ASSIGNABLE_ROLES = ['Sem papel definido', 'Developer', 'QA', 'Designer', 'UX', 'SME', 'Stakeholder / Observador'];
+
+/** Cargos que quem importa pode dar a si mesmo: os acima mais a liderança (quem importa já é AM/PL ou tem a permissão). */
+export const OWN_ROLES = [...ASSIGNABLE_ROLES, 'Agile Master', 'People Lead', 'Product Owner'];
 
 interface Props {
   project: ProjectDetail;
@@ -98,6 +102,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
   });
   const [query, setQuery] = useState('');
   const [onlyLeaders, setOnlyLeaders] = useState(false);
+  const [creatorRole, setCreatorRole] = useState(ASSIGNABLE_ROLES[0]);
 
   const meFound = project.members.some(isMe);
   const list = useMemo(() => {
@@ -142,6 +147,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
       status: fields.status.trim(),
       creationDate: project.creationDate || '',
       members,
+      creatorRoleName: !meFound && !members.some((m) => m.linkToMe) ? creatorRole : undefined,
     });
   };
 
@@ -230,9 +236,21 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
 
           {!meFound && project.members.length > 0 && (
             <InlineNotice tone="warn" icon={UserCheck} className="py-2.5 text-xs">
-              <span className="text-xs text-muted-foreground">
-                Seu e-mail não apareceu na lista. Se você está aí, use “Sou eu” na sua linha para vincular a conta. Sem isso, você entra como Developer.
-              </span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 flex-1 basis-60 text-xs text-muted-foreground">
+                  Seu e-mail não apareceu na lista. Se você está aí, use “Sou eu” na sua linha e escolha o seu cargo. Se não está, escolha o seu cargo ao lado: você entra na squad com ele.
+                </span>
+                <Select value={creatorRole} onValueChange={setCreatorRole}>
+                  <SelectTrigger className="h-8 w-full shrink-0 rounded-lg text-xs font-semibold sm:w-[170px]" aria-label="Seu cargo nesta squad">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {OWN_ROLES.map((r) => (
+                      <SelectItem key={r} value={r} className="text-xs">{r}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </InlineNotice>
           )}
 
@@ -273,7 +291,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
                         </Button>
                       )}
 
-                      {m.leadership ? (
+                      {m.leadership && !(me || st?.linkToMe) ? (
                         <span
                           className="inline-flex h-8 w-full shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs text-muted-foreground sm:w-[170px]"
                           title="Cargo de liderança vem do Jira e não pode ser alterado aqui"
@@ -288,7 +306,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {[...new Set([canonicalRoleName(m.roleName), ...ASSIGNABLE_ROLES])].map((r) => (
+                            {[...new Set([canonicalRoleName(m.roleName), ...((me || st?.linkToMe) ? OWN_ROLES : ASSIGNABLE_ROLES)])].map((r) => (
                               <SelectItem key={r} value={r} className="text-xs">
                                 {r}
                               </SelectItem>
@@ -304,7 +322,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
           </div>
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
             <Crown aria-hidden="true" className={cn('h-3 w-3 shrink-0', TONES.warn.text)} strokeWidth={1.5} />
-            Cargo de liderança vem do Jira e fica travado. Os demais aceitam: {ASSIGNABLE_ROLES.slice(0, -1).join(', ')} ou {ASSIGNABLE_ROLES[ASSIGNABLE_ROLES.length - 1]}.
+            Cargo de liderança de outras pessoas vem do Jira e fica travado; no seu próprio cargo você escolhe. Os demais aceitam: {ASSIGNABLE_ROLES.slice(0, -1).join(', ')} ou {ASSIGNABLE_ROLES[ASSIGNABLE_ROLES.length - 1]}.
           </span>
         </section>
       </div>

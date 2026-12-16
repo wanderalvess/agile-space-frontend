@@ -99,6 +99,8 @@ export interface ProjectImportConfirmBody {
     roleName: string;
     linkToMe: boolean;
   }[];
+  /** Cargo de quem importa quando não está na lista e não marcou "Sou eu" (vazio = sem papel definido). */
+  creatorRoleName?: string;
 }
 
 export interface TribeGroup {
