@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { CalendarDays, CloudOff } from 'lucide-react';
-import { formatCountdown } from '@/lib/ceremony-countdown';
-import { isLive, liveMeta, statusLabel, type UpcomingCeremony } from '@/hooks/home/derive';
+import { CloudOff } from 'lucide-react';
+import { isLive, liveMeta, statusLabel } from '@/hooks/home/derive';
 import type { ToolSession } from '@/hooks/home/types';
 import { cn } from '@/lib/utils';
 import { CARD, FOCUS_RING, IconTile, LIFT, LiveDot, RetryButton, SectionHeading, StatusChip, TOOL_ICON } from './home-ui';
@@ -12,23 +11,21 @@ interface Props {
   sessions: ToolSession[];
   /** Mostra a tag da squad em cada card (só para quem acompanha mais de uma). */
   showSquad: boolean;
-  /** Próximas cerimônias para o estado vazio. */
-  upcoming: UpcomingCeremony[];
-  /** Primeira busca em andamento: mostra o esqueleto em vez de afirmar que não há sessão. */
+  /** Busca em andamento (só deixa o "Tentar de novo" ocupado). */
   loading?: boolean;
   /** A última busca falhou e não há nada na tela para mostrar. */
   failed?: boolean;
   /** "Tentar de novo" do aviso de falha (refaz a busca; enquanto isso `loading` fica true). */
   onRetry?: () => void;
-  now: Date;
 }
 
-function whenLabel(c: UpcomingCeremony, now: Date): string {
-  return formatCountdown(c.start, now).label;
-}
-
-export function LiveNow({ sessions, showSquad, upcoming, loading = false, failed = false, onRetry, now }: Props) {
+/**
+ * "Ao vivo agora": só aparece quando há sessão (ou quando a busca falhou e pode haver alguma que não deu para mostrar).
+ * Sem sessão, e enquanto carrega, a seção some: a próxima cerimônia já está nos chips do topo e no resumo das squads.
+ */
+export function LiveNow({ sessions, showSquad, loading = false, failed = false, onRetry }: Props) {
   const hasLive = sessions.length > 0;
+  if (!hasLive && !failed) return null;
   // O ponto pulsante só quando há algo realmente rolando; sala que aguarda o início aparece na lista sem ele.
   const anyRunning = sessions.some(isLive);
 
@@ -71,7 +68,7 @@ export function LiveNow({ sessions, showSquad, upcoming, loading = false, failed
             </li>
           ))}
         </ul>
-      ) : failed ? (
+      ) : (
         // Durante o "Tentar de novo" o aviso fica na tela com o botão ocupado (em vez de piscar o esqueleto).
         <div role="status" aria-live="polite" className={cn(CARD, 'flex flex-wrap items-center gap-4 border-dashed px-5 py-[18px]')}>
           <IconTile icon={CloudOff} size="lg" muted className="h-11 w-11 rounded-xl" />
@@ -80,44 +77,6 @@ export function LiveNow({ sessions, showSquad, upcoming, loading = false, failed
             <p className="text-[13px] text-muted-foreground">A lista tenta de novo sozinha em alguns segundos.</p>
           </div>
           {onRetry && <RetryButton onRetry={onRetry} busy={loading} />}
-        </div>
-      ) : loading ? (
-        <div aria-busy="true" className={cn(CARD, 'flex items-center gap-4 px-5 py-[18px]')}>
-          <span aria-hidden="true" className="h-11 w-11 shrink-0 rounded-xl bg-muted motion-safe:animate-pulse" />
-          <span className="flex flex-1 flex-col gap-2">
-            <span aria-hidden="true" className="h-3.5 w-56 max-w-full rounded bg-muted motion-safe:animate-pulse" />
-            <span aria-hidden="true" className="h-3 w-40 max-w-full rounded bg-muted/70 motion-safe:animate-pulse" />
-          </span>
-          <span className="sr-only">Carregando as sessões</span>
-        </div>
-      ) : (
-        <div className={cn(CARD, 'flex flex-wrap items-center gap-4 border-dashed px-5 py-[18px]')}>
-          <IconTile icon={CalendarDays} size="lg" muted className="h-11 w-11 rounded-xl" />
-          <div className="flex min-w-[220px] flex-1 flex-col gap-0.5">
-            <p className="text-[15px] font-bold">Nenhuma sessão acontecendo agora</p>
-            {upcoming.length > 0 && (
-              <p className="text-[13px] text-muted-foreground">
-                Próximas cerimônias:{' '}
-                {upcoming.map((c, i) => (
-                  <span key={`${c.title}:${c.start.getTime()}`}>
-                    {i > 0 && ' · '}
-                    <strong className={cn('font-semibold', i === 0 && 'text-foreground')}>
-                      {c.title} · {whenLabel(c, now)}
-                    </strong>
-                  </span>
-                ))}
-              </p>
-            )}
-          </div>
-          <Link
-            href="/room?nova=1"
-            className={cn(
-              'inline-flex h-[42px] items-center justify-center rounded-[10px] border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted/60',
-              FOCUS_RING,
-            )}
-          >
-            Preparar o refinamento
-          </Link>
         </div>
       )}
     </section>

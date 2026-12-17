@@ -17,7 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useUserContext } from '@/context/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { useNextCeremony } from '@/hooks/useNextCeremony';
-import { firstName, heroChips, liveCountBySquad, pickSquadsToQuery, sprintLabel, upcomingCeremonies, type UpcomingCeremony } from '@/hooks/home/derive';
+import { firstName, heroChips, liveCountBySquad, pickSquadsToQuery, sprintLabel } from '@/hooks/home/derive';
 import { useNow } from '@/hooks/home/useHomeResource';
 import { useLiveSessions } from '@/hooks/home/useLiveSessions';
 import { useMySquads } from '@/hooks/home/useMySquads';
@@ -51,10 +51,6 @@ export default function Home() {
 
   const squadForCeremony = activeId && activeId !== 'Sem Time' ? activeId : '';
   const next = useNextCeremony(squadForCeremony, userProfile?.email || userProfile?.id || '');
-  const upcoming = useMemo<UpcomingCeremony[]>(() => {
-    if (next.mode === 'manual') return upcomingCeremonies(next.manualCeremonies, now, 2);
-    return next.ceremony ? [{ title: next.ceremony.title, start: next.ceremony.start }] : [];
-  }, [next.mode, next.manualCeremonies, next.ceremony, now]);
 
   const handlePickSquad = useCallback(
     async (squadId: string | null) => {
@@ -117,11 +113,9 @@ export default function Home() {
       <LiveNow
         sessions={effectiveScope ? live.data.filter((s) => s.squadId === effectiveScope) : live.data}
         showSquad={isMulti}
-        upcoming={upcoming}
         loading={live.loading}
         failed={live.failed}
         onRetry={live.refetch}
-        now={now}
       />
 
       <RitualsSection history={history.data} loading={history.loading} failed={history.failed} onRetry={history.refetch} now={now} />

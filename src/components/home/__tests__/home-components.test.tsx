@@ -76,13 +76,13 @@ describe('Ao vivo agora', () => {
   });
 
   it('com sessões: cards com "Entrar" e a tag da squad só para quem tem várias', () => {
-    const { rerender } = render(<LiveNow sessions={[session({})]} showSquad={false} upcoming={[]} now={NOW} />);
+    const { rerender } = render(<LiveNow sessions={[session({})]} showSquad={false} />);
     expect(screen.getByText('Refinamento Sprint 42')).toBeTruthy();
     expect(screen.getByText('Entrar')).toBeTruthy();
     expect(screen.queryByText('Phoenix')).toBeNull();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/room/1');
 
-    rerender(<LiveNow sessions={[session({})]} showSquad upcoming={[]} now={NOW} />);
+    rerender(<LiveNow sessions={[session({})]} showSquad />);
     expect(screen.getByText('Phoenix')).toBeTruthy();
   });
 
@@ -91,8 +91,6 @@ describe('Ao vivo agora', () => {
       <LiveNow
         sessions={[session({}), session({ id: '2', title: 'Refinamento novo', status: 'planning', participants: 1, href: '/room/2' })]}
         showSquad={false}
-        upcoming={[]}
-        now={NOW}
       />,
     );
     expect(screen.getByText('Ao vivo')).toBeTruthy();
@@ -101,37 +99,27 @@ describe('Ao vivo agora', () => {
     expect(screen.getAllByText('Entrar')).toHaveLength(2);
   });
 
-  it('sem sessões: estado vazio com as próximas cerimônias e o atalho', () => {
-    render(
-      <LiveNow
-        sessions={[]}
-        showSquad={false}
-        upcoming={[{ title: 'Refinamento', start: new Date('2026-10-15T10:00:00') }]}
-        now={NOW}
-      />,
-    );
-    expect(screen.getByText('Nenhuma sessão acontecendo agora')).toBeTruthy();
-    expect(screen.getByText(/Refinamento · /)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Preparar o refinamento' }).getAttribute('href')).toBe('/room?nova=1');
+  it('sem sessões a seção some (também enquanto carrega)', () => {
+    const { container, rerender } = render(<LiveNow sessions={[]} showSquad={false} />);
+    expect(container.innerHTML).toBe('');
+    expect(screen.queryByText('Ao vivo agora')).toBeNull();
+    rerender(<LiveNow sessions={[]} showSquad={false} loading />);
+    expect(container.innerHTML).toBe('');
   });
 
   it('falha: aviso com "Tentar de novo"; durante a nova busca o botão fica ocupado', () => {
     const onRetry = vi.fn();
-    const { rerender } = render(<LiveNow sessions={[]} showSquad={false} upcoming={[]} failed onRetry={onRetry} now={NOW} />);
+    const { rerender } = render(<LiveNow sessions={[]} showSquad={false} failed onRetry={onRetry} />);
     expect(screen.getByText('Não foi possível carregar as sessões')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
 
-    rerender(<LiveNow sessions={[]} showSquad={false} upcoming={[]} failed loading onRetry={onRetry} now={NOW} />);
+    rerender(<LiveNow sessions={[]} showSquad={false} failed loading onRetry={onRetry} />);
     const busy = screen.getByRole('button', { name: 'Tentar de novo' }) as HTMLButtonElement;
     expect(busy.disabled).toBe(true);
     expect(busy.getAttribute('aria-busy')).toBe('true');
   });
 
-  it('sem sessões e sem cerimônias: só a mensagem', () => {
-    render(<LiveNow sessions={[]} showSquad={false} upcoming={[]} now={NOW} />);
-    expect(screen.queryByText(/Próximas cerimônias/)).toBeNull();
-  });
 });
 
 describe('RitualsSection: histórico indisponível', () => {
