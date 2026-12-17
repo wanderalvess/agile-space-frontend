@@ -235,7 +235,7 @@ export function MyAlertSettings({ squadId }: { squadId: string }) {
         <p className="text-[13px] text-muted-foreground">
           Cada pessoa escolhe o que recebe. Quem desenvolve ou testa costuma querer só os próprios itens sem estimativa ou
           parados; a liderança pode preferir o panorama da squad.{' '}
-          Os demais avisos ficam em{' '}
+          Se você ligou o Meu Google Chat, o aviso chega lá também. Os demais avisos ficam em{' '}
           <Link href="/workspace?aba=conta&sub=notificacoes" className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Meu espaço › Notificações
           </Link>

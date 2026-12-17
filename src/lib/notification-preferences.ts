@@ -14,6 +14,14 @@ export interface NotificationPreferenceItem {
   gerenciadoEm: string | null;
 }
 
+/** "Meu Google Chat": o que a tela pode saber do webhook pessoal (a URL nunca volta do servidor). */
+export interface MyChatStatus {
+  configured: boolean;
+  spaceHint: string | null;
+  lastError: string | null;
+  lastErrorAt: string | null;
+}
+
 export const GROUP_LABELS: Record<string, string> = {
   SALAS: 'Salas e planos de ação',
   PORTAL: 'Portal',

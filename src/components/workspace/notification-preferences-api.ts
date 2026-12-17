@@ -1,5 +1,5 @@
 import { authFetch } from '@/lib/auth-client';
-import type { NotificationPreferenceItem } from '@/lib/notification-preferences';
+import type { MyChatStatus, NotificationPreferenceItem } from '@/lib/notification-preferences';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
 const BASE = `${API_BASE_URL}/me/notificacoes/preferencias`;
@@ -17,6 +17,34 @@ async function parse(res: Response, fallback: string): Promise<NotificationPrefe
   }
   return res.json();
 }
+
+const CHAT = `${API_BASE_URL}/me/notificacoes/chat`;
+
+async function parseChat(res: Response, fallback: string): Promise<MyChatStatus> {
+  if (!res.ok) {
+    let message = fallback;
+    try {
+      const body = await res.json();
+      if (typeof body?.message === 'string' && body.message) message = body.message;
+    } catch {
+      /* corpo sem JSON: fica a mensagem padrão */
+    }
+    throw new Error(message);
+  }
+  return res.json();
+}
+
+/** "Meu Google Chat": o webhook da própria pessoa. A URL é segredo e nunca volta do servidor. */
+export const myChatApi = {
+  status: async () => parseChat(await authFetch(CHAT), 'Não foi possível ler o seu Google Chat.'),
+  save: async (url: string) =>
+    parseChat(await authFetch(CHAT, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) }), 'Não foi possível ligar o Google Chat.'),
+  remove: async () => {
+    const res = await authFetch(CHAT, { method: 'DELETE' });
+    if (!res.ok) throw new Error('Não foi possível remover o webhook.');
+  },
+  test: async () => parseChat(await authFetch(`${CHAT}/teste`, { method: 'POST' }), 'Não foi possível enviar o teste.'),
+};
 
 export const notificationPreferencesApi = {
   list: async () => parse(await authFetch(BASE), 'Não foi possível carregar as suas notificações.'),
