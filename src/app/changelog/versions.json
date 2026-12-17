@@ -12,6 +12,20 @@
     ]
   },
   {
+    "tag": "v4.33.4",
+    "date": "17 de Dezembro, 2026",
+    "title": "Central de notificações, Google Chat pessoal e Massa de Dados por tabelas",
+    "description": "Cada pessoa escolhe o que quer receber e onde, a Massa de Dados gera SQL a partir do DDL das tabelas, e a área de Administração deixou de mostrar telas vazias.",
+    "changes": [
+      "Meu espaço › Notificações reúne todos os tipos de aviso numa lista, com uma chave para ligar ou desligar cada um no sino. Os avisos essenciais (convites, pedidos de vínculo e suporte) ficam sempre ligados, e Horas e Discrepâncias seguem sendo escolhidos na tela da squad. O atalho Notificações também está no menu da sua foto.",
+      "Meu Google Chat: cada pessoa cola o webhook do próprio espaço e passa a receber os avisos pessoais lá também, com botão de teste. O endereço fica guardado criptografado e nunca aparece de volta na tela. O Google Chat da squad continua em Configurações › Avisos, para a liderança.",
+      "Massa de Dados ganhou a aba Tabelas (SQL): cole o DDL do banco (WinThor, por exemplo) e o portal gera os INSERTs na ordem certa das chaves, com CPF e CNPJ válidos, respeitando tamanhos e tipos, e um script para apagar tudo depois. Só gera o texto; nada é executado em banco. A liderança guarda receitas por squad, e o mesmo gerador está na API v1 e em 4 ferramentas MCP.",
+      "Home: o bloco Ao vivo agora só aparece quando há sessão acontecendo.",
+      "Administração: o Histórico de sessões voltou a listar as sessões (Poker, Retro, Health, Brainstorm, Review e Planning) com o nome de quem criou, e a tela de Cerimônias mostra as horas da sprint para squads que não usam pontos.",
+      "Administração: contas inativas agora podem ser apagadas de vez, pedindo para digitar o e-mail para confirmar (a conta precisa estar desativada, e não dá para apagar a própria). As versões do changelog aparecem da mais nova para a mais antiga, o Crescimento conta as participações de novo, e a auditoria registra o IP real de quem fez a ação."
+    ]
+  },
+  {
     "tag": "v4.33.3",
     "date": "15 de Dezembro, 2026",
     "title": "Configurações da squad em seções",
