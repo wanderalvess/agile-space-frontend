@@ -11,10 +11,13 @@ import {
   formatDuration,
   formatInt,
   getTodayFormatted,
+  hoursLabel,
   isEmptySprint,
+  jiraNumbers,
   parseBulkChanges,
   releaseStats,
   sprintNumbers,
+  usaPontos,
 } from '../admin-platform-utils';
 
 describe('Versões: tag SemVer', () => {
@@ -160,5 +163,17 @@ describe('Cerimônias: Say/Do e sprint sem dado', () => {
     expect(isEmptySprint({ velocityReal: 0, previsto: 0, entregue: 0, carryOvers: 0 })).toBe(true);
     expect(isEmptySprint({ velocityReal: 0, previsto: 12, carryOvers: 0 })).toBe(false);
     expect(isEmptySprint({ carryOvers: 1 })).toBe(false);
+    // Squad que estima em horas: sem pontos, mas com itens do Jira, não é sprint vazia.
+    expect(isEmptySprint({ velocityReal: 0, previsto: 0, carryOvers: 0, totalItens: 47 })).toBe(false);
+  });
+
+  it("squad em horas: itens, concluídos e horas do Jira", () => {
+    const stats = { velocityReal: 0, previsto: 0, carryOvers: 0, totalItens: 47, concluidosJira: 12, bugs: 6, horasEstimadas: 120.5, horasConcluidas: 40 };
+    expect(usaPontos(stats)).toBe(false);
+    expect(usaPontos({ previsto: 10 })).toBe(true);
+    expect(jiraNumbers(stats)).toEqual({ total: 47, done: 12, donePct: 26, bugs: 6, hoursEstimated: 120.5, hoursDone: 40 });
+    expect(jiraNumbers({}).donePct).toBeNull();
+    expect(hoursLabel(120.5)).toBe("120,5 h");
+    expect(hoursLabel(40)).toBe("40 h");
   });
 });

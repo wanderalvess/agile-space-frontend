@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, Gauge, ListChecks, Loader2, MessageSquareText, RefreshCw, Target, TrendingUp, Undo2, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, Bug, Clock, Gauge, ListChecks, Loader2, MessageSquareText, RefreshCw, Target, TrendingUp, Undo2, CheckCircle2 } from 'lucide-react';
 import { workItemsApi } from '@/app/work-items-api';
 import { authFetch } from '@/lib/auth-client';
 import { openOrCreateRetro, openOrCreateActionPlan } from '@/lib/sprintCycleNav';
@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, KpiCard, KpiRow, LoadingSkeleton, PAGE_CARD } f
 import { FIELD, IconTile, ModalButton, SelectField } from '@/components/room-kit';
 import { cn } from '@/lib/utils';
 import { FIELD_LABEL } from './AdminOpsParts';
-import { isEmptySprint, sprintNumbers, type SprintStatsLike } from './admin-platform-utils';
+import { hoursLabel, isEmptySprint, jiraNumbers, sprintNumbers, usaPontos, type SprintStatsLike } from './admin-platform-utils';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
 
@@ -19,6 +19,33 @@ interface SquadOption {
   id: string;
   name: string;
   activeSprintId?: string | null;
+}
+
+/** Squad que estima em horas (sem pontos): itens, concluídos e horas do Jira, em vez de cartões de pontos zerados. */
+function JiraSprintKpis({ stats, carryOvers }: { stats: SprintStatsLike; carryOvers: number }) {
+  const j = jiraNumbers(stats);
+  return (
+    <div className="flex flex-col gap-2">
+      <KpiRow columns={4}>
+        <KpiCard label="Itens na sprint" value={String(j.total)} hint={carryOvers ? `${carryOvers} adiados de outra sprint` : 'Sincronizados do Jira'} icon={ListChecks} tone="neutral" />
+        <KpiCard
+          label="Concluídos no Jira"
+          value={String(j.done)}
+          hint={j.donePct == null ? 'Nenhum item na sprint' : `${j.donePct}% dos itens`}
+          icon={CheckCircle2}
+          tone="success"
+        />
+        <KpiCard
+          label="Horas concluídas"
+          value={hoursLabel(j.hoursDone)}
+          hint={j.hoursEstimated > 0 ? `de ${hoursLabel(j.hoursEstimated)} estimadas` : 'Itens sem estimativa em horas'}
+          icon={Clock}
+        />
+        <KpiCard label="Bugs na sprint" value={String(j.bugs)} icon={Bug} tone="warn" />
+      </KpiRow>
+      <p className="text-[13px] text-muted-foreground">Esta squad estima em horas: os números vêm do Jira sincronizado (estimativa original de cada item).</p>
+    </div>
+  );
 }
 
 export function CeremoniesDashboard() {
@@ -197,6 +224,8 @@ export function CeremoniesDashboard() {
           title="Nenhum dado registrado para esta sprint"
           description="Sincronize o projeto em Sincronização Jira ou faça as cerimônias ligadas à sprint."
         />
+      ) : stats && !usaPontos(stats) ? (
+        <JiraSprintKpis stats={stats} carryOvers={nums.carryOvers} />
       ) : (
         <KpiRow columns={4}>
           <KpiCard label="Velocity real entregue" value={`${nums.delivered} pts`} icon={TrendingUp} />

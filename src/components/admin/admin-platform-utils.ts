@@ -230,6 +230,37 @@ export interface SprintStatsLike {
   entregue?: number | null;
   previsto?: number | null;
   carryOvers?: number | null;
+  /** Do Jira sincronizado: valem também para squads que estimam em horas (sem pontos). */
+  totalItens?: number | null;
+  concluidosJira?: number | null;
+  bugs?: number | null;
+  horasEstimadas?: number | null;
+  horasConcluidas?: number | null;
+}
+
+/** A squad usa pontos nesta sprint? Sem pontos, o painel mostra itens e horas do Jira. */
+export function usaPontos(stats: SprintStatsLike): boolean {
+  const s = sprintNumbers(stats);
+  return s.committed > 0 || s.delivered > 0;
+}
+
+/** Números da sprint vindos do Jira (itens, concluídos, bugs e horas). */
+export function jiraNumbers(stats: SprintStatsLike) {
+  const total = n(stats.totalItens);
+  const done = n(stats.concluidosJira);
+  return {
+    total,
+    done,
+    donePct: total > 0 ? Math.round((done / total) * 100) : null,
+    bugs: n(stats.bugs),
+    hoursEstimated: n(stats.horasEstimadas),
+    hoursDone: n(stats.horasConcluidas),
+  };
+}
+
+/** "12,5 h" (uma casa, vírgula). */
+export function hoursLabel(h: number): string {
+  return `${(Math.round(h * 10) / 10).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h`;
 }
 
 export function sprintNumbers(stats: SprintStatsLike) {
@@ -239,9 +270,9 @@ export function sprintNumbers(stats: SprintStatsLike) {
   return { delivered, committed, carryOvers, sayDo: computeSayDo(delivered, committed) };
 }
 
-/** Sprint sem nada comprometido, entregue nem adiado: tratar como "sem dado". */
+/** Sprint sem pontos, sem adiados e sem nenhum item do Jira: tratar como "sem dado". */
 export function isEmptySprint(stats: SprintStatsLike | null | undefined): boolean {
   if (!stats) return true;
   const s = sprintNumbers(stats);
-  return s.delivered === 0 && s.committed === 0 && s.carryOvers === 0;
+  return s.delivered === 0 && s.committed === 0 && s.carryOvers === 0 && n(stats.totalItens) === 0;
 }
