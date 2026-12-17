@@ -4,6 +4,10 @@ export interface ProximaSprintPessoa {
   nome: string;
   horas: number;
   itens: number;
+  /** Horas que a pessoa tem no período da sprint; nulo sem datas ou fora do time. */
+  capacidadeH: number | null;
+  cargaPct: number | null;
+  sinal: string | null;
 }
 
 export interface ProximaSprintPapel {
@@ -12,6 +16,8 @@ export interface ProximaSprintPapel {
   horas: number;
   itens: number;
   semEstimativa: number;
+  capacidadeH: number | null;
+  cargaPct: number | null;
   detalhe: ProximaSprintPessoa[];
 }
 
@@ -33,6 +39,9 @@ export interface ProximaSprintData {
   itensTotais: number;
   itensSemEstimativa: number;
   itensSemResponsavel: number;
+  capacidadeH: number | null;
+  cargaPct: number | null;
+  diasUteis: number | null;
   papeis: ProximaSprintPapel[];
   itens: ProximaSprintItem[];
   truncado: boolean;
@@ -53,4 +62,17 @@ export function sprintPeriod(s: NonNullable<ProximaSprintData['sprint']>): strin
 
 export function hoursText(h: number): string {
   return `${String(Math.round(h * 10) / 10).replace('.', ',')} h`;
+}
+
+/** Texto da carga: o sinal nunca é só cor. */
+export function loadText(carga: number | null): string {
+  return carga === null ? '—' : `${String(Math.round(carga)).replace('.', ',')}%`;
+}
+
+/** Quanto cabe a mais (positivo) ou falta de espaço (negativo), em horas, para o texto "cabe" / "passa". */
+export function fitText(horas: number, capacidade: number | null): string {
+  if (capacidade === null) return '';
+  const diff = Math.round((capacidade - horas) * 10) / 10;
+  if (diff >= 0) return `cabe, sobram ${hoursText(diff)}`;
+  return `não cabe, passam ${hoursText(-diff)}`;
 }
