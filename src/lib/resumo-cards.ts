@@ -6,7 +6,9 @@
 export const SUMMARY_CARDS_PREF_KEY = 'squad-resumo-cartoes';
 export const SUMMARY_GOALS_PREF_KEY = 'squad-resumo-metas';
 
-export type ResumoCardId = 'mudou-ontem' | 'concluidos' | 'em-andamento' | 'parados' | 'bugs' | 'horas';
+export type ResumoCardId =
+  | 'mudou-ontem' | 'concluidos' | 'em-andamento' | 'parados' | 'bugs' | 'horas'
+  | 'progresso-horas' | 'sem-apontamento' | 'capacidade';
 
 export interface ResumoCardDef {
   id: ResumoCardId;
@@ -25,8 +27,14 @@ export const RESUMO_CARDS: readonly ResumoCardDef[] = [
   { id: 'em-andamento', title: 'Em andamento', whenToUse: 'Para perceber trabalho demais aberto ao mesmo tempo.', goal: false, leadershipOnly: false },
   { id: 'parados', title: 'Itens parados', whenToUse: 'Para achar o que está sem mudança há dias antes que vire atraso.', goal: true, leadershipOnly: false },
   { id: 'bugs', title: 'Bugs na sprint', whenToUse: 'Para ver se a qualidade está pesando na sprint.', goal: true, leadershipOnly: false },
+  { id: 'progresso-horas', title: 'Horas concluídas', whenToUse: 'Para ver quanto das horas estimadas da sprint já foi entregue, contra o ritmo esperado.', goal: true, leadershipOnly: true },
+  { id: 'sem-apontamento', title: 'Horas sem apontamento', whenToUse: 'Para saber quem não lançou horas no último dia útil, sem abrir o Acompanhamento.', goal: false, leadershipOnly: true },
+  { id: 'capacidade', title: 'Capacidade da sprint', whenToUse: 'Para achar quem está acima do que cabe nos dias que faltam e redistribuir a tempo.', goal: false, leadershipOnly: true },
   { id: 'horas', title: 'Horas registradas', whenToUse: 'Para a liderança conferir se os apontamentos acompanham o trabalho.', goal: true, leadershipOnly: true },
 ];
+
+/** Unidade das linhas de um cartão de lista (o servidor manda só o número). */
+export const ITEM_UNITS: Readonly<Record<string, string>> = { capacidade: '%', 'sem-apontamento': 'h' };
 
 export const DEFAULT_SUMMARY_CARDS: readonly ResumoCardId[] = ['mudou-ontem', 'concluidos', 'parados'];
 

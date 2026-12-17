@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import { resumoApi } from '@/app/squad/resumo-api';
 import { PAGE_CARD } from '@/components/page';
 import { useJiraReport } from '@/hooks/useJiraReport';
-import { cardDef, goalText, type ResumoCardData, type Semaforo } from '@/lib/resumo-cards';
+import { cardDef, goalText, ITEM_UNITS, type ResumoCardData, type Semaforo } from '@/lib/resumo-cards';
 import { cn } from '@/lib/utils';
 
 const DOT: Record<Semaforo, string> = { verde: 'bg-emerald-500', amarelo: 'bg-amber-500', vermelho: 'bg-rose-500' };
@@ -42,7 +42,7 @@ export function ResumoCardView({ card }: { card: ResumoCardData }) {
               <li key={i.rotulo} className="flex items-center justify-between gap-3 text-[13px]">
                 <span className="text-foreground">{i.rotulo}</span>
                 <span className="font-semibold tabular-nums text-foreground">
-                  {i.valor ?? '—'}{' '}
+                  {i.valor ?? '—'}{i.valor !== null && ITEM_UNITS[card.id] ? ITEM_UNITS[card.id] : ''}{' '}
                   {i.variacao !== null && (
                     <span className="text-muted-foreground">({i.variacao > 0 ? '+' : ''}{i.variacao})</span>
                   )}

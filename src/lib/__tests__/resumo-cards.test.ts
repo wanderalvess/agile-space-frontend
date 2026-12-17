@@ -27,4 +27,14 @@ describe('catálogo do Meu painel', () => {
     expect(goalText({ valor: 2, dono: 'Ana', semaforo: 'vermelho' }, 'itens')).toBe('Meta 2 itens · dono: Ana · fora da meta');
     expect(goalText({ valor: 2, dono: null, semaforo: 'verde' }, 'itens')).toBe('Meta 2 itens · dentro da meta');
   });
+
+  it('os cartões novos de horas e capacidade são só da liderança', () => {
+    const ids = ['progresso-horas', 'sem-apontamento', 'capacidade'];
+    for (const id of ids) {
+      expect(availableCards(false).some((c) => c.id === id)).toBe(false);
+      expect(availableCards(true).some((c) => c.id === id)).toBe(true);
+    }
+    expect(resolveSummaryCards(ids, false)).toEqual([]);
+    expect(resolveSummaryCards(ids, true)).toEqual(ids);
+  });
 });

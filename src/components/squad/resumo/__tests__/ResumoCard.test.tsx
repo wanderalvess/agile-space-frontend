@@ -21,4 +21,18 @@ describe('ResumoCardView', () => {
     expect(screen.getByText(/sprint anterior: sem dado/)).toBeTruthy();
     expect(screen.getByText('Meta 1 itens · dono: Ana · fora da meta')).toBeTruthy();
   });
+
+  it('cartão de lista de capacidade mostra % em cada pessoa', () => {
+    render(<ResumoCardView card={{ ...base, id: 'capacidade', titulo: 'Capacidade da sprint', unidade: 'pessoas', valor: 1,
+      conclusao: '1 pessoa está acima de 120% da capacidade. Vale redistribuir.',
+      itens: [{ rotulo: 'Bruno', valor: 128, variacao: null }, { rotulo: 'Ana', valor: 90, variacao: null }] }} />);
+    expect(screen.getByText('Bruno').nextElementSibling?.textContent).toContain('128%');
+    expect(screen.getByText('Ana').nextElementSibling?.textContent).toContain('90%');
+  });
+
+  it('sem-apontamento com todos em dia mostra o número, não uma lista vazia', () => {
+    render(<ResumoCardView card={{ ...base, id: 'sem-apontamento', titulo: 'Horas sem apontamento', unidade: 'pessoas', valor: 0,
+      conclusao: 'Todas as 4 pessoas lançaram horas em 16/12.' }} />);
+    expect(screen.getByText('Todas as 4 pessoas lançaram horas em 16/12.')).toBeTruthy();
+  });
 });
