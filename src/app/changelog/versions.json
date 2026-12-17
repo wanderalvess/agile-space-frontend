@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.37.1",
+    "date": "17 de Dezembro, 2026",
+    "title": "Aviso de horas só com DEV e QA, e sem pessoa repetida",
+    "description": "O aviso de horas da liderança lista só quem lança horas, com nome e sobrenome.",
+    "changes": [
+      "O aviso diário de horas e o \"Enviar status agora\" listam só as pessoas com papel DEV ou QA. PO, Agile Master, People Lead e os demais papéis ficam de fora.",
+      "Os nomes no aviso saem com nome e sobrenome (por exemplo, \"Wanderson Santos\"), no sino e no Google Chat.",
+      "Dar um papel a quem estava só nas horas (sem e-mail nem conta vinculada) não cria mais uma segunda linha da mesma pessoa no time."
+    ]
+  },
+  {
     "tag": "v4.37.0",
     "date": "17 de Dezembro, 2026",
     "title": "Squad mais rápida ao trocar de aba",
