@@ -1,10 +1,10 @@
 /**
- * Navegação do Meu espaço por URL: `/workspace?aba=inicio|kanban|notas|biblioteca|historico|conta`.
+ * Navegação do Meu espaço por URL: `/workspace?aba=inicio|kanban|notas|trabalho|biblioteca|historico|conta`.
  * Biblioteca e Conta têm subabas (`&sub=`). Os links das 9 abas antigas (`?tab=atalhos|prompts|snippets|perfil|
  * conectividade|home|notes|history|links...`) continuam levando ao mesmo conteúdo.
  */
 
-export const WORKSPACE_TABS = ['inicio', 'kanban', 'notas', 'biblioteca', 'historico', 'conta'] as const;
+export const WORKSPACE_TABS = ['inicio', 'kanban', 'notas', 'trabalho', 'biblioteca', 'historico', 'conta'] as const;
 export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
 
 export const LIBRARY_SUBS = ['atalhos', 'prompts', 'snippets'] as const;
@@ -27,6 +27,7 @@ export const TAB_LABELS: Record<WorkspaceTab, string> = {
   inicio: 'Início',
   kanban: 'Kanban',
   notas: 'Notas',
+  trabalho: 'Meu trabalho',
   biblioteca: 'Biblioteca',
   historico: 'Histórico',
   conta: 'Conta',
@@ -54,6 +55,8 @@ const LEGACY: Record<string, WorkspaceLocation> = {
   kanban: { aba: 'kanban' },
   notes: { aba: 'notas' },
   notas: { aba: 'notas' },
+  trabalho: { aba: 'trabalho' },
+  worklog: { aba: 'trabalho' },
   history: { aba: 'historico' },
   historico: { aba: 'historico' },
   links: { aba: 'biblioteca', sub: 'atalhos' },

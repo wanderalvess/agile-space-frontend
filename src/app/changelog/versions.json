@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.36.0",
+    "date": "17 de Dezembro, 2026",
+    "title": "Meu trabalho no Jira",
+    "description": "Uma aba no Meu espaço para ver o que você lançou no Jira, com stack e observação em cada tarefa.",
+    "changes": [
+      "Nova aba Meu trabalho no Meu espaço: as tarefas em que você lançou horas no Jira, com número, nome, tipo e as suas horas em cada uma.",
+      "Período começa nos últimos 14 dias e pode ser trocado para 7, 30 ou 90 dias, ou para datas escolhidas por você (até um ano).",
+      "A busca acha por número, nome, stack ou observação, e dá para filtrar por tipo, por stack e só pelo que está sem observação.",
+      "Em cada tarefa você escolhe a stack (Java, Banco ou Delphi) e escreve uma observação; ficam salvas só para você."
+    ]
+  },
+  {
     "tag": "v4.35.0",
     "date": "17 de Dezembro, 2026",
     "title": "Lembretes pessoais",

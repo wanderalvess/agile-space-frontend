@@ -117,7 +117,7 @@ const DEFS: TopicDef[] = [
     related: ['workspace', 'planner', 'integracoes'],
   },
   {
-    id: 'workspace', module: 'workspace', category: 'team', updatedIn: 'v4.35.0',
+    id: 'workspace', module: 'workspace', category: 'team', updatedIn: 'v4.36.0',
     summary: 'Suas tarefas, notas, atalhos e conexões, só seus.',
     actionUrl: '/workspace', actionLabel: 'Abrir o Meu espaço',
     keywords: ['meu espaço', 'kanban', 'notas', 'atalhos', 'snippets', 'conectividade', 'perfil'],

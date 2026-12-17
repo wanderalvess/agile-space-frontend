@@ -17,6 +17,7 @@ import { KanbanBoard } from '@/components/workspace/KanbanBoard';
 import { MyPrompts } from '@/components/workspace/MyPrompts';
 import { MyChatSettings } from '@/components/workspace/MyChatSettings';
 import { NotificationSettings } from '@/components/workspace/NotificationSettings';
+import { MeuTrabalho } from '@/components/workspace/MeuTrabalho';
 import { PersonalAlerts } from '@/components/workspace/PersonalAlerts';
 import { ProfileSettings } from '@/components/workspace/ProfileSettings';
 import { QuickLinks, type QuickLinkInput } from '@/components/workspace/QuickLinks';
@@ -237,6 +238,8 @@ function WorkspaceView() {
             </div>
           </>
         )}
+
+        {aba === 'trabalho' && <MeuTrabalho />}
 
         {aba === 'historico' && (
           <HistoryTimeline items={data.history} isLoading={data.isLoadingHistory} error={data.historyError} onRetry={data.retryHistory} userId={effectiveUserId} />

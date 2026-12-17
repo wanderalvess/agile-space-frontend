@@ -36,6 +36,23 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
     title: 'Conta',
     text: 'Duas subabas. **Perfil** tem os seus dados de exibição: cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. **Conectividade** guarda o domínio e o token do Jira, os dados do TDN e as suas chaves de API pessoais.',
   },
+  { kind: 'h2', text: 'Meu trabalho: o que você lançou no Jira' },
+  {
+    kind: 'p',
+    text: 'A aba **Meu trabalho** lista as tarefas em que você lançou horas no Jira, com número, nome, tipo e as horas que **você** lançou em cada uma (horas de colegas na mesma tarefa não entram). Ela lê o Jira na hora com o seu token, então precisa da sua conta do Jira cadastrada e do token em Conexão Jira.',
+  },
+  {
+    kind: 'li',
+    text: '**Período:** começa nos últimos 14 dias. Troque para 7, 30 ou 90 dias, ou escolha as datas em Personalizado (até um ano).',
+  },
+  {
+    kind: 'li',
+    text: '**Filtros:** a busca acha por número, nome, stack ou observação. Também dá para filtrar por tipo, por stack (ou "Sem stack") e ver só o que está sem observação.',
+  },
+  {
+    kind: 'li',
+    text: '**Stack e observação:** em cada linha, escolha Java, Banco ou Delphi e escreva uma observação de até 500 caracteres. Salva ao escolher a stack e ao sair do campo da observação. Ficam salvas só para você, no portal; as horas não mudam aqui.',
+  },
   { kind: 'h2', text: 'Notificações e lembretes pessoais' },
   {
     kind: 'p',
