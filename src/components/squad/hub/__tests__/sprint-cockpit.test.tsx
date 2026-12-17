@@ -30,6 +30,33 @@ function cockpit(over: Partial<CockpitData> = {}): CockpitData {
   };
 }
 
+describe('SprintVerdict: issues clicáveis e coluna da esquerda', () => {
+  const comIssue = () => cockpit({ saude: { estado: 'critico', titulo: 'A sprint precisa de decisão hoje', diagnostico: [], acoes: [
+    { texto: 'Escalar o DDW-5966 e destravar o item', porque: 'Parado; depende do DDW-6088 também.', quem: 'Agile Master' },
+  ] } });
+
+  it('com o endereço do Jira, cada número de issue vira link que abre o Jira em nova aba', () => {
+    render(<SprintVerdict cockpit={comIssue()} jiraDomain="empresa.atlassian.net" />);
+    const a = screen.getByRole('link', { name: /DDW-5966/ }) as HTMLAnchorElement;
+    expect(a.href).toBe('https://empresa.atlassian.net/browse/DDW-5966');
+    expect(a.target).toBe('_blank');
+    expect(a.rel).toContain('noopener');
+    expect(screen.getByRole('link', { name: /DDW-6088/ })).toBeTruthy();
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+  });
+
+  it('sem endereço do Jira o texto fica puro, sem link', () => {
+    render(<SprintVerdict cockpit={comIssue()} />);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Escalar o DDW-5966 e destravar o item')).toBeTruthy();
+  });
+
+  it('o que vem de fora (barras) ocupa a coluna do veredito, onde antes sobrava espaço', () => {
+    render(<SprintVerdict cockpit={comIssue()}><p>Barras de progresso</p></SprintVerdict>);
+    expect(screen.getByText('Barras de progresso')).toBeTruthy();
+  });
+});
+
 describe('SprintVerdict', () => {
   it('mostra o veredito em palavras, as ações com quem age e o porquê', () => {
     render(<SprintVerdict cockpit={cockpit()} />);

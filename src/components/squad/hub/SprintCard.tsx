@@ -59,6 +59,7 @@ export function SprintCard({
   stats,
   lastSync,
   cockpit,
+  jiraDomain,
 }: {
   sprintName: string;
   rollup: SquadMetricsRollup | null;
@@ -66,6 +67,8 @@ export function SprintCard({
   lastSync: string;
   /** Veredito, ações e critérios do servidor. Sem ele (carregando ou fora do ar) o cartão é o de sempre. */
   cockpit?: CockpitData | null;
+  /** Endereço do Jira: com ele, os números de issue do veredito viram link. */
+  jiraDomain?: string | null;
 }) {
   // Tempo a partir das datas reais da sprint; o servidor nunca grava "dias úteis restantes".
   const time = sprintTimeProgress(
@@ -80,6 +83,24 @@ export function SprintCard({
     : typeof rollup?.workdaysRemaining === 'number'
       ? `Faltam ${rollup.workdaysRemaining} dias úteis`
       : `${stats.total} itens na sprint`;
+
+  // Com o veredito, as barras ocupam a coluna da esquerda (que ficava vazia ao lado das ações); sem ele, ficam em duas colunas.
+  const progress = (
+    <>
+      <div className={cn('grid gap-4', !cockpit && 'md:grid-cols-2')}>
+        <Bar label="Trabalho concluído" pct={workPct ?? 0} tone="bg-emerald-500" marker={time?.pct} />
+        {time && <Bar label="Tempo da sprint" pct={time.pct} tone="bg-primary" />}
+      </div>
+      {time && workPct !== null && (
+        <p className="mt-3 text-[13px] text-muted-foreground">
+          <span className="font-semibold text-foreground">Deveria estar em {time.pct}%.</span>{' '}
+          {workPct + 5 < time.pct
+            ? 'O trabalho concluído está abaixo do tempo que já passou. Vale olhar o que está atrasado ou parado.'
+            : 'O trabalho concluído acompanha o tempo da sprint.'}
+        </p>
+      )}
+    </>
+  );
 
   return (
     <section className={cn(PAGE_CARD, 'p-5 sm:p-6')} aria-label="Sprint">
@@ -96,20 +117,7 @@ export function SprintCard({
         </div>
       </div>
 
-      {cockpit && <SprintVerdict cockpit={cockpit} />}
-
-      <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <Bar label="Trabalho concluído" pct={workPct ?? 0} tone="bg-emerald-500" marker={time?.pct} />
-        {time && <Bar label="Tempo da sprint" pct={time.pct} tone="bg-primary" />}
-      </div>
-      {time && workPct !== null && (
-        <p className="mt-3 text-[13px] text-muted-foreground">
-          <span className="font-semibold text-foreground">Deveria estar em {time.pct}%.</span>{' '}
-          {workPct + 5 < time.pct
-            ? 'O trabalho concluído está abaixo do tempo que já passou. Vale olhar o que está atrasado ou parado.'
-            : 'O trabalho concluído acompanha o tempo da sprint.'}
-        </p>
-      )}
+      {cockpit ? <SprintVerdict cockpit={cockpit} jiraDomain={jiraDomain}>{progress}</SprintVerdict> : <div className="mt-5">{progress}</div>}
 
       {cockpit && <SprintCriteria cockpit={cockpit} />}
 

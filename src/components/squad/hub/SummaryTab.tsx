@@ -26,6 +26,7 @@ import { buildAttention, byUpdatedDesc, isCapacityMissing, sprintStats } from '@
 import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
 import { NextCeremonyCard } from './NextCeremonyCard';
 import { SprintCard } from './SprintCard';
+import { useSquadStore } from '@/store/useSquadStore';
 import { cockpitApi } from '@/app/squad/cockpit-api';
 import { useJiraReport } from '@/hooks/useJiraReport';
 import type { CockpitData } from '@/lib/squad-cockpit';
@@ -77,6 +78,7 @@ export function SummaryTab({
   const [capacityDismissed, setCapacityDismissed] = useState(true);
 
   // Veredito da sprint: se o servidor não responder, o cartão da sprint segue como sempre (sem erro na tela).
+  const jiraDomain = useSquadStore((st) => st.config?.jiraDomain);
   const cockpit = useJiraReport<CockpitData>(squadId ? `${squadId}|cockpit` : null, () => cockpitApi.get(squadId));
 
   // Itens fora do normal (só liderança): se o servidor não responder, o cartão simplesmente não os cita.
@@ -210,7 +212,7 @@ export function SummaryTab({
               </>
             }
           >
-            <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} cockpit={cockpit.data} />
+            <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} cockpit={cockpit.data} jiraDomain={jiraDomain} />
             <SummaryPanels squadId={squadId} leadership={canOpenPeople} />
           </PageColumns>
         </>

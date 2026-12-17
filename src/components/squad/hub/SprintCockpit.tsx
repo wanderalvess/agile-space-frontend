@@ -10,7 +10,36 @@ import {
   type CockpitData,
   type CockpitState,
 } from '@/lib/squad-cockpit';
+import { jiraIssueUrl } from '@/lib/discrepancias';
 import { cn } from '@/lib/utils';
+
+const ISSUE_KEY = /\b[A-Z][A-Z0-9_]+-\d+\b/g;
+
+/** Texto do servidor com cada número de issue virando link para o Jira (em nova aba). Sem endereço do Jira, fica texto puro. */
+export function LinkedText({ text, jiraDomain }: { text: string; jiraDomain?: string | null }) {
+  if (!jiraDomain || !jiraIssueUrl(jiraDomain, 'X-1')) return <>{text}</>;
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(ISSUE_KEY)) {
+    const at = m.index ?? 0;
+    if (at > last) parts.push(text.slice(last, at));
+    parts.push(
+      <a
+        key={`${m[0]}-${at}`}
+        href={jiraIssueUrl(jiraDomain, m[0]) as string}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+      >
+        {m[0]}
+        <span className="sr-only"> (abre no Jira)</span>
+      </a>,
+    );
+    last = at + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return <>{parts}</>;
+}
 
 const STATE_ICON: Record<CockpitState, LucideIcon> = {
   ok: CircleCheck,
@@ -35,7 +64,7 @@ const STATE_BADGE: Record<CockpitState, string> = {
 };
 
 /** Veredito da sprint e o que fazer agora. Tudo vem do servidor, calculado por regra e em horas. */
-export function SprintVerdict({ cockpit }: { cockpit: CockpitData }) {
+export function SprintVerdict({ cockpit, jiraDomain, children }: { cockpit: CockpitData; jiraDomain?: string | null; children?: React.ReactNode }) {
   const { saude } = cockpit;
   const Icon = STATE_ICON[saude.estado];
   const noData = saude.estado === 'sem-dado';
@@ -56,10 +85,11 @@ export function SprintVerdict({ cockpit }: { cockpit: CockpitData }) {
         {lines.length > 0 && (
           <ul className="mt-2 flex flex-col gap-1.5 text-[13px] text-muted-foreground">
             {lines.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}><LinkedText text={line} jiraDomain={jiraDomain} /></li>
             ))}
           </ul>
         )}
+        {children && <div className="mt-5">{children}</div>}
       </div>
 
       {!noData && (
@@ -78,8 +108,8 @@ export function SprintVerdict({ cockpit }: { cockpit: CockpitData }) {
                     {i + 1}
                   </span>
                   <span className="min-w-0 text-[14px] text-foreground">
-                    <span className="font-semibold">{a.texto}</span>
-                    <span className="mt-0.5 block text-[12px] text-muted-foreground">{a.porque}</span>
+                    <span className="font-semibold"><LinkedText text={a.texto} jiraDomain={jiraDomain} /></span>
+                    <span className="mt-0.5 block text-[12px] text-muted-foreground"><LinkedText text={a.porque} jiraDomain={jiraDomain} /></span>
                   </span>
                   <span className="rounded-full border border-border px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">{a.quem}</span>
                 </li>

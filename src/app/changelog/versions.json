@@ -1,5 +1,15 @@
 [
   {
+    "tag": "v4.36.1",
+    "date": "17 de Dezembro, 2026",
+    "title": "Issues clicáveis no veredito da sprint",
+    "description": "No cartão da sprint, os números de issue viram link para o Jira, e o espaço vazio foi aproveitado.",
+    "changes": [
+      "No cartão da sprint, cada número de issue citado em \"O que fazer agora\" e no diagnóstico vira link e abre a issue no Jira, em nova aba.",
+      "As barras Trabalho concluído e Tempo da sprint passam para a coluna da esquerda, ao lado das ações, no espaço que ficava em branco."
+    ]
+  },
+  {
     "tag": "v4.36.0",
     "date": "17 de Dezembro, 2026",
     "title": "Meu trabalho no Jira",
