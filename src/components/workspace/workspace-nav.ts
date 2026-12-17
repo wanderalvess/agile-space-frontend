@@ -10,7 +10,7 @@ export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
 export const LIBRARY_SUBS = ['atalhos', 'prompts', 'snippets'] as const;
 export type LibrarySub = (typeof LIBRARY_SUBS)[number];
 
-export const ACCOUNT_SUBS = ['perfil', 'conectividade'] as const;
+export const ACCOUNT_SUBS = ['perfil', 'notificacoes', 'conectividade'] as const;
 export type AccountSub = (typeof ACCOUNT_SUBS)[number];
 
 export type WorkspaceSub = LibrarySub | AccountSub;
@@ -40,6 +40,7 @@ export const LIBRARY_LABELS: Record<LibrarySub, string> = {
 
 export const ACCOUNT_LABELS: Record<AccountSub, string> = {
   perfil: 'Perfil',
+  notificacoes: 'Notificações',
   conectividade: 'Conectividade',
 };
 
@@ -64,6 +65,7 @@ const LEGACY: Record<string, WorkspaceLocation> = {
   perfil: { aba: 'conta', sub: 'perfil' },
   connectivity: { aba: 'conta', sub: 'conectividade' },
   conectividade: { aba: 'conta', sub: 'conectividade' },
+  notificacoes: { aba: 'conta', sub: 'notificacoes' },
   conta: { aba: 'conta' },
 };
 

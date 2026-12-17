@@ -234,7 +234,12 @@ export function MyAlertSettings({ squadId }: { squadId: string }) {
         <h3 className="text-base font-bold text-foreground">Como quero ser avisado do que está fora do normal?</h3>
         <p className="text-[13px] text-muted-foreground">
           Cada pessoa escolhe o que recebe. Quem desenvolve ou testa costuma querer só os próprios itens sem estimativa ou
-          parados; a liderança pode preferir o panorama da squad.
+          parados; a liderança pode preferir o panorama da squad.{' '}
+          Os demais avisos ficam em{' '}
+          <Link href="/workspace?aba=conta&sub=notificacoes" className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Meu espaço › Notificações
+          </Link>
+          .
         </p>
       </div>
       {body}

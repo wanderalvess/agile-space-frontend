@@ -66,6 +66,13 @@ export function AvisosScreen() {
         title="Avisos"
         subtitle="O que chega no seu sino e no Google Chat das squads que você lidera. O aviso diário das horas sai às 7h30."
       />
+      <p className="text-[13px] text-muted-foreground">
+        Os outros avisos do portal (salas, planos de ação, comunicados) você liga e desliga em{" "}
+        <Link href="/workspace?aba=conta&sub=notificacoes" className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Meu espaço › Notificações
+        </Link>
+        .
+      </p>
       {squads.length === 0 ? (
         <p role="status" className={cn(PAGE_CARD, 'p-5 text-sm text-muted-foreground')}>
           Nenhum aviso para configurar agora (ou ainda carregando). Os avisos são de quem lidera squads.

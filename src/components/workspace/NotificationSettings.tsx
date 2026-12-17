@@ -1,0 +1,115 @@
+'use client';
+
+/**
+ * "Meu espaço › Notificações": todos os tipos de aviso do portal numa lista, com a chave de ligar e desligar no sino.
+ * Cada escolha é gravada na hora. Os essenciais (convite, pedido de vínculo, suporte) ficam sempre ligados e dizem
+ * por quê; os que já têm tela própria (horas, discrepâncias) só apontam para ela, para não existirem dois lugares.
+ */
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { PAGE_CARD } from '@/components/page';
+import { Switch } from '@/components/ui/switch';
+import { groupItems, type NotificationPreferenceItem } from '@/lib/notification-preferences';
+import { cn } from '@/lib/utils';
+import { notificationPreferencesApi } from './notification-preferences-api';
+
+type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; items: NotificationPreferenceItem[] };
+
+export function NotificationSettings() {
+  const [load, setLoad] = useState<Load>({ kind: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    notificationPreferencesApi.list().then(
+      (items) => { if (alive) setLoad({ kind: 'ready', items }); },
+      (e: unknown) => { if (alive) setLoad({ kind: 'error', message: (e as Error)?.message || 'Não foi possível carregar as suas notificações.' }); },
+    );
+    return () => { alive = false; };
+  }, [attempt]);
+
+  async function toggle(tipo: string, ativo: boolean) {
+    setSaving(tipo);
+    setError(null);
+    try {
+      setLoad({ kind: 'ready', items: await notificationPreferencesApi.set(tipo, ativo) });
+    } catch (e) {
+      setError((e as Error)?.message || 'Não foi possível salvar a escolha.');
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  let body: React.ReactNode;
+  if (load.kind === 'loading') {
+    body = <p aria-busy="true" className="text-sm text-muted-foreground">Carregando as suas notificações…</p>;
+  } else if (load.kind === 'error') {
+    body = (
+      <div className="flex flex-wrap items-center gap-3">
+        <p role="alert" className="min-w-0 break-words text-sm text-muted-foreground">{load.message}</p>
+        <button
+          type="button"
+          onClick={() => { setLoad({ kind: 'loading' }); setAttempt((n) => n + 1); }}
+          className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-semibold hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-11"
+        >
+          Tentar de novo
+        </button>
+      </div>
+    );
+  } else {
+    body = (
+      <div className="flex flex-col gap-5">
+        {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
+        {groupItems(load.items).map((g) => (
+          <section key={g.grupo} aria-label={g.label} className="flex flex-col">
+            <h4 className="mb-1 text-sm font-bold text-foreground">{g.label}</h4>
+            <ul className="flex flex-col divide-y divide-border/60">
+              {g.items.map((i) => {
+                const fixed = i.essencial;
+                const elsewhere = !!i.gerenciadoEm;
+                const id = `notif-${i.tipo}`;
+                return (
+                  <li key={i.tipo} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor={elsewhere ? undefined : id} className={cn('text-sm font-semibold text-foreground', !fixed && !elsewhere && 'cursor-pointer')}>
+                        {i.titulo}
+                      </label>
+                      <p className="break-words text-[13px] text-muted-foreground">{i.descricao}</p>
+                    </div>
+                    {elsewhere ? (
+                      <Link
+                        href={i.gerenciadoEm as string}
+                        className="inline-flex h-9 shrink-0 items-center rounded-lg border border-border px-3 text-sm font-semibold hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-11"
+                      >
+                        Escolher lá
+                      </Link>
+                    ) : fixed ? (
+                      <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Sempre ligado</span>
+                    ) : (
+                      <Switch id={id} checked={i.ativo} disabled={saving === i.tipo} onCheckedChange={(v) => void toggle(i.tipo, v)} aria-label={i.titulo} />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <section className={cn(PAGE_CARD, 'flex min-w-0 flex-col p-5')} aria-label="Minhas notificações">
+      <div className="mb-3">
+        <h3 className="text-base font-bold text-foreground">Notificações</h3>
+        <p className="text-[13px] text-muted-foreground">
+          Escolha o que chega no seu sino. A escolha vale na hora. Avisos essenciais ficam sempre ligados, e os da squad são escolhidos na tela deles.
+        </p>
+      </div>
+      {body}
+    </section>
+  );
+}

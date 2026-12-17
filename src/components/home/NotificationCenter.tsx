@@ -134,6 +134,13 @@ export function NotificationCenter() {
             >
               Marcar como lidas
             </button>
+            <Link
+              href="/workspace?aba=conta&sub=notificacoes"
+              aria-label="Configurar quais notificações chegam"
+              className={cn('mb-2 rounded-md px-1 text-xs font-semibold', TINT_TEXT, FOCUS_RING)}
+            >
+              Configurar
+            </Link>
           </div>
           {TABS.map((t) => (
             <TabsContent key={t.id} value={t.id} className="mt-0">

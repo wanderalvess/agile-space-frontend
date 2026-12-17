@@ -15,6 +15,7 @@ import { ConnectivitySettings } from '@/components/workspace/ConnectivitySetting
 import { HistoryTimeline } from '@/components/workspace/HistoryTimeline';
 import { KanbanBoard } from '@/components/workspace/KanbanBoard';
 import { MyPrompts } from '@/components/workspace/MyPrompts';
+import { NotificationSettings } from '@/components/workspace/NotificationSettings';
 import { ProfileSettings } from '@/components/workspace/ProfileSettings';
 import { QuickLinks, type QuickLinkInput } from '@/components/workspace/QuickLinks';
 import { SnippetLibrary } from '@/components/workspace/SnippetLibrary';
@@ -250,6 +251,7 @@ function WorkspaceView() {
             />
             <div role="tabpanel" id="workspace-conta-panel" aria-labelledby={`workspace-conta-tab-${location.sub}`} className="flex min-w-0 flex-col outline-none">
               {location.sub === 'perfil' && <ProfileSettings profile={userProfile} onUpdate={handleUpdateProfile} />}
+              {location.sub === 'notificacoes' && <NotificationSettings />}
               {location.sub === 'conectividade' && <ConnectivitySettings />}
             </div>
           </>
