@@ -93,6 +93,7 @@ export const SESSION_TOOLS: Record<string, SessionTool> = {
   retro: { label: 'Retrospectiva', module: 'retro', basePath: '/retro' },
   health: { label: 'Health Check', module: 'health', basePath: '/health-check' },
   brainstorm: { label: 'Brainstorm', module: 'brainstorming', basePath: '/brainstorming' },
+  showcase: { label: 'Review', module: 'showcase', basePath: '/showcase' },
   sprint_planning: { label: 'Planning', module: 'sprint-planner', basePath: null },
 };
 
@@ -102,6 +103,7 @@ export const SESSION_TYPE_FILTERS = [
   { id: 'retro', label: 'Retro' },
   { id: 'health', label: 'Health' },
   { id: 'brainstorm', label: 'Brainstorm' },
+  { id: 'showcase', label: 'Review' },
   { id: 'sprint_planning', label: 'Planning' },
 ] as const;
 

@@ -34,6 +34,7 @@ describe('Sessões: rota de abrir a sala', () => {
   });
   it('Planning e tipos desconhecidos não têm sala', () => {
     expect(sessionOpenPath('sprint_planning', 'x')).toBeNull();
+    expect(sessionOpenPath('showcase', 'abc 1')).toBe('/showcase/abc%201');
     expect(sessionOpenPath('outro', 'x')).toBeNull();
   });
   it('codifica o id na rota', () => {

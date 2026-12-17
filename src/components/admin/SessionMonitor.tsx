@@ -230,7 +230,7 @@ export function SessionMonitor() {
       {sessions.length === 0 ? (
         <EmptyState
           title="Nenhuma sessão ainda"
-          description="As salas de Poker, Retro, Health Check, Brainstorm e Planning aparecem aqui."
+          description="As salas de Poker, Retro, Health Check, Brainstorm, Review e Planning aparecem aqui."
         />
       ) : filtered.length === 0 ? (
         <EmptyState
