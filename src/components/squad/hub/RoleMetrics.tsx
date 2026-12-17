@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { cockpitApi } from '@/app/squad/cockpit-api';
 import { PAGE_CARD } from '@/components/page';
+import { NextSprintRoles } from '@/components/squad/hub/NextSprintRoles';
 import { useJiraReport } from '@/hooks/useJiraReport';
 import type { CockpitData, CockpitPapel, CockpitPessoa } from '@/lib/squad-cockpit';
 import { cn } from '@/lib/utils';
@@ -97,10 +98,13 @@ function PeopleTable({ people }: { people: CockpitPessoa[] }) {
 export function RoleMetrics({ squadId }: { squadId: string }) {
   const cockpit = useJiraReport<CockpitData>(squadId ? `${squadId}|cockpit` : null, () => cockpitApi.get(squadId));
   const [picked, setPicked] = useState<string | null>(null);
+  const [view, setView] = useState<'ativa' | 'proxima'>('ativa');
   const data = cockpit.data;
 
   let body: React.ReactNode;
-  if (cockpit.loading && !data) {
+  if (view === 'proxima' && data?.lideranca) {
+    body = <NextSprintRoles squadId={squadId} />;
+  } else if (cockpit.loading && !data) {
     body = <p className="text-sm text-muted-foreground">Carregando as métricas por papel…</p>;
   } else if (cockpit.error && !data) {
     body = <p role="alert" className="text-sm text-muted-foreground">Não foi possível carregar as métricas por papel agora. Tente de novo em instantes.</p>;
@@ -135,9 +139,27 @@ export function RoleMetrics({ squadId }: { squadId: string }) {
       <div className="mb-3">
         <h3 className="text-base font-bold text-foreground">Por papel na sprint</h3>
         <p className="text-[13px] text-muted-foreground">
-          Horas lançadas contra as esperadas, itens por situação e a carga do que resta, somados por papel. Quem não lança horas (PO, Agile Master, PL, SME) fica de fora.
+          {view === 'proxima'
+            ? 'Horas já alocadas nas issues da próxima sprint do quadro no Jira, somadas por papel. Lido do Jira na hora, só leitura.'
+            : 'Horas lançadas contra as esperadas, itens por situação e a carga do que resta, somados por papel. Quem não lança horas (PO, Agile Master, PL, SME) fica de fora.'}
         </p>
       </div>
+      {data?.lideranca && (
+        <div role="group" aria-label="Qual sprint" className="mb-3 inline-flex w-fit gap-1 rounded-lg border border-border p-1">
+          {([['ativa', 'Sprint ativa'], ['proxima', 'Próxima sprint']] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setView(id)}
+              aria-pressed={view === id}
+              className={cn('min-h-9 rounded-md px-3 text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                view === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent/40')}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {body}
     </section>
   );
