@@ -22,8 +22,8 @@ import { useToast } from '@/hooks/use-toast';
 import type { SquadWorkflowPhase } from '@/lib/types';
 import { useSquadStore } from '@/store/useSquadStore';
 import JiraEnviosPage from '@/app/envios-jira/page';
-import { AvisosSettings } from '@/app/acompanhamento/AvisosSettings';
-import { useAvisos } from '@/app/acompanhamento/useAvisos';
+import { ChatSettings } from '@/app/acompanhamento/ChatSettings';
+import { useSquadChat } from '@/app/acompanhamento/useSquadChat';
 
 /** Aviso de seção ainda não construída, com o caminho para o que existe hoje. */
 export function SectionNotice({ title, children, href, linkLabel }: { title: string; children: ReactNode; href?: string; linkLabel?: string }) {
@@ -205,17 +205,27 @@ export function CapacitySection() {
   );
 }
 
-/** Avisos: as escolhas de aviso da liderança, que hoje vivem no Acompanhamento. */
+/**
+ * Avisos da squad: o Google Chat que recebe os avisos da squad (horas, entregas e discrepâncias da sprint). É uma
+ * configuração da squad, por isso mora aqui; o que cada pessoa quer receber no sino fica em Pessoas › Avisos.
+ */
 export function AvisosSection() {
-  const avisos = useAvisos();
+  const { squadId } = useActiveSquad();
+  const chat = useSquadChat();
+  const status = squadId ? chat.byId[squadId] : undefined;
   return (
     <>
-      <PageHeader title="Avisos" />
-      {avisos.avisos && avisos.avisos.squads.length > 0 ? (
-        <AvisosSettings state={avisos} />
+      <PageHeader
+        title="Avisos"
+        subtitle="Onde a squad recebe os avisos automáticos. O que chega no seu sino você escolhe em Pessoas › Avisos."
+      />
+      {status && squadId ? (
+        <Card className="p-5">
+          <ChatSettings squadId={squadId} status={status} chat={chat} />
+        </Card>
       ) : (
         <Card className="p-5 text-sm text-muted-foreground" role="status">
-          Nenhum aviso para configurar agora (ou ainda carregando).
+          {chat.loaded ? "O Google Chat é da liderança da squad: você não lidera esta squad." : "Carregando as configurações de aviso…"}
         </Card>
       )}
     </>

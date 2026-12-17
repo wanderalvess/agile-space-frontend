@@ -206,8 +206,8 @@ export function DiscrepancyAlertSettings({
             {chatOff && (
               <p className="ml-7 text-[13px] text-muted-foreground">
                 Cadastre o espaço do Google Chat da squad.{' '}
-                <Link href="/acompanhamento" className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  Abrir os avisos da squad
+                <Link href="/squad/configuracoes/avisos" className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  Configurar o Google Chat da squad
                 </Link>
               </p>
             )}

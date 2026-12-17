@@ -23,6 +23,7 @@ vi.mock('@/components/page/PageHeader', () => ({
 }));
 
 import { AvisosScreen } from '../AvisosScreen';
+import { AvisosSection } from '@/components/squad/shell/ConfigSections';
 import { resetDesignatedAccess } from '@/hooks/useDesignatedAccess';
 
 beforeEach(() => {
@@ -48,11 +49,11 @@ beforeEach(() => {
 });
 
 
-describe('Pessoas › Avisos', () => {
+describe('Configurações › Avisos (Google Chat da squad)', () => {
   it('o painel do Google Chat aparece só para a squad que a pessoa lidera, desligado, e liga o webhook sem mostrar a URL', async () => {
     chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
     chatApiMock.save.mockResolvedValue({ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null });
-    render(<AvisosScreen />);
+    render(<AvisosSection />);
 
     const toggle = await screen.findByRole('button', { name: /Avisos no Google Chat/ });
     expect(within(toggle).getByText('Desligado')).toBeTruthy();
@@ -71,10 +72,17 @@ describe('Pessoas › Avisos', () => {
     expect(document.body.textContent).not.toContain('token=t');
   });
 
+  it('quem não lidera a squad não vê o painel do Chat, só o motivo', async () => {
+    chatApiMock.list.mockResolvedValue([]);
+    render(<AvisosSection />);
+    expect(await screen.findByText(/Google Chat é da liderança da squad/)).toBeTruthy();
+    expect(screen.queryByLabelText('URL do webhook do Google Chat')).toBeNull();
+  });
+
   it('URL recusada pelo servidor mostra o motivo e não liga nada', async () => {
     chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
     chatApiMock.save.mockRejectedValue(new Error('Use a URL copiada do webhook do Google Chat (começa com https://chat.googleapis.com/).'));
-    render(<AvisosScreen />);
+    render(<AvisosSection />);
 
     fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
     fireEvent.change(screen.getByLabelText('URL do webhook do Google Chat'), { target: { value: 'https://outro.com/x' } });
@@ -86,7 +94,7 @@ describe('Pessoas › Avisos', () => {
 
   it('campo vazio não chama o servidor', async () => {
     chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: false, spaceHint: null, lastDigestDay: null, lastError: null, lastErrorAt: null }]);
-    render(<AvisosScreen />);
+    render(<AvisosSection />);
 
     fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
@@ -99,7 +107,7 @@ describe('Pessoas › Avisos', () => {
     chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: '2026-12-09', lastError: 'O Google Chat não encontrou o espaço (código 404).', lastErrorAt: '2026-12-10T07:31:00' }]);
     chatApiMock.test.mockResolvedValue({ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: '2026-12-09', lastError: null, lastErrorAt: null });
     chatApiMock.remove.mockResolvedValue(undefined);
-    render(<AvisosScreen />);
+    render(<AvisosSection />);
 
     const toggle = await screen.findByRole('button', { name: /Avisos no Google Chat/ });
     expect(within(toggle).getByText('último envio falhou')).toBeTruthy();
@@ -123,13 +131,26 @@ describe('Pessoas › Avisos', () => {
   it('teste recusado pelo Chat mostra o motivo', async () => {
     chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null }]);
     chatApiMock.test.mockRejectedValue(new Error('O Google Chat não aceitou o webhook (código 403). Ele pode ter sido removido ou desativado.'));
-    render(<AvisosScreen />);
+    render(<AvisosSection />);
 
     fireEvent.click(await screen.findByRole('button', { name: /Avisos no Google Chat/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Enviar teste' }));
 
     const alerts = await screen.findAllByRole('alert');
     expect(alerts.some((a) => a.textContent?.includes('código 403'))).toBe(true);
+  });
+
+});
+
+describe('Pessoas › Avisos', () => {
+  it('o Google Chat não é mais configurado aqui: mostra o estado e o caminho para Configurações › Avisos', async () => {
+    chatApiMock.list.mockResolvedValue([{ squadId: 'DDWMISSI', configured: true, spaceHint: '1234', lastDigestDay: null, lastError: null, lastErrorAt: null }]);
+    render(<AvisosScreen />);
+    const link = await screen.findByRole('link', { name: 'Configurar o Google Chat da squad' });
+    expect(link.getAttribute('href')).toBe('/squad/configuracoes/avisos');
+    expect(await screen.findByText(/Google Chat: ligado/)).toBeTruthy();
+    expect(screen.queryByLabelText('Trocar o webhook')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Avisos no Google Chat/ })).toBeNull();
   });
 
   it('se o painel do Chat não carrega, o resto dos avisos continua e só o painel do Chat some', async () => {

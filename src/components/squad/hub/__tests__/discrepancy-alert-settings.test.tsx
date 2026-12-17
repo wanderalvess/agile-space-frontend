@@ -116,7 +116,7 @@ describe('aviso automático: tela', () => {
     expect(chat.disabled).toBe(true);
     expect(chat.checked).toBe(false);
     expect(screen.getByText(/Cadastre o espaço do Google Chat da squad/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Abrir os avisos da squad/ }).getAttribute('href')).toBe('/acompanhamento');
+    expect(screen.getByRole('link', { name: /Configurar o Google Chat da squad/ }).getAttribute('href')).toBe('/squad/configuracoes/avisos');
   });
 
   it('teste agora mostra cada resultado e só dispara no clique', async () => {

@@ -113,7 +113,7 @@ describe('casca da Squad: menu de seção', () => {
     expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Time']);
   });
 
-  it('Configurações: seis seções e o contador de envios com erro no Jira', async () => {
+  it('Configurações: sete seções e o contador de envios com erro no Jira', async () => {
     pathname = '/squad/configuracoes';
     render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
     const nav = screen.getByRole('navigation', { name: 'Seções de Configurações' });
@@ -124,6 +124,7 @@ describe('casca da Squad: menu de seção', () => {
       '/squad/configuracoes/cerimonias',
       '/squad/configuracoes/quadro',
       '/squad/configuracoes/datas',
+      '/squad/configuracoes/avisos',
     ]);
     expect(await within(nav).findByLabelText('2 envios com erro')).toBeTruthy();
   });

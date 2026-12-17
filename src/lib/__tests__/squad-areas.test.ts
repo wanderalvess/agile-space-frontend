@@ -53,8 +53,8 @@ describe('seções de Pessoas e Configurações', () => {
     expect(ids(visiblePessoasSections({ isLeadership: false, canApprove: true }))).toEqual(['time', 'pedidos']);
   });
 
-  it('Configurações: seis seções para a liderança e nenhuma para os demais', () => {
-    expect(ids(visibleConfigSections(true))).toEqual(['jira', 'sub-tarefas', 'fases', 'cerimonias', 'quadro', 'datas']);
+  it('Configurações: sete seções para a liderança e nenhuma para os demais', () => {
+    expect(ids(visibleConfigSections(true))).toEqual(['jira', 'sub-tarefas', 'fases', 'cerimonias', 'quadro', 'datas', 'avisos']);
     expect(visibleConfigSections(false)).toEqual([]);
   });
 

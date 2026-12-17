@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback } from 'react';
+import Link from 'next/link';
 import { PageHeader, PAGE_CARD } from '@/components/page';
 import { cn } from '@/lib/utils';
 import { AvisosSettings } from './AvisosSettings';
-import { ChatSettings } from './ChatSettings';
 import { DesigneesSettings } from './DesigneesSettings';
 import { SendNowBand, SendNowButton, useSendNow } from './SendNow';
 import type { SquadAvisos } from './api';
@@ -39,14 +39,19 @@ function SquadAvisosCard({ squad, avisos, chat, designees }: SquadAvisosCardProp
         <SendNowButton state={send} />
       </div>
       <SendNowBand state={send} squadName={name} chatOn={!!chatStatus?.configured} />
-      {chatStatus && <ChatSettings squadId={squadId} status={chatStatus} chat={chat} />}
+      <p className="border-b border-border px-5 py-3 text-sm text-muted-foreground">
+        Google Chat: {chatStatus?.configured ? "ligado" : "desligado"}.{" "}
+        <Link href="/squad/configuracoes/avisos" className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Configurar o Google Chat da squad
+        </Link>
+      </p>
       {designeeSquad && <DesigneesSettings squad={designeeSquad} state={designees} />}
     </section>
   );
 }
 
 /**
- * Pessoas › Avisos: o que a liderança escolhe receber no sino, o Google Chat de cada squad, "Enviar status agora" e
+ * Pessoas › Avisos: o que a liderança escolhe receber no sino, "Enviar status agora" (o Google Chat é configurado em Configurações › Avisos) e
  * quem mais vê o Acompanhamento. O conteúdo é o mesmo que morava na tela de Acompanhamento, só mudou de casa.
  */
 export function AvisosScreen() {

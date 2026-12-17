@@ -29,7 +29,7 @@ export function visibleAreas(isLeadership: boolean): SquadArea[] {
 // ── Seções ─────────────────────────────────────────────────────────────────────────────
 
 export type PessoasSectionId = 'time' | 'capacidade' | 'acompanhamento' | 'pedidos' | 'avisos';
-export type ConfigSectionId = 'jira' | 'sub-tarefas' | 'fases' | 'cerimonias' | 'quadro' | 'datas';
+export type ConfigSectionId = 'jira' | 'sub-tarefas' | 'fases' | 'cerimonias' | 'quadro' | 'datas' | 'avisos';
 
 export interface SquadSection<Id extends string = string> {
   id: Id;
@@ -54,6 +54,7 @@ export const CONFIG_SECTIONS: readonly SquadSection<ConfigSectionId>[] = [
   { id: 'cerimonias', label: 'Cerimônias', href: '/squad/configuracoes/cerimonias' },
   { id: 'quadro', label: 'Quadro', href: '/squad/configuracoes/quadro' },
   { id: 'datas', label: 'Datas', href: '/squad/configuracoes/datas' },
+  { id: 'avisos', label: 'Avisos', href: '/squad/configuracoes/avisos' },
 ];
 
 export interface SectionAccess {

@@ -81,10 +81,10 @@ export function ChatSettings({ squadId, status, chat }: Props) {
       {open && (
         <div id={panelId} className="flex flex-col gap-3 pb-2 pt-1">
           <p className="text-muted-foreground">
-            O aviso diário de horas e o aviso de entregas que dependem de uma pessoa só chegam também no Google Chat, além do sino.
+            O aviso diário de horas, o aviso de entregas que dependem de uma pessoa só e o aviso das discrepâncias da sprint (se a liderança ligar em Métricas) chegam também no Google Chat, além do sino.
           </p>
           <p role="note" className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-amber-900 dark:text-amber-200">
-            Use um espaço só da liderança. Quem estiver no espaço vê as horas lançadas por todas as pessoas da squad.
+            Use um espaço só da liderança. Quem estiver no espaço vê as horas lançadas por todas as pessoas da squad e a chave e o título dos itens fora do normal.
           </p>
 
           {status.configured && (
