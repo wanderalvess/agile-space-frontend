@@ -16,7 +16,7 @@ import { ResumoCard } from '@/components/squad/resumo/ResumoCard';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import {
-  REPORT_PANELS, SUMMARY_PANELS_PREF_KEY, defaultEpicKey, defaultSprintId, defaultVersionId, panelDef, resolveSummaryPanels,
+  REPORT_PANELS, SUMMARY_PANELS_PREF_KEY, defaultEpicKey, defaultSprintIdOrActive, defaultVersionId, panelDef, resolveSummaryPanels,
   type ReportPanelId,
 } from '@/lib/jira-reports';
 import {
@@ -27,6 +27,7 @@ import { hubHref } from '@/lib/squad-hub';
 import { cn } from '@/lib/utils';
 import { ReportPanel, type ReportContext } from './ReportPanel';
 import { useReportChoices } from './useReportChoices';
+import { useSquadStore } from '@/store/useSquadStore';
 
 
 export function SummaryPanels({ squadId, leadership = false }: { squadId: string; leadership?: boolean }) {
@@ -67,6 +68,8 @@ export function SummaryPanels({ squadId, leadership = false }: { squadId: string
     };
   }, [leadership, squadId]);
 
+  // Sprint ativa já sincronizada: os relatórios começam sem esperar a lista de sprints do Jira.
+  const activeSprintId = useSquadStore((s) => (s.activeSquadId === squadId ? s.config?.activeSprintId ?? null : null));
   const shown = panels ?? [];
   const scopes = new Set(shown.map((id) => panelDef(id).scope));
   const { sprints, epics, versions } = useReportChoices(panels && shown.length > 0 ? squadId : '', {
@@ -75,7 +78,7 @@ export function SummaryPanels({ squadId, leadership = false }: { squadId: string
   });
   const ctx: ReportContext = {
     squadId,
-    sprintId: defaultSprintId(sprints.data ?? []),
+    sprintId: defaultSprintIdOrActive(sprints.data, activeSprintId),
     epicKey: defaultEpicKey(epics.data ?? []),
     versionId: defaultVersionId(versions.data ?? []),
     days: 90,
@@ -146,7 +149,7 @@ export function SummaryPanels({ squadId, leadership = false }: { squadId: string
     });
 
   // Sprints carregando ainda não dizem qual é a ativa: os painéis de sprint esperam para não piscar "sem sprint".
-  const waitingChoices = shown.length > 0 && !sprints.data && !sprints.error;
+  const waitingChoices = shown.length > 0 && !sprints.data && !sprints.error && ctx.sprintId == null;
 
   const cardList = cards ?? [];
   const inputCls = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';

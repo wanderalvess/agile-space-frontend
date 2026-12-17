@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.37.0",
+    "date": "17 de Dezembro, 2026",
+    "title": "Squad mais rápida ao trocar de aba",
+    "description": "As telas da squad mostram na hora o que já foi carregado e atualizam por trás.",
+    "changes": [
+      "Trocar de aba na squad (Resumo, Métricas, Quadro, Cronograma, Pessoas) não repete as mesmas leituras: o que foi lido há menos de 30 segundos é reaproveitado, e a mesma leitura pedida por duas partes da tela sai uma vez só.",
+      "Voltar a uma tela já vista mostra os dados na hora, sem o esqueleto de carregamento, e atualiza por trás. Se a atualização falhar, a tela fica com o que já mostrava.",
+      "Os relatórios de Métricas e do Meu painel começam a carregar junto com a lista de sprints do Jira, usando a sprint ativa já sincronizada, em vez de esperar por ela.",
+      "O servidor reaproveita por alguns segundos os dados da sprint que o veredito, as discrepâncias, as métricas e os cartões leem, e lê de novo assim que a squad sincroniza.",
+      "Salvar, sincronizar ou mudar algo da squad faz a próxima tela ler o dado novo."
+    ]
+  },
+  {
     "tag": "v4.36.1",
     "date": "17 de Dezembro, 2026",
     "title": "Issues clicáveis no veredito da sprint",

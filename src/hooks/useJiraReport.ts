@@ -5,9 +5,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /**
  * Carrega um relatório e divide o resultado entre os painéis que pedem a mesma coisa (Burndown e Burnup usam a
  * mesma consulta; o Resumo e as Métricas mostram os mesmos painéis). A chave `null` não carrega nada.
+ *
+ * Voltar a uma tela já vista mostra na hora o último resultado bom e, se ele tem mais de `SHARE_MS`, atualiza por
+ * trás sem esvaziar a tela (antes, cada volta à aba começava do "carregando").
  */
 const shared = new Map<string, { at: number; promise: Promise<unknown> }>();
+const resolved = new Map<string, { at: number; data: unknown }>();
 const SHARE_MS = 60_000;
+const MAX_RESOLVED = 200;
 
 export interface ReportState<T> {
   data: T | null;
@@ -17,9 +22,25 @@ export interface ReportState<T> {
   reload: () => void;
 }
 
+/** Só para testes: esquece o que foi guardado. */
+export function clearJiraReportCache(): void {
+  shared.clear();
+  resolved.clear();
+}
+
+function remember(key: string, data: unknown) {
+  resolved.delete(key);
+  resolved.set(key, { at: Date.now(), data });
+  if (resolved.size > MAX_RESOLVED) {
+    const oldest = resolved.keys().next().value;
+    if (oldest !== undefined) resolved.delete(oldest);
+  }
+}
+
 export function useJiraReport<T>(key: string | null, loader: (refresh: boolean) => Promise<T>): ReportState<T> {
-  const [state, setState] = useState<{ key: string | null; data: T | null; error: string | null; loading: boolean }>({
-    key, data: null, error: null, loading: !!key,
+  const [state, setState] = useState<{ key: string | null; data: T | null; error: string | null; loading: boolean }>(() => {
+    const cached = key ? resolved.get(key) : undefined;
+    return cached ? { key, data: cached.data as T, error: null, loading: false } : { key, data: null, error: null, loading: !!key };
   });
   const [nonce, setNonce] = useState(0);
   const loaderRef = useRef(loader);
@@ -36,6 +57,12 @@ export function useJiraReport<T>(key: string | null, loader: (refresh: boolean) 
     let alive = true;
     const refresh = refreshRef.current;
     refreshRef.current = false;
+    const cached = resolved.get(key);
+    // Resultado recente: mostra e não vai ao servidor.
+    if (!refresh && cached && Date.now() - cached.at < SHARE_MS) {
+      setState({ key, data: cached.data as T, error: null, loading: false });
+      return;
+    }
     const hit = shared.get(key);
     let promise: Promise<unknown>;
     if (!refresh && hit && Date.now() - hit.at < SHARE_MS) {
@@ -43,14 +70,25 @@ export function useJiraReport<T>(key: string | null, loader: (refresh: boolean) 
     } else {
       promise = loaderRef.current(refresh);
       shared.set(key, { at: Date.now(), promise });
-      promise.catch(() => {
-        if (shared.get(key)?.promise === promise) shared.delete(key);
-      });
+      promise.then(
+        (data) => remember(key, data),
+        () => {
+          if (shared.get(key)?.promise === promise) shared.delete(key);
+        },
+      );
     }
-    setState((s) => ({ key, data: s.key === key ? s.data : null, error: null, loading: true }));
+    // Com um resultado antigo à mão, a tela fica com ele enquanto atualiza; "Atualizar" (refresh) mostra o carregando.
+    const stale = !refresh && cached ? (cached.data as T) : null;
+    setState((s) => ({ key, data: stale ?? (s.key === key ? s.data : null), error: null, loading: !stale }));
     promise.then(
       (data) => alive && setState({ key, data: data as T, error: null, loading: false }),
-      (err: unknown) => alive && setState({ key, data: null, error: (err as Error)?.message || 'Não foi possível carregar o relatório.', loading: false })
+      (err: unknown) =>
+        alive &&
+        setState((s) =>
+          stale
+            ? { key, data: s.data, error: null, loading: false }
+            : { key, data: null, error: (err as Error)?.message || 'Não foi possível carregar o relatório.', loading: false },
+        ),
     );
     return () => {
       alive = false;
@@ -62,5 +100,12 @@ export function useJiraReport<T>(key: string | null, loader: (refresh: boolean) 
     setNonce((n) => n + 1);
   }, []);
 
-  return { data: state.key === key ? state.data : null, loading: state.loading || state.key !== key && !!key, error: state.key === key ? state.error : null, reload };
+  const sameKey = state.key === key;
+  const cachedNow = !sameKey && key ? resolved.get(key) : undefined;
+  return {
+    data: sameKey ? state.data : cachedNow ? (cachedNow.data as T) : null,
+    loading: sameKey ? state.loading : !!key && !cachedNow,
+    error: sameKey ? state.error : null,
+    reload,
+  };
 }

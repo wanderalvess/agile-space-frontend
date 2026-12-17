@@ -275,6 +275,16 @@ export function defaultSprintId(sprints: SprintOption[]): number | null {
   return (sprints.find((s) => s.state === 'ACTIVE') ?? sprints[0])?.id ?? null;
 }
 
+/**
+ * A sprint padrão dos relatórios. Enquanto a lista de sprints do Jira ainda não chegou, usa a sprint ativa que a squad
+ * já sincronizou: o relatório começa a carregar junto com a lista, em vez de esperar por ela.
+ */
+export function defaultSprintIdOrActive(sprints: SprintOption[] | null | undefined, activeSprintId?: string | null): number | null {
+  if (sprints) return defaultSprintId(sprints);
+  const n = activeSprintId && /^\d{1,12}$/.test(activeSprintId) ? Number(activeSprintId) : null;
+  return n;
+}
+
 export function defaultEpicKey(epics: EpicOption[]): string | null {
   return (epics.find((e) => !e.done) ?? epics[0])?.key ?? null;
 }

@@ -3,6 +3,7 @@ import type {
   SquadMemberMetric, SquadDailySnapshot, SquadIssueWorklogCache
 } from '@/lib/types';
 import { authFetch } from '@/lib/auth-client';
+import { cachedRead, invalidateReads } from '@/lib/read-cache';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
 
@@ -54,7 +55,28 @@ export interface SquadPanelRecord {
 
 export type SquadPanelWritableFields = Pick<SquadPanelRecord, 'name' | 'type' | 'config' | 'visibility'>;
 
+/** Chave do cache de leitura: as leituras da squad começam por `squad:<id>:`, para uma escrita apagar só as dela. */
+export function squadReadKey(url: string): string {
+  const m = /^\/squads\/([^/?]+)/.exec(url);
+  return m ? `squad:${decodeURIComponent(m[1])}:${url}` : `other:${url}`;
+}
+
+/**
+ * Leituras (GET) passam pelo cache curto (ver lib/read-cache): trocar de aba não repete a mesma leitura.
+ * Qualquer escrita apaga o que está guardado da squad, para a tela seguinte ler o dado novo.
+ */
 async function req<T>(url: string, options?: RequestInit): Promise<T> {
+  const method = (options?.method ?? 'GET').toUpperCase();
+  if (method === 'GET') return cachedRead<T>(squadReadKey(url), () => send<T>(url, options));
+  try {
+    return await send<T>(url, options);
+  } finally {
+    const key = squadReadKey(url);
+    invalidateReads(key.startsWith('squad:') ? key.slice(0, key.indexOf(':', 6) + 1) : '');
+  }
+}
+
+async function send<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await authFetch(`${API_BASE_URL}${url}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
@@ -89,11 +111,13 @@ export const squadApi = {
   async sync(squadId: string, forceFull?: boolean): Promise<void> {
     const qs = forceFull ? '?forceFull=true' : '';
     const res = await authFetch(`${API_BASE_URL}/squads/${squadId}/sync${qs}`, { method: 'POST' });
+    invalidateReads(`squad:${squadId}:`);
     if (!res.ok) throw new Error(await extractErrorMessage(res));
   },
 
   async forceResyncSprint(squadId: string, sprintId: string): Promise<void> {
     const res = await authFetch(`${API_BASE_URL}/squads/${squadId}/force-resync-sprint?sprintId=${encodeURIComponent(sprintId)}`, { method: 'POST' });
+    invalidateReads(`squad:${squadId}:`);
     if (!res.ok) throw new Error(await extractErrorMessage(res));
   },
 

@@ -15,11 +15,14 @@ export function useRosterData(squadId: string) {
   const members = useSquadStore((s) => s.members);
   const fetchSquad = useSquadStore((s) => s.fetchSquad);
   const fetchMembers = useSquadStore((s) => s.fetchMembers);
+  const storeSquadId = useSquadStore((s) => s.activeSquadId);
   // O resultado guarda de qual squad é: trocar de squad volta para "carregando" sem precisar limpar nada no efeito.
   const [result, setResult] = useState<{ squadId: string; phase: RosterLoadPhase }>({ squadId: '', phase: 'loading' });
   const attempt = useRef(0);
 
-  const phase: RosterLoadPhase = !squadId ? 'ready' : result.squadId === squadId ? result.phase : 'loading';
+  // O time desta squad já está na store (outra aba leu): mostra enquanto relê, sem voltar ao esqueleto.
+  const alreadyHere = storeSquadId === squadId && members.length > 0;
+  const phase: RosterLoadPhase = !squadId ? 'ready' : result.squadId === squadId ? result.phase : alreadyHere ? 'ready' : 'loading';
 
   const run = useCallback(
     async (isCurrent: () => boolean) => {

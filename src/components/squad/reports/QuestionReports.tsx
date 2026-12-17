@@ -9,10 +9,11 @@
 import { useState } from 'react';
 import { EmptyState } from '@/components/page';
 import { ModalButton, SelectField } from '@/components/room-kit';
-import { REPORT_PANELS, arrangePanels, defaultEpicKey, defaultSprintId, defaultVersionId, panelDef } from '@/lib/jira-reports';
+import { REPORT_PANELS, arrangePanels, defaultEpicKey, defaultSprintIdOrActive, defaultVersionId, panelDef } from '@/lib/jira-reports';
 import type { MetricQuestion } from '@/lib/squad-metrics-questions';
 import { ReportPanel, type ReportContext } from './ReportPanel';
 import { useReportChoices } from './useReportChoices';
+import { useSquadStore } from '@/store/useSquadStore';
 
 const WINDOWS = [
   { value: '30', label: 'Últimos 30 dias' },
@@ -30,6 +31,8 @@ export function QuestionReports({ question, squadId, onOpenSettings }: { questio
   const [epicPick, setEpicPick] = useState('');
   const [versionPick, setVersionPick] = useState('');
   const [days, setDays] = useState('90');
+  // Sprint ativa já sincronizada: os relatórios começam sem esperar a lista de sprints do Jira.
+  const activeSprintId = useSquadStore((s) => (s.activeSquadId === squadId ? s.config?.activeSprintId ?? null : null));
 
   if (sprints.error) {
     return (
@@ -49,7 +52,7 @@ export function QuestionReports({ question, squadId, onOpenSettings }: { questio
   const sprintList = sprints.data ?? [];
   const epicList = epics.data ?? [];
   const versionList = versions.data ?? [];
-  const sprintId = sprintPick ? Number(sprintPick) : defaultSprintId(sprintList);
+  const sprintId = sprintPick ? Number(sprintPick) : defaultSprintIdOrActive(sprints.data, activeSprintId);
   const epicKey = epicPick || defaultEpicKey(epicList);
   const versionId = versionPick ? Number(versionPick) : defaultVersionId(versionList);
   const ctx: ReportContext = { squadId, sprintId, epicKey, versionId, days: Number(days) };

@@ -6,6 +6,7 @@ import { squadApi } from "@/app/squad/api";
 import { projectService } from "@/services/projectService";
 import { useSquadConfig } from "@/hooks/useSquadConfig";
 import { formatShortDate, isAssignedTo, isBugIssue, isDoneIssue, isInProgressIssue, issuesOfSprint } from "@/lib/squad-metrics";
+import { lastBySquad } from "@/hooks/squad-dashboard-cache";
 import type {
   SquadMetricsRollup,
   SquadIssueSnapshot,
@@ -92,11 +93,11 @@ export function useSquadDashboardData(): SquadDashboardData {
   const hasSquad = !!rawSquadId && rawSquadId !== "Sem Time";
   const squadId = hasSquad ? rawSquadId : "";
 
-  const [loading, setLoading] = useState<boolean>(hasSquad);
+  const [loading, setLoading] = useState<boolean>(hasSquad && !lastBySquad.has(squadId));
   const [error, setError] = useState<string | null>(null);
-  const [rawRollup, setRawRollup] = useState<SquadMetricsRollup | null>(null);
-  const [allIssues, setAllIssues] = useState<SquadIssueSnapshot[]>([]);
-  const [members, setMembers] = useState<SquadMember[]>([]);
+  const [rawRollup, setRawRollup] = useState<SquadMetricsRollup | null>(() => lastBySquad.get(squadId)?.rollup ?? null);
+  const [allIssues, setAllIssues] = useState<SquadIssueSnapshot[]>(() => lastBySquad.get(squadId)?.issues ?? []);
+  const [members, setMembers] = useState<SquadMember[]>(() => lastBySquad.get(squadId)?.members ?? []);
   const [selectedSprint, setSelectedSprint] = useState<string>("current");
   const { config: squadConfig } = useSquadConfig(squadId);
   const [pastRollup, setPastRollup] = useState<{ sprintId: string; rollup: SquadMetricsRollup | null } | null>(null);
@@ -106,7 +107,8 @@ export function useSquadDashboardData(): SquadDashboardData {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    // Com dado guardado desta squad, a tela segue com ele enquanto a leitura nova chega.
+    if (!lastBySquad.has(squadId)) setLoading(true);
     setError(null);
     // Sem Promise.all que engole tudo: se as issues falharem (sem permissão, servidor fora), a tela diz isso
     // em vez de mostrar uma squad "vazia".
@@ -137,6 +139,15 @@ export function useSquadDashboardData(): SquadDashboardData {
       }));
     }
     setMembers(teamMembers);
+    if (issuesRes.status === "fulfilled") {
+      lastBySquad.set(squadId, {
+        rollup: rollupRes.status === "fulfilled" ? rollupRes.value : null,
+        issues: Array.isArray(issuesRes.value) ? issuesRes.value : [],
+        members: teamMembers,
+      });
+    } else {
+      lastBySquad.delete(squadId);
+    }
     setLoading(false);
   }, [squadId]);
 
@@ -144,9 +155,10 @@ export function useSquadDashboardData(): SquadDashboardData {
     // Troca de squad: zera a sprint escolhida e o que sobrou da squad anterior.
     setSelectedSprint("current");
     setPastRollup(null);
-    setRawRollup(null);
-    setAllIssues([]);
-    setMembers([]);
+    const cached = lastBySquad.get(squadId);
+    setRawRollup(cached?.rollup ?? null);
+    setAllIssues(cached?.issues ?? []);
+    setMembers(cached?.members ?? []);
     fetchData();
   }, [fetchData]);
 
