@@ -1,5 +1,6 @@
 import { authFetch } from '@/lib/auth-client';
 import type { MyChatStatus, NotificationPreferenceItem } from '@/lib/notification-preferences';
+import type { PersonalAlert, PersonalAlertTest } from '@/lib/personal-alerts';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
 const BASE = `${API_BASE_URL}/me/notificacoes/preferencias`;
@@ -54,4 +55,31 @@ export const notificationPreferencesApi = {
       await authFetch(`${BASE}/${encodeURIComponent(tipo)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ativo }) }),
       'Não foi possível salvar a escolha.',
     ),
+};
+
+const ALERTS = `${API_BASE_URL}/me/avisos-pessoais`;
+
+async function parseJson<T>(res: Response, fallback: string): Promise<T> {
+  if (!res.ok) {
+    let message = fallback;
+    try {
+      const body = await res.json();
+      if (typeof body?.message === 'string' && body.message) message = body.message;
+    } catch {
+      /* corpo sem JSON: fica a mensagem padrão */
+    }
+    throw new Error(message);
+  }
+  return res.json();
+}
+
+/** Avisos pessoais: lembrete de horas, itens parados e resumo semanal. Nascem desligados. */
+export const personalAlertsApi = {
+  list: async () => parseJson<PersonalAlert[]>(await authFetch(ALERTS), 'Não foi possível carregar os seus avisos.'),
+  save: async (tipo: string, body: { ativo?: boolean; hora?: string; diaSemana?: number; limiteDias?: number }) =>
+    parseJson<PersonalAlert>(await authFetch(`${ALERTS}/${encodeURIComponent(tipo)}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }), 'Não foi possível salvar o aviso.'),
+  test: async (tipo: string) =>
+    parseJson<PersonalAlertTest>(await authFetch(`${ALERTS}/${encodeURIComponent(tipo)}/teste`, { method: 'POST' }), 'Não foi possível enviar o teste.'),
 };

@@ -17,6 +17,7 @@ import { KanbanBoard } from '@/components/workspace/KanbanBoard';
 import { MyPrompts } from '@/components/workspace/MyPrompts';
 import { MyChatSettings } from '@/components/workspace/MyChatSettings';
 import { NotificationSettings } from '@/components/workspace/NotificationSettings';
+import { PersonalAlerts } from '@/components/workspace/PersonalAlerts';
 import { ProfileSettings } from '@/components/workspace/ProfileSettings';
 import { QuickLinks, type QuickLinkInput } from '@/components/workspace/QuickLinks';
 import { SnippetLibrary } from '@/components/workspace/SnippetLibrary';
@@ -255,6 +256,7 @@ function WorkspaceView() {
               {location.sub === 'notificacoes' && (
                 <div className="flex min-w-0 flex-col gap-4">
                   <NotificationSettings />
+                  <PersonalAlerts />
                   <MyChatSettings />
                 </div>
               )}

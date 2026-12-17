@@ -36,6 +36,31 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
     title: 'Conta',
     text: 'Duas subabas. **Perfil** tem os seus dados de exibição: cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. **Conectividade** guarda o domínio e o token do Jira, os dados do TDN e as suas chaves de API pessoais.',
   },
+  { kind: 'h2', text: 'Notificações e lembretes pessoais' },
+  {
+    kind: 'p',
+    text: 'Em **Conta › Notificações** você escolhe o que chega no seu sino, com uma chave para cada tipo de aviso. Os essenciais (convites, pedidos de vínculo e suporte) ficam sempre ligados. Em **Meu Google Chat** você cola o endereço do seu espaço para os avisos chegarem lá também.',
+  },
+  {
+    kind: 'p',
+    text: 'Em **Lembretes pessoais** há três avisos que falam só de você. Todos começam **desligados**, e a chave grava na hora. Depois de ligar, escolha o horário (e o dia ou o limite, quando o aviso pede) e use **Enviar um teste agora** para ver como fica.',
+  },
+  {
+    kind: 'li',
+    text: '**Lembrete de horas:** em dia útil, no horário escolhido (padrão 09:30), avisa se você não registrou horas no Jira no dia útil anterior. Folga, feriado e dia sem leitura recente das horas não geram aviso.',
+  },
+  {
+    kind: 'li',
+    text: '**Meus itens parados:** avisa quando um item no seu nome está parado há tantos dias quanto você definir (padrão 3), com as chaves dos itens.',
+  },
+  {
+    kind: 'li',
+    text: '**Resumo semanal da sprint:** uma vez por semana, no dia e hora escolhidos (padrão sexta às 16:00), com seus itens concluídos, em andamento e a fazer, as horas lançadas na semana e quantos dias úteis faltam.',
+  },
+  {
+    kind: 'p',
+    text: 'Para receber esses avisos, a sua conta do Jira precisa estar cadastrada. Quando não há nada a avisar, nada é enviado, e o teste diz o motivo.',
+  },
   { kind: 'h2', text: 'Limites e atalhos' },
   {
     kind: 'li',

@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.35.0",
+    "date": "17 de Dezembro, 2026",
+    "title": "Lembretes pessoais",
+    "description": "Cada pessoa liga os avisos que quer receber sobre o próprio trabalho, no sino e no Google Chat pessoal.",
+    "changes": [
+      "Conta › Notificações ganha Lembretes pessoais, três avisos que nascem desligados e falam só de você: lembrete de horas, meus itens parados e resumo semanal da sprint.",
+      "Lembrete de horas: em dia útil, no horário que você escolher (padrão 09:30), avisa se você não registrou horas no Jira no dia útil anterior. Folga, feriado e dia sem leitura recente das horas não geram aviso.",
+      "Meus itens parados: avisa quando um item no seu nome está parado há mais dias do que o limite que você definir (padrão 3).",
+      "Resumo semanal da sprint: no dia e hora que você escolher (padrão sexta às 16:00), seus itens concluídos, em andamento e a fazer, as horas lançadas na semana e os dias úteis que faltam.",
+      "Cada aviso tem o botão Enviar um teste agora, que manda o aviso de verdade com os dados de hoje, ou diz por que não há nada a avisar."
+    ]
+  },
+  {
     "tag": "v4.34.0",
     "date": "17 de Dezembro, 2026",
     "title": "Próxima sprint e novos cartões no Meu painel",
