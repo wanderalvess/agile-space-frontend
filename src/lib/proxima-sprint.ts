@@ -8,6 +8,33 @@ export interface ProximaSprintPessoa {
   capacidadeH: number | null;
   cargaPct: number | null;
   sinal: string | null;
+  cap: ProximaSprintCap | null;
+}
+
+/** De onde veio a capacidade da pessoa: preenchida para esta sprint, herdada de uma anterior ou calculada pelo calendário. */
+export interface ProximaSprintCap {
+  contaId: string;
+  origem: 'informada' | 'herdada' | 'calculada';
+  diasCodTeste: number | null;
+  diasRegressivo: number | null;
+  horasPorDia: number | null;
+}
+
+export const ORIGEM_TEXT: Record<ProximaSprintCap['origem'], string> = {
+  informada: 'preenchida',
+  herdada: 'da sprint anterior',
+  calculada: 'calculada pelo calendário',
+};
+
+/** Capacidade que o formulário mostra enquanto a pessoa digita: (dias de codificação/teste + de regressivo) x horas por dia. */
+export function capacityPreview(diasCod: number, diasReg: number, horasDia: number): number {
+  return Math.round((diasCod + diasReg) * horasDia * 10) / 10;
+}
+
+/** Entrada de texto (aceita vírgula) -> número dentro do limite, ou nulo se inválida. */
+export function parseField(text: string, max: number): number | null {
+  const n = Number(text.trim().replace(',', '.'));
+  return text.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= max ? n : null;
 }
 
 export interface ProximaSprintPapel {

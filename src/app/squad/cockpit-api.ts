@@ -28,4 +28,19 @@ export const proximaSprintApi = {
     }
     return res.json();
   },
+  /** A liderança preenche a capacidade de uma pessoa na sprint (como na planilha) e recebe a tela já recalculada. */
+  salvar: async (squadId: string, contaId: string, body: { sprintId: string; diasCodTeste: number; diasRegressivo: number; horasPorDia: number }): Promise<ProximaSprintData> => {
+    const res = await authFetch(`${API_BASE_URL}/squads/${encodeURIComponent(squadId)}/proxima-sprint/pessoas/${encodeURIComponent(contaId)}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      let message = 'Não foi possível salvar a capacidade agora.';
+      try {
+        const err = await res.json();
+        if (typeof err?.message === 'string' && err.message) message = err.message;
+      } catch { /* corpo sem JSON */ }
+      throw new SquadApiError(res.status, message);
+    }
+    return res.json();
+  },
 };
