@@ -65,7 +65,7 @@ describe('registro do DevTools', () => {
     expect(getDevTool('data-studio')!.tabs!.map((t) => t.id)).toEqual(['formatar', 'converter', 'schema']);
     expect(getDevTool('encoding')!.tabs!.map((t) => t.id)).toEqual(['base64', 'url', 'camadas']);
     expect(getDevTool('diff')!.tabs!.map((t) => t.id)).toEqual(['texto', 'json', 'contrato']);
-    expect(getDevTool('test-data')!.tabs!.map((t) => t.id)).toEqual(['gerar', 'validar']);
+    expect(getDevTool('test-data')!.tabs!.map((t) => t.id)).toEqual(['gerar', 'validar', 'tabelas']);
   });
 
   it('normalizeTab cai na primeira aba quando o valor não existe', () => {

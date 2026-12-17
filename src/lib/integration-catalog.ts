@@ -295,8 +295,33 @@ curl -X POST "${EXAMPLE_HOST}/api/v1/prompt-hub/items" \\
   {
     id: 'squad',
     label: moduleLabel('squad'),
-    tagline: 'Ler status, membros e issues sincronizadas de uma squad — leitura apenas, só via MCP.',
-    rest: [],
+    tagline: 'Ler status, membros e issues da squad, e gerar massa de dados (INSERT Oracle) pelas receitas da squad.',
+    rest: [
+      {
+        method: 'GET',
+        path: '/api/v1/massa/squads/{squadId}/receitas',
+        summary: 'Lista as receitas de massa de dados da squad (DDL + como preencher cada coluna).',
+        params: 'squadId',
+        returns: '[{ id, nome, descricao, tabelas[], autor, atualizadoEm }]',
+        scope: 'SQUAD_READ',
+      },
+      {
+        method: 'POST',
+        path: '/api/v1/massa/squads/{squadId}/receitas/{id}/gerar',
+        summary: 'Gera o script de INSERT (e o de limpeza) de uma receita. Só gera texto: nada roda no banco.',
+        params: 'corpo opcional: { quantidade (todas as tabelas, 1 a 1000), semente (repete um lote) }',
+        returns: '{ sql, limpeza, ordem[], amostras[], avisos[], semente }',
+        scope: 'SQUAD_READ',
+      },
+      {
+        method: 'POST',
+        path: '/api/v1/massa/gerar',
+        summary: 'Gera o script a partir de um DDL colado, sem receita.',
+        params: 'corpo: { ddl, tabelas: [{ nome, quantidade, regras? }], opcoes: { colunas, esquema, maiusculas, semente } }',
+        returns: '{ sql, limpeza, ordem[], amostras[], avisos[], semente }',
+        scope: 'SQUAD_READ',
+      },
+    ],
     mcp: [
       {
         name: 'getSquadStatus',
@@ -311,6 +336,30 @@ curl -X POST "${EXAMPLE_HOST}/api/v1/prompt-hub/items" \\
         params: 'squadId, sprintId?',
         scope: 'SQUAD_READ',
       },
+      {
+        name: 'massaListarReceitas',
+        summary: 'Lista as receitas de massa de dados da squad (DevTools › Massa de Dados › Tabelas).',
+        params: 'squadId',
+        scope: 'SQUAD_READ',
+      },
+      {
+        name: 'massaGerarDaReceita',
+        summary: 'Gera o INSERT Oracle de uma receita, na ordem das chaves, com o script de limpeza e os avisos.',
+        params: 'squadId, receitaId, quantidade?, semente?',
+        scope: 'SQUAD_READ',
+      },
+      {
+        name: 'massaGerarDoDdl',
+        summary: 'Gera o INSERT a partir de um DDL colado (CREATE TABLE ou consulta ao dicionário).',
+        params: 'ddl, tabelas? ("PCCLIENT=10, PCPEDC=5"), colunas?, esquema?',
+        scope: 'SQUAD_READ',
+      },
+      {
+        name: 'massaAnalisarDdl',
+        summary: 'Mostra como cada coluna seria preenchida antes de gerar.',
+        params: 'ddl',
+        scope: 'SQUAD_READ',
+      },
     ],
     snippet: `// tool call MCP
 {
@@ -319,6 +368,8 @@ curl -X POST "${EXAMPLE_HOST}/api/v1/prompt-hub/items" \\
 }`,
     notes: [
       'Só leitura: nenhuma tool altera squad, membro ou issue.',
+      'Massa de dados só gera o texto do script (INSERT e limpeza): nada conecta no banco. Quem roda o script, num banco de teste, é a pessoa.',
+      'Receitas são criadas e alteradas pela tela (DevTools › Massa de Dados › Tabelas); pela API e pelo MCP elas só são lidas e usadas para gerar.',
       'As issues devolvidas são o snapshot da última sincronização com o Jira, não uma consulta ao vivo.',
       'Chave com squadId travado (toda chave self-service com SQUAD_READ) só lê a própria squad — pedir squadId de outra squad dá erro, não devolve vazio. Chave sem squadId (as de administrador) lê qualquer squad, igual antes.',
     ],

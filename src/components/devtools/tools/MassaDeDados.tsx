@@ -32,6 +32,7 @@ import {
 import { formatDocument, generateBatch } from '@/lib/devtools/br-docs';
 import type { CardBrand } from '@/lib/devtools/test-data-generators';
 import { cn } from '@/lib/utils';
+import { MassaTabelas } from './MassaTabelas';
 
 const PREVIEW_ROWS = 12;
 const KIND_OPTIONS = (Object.keys(KIND_LABEL) as MassKind[]).map((k) => ({ value: k, label: KIND_LABEL[k] }));
@@ -161,8 +162,8 @@ export default function MassaDeDados() {
   return (
     <DevToolPage toolId="test-data">
       <ToolWorkspace
-        tabs={[{ id: 'gerar', label: 'Gerar' }, { id: 'validar', label: 'Validar' }]}
-        tab={tab as 'gerar' | 'validar'}
+        tabs={[{ id: 'gerar', label: 'Gerar' }, { id: 'validar', label: 'Validar' }, { id: 'tabelas', label: 'Tabelas (SQL)' }]}
+        tab={tab as 'gerar' | 'validar' | 'tabelas'}
         onTab={setTab}
       >
         {tab === 'gerar' && (
@@ -300,6 +301,8 @@ export default function MassaDeDados() {
             </section>
           </>
         )}
+
+        {tab === 'tabelas' && <MassaTabelas />}
 
         {tab === 'validar' && (
           <>

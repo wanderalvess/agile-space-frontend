@@ -259,14 +259,17 @@ export const DEVTOOLS: DevToolMeta[] = [
   // ───────── Qualidade e testes
   {
     id: 'test-data', title: 'Massa de Dados', group: 'testes', icon: FlaskConical, qa: true,
-    description: 'Gere CPF, CNPJ (inclui alfanumérico), pessoas e cartões de teste. Valide e exporte.',
-    keywords: ['cpf', 'cnpj', 'pessoa', 'cartão', 'mock', 'dados de teste', 'massa', 'validar', 'csv', 'filial'],
-    tabs: [{ id: 'gerar', label: 'Gerar' }, { id: 'validar', label: 'Validar' }],
+    description: 'Gere CPF, CNPJ, pessoas e cartões de teste, ou INSERTs para tabelas Oracle a partir do DDL.',
+    keywords: ['cpf', 'cnpj', 'pessoa', 'cartão', 'mock', 'dados de teste', 'massa', 'validar', 'csv', 'filial', 'insert', 'sql', 'oracle', 'ddl', 'winthor', 'tabela'],
+    tabs: [{ id: 'gerar', label: 'Gerar' }, { id: 'validar', label: 'Validar' }, { id: 'tabelas', label: 'Tabelas (SQL)' }],
     howTo: [
       'Em Gerar, escolha CPF, CNPJ, pessoa completa ou cartão e a quantidade.',
       'Para CNPJ, escolha o formato numérico ou o alfanumérico; dá para gerar filiais da mesma raiz.',
       'Copie a lista ou baixe no formato escolhido. Salve um conjunto para usar de novo neste navegador.',
       'Em Validar, cole um documento por linha para conferir os dígitos.',
+      'Em Tabelas (SQL), cole o DDL das tabelas Oracle e clique em Ler estrutura: sai o INSERT na ordem das chaves e o script de limpeza.',
+      'Ajuste como cada coluna é preenchida (valor fixo, lista, sequência, vem de outra tabela) e salve como receita da squad.',
+      'Tabelas (SQL) usa o servidor do portal só para montar o texto. Nada conecta no banco.',
     ],
   },
   {
