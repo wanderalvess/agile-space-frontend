@@ -24,7 +24,7 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Métricas',
-    text: 'Duas visões: **Sprint atual**, com o concluído, as horas, os bugs e os itens parados, e **Desempenho do time**, que compara as horas registradas com a capacidade e mostra a composição do escopo.',
+    text: 'Duas visões: **Sprint atual**, com o concluído, as horas, os bugs e os itens parados, e **Desempenho do time**, que compara as horas registradas com a capacidade e mostra a composição do escopo. A liderança também vê **Por papel**, com a chave **Próxima sprint** (veja abaixo).',
   },
   {
     kind: 'step',
@@ -70,6 +70,32 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   {
     kind: 'li',
     text: '**Simulação:** no detalhe de uma fase, “E se esta fase atrasar?” mostra quanto as fases seguintes da história se deslocam. Nada é gravado no Jira e “Limpar simulação” volta ao normal.',
+  },
+  { kind: 'h2', text: 'Próxima sprint: as horas cabem nas pessoas?' },
+  {
+    kind: 'p',
+    text: 'Em **Métricas › Por papel**, troque a chave para **Próxima sprint**. O portal lê no Jira, na hora e com o seu token, as issues da próxima sprint do quadro e soma as horas estimadas por papel (Developer, QA...) e por pessoa. É só leitura e só para a liderança. Nada é gravado no Jira.',
+  },
+  {
+    kind: 'li',
+    text: '**Cabe ou não cabe:** cada papel e o time inteiro mostram as horas alocadas contra a capacidade, com o texto “cabe, sobram X h” ou “não cabe, passam X h”. Por pessoa há o sinal de **folga** (abaixo de 60%), **acima da capacidade** (acima de 100%) ou **sobrecarga** (acima de 120%). Quem ainda não recebeu issue aparece com 0 h alocadas.',
+  },
+  {
+    kind: 'li',
+    text: '**Preencher a capacidade:** clique em **Preencher** na linha da pessoa e informe os dias de codificação e teste, os dias de regressivo e as horas por dia. A capacidade é (dias de codificação e teste + dias de regressivo) × horas por dia, como na planilha. O valor é por sprint e é o mesmo do Sprint Planner.',
+  },
+  {
+    kind: 'li',
+    text: '**De onde veio o número:** em cada pessoa a tela diz se a capacidade foi **preenchida** para esta sprint, veio **da sprint anterior** ou foi **calculada pelo calendário** (horas por dia × dias úteis, sem feriados e ausências). Com os dois campos de dias em 0, volta a ser calculada.',
+  },
+  {
+    kind: 'li',
+    text: '**Limites:** issue sem estimativa e issue sem responsável são contadas à parte, nunca como zero escondido. Sem datas na sprint do Jira, a capacidade não é calculada e a tela avisa.',
+  },
+  { kind: 'h2', text: 'Meu painel: os cartões do Resumo' },
+  {
+    kind: 'p',
+    text: 'No Resumo, **Meu painel** mostra os cartões que você escolhe, cada um com o número, a variação contra o dia anterior, a meta com dono e uma frase de conclusão. A escolha é sua e vale para você. Para a liderança há três cartões que mostram pessoas e horas: **Horas concluídas** (o percentual das horas estimadas já entregues), **Horas sem apontamento** (quem não lançou horas no último dia útil, sem contar feriado e folga) e **Capacidade da sprint** (a carga de cada pessoa, destacando quem passa de 120%). Sem dado suficiente o cartão diz “Sem dado”, nunca um zero.',
   },
   { kind: 'h2', text: 'Painéis por papel' },
   {

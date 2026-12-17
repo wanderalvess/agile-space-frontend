@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.34.0",
+    "date": "17 de Dezembro, 2026",
+    "title": "Próxima sprint e novos cartões no Meu painel",
+    "description": "A liderança vê, antes da sprint começar, se as horas estimadas cabem nas horas das pessoas, e ganha três cartões novos no Meu painel.",
+    "changes": [
+      "Métricas › Por papel ganha a chave Próxima sprint: lê no Jira as issues da próxima sprint do quadro e soma as horas por papel e por pessoa. É só leitura e só para a liderança.",
+      "Cada pessoa mostra a capacidade na sprint contra as horas alocadas, com o texto \"cabe\" ou \"não cabe\" e o sinal de folga, acima da capacidade ou sobrecarga.",
+      "A liderança preenche a capacidade de cada pessoa como na planilha: dias de codificação e teste mais dias de regressivo, vezes horas por dia. O valor é o mesmo do Sprint Planner, e a tela diz se veio preenchido, da sprint anterior ou do calendário.",
+      "Meu painel (aba Resumo) ganha três cartões só para a liderança: Horas concluídas, Horas sem apontamento (quem não lançou no último dia útil) e Capacidade da sprint."
+    ]
+  },
+  {
     "tag": "v4.33.3",
     "date": "15 de Dezembro, 2026",
     "title": "Configurações da squad em seções",
@@ -285,7 +297,8 @@
       "Jolt Sandbox: os botões da barra de layout viram ícones em telas médias, com o nome ao passar o mouse.",
       "Jolt, busca no GitHub: Integração, Rota e Versão aparecem empilhados na gaveta, sem corte, e a lista de rotas tem a largura do campo, é mais alta e quebra nomes longos em vez de cortá-los."
     ]
-  }, {
+  },
+  {
     "tag": "v4.31.0",
     "date": "26 de Novembro, 2026",
     "title": "Jolt: layouts salvos na sua conta e Sandbox sem rolagem",
@@ -297,7 +310,8 @@
       "Jolt Sandbox: em janela estreita ou no celular, Entrada, Spec e Saída viram abas, com o Executar na mesma barra, e a Saída abre sozinha ao executar.",
       "Salas: no celular, o nome da sala que dá para editar ganhou área de toque de 44 px."
     ]
-  }, {
+  },
+  {
     "tag": "v4.30.8",
     "date": "24 de Novembro, 2026",
     "title": "Celular: botões maiores nas salas e ajustes da Retro e da Review",
