@@ -78,6 +78,8 @@ export interface AdminSession {
   title?: string | null;
   createdAt?: string | null;
   creatorId?: string | null;
+  /** Nome de quem criou (o servidor resolve o id ou e-mail guardado na sessão). */
+  creatorName?: string | null;
   participantCount?: number | null;
 }
 
@@ -106,6 +108,16 @@ export const SESSION_TYPE_FILTERS = [
   { id: 'showcase', label: 'Review' },
   { id: 'sprint_planning', label: 'Planning' },
 ] as const;
+
+/** "por ..." da linha: o nome; sem nome, o e-mail guardado; sem nada resolvido, o começo do id. */
+export function creatorLabel(s: { creatorId?: string | null; creatorName?: string | null }): string {
+  const name = s.creatorName?.trim();
+  if (name) return name;
+  const id = s.creatorId?.trim();
+  if (!id) return 'origem desconhecida';
+  if (id.includes('@')) return id;
+  return `${id.slice(0, 10)}...`;
+}
 
 export const SESSION_PERIOD_OPTIONS = [
   { value: 'all', label: 'Todo o período' },

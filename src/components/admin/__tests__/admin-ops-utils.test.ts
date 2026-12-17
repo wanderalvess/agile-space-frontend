@@ -20,6 +20,7 @@ import {
   sessionParticipants,
   sortSessions,
   type AdminSession,
+  creatorLabel,
 } from '../admin-ops-utils';
 
 const NOW = new Date('2026-10-16T12:00:00Z');
@@ -218,5 +219,14 @@ describe('Paginação e renovação de chave', () => {
   it('mensagem de renovação por prazo', () => {
     expect(renewMessage('MCP', '180')).toContain('vale por mais 180 dias');
     expect(renewMessage('MCP', 'never')).toContain('vale sem expiração');
+  });
+});
+
+describe("creatorLabel: quem criou a sessão", () => {
+  it("usa o nome; sem nome, o e-mail; sem nada resolvido, o começo do id", () => {
+    expect(creatorLabel({ creatorId: "fc33a640-3a1b", creatorName: " Ana Souza " })).toBe("Ana Souza");
+    expect(creatorLabel({ creatorId: "helen.crystina@totvs.com.br", creatorName: null })).toBe("helen.crystina@totvs.com.br");
+    expect(creatorLabel({ creatorId: "fc33a640-3a1b-4c2d", creatorName: "" })).toBe("fc33a640-3...");
+    expect(creatorLabel({ creatorId: null })).toBe("origem desconhecida");
   });
 });

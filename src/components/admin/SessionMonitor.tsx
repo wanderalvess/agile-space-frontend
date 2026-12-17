@@ -17,6 +17,7 @@ import {
   SESSION_TYPE_FILTERS,
   bulkDeleteSummary,
   canSelectWholeFilter,
+  creatorLabel,
   filterSessions,
   nextChunk,
   sessionOpenPath,
@@ -291,7 +292,7 @@ export function SessionMonitor() {
                   </div>
                   <div role="cell" className="flex min-w-0 flex-col max-lg:order-3 max-lg:col-start-2">
                     <span className="text-[13px] font-medium text-foreground">{formatCreated(s.createdAt)}</span>
-                    <span className="truncate text-xs text-muted-foreground">por {s.creatorId ? `${s.creatorId.slice(0, 10)}...` : 'origem desconhecida'}</span>
+                    <span className="truncate text-xs text-muted-foreground">por {creatorLabel(s)}</span>
                   </div>
                   <div role="cell" className="flex items-center gap-1.5 text-foreground max-lg:order-4 max-lg:col-start-2">
                     <Users className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
