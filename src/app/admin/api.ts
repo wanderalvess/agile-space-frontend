@@ -154,6 +154,22 @@ export const adminApi = {
     return req<any[]>('/admin/sessions');
   },
 
+  /** Apaga de vez uma conta INATIVA. Erros trazem o motivo do servidor ("Desative a conta antes de apagar."). */
+  async deleteUser(id: string): Promise<{ id: string; email: string; removidos: Record<string, number> }> {
+    const res = await authFetch(`${API_BASE_URL}/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!res.ok) {
+      let message = 'Não foi possível apagar a conta.';
+      try {
+        const body = await res.json();
+        if (typeof body?.message === 'string' && body.message) message = body.message;
+      } catch {
+        /* sem corpo JSON */
+      }
+      throw new Error(message);
+    }
+    return res.json();
+  },
+
   async deleteSession(id: string, type: string): Promise<void> {
     return req<void>(`/admin/sessions/${encodeURIComponent(id)}?type=${encodeURIComponent(type)}`, { method: 'DELETE' });
   },

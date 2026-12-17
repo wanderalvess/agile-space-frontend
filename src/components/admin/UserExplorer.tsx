@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, Info, KeyRound, Lock, RefreshCw, ShieldCheck, UserX, Zap } from 'lucide-react';
+import { ChevronDown, Info, KeyRound, Lock, RefreshCw, ShieldCheck, Trash2, UserX, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -88,6 +88,9 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [detailUser, setDetailUser] = useState<UserProfile | null>(null);
   const [confirmDeactivate, setConfirmDeactivate] = useState<UserProfile | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<UserProfile | null>(null);
+  const [deleteText, setDeleteText] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [confirmAdmin, setConfirmAdmin] = useState<UserProfile | null>(null);
   const [confirmReset, setConfirmReset] = useState<UserProfile | null>(null);
   const [resetLink, setResetLink] = useState<ResetLink | null>(null);
@@ -168,6 +171,21 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
       void fetchUsers();
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  /** Apagar de vez: só conta inativa; a confirmação pede o e-mail digitado. */
+  const deleteUser = async (u: UserProfile) => {
+    setDeleting(true);
+    try {
+      await adminApi.deleteUser(u.id);
+      setUsers((prev) => prev.filter((x) => x.id !== u.id));
+      toast.success('Conta apagada', { description: `${u.name || u.email} saiu do portal. O histórico coletivo ficou, com autor desconhecido.` });
+      setConfirmDelete(null);
+    } catch (error) {
+      toast.error('Não foi possível apagar', { description: apiErrorMessage(error) });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -345,9 +363,10 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
     {
       id: 'acoes',
       header: 'Ações',
-      width: '80px',
+      width: '112px',
       cell: (u) => {
         const label = u.name || u.email || 'usuário';
+        const podeApagar = u.active === false && u.id !== currentUser?.id;
         return (
           <span className="flex items-center gap-1">
             <IconButton size="sm" label={`Detalhes de ${label}`} icon={Info} className="border-transparent" onClick={() => openDetails(u)} />
@@ -360,6 +379,16 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
               disabled={updatingId === u.id}
               onClick={() => setConfirmReset(u)}
             />
+            {podeApagar && (
+              <IconButton
+                size="sm"
+                label={`Apagar a conta de ${label}`}
+                icon={Trash2}
+                className={cn('border-transparent', TONES.danger.text)}
+                disabled={updatingId === u.id}
+                onClick={() => { setDeleteText(''); setConfirmDelete(u); }}
+              />
+            )}
           </span>
         );
       },
@@ -492,6 +521,33 @@ export function UserExplorer({ pendingResets = null }: { pendingResets?: number 
           confirmLabel="Desativar conta"
           onConfirm={() => confirmDeactivate && void patchUser(confirmDeactivate.id, { active: false }, 'Conta desativada')}
         />
+
+        <ConfirmDialog
+          open={!!confirmDelete}
+          onOpenChange={(open) => { if (!open && !deleting) setConfirmDelete(null); }}
+          tone="danger"
+          icon={Trash2}
+          title={`Apagar a conta de ${confirmDelete?.name || confirmDelete?.email || ''} de vez?`}
+          description="Não dá para desfazer. Saem os vínculos com squads, as chaves de API, os tokens do Jira e do TDN, as preferências, as notas e as notificações. Votos, participação em salas e horas lançadas ficam, com autor desconhecido."
+          confirmLabel="Apagar de vez"
+          loading={deleting}
+          loadingLabel="Apagando…"
+          keepOpenOnConfirm
+          confirmDisabled={!confirmDelete || deleteText.trim().toLowerCase() !== (confirmDelete.email || '').trim().toLowerCase()}
+          onConfirm={() => confirmDelete && void deleteUser(confirmDelete)}
+        >
+          <label className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
+            Para confirmar, digite o e-mail da conta: <strong className="font-semibold text-foreground">{confirmDelete?.email}</strong>
+            <input
+              value={deleteText}
+              onChange={(e) => setDeleteText(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="E-mail da conta a apagar"
+              className="h-10 rounded-[10px] border border-border bg-muted/40 px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </label>
+        </ConfirmDialog>
 
         <ConfirmDialog
           open={!!confirmAdmin}
