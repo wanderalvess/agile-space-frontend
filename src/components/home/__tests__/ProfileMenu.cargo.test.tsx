@@ -8,6 +8,17 @@ vi.mock('@/context/UserContext', () => ({
 }));
 vi.mock('@/components/common/ProfileAvatar', () => ({ ProfileAvatar: () => <span data-testid="avatar" /> }));
 vi.mock('@/components/brand/ModuleIcon', () => ({ ModuleIcon: () => null }));
+// O menu do Radix não abre neste ambiente: os itens são desenhados direto para conferir os destinos.
+vi.mock('@/components/ui/dropdown-menu', () => {
+  const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+  return {
+    DropdownMenu: Pass,
+    DropdownMenuTrigger: Pass,
+    DropdownMenuContent: Pass,
+    DropdownMenuSeparator: () => null,
+    DropdownMenuItem: ({ children }: { children?: React.ReactNode }) => <div role="menuitem">{children}</div>,
+  };
+});
 
 import { ProfileMenu } from '../ProfileMenu';
 
@@ -41,5 +52,14 @@ describe('ProfileMenu: cargo no cabeçalho', () => {
     render(<ProfileMenu />);
     expect(screen.getByText('Rui')).toBeTruthy();
     expect(screen.getByText('Sem cargo')).toBeTruthy();
+  });
+
+  it("o menu tem o atalho para as notificações, logo depois de Meu espaço", () => {
+    h.profile = { id: "u5", name: "Rui", role: "user", cargo: "" };
+    render(<ProfileMenu />);
+    const link = screen.getByRole("link", { name: "Notificações" });
+    expect(link.getAttribute("href")).toBe("/workspace?aba=conta&sub=notificacoes");
+    const ordem = screen.getAllByRole("menuitem").map((m) => m.textContent);
+    expect(ordem.indexOf("Notificações")).toBe(ordem.indexOf("Meu espaço") + 1);
   });
 });
