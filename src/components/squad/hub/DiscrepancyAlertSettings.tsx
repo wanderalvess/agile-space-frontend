@@ -13,6 +13,7 @@ import {
   type AvisoConfig, type AvisoState, type AvisoTestResult,
 } from '@/lib/discrepancias-aviso';
 import { DISCREPANCY_TYPES } from '@/lib/discrepancias';
+import { squadAvisosHref } from '@/lib/squad-link';
 import { cn } from '@/lib/utils';
 
 const BUTTON =
@@ -43,14 +44,16 @@ type Load =
   | { kind: 'ready'; saved: AvisoState };
 
 export function DiscrepancyAlertSettings({
-  squadId, typeTitles,
+  squadId, typeTitles, inSquadAvisos = false,
 }: {
   squadId: string;
+  /** Mora em Squad › Configurações › Avisos: abre já aberto, e o Google Chat da squad é o bloco logo acima. */
+  inSquadAvisos?: boolean;
   /** Títulos vindos do resumo do servidor (tipo -> título); o que faltar usa o texto padrão. */
   typeTitles?: Record<string, string>;
 }) {
   const panelId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(inSquadAvisos);
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [draft, setDraft] = useState<AvisoConfig | null>(null);
   const [saving, setSaving] = useState(false);
@@ -205,10 +208,16 @@ export function DiscrepancyAlertSettings({
             </label>
             {chatOff && (
               <p className="ml-7 text-[13px] text-muted-foreground">
-                Cadastre o espaço do Google Chat da squad.{' '}
-                <Link href="/squad/configuracoes/avisos" className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  Configurar o Google Chat da squad
-                </Link>
+                {inSquadAvisos ? (
+                  'Ligue antes o Google Chat da squad, no bloco acima.'
+                ) : (
+                  <>
+                    Cadastre o espaço do Google Chat da squad.{' '}
+                    <Link href={squadAvisosHref(squadId)} className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      Configurar o Google Chat da squad
+                    </Link>
+                  </>
+                )}
               </p>
             )}
             <label className="flex items-center gap-2 text-sm text-foreground">
@@ -278,7 +287,9 @@ export function DiscrepancyAlertSettings({
         <div className="min-w-0">
           <h4 className="text-sm font-bold text-foreground">Aviso automático</h4>
           <p className="text-[13px] text-muted-foreground">
-            Receba o resumo do que está fora do normal sem precisar abrir esta tela.
+            {inSquadAvisos
+              ? 'O resumo do que está fora do normal na sprint, sem precisar abrir as Métricas.'
+              : 'Receba o resumo do que está fora do normal sem precisar abrir esta tela.'}
             {saved ? ` ${saved.ativo ? `Ligado: ${scheduleSummary(saved)}.` : 'Desligado.'}` : ''}
           </p>
         </div>

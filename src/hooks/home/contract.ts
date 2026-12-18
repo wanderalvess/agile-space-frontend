@@ -4,6 +4,7 @@
  */
 
 import { safeHref } from '@/lib/safe-url';
+import { linkWithSquad } from '@/lib/squad-link';
 import { sessionHref } from './derive';
 import type {
   ChatMessage,
@@ -211,7 +212,8 @@ const ICON_BY_KIND: Record<NotificationKind, NonNullable<HomeNotification['icon'
 
 export function mapNotificationDto(dto: NotificationDto, tab: HomeNotification['tab']): HomeNotification {
   const person = dto.actorName?.trim() || undefined;
-  const link = safeHref(dto.link);
+  const safe = safeHref(dto.link);
+  const link = safe ? linkWithSquad(safe, dto.squadId) : safe;
   return {
     id: `notification:${dto.id}`,
     tab,

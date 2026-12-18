@@ -6,7 +6,7 @@
  * A pergunta mora na URL (`?pergunta=`), então o link de uma pergunta se compartilha.
  *
  * A lista é agrupada (Sprint, Pessoas, Entrega, Qualidade, Épico e versão, Painéis). Configuração não entra na lista:
- * a de avisos abre pelo link de "O que está fora do normal?".
+ * a de avisos mora em Meu espaço › Notificações › Minhas squads (links em "O que está comigo?" e no que está fora do normal).
  */
 
 import { useMemo } from 'react';
@@ -19,7 +19,7 @@ import { resolvePanelsAccess } from '@/lib/dashboard-roles';
 import { QUESTION_GROUPS, isSuggestedFor, questionById, questionHref, visibleQuestions, type MetricQuestionId } from '@/lib/squad-metrics-questions';
 import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
-import { MyAlertSettings } from '@/components/squad/hub/MyAlertSettings';
+import { MINHAS_SQUADS_HREF } from '@/lib/squad-link';
 import { MyWork } from '@/components/squad/hub/MyWork';
 import { EstimateAccuracy } from '@/components/squad/hub/EstimateAccuracy';
 
@@ -54,6 +54,22 @@ export interface MetricsTabProps {
   onOpenSettings: () => void;
 }
 
+/** A escolha dos avisos saiu de Métricas: mora em Meu espaço, com um bloco por squad (sem depender da squad ativa). */
+function AlertsMoved() {
+  return (
+    <Card className="flex flex-col gap-2 p-5 text-sm">
+      <p className="font-semibold text-foreground">Os seus avisos agora ficam em Meu espaço › Notificações.</p>
+      <p className="text-muted-foreground">
+        Lá cada squad tem um bloco com o nome dela, então a escolha vale sempre para a squad certa: os seus itens sem
+        estimativa ou parados, ou o panorama da squad para quem lidera.
+      </p>
+      <Link href={MINHAS_SQUADS_HREF} className="font-semibold text-primary hover:underline">
+        Abrir Minhas squads
+      </Link>
+    </Card>
+  );
+}
+
 export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProps) {
   const { userProfile, isLeadership } = useUserContext();
   const jiraDomain = useSquadStore((s) => s.config?.jiraDomain);
@@ -64,7 +80,7 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
     [access.tabs, isLeadership],
   );
   // Pergunta que a pessoa não pode ver (link de outro papel): abre a primeira, sem tela de erro.
-  // A configuração de avisos não está na lista (não é relatório), mas abre pelo link de "O que está fora do normal?".
+  // A pergunta de avisos não está na lista (só diz que eles mudaram para Meu espaço), mas o endereço antigo ainda abre.
   const current = questionById(list.some((q) => q.id === question) || questionById(question).hidden ? question : list[0].id);
   const groups = QUESTION_GROUPS.map((g) => ({ ...g, items: list.filter((q) => q.group === g.id) })).filter((g) => g.items.length > 0);
 
@@ -116,7 +132,7 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
         ) : current.kind === 'estimativas' ? (
           <EstimateAccuracy squadId={squadId} jiraDomain={jiraDomain} />
         ) : current.kind === 'avisos' ? (
-          <MyAlertSettings squadId={squadId} />
+          <AlertsMoved />
         ) : current.kind === 'desempenho' ? (
           <SquadPerformanceView />
         ) : current.panelTab ? (

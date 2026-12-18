@@ -56,7 +56,19 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   { kind: 'h2', text: 'Notificações e lembretes pessoais' },
   {
     kind: 'p',
-    text: 'Em **Conta › Notificações** você escolhe o que chega no seu sino, com uma chave para cada tipo de aviso. Os essenciais (convites, pedidos de vínculo e suporte) ficam sempre ligados. Em **Meu Google Chat** você cola o endereço do seu espaço para os avisos chegarem lá também.',
+    text: 'Em **Conta › Notificações** fica tudo o que chega para você, num lugar só. Em **O que chega no sino** há uma chave para cada tipo de aviso; os essenciais (convites, pedidos de vínculo e suporte) ficam sempre ligados. Em **Meu Google Chat** você cola o endereço do seu espaço para os seus lembretes pessoais e as discrepâncias que você escolheu chegarem lá também.',
+  },
+  {
+    kind: 'p',
+    text: 'Em **Minhas squads** há um bloco para cada squad em que você está, com o nome dela, então a escolha vale sempre para a squad certa, qualquer que seja a squad aberta no cabeçalho.',
+  },
+  {
+    kind: 'li',
+    text: '**Quem lidera a squad:** liga ou desliga no sino o resumo diário de **Horas no Jira** e o aviso de **Entregas de dono único**. Quem lidera mais de uma squad pode **juntar as horas** de todas num aviso só. O link **Avisos da squad** abre Squad › Configurações › Avisos já na squad certa.',
+  },
+  {
+    kind: 'li',
+    text: '**Todos:** em **Discrepâncias da sprint**, escolhem receber os próprios itens sem estimativa, parados ou sem responsável; quem lidera pode escolher o panorama da squad. Quando a liderança recebe o resumo das horas lançadas, o bloco da squad diz isso a todos do time.',
   },
   {
     kind: 'p',

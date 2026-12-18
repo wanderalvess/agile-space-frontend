@@ -24,7 +24,7 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Métricas',
-    text: 'Perguntas em grupos: **Sprint** (vai fechar?, o que mudou, o que está fora do normal), **Pessoas** (cada pessoa, cada papel, o que está comigo), **Entrega e previsibilidade**, **Qualidade**, **Épico e versão** e **Painéis**. A liderança vê **Como está cada pessoa?**: cada Dev e QA com horas lançadas e esperadas, itens, o que resta e a carga, com filtro por papel; clique na pessoa para ver os itens dela. A configuração dos seus avisos não fica na lista: abra pelo link em "O que está comigo?" ou em "O que está fora do normal?".',
+    text: 'Perguntas em grupos: **Sprint** (vai fechar?, o que mudou, o que está fora do normal), **Pessoas** (cada pessoa, cada papel, o que está comigo), **Entrega e previsibilidade**, **Qualidade**, **Épico e versão** e **Painéis**. A liderança vê **Como está cada pessoa?**: cada Dev e QA com horas lançadas e esperadas, itens, o que resta e a carga, com filtro por papel; clique na pessoa para ver os itens dela. Os seus avisos ficam em Meu espaço › Notificações › Minhas squads; há um link em "O que está comigo?".',
   },
   {
     kind: 'step',
@@ -42,6 +42,14 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   {
     kind: 'li',
     text: '**Time da squad:** em [Time da squad](/squad/pessoas) ficam as pessoas, os papéis, as horas por dia e a capacidade. A liderança edita; todos veem.',
+  },
+  {
+    kind: 'li',
+    text: '**Avisos da squad:** em Configurações › Avisos, só para a liderança da squad, fica tudo o que a squad recebe: o Google Chat da squad, o resumo diário de horas com o botão **Enviar status agora** e o aviso automático de discrepâncias. O que chega no seu sino você escolhe em [Meu espaço › Notificações](/workspace?aba=conta&sub=notificacoes#minhas-squads). Quem mais vê o Acompanhamento fica em Pessoas › Acompanhamento; quem não é do time aparece marcado como “fora da squad”.',
+  },
+  {
+    kind: 'li',
+    text: '**Links de outra squad:** um link de aviso abre a squad do aviso. Se ela não é a squad aberta no cabeçalho, o portal troca para ela e avisa “Você está na squad…”. Se você não faz parte dela, o portal diz isso em vez de abrir outra squad.',
   },
   { kind: 'h2', text: 'Cronograma com data e hora' },
   {

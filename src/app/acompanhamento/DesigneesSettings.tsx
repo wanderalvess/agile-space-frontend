@@ -86,6 +86,9 @@ export function DesigneesSettings({ squad, state }: Props) {
                 <li key={d.userId} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span className="flex min-w-0 flex-col">
                     <span className="font-semibold text-foreground">{d.name}</span>
+                    {d.outsideSquad && (
+                      <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300">fora da squad</span>
+                    )}
                     <span className="text-muted-foreground">
                       {d.email ? `${d.email} · ` : ''}
                       {d.grantedByName ? `liberado por ${d.grantedByName}` : 'liberado pela liderança'}

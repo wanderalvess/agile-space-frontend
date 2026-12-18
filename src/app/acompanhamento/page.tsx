@@ -16,6 +16,8 @@ import { SquadHoursCard } from './SquadHoursCard';
 import { dayLabel, formatHours, summarize } from './hours-model';
 import { useAcompanhamento } from './useAcompanhamento';
 import { useAvisos } from './useAvisos';
+import { DesigneesSettings } from './DesigneesSettings';
+import { useDesignees } from './useDesignees';
 
 const PERIODS = [
   { dias: 5, label: 'Semana' },
@@ -41,6 +43,7 @@ export default function AcompanhamentoPage() {
   const { data, loading, refreshing, error, refresh } = useAcompanhamento(dias);
   const avisos = useAvisos();
   const designated = useDesignatedAccess();
+  const designees = useDesignees();
 
   const squads = useMemo(() => data?.squads ?? [], [data]);
   const days = useMemo(() => data?.days ?? [], [data]);
@@ -174,6 +177,23 @@ export default function AcompanhamentoPage() {
           {shown.map((s) => (
             <SquadHoursCard key={s.squadId} squad={s} days={days} opening={opening === s.squadId} onOpenSquad={openSquad} onRetry={refresh} viewerOf={viewerOf(s.squadId)} />
           ))}
+
+          {shown.some((s) => designees.byId[s.squadId]) && (
+            <section aria-labelledby="quem-mais-ve" className="flex flex-col gap-3">
+              <div>
+                <h2 id="quem-mais-ve" className="text-base font-bold text-foreground">Quem mais vê esta tela</h2>
+                <p className="text-[13px] text-muted-foreground">
+                  A liderança pode liberar o Acompanhamento a outras pessoas, só para ver. Quem não é do time aparece marcado como “fora da squad”.
+                </p>
+              </div>
+              {shown.filter((s) => designees.byId[s.squadId]).map((s) => (
+                <div key={s.squadId} className="rounded-xl border border-border">
+                  <p className="px-5 pt-4 text-sm font-semibold text-foreground">{s.name || s.squadId}</p>
+                  <DesigneesSettings squad={designees.byId[s.squadId]} state={designees} />
+                </div>
+              ))}
+            </section>
+          )}
 
           <p className="text-xs leading-relaxed text-muted-foreground">
             As horas vêm do Jira e mostram o hábito de lançar, não a produtividade de ninguém: 0h pode ser férias, folga ou reunião.

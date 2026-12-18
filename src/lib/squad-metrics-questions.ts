@@ -246,8 +246,8 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     group: 'sprint',
     hidden: true,
     title: 'Como quero ser avisado do que está fora do normal?',
-    hint: 'Escolha o que, quando e a que horas',
-    whenToUse: 'Use para receber no sino só o que importa para o seu papel: os seus itens sem estimativa ou parados, ou o panorama da squad.',
+    hint: 'Agora em Meu espaço › Notificações',
+    whenToUse: 'Os seus avisos de cada squad ficam em Meu espaço › Notificações › Minhas squads: os seus itens sem estimativa ou parados, ou o panorama da squad.',
     kind: 'avisos',
   },
 ];

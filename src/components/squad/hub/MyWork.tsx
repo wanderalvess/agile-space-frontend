@@ -11,7 +11,7 @@ import { metricasPessoaisApi } from '@/app/squad/metricas-pessoais-api';
 import { PAGE_CARD } from '@/components/page';
 import { jiraIssueUrl } from '@/lib/discrepancias';
 import { fmtHoras, fmtPct, type MeuItem, type MeuTrabalho } from '@/lib/metricas-pessoais';
-import { questionHref } from '@/lib/squad-metrics-questions';
+import { MINHAS_SQUADS_HREF } from '@/lib/squad-link';
 import { cn } from '@/lib/utils';
 
 const SINAL_TONE: Record<string, string> = {
@@ -146,8 +146,8 @@ export function MyWork({ squadId, jiraDomain }: { squadId: string; jiraDomain?: 
           Só os itens atribuídos a você na sprint ativa: o que falta, se cabe no tempo que resta e o que está fora do normal. Ninguém mais vê esta tela por você.
           {load.kind === 'ready' && load.data.sprintNome ? ` Sprint: ${load.data.sprintNome}.` : ''}
         </p>
-        <Link href={questionHref('avisos')} scroll={false} className="mt-1 inline-flex min-h-9 items-center text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          Como quero ser avisado do que está fora do normal
+        <Link href={MINHAS_SQUADS_HREF} className="mt-1 inline-flex min-h-9 items-center text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Escolher meus avisos (Meu espaço › Notificações)
         </Link>
       </div>
       {body}
