@@ -65,7 +65,7 @@ describe('Planilha de capacidade: prévia por linha', () => {
   });
 
   it('horas fora de 0–24, vazias ou com texto são Valor inválido; vírgula decimal vale', () => {
-    const rows = byLine(sheet('ana.souza;;;;0;', 'bruno;;;;25;', 'pl1;;;;;', 'duo.a;;;;5,5;'));
+    const rows = byLine(sheet('ana.souza;;;;-1;', 'bruno;;;;25;', 'pl1;;;;;', 'duo.a;;;;5,5;'));
     expect(rows.map((r) => r.status)).toEqual(['invalid', 'invalid', 'invalid', 'changed']);
     expect(rows[3].newHours).toBe(5.5);
   });

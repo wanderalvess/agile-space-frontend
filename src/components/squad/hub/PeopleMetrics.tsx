@@ -180,7 +180,7 @@ export function PeopleMetrics({ squadId, jiraDomain }: { squadId: string; jiraDo
         <div className="min-w-0">
           <h3 className="text-base font-bold text-foreground">Pessoa a pessoa na sprint ativa</h3>
           <p className="text-[13px] text-muted-foreground">
-            Horas lançadas contra as esperadas, itens por situação, o que resta e a carga do que resta nos dias que faltam. Clique na pessoa para ver os itens dela.
+            Horas lançadas contra as esperadas, itens por situação, o que resta e a carga do que resta nos dias que faltam. Clique na pessoa para ver os itens dela. Quem está com capacidade 0 em Pessoas › Capacidade está fora desta sprint e não entra.
           </p>
         </div>
         {data?.lideranca && (

@@ -50,7 +50,8 @@ export function useMemberEdits(args: {
       const e = edits[m.jiraAccountId];
       const capacityText = e?.capacityText ?? formatHours(realHoursOf(m, rule.baseHours));
       const parsed = parseDecimal(capacityText);
-      const valid = Number.isFinite(parsed) && parsed > 0 && parsed <= MAX_DAILY_HOURS;
+      // 0 h/dia = fora desta sprint (a pessoa está em outra squad por um tempo).
+      const valid = Number.isFinite(parsed) && parsed >= 0 && parsed <= MAX_DAILY_HOURS;
       return {
         capacityText,
         capacity: valid ? parsed : NaN,

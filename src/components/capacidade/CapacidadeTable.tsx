@@ -94,6 +94,9 @@ export function CapacidadeTable({ members, rule, edits, canEdit, loadHours }: Ca
                 ) : (
                   <span className="tabular-nums">{formatHours(real)}</span>
                 )}
+                {(canEdit ? draft.valid && draft.capacity === 0 : real === 0) && (
+                  <span className="mt-0.5 block text-xs text-muted-foreground">fora desta sprint</span>
+                )}
               </TableCell>
               <TableCell className="text-right tabular-nums">{formatHours(weeklyHours(real))}</TableCell>
               <TableCell className="text-right tabular-nums">{formatHours(sprint)}</TableCell>

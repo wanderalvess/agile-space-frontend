@@ -179,7 +179,7 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, vie
                   <td className="px-1.5 py-2 text-center font-bold tabular-nums">{p.hours.every((h) => h === null) ? '—' : formatHours(p.total)}</td>
                   {hasCapacity && (
                     <td className="px-1.5 py-2 text-center text-muted-foreground tabular-nums">
-                      {p.capacityHoursPerDay ? `${formatHours(p.capacityHoursPerDay)}/dia` : '—'}
+                      {p.capacityHoursPerDay === 0 ? 'fora da sprint' : p.capacityHoursPerDay ? `${formatHours(p.capacityHoursPerDay)}/dia` : '—'}
                     </td>
                   )}
                   <td className="py-2 pl-3 text-[13px] text-muted-foreground">{habitText(p)}</td>

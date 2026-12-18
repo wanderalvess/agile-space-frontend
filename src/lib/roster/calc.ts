@@ -76,7 +76,7 @@ export function realHoursOf(member: SquadMember, baseHours: number): number {
 export function effectiveOverrideType(member: SquadMember, baseHours: number): string {
   if (member.overrideType) return member.overrideType;
   const base = baseHours > 0 ? baseHours : DEFAULT_DAILY_HOURS;
-  return member.capacityHoursPerDay && member.capacityHoursPerDay !== base ? 'MANUAL_OVERRIDE' : 'SYSTEM';
+  return member.capacityHoursPerDay != null && member.capacityHoursPerDay !== base ? 'MANUAL_OVERRIDE' : 'SYSTEM';
 }
 
 export type SourceFilter = 'ALL' | 'OVERRIDDEN' | 'SYSTEM';

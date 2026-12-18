@@ -133,7 +133,7 @@ export function parseCapacitySheet(text: string, members: SquadMember[], rule: C
     }
     const member = found[0];
     const hours = parseDecimal(hoursText);
-    if (!(Number.isFinite(hours) && hours > 0 && hours <= MAX_DAILY_HOURS)) {
+    if (!(Number.isFinite(hours) && hours >= 0 && hours <= MAX_DAILY_HOURS)) {
       rows.push({ ...base, member, status: 'invalid', reason: hoursText ? `"${hoursText}" não é um valor entre 0 e ${MAX_DAILY_HOURS} horas por dia.` : 'Horas por dia em branco.' });
       continue;
     }

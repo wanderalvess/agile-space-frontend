@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.39.1",
+    "date": "18 de Dezembro, 2026",
+    "title": "Capacidade 0 = fora desta sprint",
+    "description": "Quem foi para outra squad por um tempo pode ficar com capacidade 0 e sai das contas da sprint.",
+    "changes": [
+      "Em Pessoas › Capacidade, a hora real por dia aceita 0, e a linha mostra \"fora desta sprint\". Serve para quem foi para outra squad por um tempo; quando a pessoa volta, é só pôr a capacidade de novo.",
+      "Quem está com capacidade 0 não entra nas horas esperadas, na carga, em \"Como está cada pessoa?\", em \"Horas sem apontamento\" nem no aviso diário de horas da liderança. Na próxima sprint, ela continua contada.",
+      "No Acompanhamento, a capacidade 0 aparece como \"fora da sprint\". A planilha de capacidade também aceita 0."
+    ]
+  },
+  {
     "tag": "v4.39.0",
     "date": "18 de Dezembro, 2026",
     "title": "Métricas por pessoa e lista em grupos",
