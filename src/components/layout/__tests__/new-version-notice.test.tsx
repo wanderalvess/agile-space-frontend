@@ -62,7 +62,7 @@ describe('aviso de nova versão no rodapé', () => {
 
     it('mostra o ponto no item Versões e o aviso curto', async () => {
       render(<AppFooter />);
-      expect(await screen.findByText('Nova versão v999.0.0: veja o que mudou')).toBeTruthy();
+      expect(await screen.findByText('Nova versão v999.0.0')).toBeTruthy();
       expect(screen.getByRole('link', { name: 'Versões, há uma versão nova' })).toBeTruthy();
       expect(screen.getByTestId('versions-dot')).toBeTruthy();
     });

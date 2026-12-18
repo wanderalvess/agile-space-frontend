@@ -273,3 +273,13 @@ describe('comparisonConclusion', () => {
     expect(c.text).toMatch(/^Sem dado:/);
   });
 });
+
+describe('tempo de ciclo em horas quando é menos de um dia', () => {
+  it('formata dias e horas', async () => {
+    const { formatDays } = await import('../jira-conclusions');
+    expect(formatDays(0.02)).toBe('menos de 1 h');
+    expect(formatDays(0.25)).toBe('6 h');
+    expect(formatDays(1)).toBe('1 dia');
+    expect(formatDays(6.24)).toBe('6,2 dias');
+  });
+});

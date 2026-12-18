@@ -2,15 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { X } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { FOCUS_RING, IconTile, ModalButton } from '@/components/room-kit';
-import { moduleIcon } from '@/lib/modules-registry';
+import { FOCUS_RING } from '@/components/room-kit';
 import { useNewVersion } from '@/lib/new-version';
 
 /**
- * Aviso curto de versão nova, uma vez por versão, em qualquer página que tenha o rodapé do portal. Fica no canto de baixo à esquerda
- * (à direita ficam o feedback e a Calmaria): no topo ele cobria o cabeçalho das telas, como o Sincronizar da squad.
+ * Aviso de versão nova, uma vez por versão, em qualquer página que tenha o rodapé do portal. É uma faixa baixa de uma
+ * linha no canto de baixo à esquerda: no topo ele cobria o cabeçalho das telas (o Sincronizar da squad) e, como cartão,
+ * cobria a lista de perguntas de Métricas.
  * "Ver o que mudou" leva às Versões e marca como lido; "Agora não" só dispensa o aviso (o ponto no rodapé fica).
  * Não aparece para visitante sem sessão, nem na própria página Versões.
  */
@@ -20,33 +20,27 @@ export function NewVersionNotice() {
   if (!showNotice || !latest || pathname.startsWith('/changelog')) return null;
 
   return (
-    <div className="pointer-events-none fixed bottom-4 left-4 z-50 w-[min(360px,calc(100vw-2rem))] sm:bottom-6 sm:left-6">
+    <div className="pointer-events-none fixed bottom-3 left-3 z-50 max-w-[calc(100vw-1.5rem)] sm:bottom-4 sm:left-4">
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-auto flex items-start gap-3 rounded-[14px] border border-primary/50 bg-card p-3.5 pl-4 text-card-foreground shadow-[0_16px_40px_rgba(0,0,0,0.35)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2"
+        className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-primary/50 bg-card py-1.5 pl-3.5 pr-2 text-[13px] text-card-foreground shadow-[0_8px_24px_rgba(0,0,0,0.3)] motion-safe:animate-in motion-safe:fade-in"
       >
-        <IconTile icon={moduleIcon('changelog')} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="text-sm font-semibold leading-snug text-foreground">Nova versão {latest}: veja o que mudou</p>
-          <div className="flex flex-wrap gap-2">
-            <ModalButton variant="primary" asChild className="h-8 px-3 text-[13px]">
-              <Link href="/changelog" onClick={() => markRead(latest)}>
-                Ver o que mudou
-              </Link>
-            </ModalButton>
-            <ModalButton className="h-8 px-3 text-[13px]" onClick={dismiss}>
-              Agora não
-            </ModalButton>
-          </div>
-        </div>
+        <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.5} />
+        <span className="font-semibold text-foreground">Nova versão {latest}</span>
+        <Link
+          href="/changelog"
+          onClick={() => markRead(latest)}
+          className={cn('inline-flex min-h-8 items-center rounded-full px-2 font-semibold text-primary hover:underline max-sm:min-h-11', FOCUS_RING)}
+        >
+          Ver o que mudou
+        </Link>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dispensar aviso"
-          className={cn('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground', FOCUS_RING)}
+          className={cn('inline-flex min-h-8 items-center rounded-full px-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground max-sm:min-h-11', FOCUS_RING)}
         >
-          <X aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
+          Agora não
         </button>
       </div>
     </div>

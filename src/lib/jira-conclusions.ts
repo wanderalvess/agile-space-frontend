@@ -32,7 +32,15 @@ const say = (text: string, tone: ConclusionTone = 'neutral'): Conclusion => ({ t
 
 const plural = (n: number, one: string, many: string) => `${INT.format(n)} ${Math.abs(n) === 1 ? one : many}`;
 const pct = (ratio: number) => `${INT.format(Math.round(Math.abs(ratio) * 100))}%`;
-const days = (n: number) => `${NUMBER.format(n)} ${n === 1 ? 'dia' : 'dias'}`;
+/** Tempo em dias; abaixo de um dia, em horas ("0,02 dia" virava "0 dias"). */
+export function formatDays(n: number): string {
+  if (n > 0 && n < 1) {
+    const h = Math.round(n * 24);
+    return h < 1 ? 'menos de 1 h' : `${h} h`;
+  }
+  return `${NUMBER.format(n)} ${n === 1 ? 'dia' : 'dias'}`;
+}
+const days = formatDays;
 
 /** Valor por dia na unidade do quadro ("19,6h/dia" ou "3 pontos/dia"). */
 export function formatRate(perDay: number, unit: ReportUnit): string {
@@ -217,7 +225,8 @@ export function controlConclusion(d: ControlChart): Conclusion {
     const half = Math.floor(byDate.length / 2);
     const before = median(byDate.slice(0, half).map((p) => p.cycleDays));
     const after = median(byDate.slice(half).map((p) => p.cycleDays));
-    if (before > 0) {
+    // Com a mediana abaixo de meio dia, qualquer variação vira centenas de por cento: não compara.
+    if (before >= 0.5) {
       const delta = (after - before) / before;
       if (delta > 0.2) return say(`${head}; o tempo recente subiu ${pct(delta)} contra o início da janela.`, 'warn');
       if (delta < -0.2) return say(`${head}; o tempo recente caiu ${pct(delta)} contra o início da janela.`, 'good');

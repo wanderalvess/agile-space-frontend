@@ -196,7 +196,7 @@ export function SummaryPanels({ squadId, leadership = false }: { squadId: string
       ) : (
         <div className="flex flex-col gap-5">
           {shown.map((id) => (
-            <ReportPanel key={id} id={id} ctx={ctx} />
+            <ReportPanel key={id} id={id} ctx={ctx} compact />
           ))}
         </div>
       )}

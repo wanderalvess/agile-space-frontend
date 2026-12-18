@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.37.2",
+    "date": "17 de Dezembro, 2026",
+    "title": "Relatório de sprint na altura toda e aviso de versão menor",
+    "description": "Em Métricas, a lista do relatório de sprint não fica mais numa caixa pequena com rolagem.",
+    "changes": [
+      "Em Métricas › O que mudou na sprint?, a lista de itens usa a altura toda da página, sem caixa pequena com rolagem própria. No Resumo, o cartão continua compacto.",
+      "Quanto tempo leva um item?: tempos abaixo de um dia aparecem em horas (antes saía \"0 dias\"), os números usam vírgula e a comparação com o início da janela não mostra mais variações absurdas quando os itens fecham no mesmo dia.",
+      "O aviso de versão nova virou uma faixa de uma linha no canto de baixo, à esquerda, que cobre bem menos da tela."
+    ]
+  },
+  {
     "tag": "v4.37.1",
     "date": "17 de Dezembro, 2026",
     "title": "Aviso de horas só com DEV e QA, e sem pessoa repetida",

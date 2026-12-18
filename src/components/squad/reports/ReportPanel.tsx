@@ -12,7 +12,7 @@ import { PAGE_CARD } from '@/components/page';
 import { jiraReportsApi } from '@/app/squad/jira-reports-api';
 import { useJiraReport, type ReportState } from '@/hooks/useJiraReport';
 import {
-  burndownConclusion, burndownPace, burnupConclusion, comparisonConclusion, comparisonRowWarning, comparisonUnreliable, controlConclusion, flowConclusion, formatRate, sayDoText,
+  burndownConclusion, burndownPace, burnupConclusion, comparisonConclusion, comparisonRowWarning, comparisonUnreliable, controlConclusion, flowConclusion, formatDays, formatRate, sayDoText,
   scopeBurndownConclusion, scopeReportConclusion, sprintReportConclusion, velocityConclusion, type Conclusion,
 } from '@/lib/jira-conclusions';
 import {
@@ -121,7 +121,7 @@ function Body<T>({ state, missing, empty, children }: {
 
 const noPoints = (d: SprintProgress) => (d.points.every((p) => p.scope === 0) ? 'Esta sprint não tem estimativa nem horas lançadas no Jira.' : null);
 
-function SprintReportBody({ data }: { data: SprintReport }) {
+function SprintReportBody({ data, compact }: { data: SprintReport; compact: boolean }) {
   const groups = (Object.keys(SPRINT_GROUP_LABEL) as SprintIssueGroup[]).filter((g) => data.groups[g]?.count > 0);
   return (
     <>
@@ -132,7 +132,8 @@ function SprintReportBody({ data }: { data: SprintReport }) {
         <Stat label="Entraram depois do início" value={`${data.addedDuringSprint}`} />
       </Stats>
       {data.sprint.goal && <p className="mb-3 whitespace-pre-line text-sm text-muted-foreground"><span className="font-semibold text-foreground">Objetivo: </span>{data.sprint.goal}</p>}
-      <div className="max-h-[360px] overflow-auto rounded-lg border border-border">
+      {/* No Resumo (compacto) a lista rola dentro do cartão; em Métricas ela ocupa a altura toda, sem caixa com rolagem. */}
+      <div className={cn('rounded-lg border border-border', compact ? 'max-h-[360px] overflow-auto' : 'overflow-x-auto')}>
         <table className="w-full text-left text-[13px]">
           <thead className="sticky top-0 bg-muted text-muted-foreground">
             <tr>
@@ -254,9 +255,11 @@ export interface ReportPanelProps {
   showConclusion?: boolean;
   /** Mostra no rodapé a frase "Quando usar". Padrão: não (o Resumo é enxuto). */
   showWhenToUse?: boolean;
+  /** Cartão do Resumo: listas longas rolam dentro do cartão. Em Métricas (padrão) usam a altura toda. */
+  compact?: boolean;
 }
 
-export function ReportPanel({ id, ctx, className, showConclusion = true, showWhenToUse = false }: ReportPanelProps) {
+export function ReportPanel({ id, ctx, className, showConclusion = true, showWhenToUse = false, compact = false }: ReportPanelProps) {
   const def = panelDef(id);
   const { squadId, sprintId, epicKey, versionId, days } = ctx;
   const sprintKey = squadId && sprintId ? `${squadId}|sprint|${sprintId}` : null;
@@ -353,7 +356,7 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
           {(d) => (
             <>
               <ConclusionLine c={sprintReportConclusion(d)} show={showConclusion} />
-              <SprintReportBody data={d} />
+              <SprintReportBody data={d} compact={compact} />
             </>
           )}
         </Body>
@@ -414,8 +417,8 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
             <>
               <ConclusionLine c={controlConclusion(d)} show={showConclusion} />
               <Stats>
-                <Stat label="Tempo de ciclo médio" value={`${d.averageDays} dias`} />
-                <Stat label="Mediana" value={`${d.medianDays} dias`} />
+                <Stat label="Tempo de ciclo médio" value={formatDays(d.averageDays)} />
+                <Stat label="Mediana" value={formatDays(d.medianDays)} />
                 <Stat label="Itens concluídos" value={`${d.points.length}`} />
               </Stats>
               <ControlScatterChart data={d} />
