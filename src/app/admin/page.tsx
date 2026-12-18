@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect } from 'react';
+import { SquadAvisosOverview } from '@/components/admin/SquadAvisosOverview';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ShieldAlert } from 'lucide-react';
 import { LoadingScreen } from '@/components/layout/LoadingScreen';
@@ -59,7 +60,12 @@ function TabContent({ tab, pendingResets, onTicketsOpen }: { tab: AdminTabId; pe
     case 'sessoes':
       return <SessionMonitor />;
     case 'avisos':
-      return <CommunicationsManager />;
+      return (
+        <div className="flex min-w-0 flex-col gap-5">
+          <CommunicationsManager />
+          <SquadAvisosOverview />
+        </div>
+      );
     case 'versoes':
       return <ChangelogManager />;
     case 'jira':

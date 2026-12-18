@@ -85,6 +85,14 @@ describe('notificações do servidor', () => {
     });
   });
 
+  it('aviso de tela da squad leva a squad do aviso no link (também os antigos, gravados sem ela)', () => {
+    expect(mapNotificationDto({ ...base, kind: 'REMINDER', link: '/acompanhamento' }, 'foryou').cta?.href).toBe('/acompanhamento?squadId=phoenix');
+    expect(mapNotificationDto({ ...base, kind: 'REMINDER', link: '/squad/metricas?pergunta=discrepancias' }, 'foryou').cta?.href)
+      .toBe('/squad/metricas?pergunta=discrepancias&squadId=phoenix');
+    expect(mapNotificationDto({ ...base, kind: 'REMINDER', link: '/acompanhamento?squadId=BETA' }, 'foryou').cta?.href).toBe('/acompanhamento?squadId=BETA');
+    expect(mapNotificationDto({ ...base, kind: 'REMINDER', link: '/acompanhamento', squadId: null }, 'foryou').cta?.href).toBe('/acompanhamento');
+  });
+
   it('com autor vira avatar de pessoa; lida não conta; link inseguro some', () => {
     const n = mapNotificationDto({ ...base, kind: 'INVITE', actorName: 'Gabriela Nunes', readAt: '2026-10-14T14:30:00Z', link: 'javascript:alert(1)' }, 'foryou');
     expect(n).toMatchObject({ who: 'Gabriela Nunes', personName: 'Gabriela Nunes', unread: false, cta: undefined });

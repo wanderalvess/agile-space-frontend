@@ -302,6 +302,8 @@ export interface Designee {
   /** Quem da liderança liberou. */
   grantedByName: string | null;
   grantedAt: string | null;
+  /** Não tem vínculo com a squad: vê as horas de todos sem ser do time. */
+  outsideSquad?: boolean;
 }
 
 /** Pessoa da squad, com conta no portal, que ainda pode ser designada. */

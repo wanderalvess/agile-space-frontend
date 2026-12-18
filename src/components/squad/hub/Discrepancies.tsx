@@ -10,7 +10,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LEADERSHIP_ONLY, discrepanciasApi } from '@/app/squad/discrepancias-api';
-import { DiscrepancyAlertSettings } from './DiscrepancyAlertSettings';
+import Link from 'next/link';
+import { MINHAS_SQUADS_HREF } from '@/lib/squad-link';
+import { squadAvisosHref } from '@/lib/squad-link';
 import { PAGE_CARD } from '@/components/page';
 import { useJiraReport } from '@/hooks/useJiraReport';
 import {
@@ -360,7 +362,17 @@ export function Discrepancies({ squadId, jiraDomain }: { squadId: string; jiraDo
           {' '}Itens de gestão ("Horas de gestão", "Refinamento" e "Apoio - Diversos") não entram na lista.
         </p>
       </div>
-      <DiscrepancyAlertSettings squadId={squadId} typeTitles={Object.fromEntries((data?.resumo ?? []).map((r) => [r.tipo, r.titulo]))} />
+      <p className="text-[13px] text-muted-foreground">
+        Aviso automático destes itens para a squad (Google Chat e sino da liderança):{' '}
+        <Link href={squadAvisosHref(squadId)} className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Configurar em Avisos da squad
+        </Link>
+        . O que chega só para você fica em{' '}
+        <Link href={MINHAS_SQUADS_HREF} className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Meu espaço › Notificações
+        </Link>
+        .
+      </p>
       {body}
     </section>
   );

@@ -35,7 +35,8 @@ const TITLES: Record<string, string> = {
 
 type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; saved: PessoalState };
 
-export function MyAlertSettings({ squadId }: { squadId: string }) {
+/** `inline`: só o formulário, para morar dentro do bloco da squad em Meu espaço › Notificações › Minhas squads. */
+export function MyAlertSettings({ squadId, variant = 'card' }: { squadId: string; variant?: 'card' | 'inline' }) {
   const id = useId();
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [draft, setDraft] = useState<PessoalConfig | null>(null);
@@ -188,8 +189,8 @@ export function MyAlertSettings({ squadId }: { squadId: string }) {
         </fieldset>
 
         <p className="text-[13px] text-muted-foreground">
-          O aviso chega no sino do portal. Nada vai para o Google Chat nem para o Jira, e só o que for seu aparece
-          {meus ? ': os itens atribuídos a você' : ' para quem é da liderança'}. Quando não há nada fora do normal, nada é enviado.
+          O aviso chega no sino do portal e, se você ligou o Meu Google Chat, lá também. Nada vai para o Jira, e só o que
+          for seu aparece{meus ? ': os itens atribuídos a você' : ' para quem é da liderança'}. Quando não há nada fora do normal, nada é enviado.
         </p>
 
         <dl className="grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2">
@@ -227,6 +228,8 @@ export function MyAlertSettings({ squadId }: { squadId: string }) {
       </form>
     );
   }
+
+  if (variant === 'inline') return <div className="flex min-w-0 flex-col">{body}</div>;
 
   return (
     <section className={cn(PAGE_CARD, 'flex min-w-0 flex-col p-5')} aria-label="Meus avisos do que está fora do normal">

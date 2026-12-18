@@ -3,7 +3,7 @@
 /**
  * "Meu espaço › Notificações": todos os tipos de aviso do portal numa lista, com a chave de ligar e desligar no sino.
  * Cada escolha é gravada na hora. Os essenciais (convite, pedido de vínculo, suporte) ficam sempre ligados e dizem
- * por quê; os que já têm tela própria (horas, discrepâncias) só apontam para ela, para não existirem dois lugares.
+ * por quê; os escolhidos por squad (horas, discrepâncias) apontam para "Minhas squads", logo abaixo nesta mesma tela.
  */
 
 import { useEffect, useState } from 'react';
@@ -13,6 +13,15 @@ import { Switch } from '@/components/ui/switch';
 import { groupItems, type NotificationPreferenceItem } from '@/lib/notification-preferences';
 import { cn } from '@/lib/utils';
 import { notificationPreferencesApi } from './notification-preferences-api';
+
+/** `gerenciadoEm` é uma âncora desta tela (ex.: "minhas-squads") ou, em servidor antigo, um caminho. */
+function isAnchor(where: string): boolean {
+  return !where.startsWith('/');
+}
+
+function elsewhereHref(where: string): string {
+  return isAnchor(where) ? `#${where}` : where;
+}
 
 type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; items: NotificationPreferenceItem[] };
 
@@ -81,10 +90,10 @@ export function NotificationSettings() {
                     </div>
                     {elsewhere ? (
                       <Link
-                        href={i.gerenciadoEm as string}
+                        href={elsewhereHref(i.gerenciadoEm as string)}
                         className="inline-flex h-9 shrink-0 items-center rounded-lg border border-border px-3 text-sm font-semibold hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-11"
                       >
-                        Escolher lá
+                        {isAnchor(i.gerenciadoEm as string) ? 'Escolher por squad' : 'Escolher lá'}
                       </Link>
                     ) : fixed ? (
                       <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Sempre ligado</span>
@@ -106,7 +115,7 @@ export function NotificationSettings() {
       <div className="mb-3">
         <h3 className="text-base font-bold text-foreground">Notificações</h3>
         <p className="text-[13px] text-muted-foreground">
-          Escolha o que chega no seu sino. A escolha vale na hora. Avisos essenciais ficam sempre ligados, e os da squad são escolhidos na tela deles.
+          Escolha o que chega no seu sino. A escolha vale na hora. Avisos essenciais ficam sempre ligados, e os que dependem da squad você escolhe por squad em Minhas squads, logo abaixo.
         </p>
       </div>
       {body}

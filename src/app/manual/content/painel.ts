@@ -43,6 +43,14 @@ export const PAINEL_CONTENT: ManualBlock[] = [
     kind: 'li',
     text: '**Time da squad:** em [Time da squad](/squad/pessoas) ficam as pessoas, os papéis, as horas por dia e a capacidade. A liderança edita; todos veem.',
   },
+  {
+    kind: 'li',
+    text: '**Avisos da squad:** em Configurações › Avisos, só para a liderança da squad, fica tudo o que a squad recebe: o Google Chat da squad, o resumo diário de horas com o botão **Enviar status agora** e o aviso automático de discrepâncias. O que chega no seu sino você escolhe em [Meu espaço › Notificações](/workspace?aba=conta&sub=notificacoes#minhas-squads). Quem mais vê o Acompanhamento fica em Pessoas › Acompanhamento; quem não é do time aparece marcado como “fora da squad”.',
+  },
+  {
+    kind: 'li',
+    text: '**Links de outra squad:** um link de aviso abre a squad do aviso. Se ela não é a squad aberta no cabeçalho, o portal troca para ela e avisa “Você está na squad…”. Se você não faz parte dela, o portal diz isso em vez de abrir outra squad.',
+  },
   { kind: 'h2', text: 'Cronograma com data e hora' },
   {
     kind: 'p',

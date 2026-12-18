@@ -2,7 +2,7 @@
 
 /**
  * "Meu Google Chat": cada pessoa liga um espaço do Google Chat só dela para receber também ali os seus avisos pessoais
- * (hoje, os de discrepâncias). O sino continua. A URL do webhook é segredo: o campo não a mostra, ela não volta do
+ * (lembretes pessoais e discrepâncias da sprint). O sino continua. A URL do webhook é segredo: o campo não a mostra, ela não volta do
  * servidor depois de salva, e a tela só reconhece o espaço pelo final do id.
  */
 
@@ -83,7 +83,7 @@ export function MyChatSettings() {
         )}
       </div>
       <p className="text-[13px] text-muted-foreground">
-        Receba também no Google Chat os avisos que são só seus (hoje, os de discrepâncias da sprint). O sino continua. Cada pessoa liga o seu espaço.
+        Receba também no Google Chat os avisos que são só seus (lembretes pessoais e discrepâncias da sprint). O sino continua. Cada pessoa liga o seu espaço.
       </p>
 
       {loadError && !status ? (

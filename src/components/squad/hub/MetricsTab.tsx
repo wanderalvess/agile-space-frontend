@@ -18,7 +18,7 @@ import { resolvePanelsAccess } from '@/lib/dashboard-roles';
 import { isSuggestedFor, questionById, questionHref, visibleQuestions, type MetricQuestionId } from '@/lib/squad-metrics-questions';
 import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
-import { MyAlertSettings } from '@/components/squad/hub/MyAlertSettings';
+import { MINHAS_SQUADS_HREF } from '@/lib/squad-link';
 import { MyWork } from '@/components/squad/hub/MyWork';
 import { EstimateAccuracy } from '@/components/squad/hub/EstimateAccuracy';
 
@@ -47,6 +47,22 @@ export interface MetricsTabProps {
   question: MetricQuestionId;
   squadId: string;
   onOpenSettings: () => void;
+}
+
+/** A escolha dos avisos saiu de Métricas: mora em Meu espaço, com um bloco por squad (sem depender da squad ativa). */
+function AlertsMoved() {
+  return (
+    <Card className="flex flex-col gap-2 p-5 text-sm">
+      <p className="font-semibold text-foreground">Os seus avisos agora ficam em Meu espaço › Notificações.</p>
+      <p className="text-muted-foreground">
+        Lá cada squad tem um bloco com o nome dela, então a escolha vale sempre para a squad certa: os seus itens sem
+        estimativa ou parados, ou o panorama da squad para quem lidera.
+      </p>
+      <Link href={MINHAS_SQUADS_HREF} className="font-semibold text-primary hover:underline">
+        Abrir Minhas squads
+      </Link>
+    </Card>
+  );
 }
 
 export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProps) {
@@ -103,7 +119,7 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
         ) : current.kind === 'estimativas' ? (
           <EstimateAccuracy squadId={squadId} jiraDomain={jiraDomain} />
         ) : current.kind === 'avisos' ? (
-          <MyAlertSettings squadId={squadId} />
+          <AlertsMoved />
         ) : current.kind === 'desempenho' ? (
           <SquadPerformanceView />
         ) : current.panelTab ? (

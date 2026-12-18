@@ -44,8 +44,8 @@ describe('áreas da squad', () => {
 });
 
 describe('seções de Pessoas e Configurações', () => {
-  it('Pessoas: Time, Capacidade, Acompanhamento, Pedidos e Avisos para a liderança', () => {
-    expect(ids(visiblePessoasSections({ isLeadership: true }))).toEqual(['time', 'capacidade', 'acompanhamento', 'pedidos', 'avisos']);
+  it('Pessoas: Time, Capacidade, Acompanhamento e Pedidos para a liderança (Avisos foi para Configurações)', () => {
+    expect(ids(visiblePessoasSections({ isLeadership: true }))).toEqual(['time', 'capacidade', 'acompanhamento', 'pedidos']);
   });
 
   it('Pessoas: quem não lidera vê só o Time; quem aprova pedidos vê também Pedidos', () => {
@@ -60,7 +60,7 @@ describe('seções de Pessoas e Configurações', () => {
 
   it('a seção ativa sai do caminho; o caminho raiz é a primeira seção', () => {
     expect(sectionForPath(PESSOAS_SECTIONS, '/squad/pessoas')).toBe('time');
-    expect(sectionForPath(PESSOAS_SECTIONS, '/squad/pessoas/avisos')).toBe('avisos');
+    expect(sectionForPath(CONFIG_SECTIONS, '/squad/configuracoes/avisos')).toBe('avisos');
     expect(sectionForPath(CONFIG_SECTIONS, '/squad/configuracoes')).toBe('jira');
     expect(sectionForPath(CONFIG_SECTIONS, '/squad/configuracoes/sub-tarefas/')).toBe('sub-tarefas');
     expect(sectionForPath(CONFIG_SECTIONS, '/squad/configuracoes/outra')).toBe('jira');
@@ -75,6 +75,7 @@ describe('mapa de redirecionamento das rotas soltas', () => {
     expect(rule('/squad/roster')?.destination).toBe('/squad/pessoas');
     expect(rule('/squad/roster', 'pedidos')?.destination).toBe('/squad/pessoas/pedidos');
     expect(rule('/acompanhamento')?.destination).toBe('/squad/pessoas/acompanhamento');
+    expect(rule('/squad/pessoas/avisos')?.destination).toBe('/squad/configuracoes/avisos');
     expect(rule('/subtarefas')?.destination).toBe('/squad/configuracoes/sub-tarefas');
     expect(rule('/envios-jira')?.destination).toBe('/squad/configuracoes/jira');
     expect(rule('/squad/dashboards')?.destination).toBe('/squad/metricas?pergunta=papel');

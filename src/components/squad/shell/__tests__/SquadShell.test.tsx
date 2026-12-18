@@ -18,6 +18,8 @@ vi.mock('@/store/useSquadStore', () => ({
   useSquadStore: (sel: (s: unknown) => unknown) => sel({ config: null, rollup: null, isSyncing: false, fetchSquad: vi.fn() }),
 }));
 vi.mock('../useSquadSync', () => ({ useSquadSync: () => vi.fn() }));
+let linkState: { status: string; squadId?: string; squadName?: string } = { status: 'idle' };
+vi.mock('../useSquadFromLink', () => ({ useSquadFromLink: () => ({ state: linkState, dismiss: vi.fn() }) }));
 vi.mock('@/hooks/useActiveSquad', () => ({ useActiveSquad: () => ({ squadId: 'DDW', squadName: 'DDW', roleName: '' }) }));
 vi.mock('@/components/squad/shell/ImportOtherSquad', () => ({ useImportOtherSquad: () => ({ canImport: false, openDialog: () => {}, dialog: null }) }));
 vi.mock('@/components/layout/AppHeader', () => ({ AppHeader: () => null }));
@@ -45,6 +47,7 @@ beforeEach(() => {
   pathname = '/squad';
   leadership = true;
   canApprove = false;
+  linkState = { status: 'idle' };
 });
 afterEach(cleanup);
 
@@ -89,7 +92,7 @@ describe('casca da Squad: cabeçalho', () => {
 });
 
 describe('casca da Squad: menu de seção', () => {
-  it('Pessoas (liderança): cinco seções, a ativa marcada e o contador de Pedidos', () => {
+  it('Pessoas (liderança): quatro seções (Avisos foi para Configurações), a ativa marcada e o contador de Pedidos', () => {
     pathname = '/squad/pessoas/pedidos';
     canApprove = true;
     render(<SquadShell area="pessoas"><p>conteudo</p></SquadShell>);
@@ -99,7 +102,6 @@ describe('casca da Squad: menu de seção', () => {
       '/squad/pessoas/capacidade',
       '/squad/pessoas/acompanhamento',
       '/squad/pessoas/pedidos',
-      '/squad/pessoas/avisos',
     ]);
     expect(within(nav).getByRole('link', { name: /Pedidos/ }).getAttribute('aria-current')).toBe('page');
     expect(within(nav).getByLabelText('3 pedidos pendentes')).toBeTruthy();
@@ -133,7 +135,7 @@ describe('casca da Squad: menu de seção', () => {
     leadership = false;
     pathname = '/squad/configuracoes';
     render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
-    expect(screen.getByText('As configurações da squad são da liderança.')).toBeTruthy();
+    expect(screen.getByText(/As configurações da squad DDW são da liderança/)).toBeTruthy();
     expect(screen.queryByText('conteudo')).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Seções de Configurações' })).toBeNull();
   });
@@ -142,5 +144,36 @@ describe('casca da Squad: menu de seção', () => {
     render(<SquadShell area="quadro"><p>conteudo</p></SquadShell>);
     expect(screen.queryByRole('navigation', { name: /Seções/ })).toBeNull();
     expect(screen.getByText('conteudo')).toBeTruthy();
+  });
+});
+
+describe('casca da Squad: squad do link', () => {
+  it('trocou para a squad do link: avisa e mostra o conteúdo', () => {
+    linkState = { status: 'switched', squadId: 'ALFA', squadName: 'Squad ALFA' };
+    render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
+    expect(screen.getByText(/Abrimos a squad do link que você seguiu/).textContent).toContain('Você está na squad Squad ALFA');
+    expect(screen.getByText('conteudo')).toBeTruthy();
+  });
+
+  it('link de squad que não é da pessoa: não mostra o conteúdo da squad ativa', () => {
+    linkState = { status: 'not-member', squadId: 'GAMA' };
+    render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
+    expect(screen.getByRole('alert').textContent).toContain('Você não faz parte da squad GAMA');
+    expect(screen.queryByText('conteudo')).toBeNull();
+  });
+
+  it('trocando de squad: segura o conteúdo e não mostra o bloqueio de liderança', () => {
+    leadership = false;
+    linkState = { status: 'switching', squadId: 'ALFA' };
+    render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
+    expect(screen.queryByText('conteudo')).toBeNull();
+    expect(screen.queryByText(/são da liderança/)).toBeNull();
+  });
+
+  it('quem não lidera vê de qual squad são as configurações e onde ficam os seus avisos', () => {
+    leadership = false;
+    render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
+    expect(screen.getByText(/As configurações da squad DDW são da liderança desta squad/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Meu espaço › Notificações' }).getAttribute('href')).toBe('/workspace?aba=conta&sub=notificacoes');
   });
 });
