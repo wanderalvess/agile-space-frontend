@@ -38,6 +38,14 @@ function Cell({ day, hours, capacity, mark }: { day: string; hours: number | nul
       </span>
     );
   }
+  if (hours === 0 && capacity === 0) {
+    // Capacidade 0: a pessoa está fora desta sprint (em outra squad), então o 0h não é falta.
+    return (
+      <span title={`${label}. Fora desta sprint.`} aria-label={label} className="inline-block min-w-[3.25rem] rounded-lg px-2 py-1.5 text-muted-foreground">
+        0h
+      </span>
+    );
+  }
   if (hours === 0) {
     return (
       <span

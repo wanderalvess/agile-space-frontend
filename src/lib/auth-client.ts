@@ -1,3 +1,5 @@
+import { clearClientCaches } from '@/lib/client-caches';
+
 export const TOKEN_STORAGE_KEY = 'agileSpace_auth_token';
 const LAST_USER_STORAGE_KEY = 'agileSpace_lastUserId';
 /** Chaves do localStorage que descrevem a sessão de UMA pessoa (equipe ativa, perfil em cache, fluxo de onboarding). */
@@ -94,14 +96,31 @@ export function getAuthToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
+/** `sub` do token (a conta), ou null. */
+function tokenSubject(token: string | null | undefined): string | null {
+  if (!token) return null;
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof json?.sub === 'string' ? json.sub : null;
+  } catch {
+    return null;
+  }
+}
+
 export function setAuthToken(token: string) {
   if (typeof window === 'undefined') return;
+  // Outra conta na mesma aba: as leituras guardadas eram da anterior. Renovar o token da mesma conta não limpa nada.
+  const previous = localStorage.getItem(TOKEN_STORAGE_KEY);
+  if (tokenSubject(previous) !== tokenSubject(token)) clearClientCaches();
   localStorage.setItem(TOKEN_STORAGE_KEY, token);
 }
 
 export function clearAuthToken() {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(TOKEN_STORAGE_KEY);
+  clearClientCaches();
 }
 
 /**

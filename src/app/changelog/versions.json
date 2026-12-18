@@ -1,5 +1,22 @@
 [
   {
+    "tag": "v4.39.2",
+    "date": "18 de Dezembro, 2026",
+    "title": "Correções da revisão das entregas da semana",
+    "description": "Ajustes em Pessoas, lembretes pessoais, métricas por pessoa, Meu trabalho e no cache da squad.",
+    "changes": [
+      "Pessoas: ao trocar de squad, o time da squad anterior não aparece mais por alguns segundos como se fosse da nova.",
+      "Lembrete de horas: lê as horas da própria pessoa no Jira, com o token dela, em qualquer projeto; quem está em duas squads ou lançou depois da última leitura não recebe mais um \"0 h\" falso. Não sai em feriado, e o \"próximo envio\" fica certo depois de mudar o horário.",
+      "Itens parados e resumo semanal acham os itens da pessoa por qualquer identificação dela no Jira.",
+      "Métricas por pessoa: no Jira Server, a mesma pessoa não vira mais duas linhas (itens numa e horas noutra).",
+      "Cartão \"Horas sem apontamento\": mostra \"sem dado\" depois do fim da sprint ou quando as horas do dia ainda não foram lidas, em vez de acusar todo mundo.",
+      "Sair ou entrar com outra conta na mesma aba apaga o que estava guardado da conta anterior; importar pessoas do Jira e aprovar pedido de vínculo mostram o time novo na hora.",
+      "Capacidade 0 não aparece mais em laranja como falta de lançamento no Acompanhamento.",
+      "Meu trabalho: observação e stack gravam em fila, o filtro de tipo não fica preso e o que se digita logo que a tabela aparece não é apagado.",
+      "Só chaves do projeto da squad viram link no veredito da sprint (\"UTF-8\" não vira mais link)."
+    ]
+  },
+  {
     "tag": "v4.39.1",
     "date": "18 de Dezembro, 2026",
     "title": "Capacidade 0 = fora desta sprint",

@@ -91,7 +91,7 @@ export function summarize(days: string[], squads: SquadHours[]): TeamSummary {
           cells += 1;
         }
       });
-      if (p.zeroStreak >= 2) gap += 1;
+      if (p.zeroStreak >= 2 && p.capacityHoursPerDay !== 0) gap += 1;
     }
   }
   return {
@@ -112,9 +112,9 @@ export function zeroOnLastDay(days: string[], squad: SquadHours): number {
   return squad.people.filter((p) => p.hours[i] === 0 && !isOffAndEmpty(p, i)).length;
 }
 
-/** Dia de feriado ou ausência em que a pessoa não lançou: não conta como falta. */
-export function isOffAndEmpty(p: Pick<PersonHours, 'hours' | 'marks'>, i: number): boolean {
-  return p.hours[i] === 0 && Boolean(p.marks?.[i]);
+/** Dia de feriado ou ausência em que a pessoa não lançou, ou pessoa com capacidade 0 (fora desta sprint): não conta como falta. */
+export function isOffAndEmpty(p: Pick<PersonHours, 'hours' | 'marks'> & { capacityHoursPerDay?: number | null }, i: number): boolean {
+  return p.hours[i] === 0 && (Boolean(p.marks?.[i]) || p.capacityHoursPerDay === 0);
 }
 
 export interface StatusNote {

@@ -13,14 +13,20 @@ import {
 import { jiraIssueUrl } from '@/lib/discrepancias';
 import { cn } from '@/lib/utils';
 
-const ISSUE_KEY = /\b[A-Z][A-Z0-9_]+-\d+\b/g;
+/** Só chaves do projeto da squad ("DDWMISSI-5966"); "UTF-8" ou "ISO-8601" no texto não viram link. */
+function issueKeyPattern(projectKey: string): RegExp {
+  return new RegExp(`\\b${projectKey.replace(/[^A-Za-z0-9_]/g, '')}-\\d+\\b`, 'g');
+}
 
-/** Texto do servidor com cada número de issue virando link para o Jira (em nova aba). Sem endereço do Jira, fica texto puro. */
-export function LinkedText({ text, jiraDomain }: { text: string; jiraDomain?: string | null }) {
-  if (!jiraDomain || !jiraIssueUrl(jiraDomain, 'X-1')) return <>{text}</>;
+/**
+ * Texto do servidor com cada número de issue do projeto da squad virando link para o Jira (em nova aba). Sem endereço
+ * do Jira ou sem a chave do projeto, fica texto puro.
+ */
+export function LinkedText({ text, jiraDomain, projectKey }: { text: string; jiraDomain?: string | null; projectKey?: string | null }) {
+  if (!jiraDomain || !projectKey || !jiraIssueUrl(jiraDomain, 'X-1')) return <>{text}</>;
   const parts: React.ReactNode[] = [];
   let last = 0;
-  for (const m of text.matchAll(ISSUE_KEY)) {
+  for (const m of text.matchAll(issueKeyPattern(projectKey))) {
     const at = m.index ?? 0;
     if (at > last) parts.push(text.slice(last, at));
     parts.push(
@@ -64,7 +70,7 @@ const STATE_BADGE: Record<CockpitState, string> = {
 };
 
 /** Veredito da sprint e o que fazer agora. Tudo vem do servidor, calculado por regra e em horas. */
-export function SprintVerdict({ cockpit, jiraDomain, children }: { cockpit: CockpitData; jiraDomain?: string | null; children?: React.ReactNode }) {
+export function SprintVerdict({ cockpit, jiraDomain, projectKey, children }: { cockpit: CockpitData; jiraDomain?: string | null; projectKey?: string | null; children?: React.ReactNode }) {
   const { saude } = cockpit;
   const Icon = STATE_ICON[saude.estado];
   const noData = saude.estado === 'sem-dado';
@@ -85,7 +91,7 @@ export function SprintVerdict({ cockpit, jiraDomain, children }: { cockpit: Cock
         {lines.length > 0 && (
           <ul className="mt-2 flex flex-col gap-1.5 text-[13px] text-muted-foreground">
             {lines.map((line) => (
-              <li key={line}><LinkedText text={line} jiraDomain={jiraDomain} /></li>
+              <li key={line}><LinkedText text={line} jiraDomain={jiraDomain} projectKey={projectKey} /></li>
             ))}
           </ul>
         )}
@@ -108,8 +114,8 @@ export function SprintVerdict({ cockpit, jiraDomain, children }: { cockpit: Cock
                     {i + 1}
                   </span>
                   <span className="min-w-0 text-[14px] text-foreground">
-                    <span className="font-semibold"><LinkedText text={a.texto} jiraDomain={jiraDomain} /></span>
-                    <span className="mt-0.5 block text-[12px] text-muted-foreground"><LinkedText text={a.porque} jiraDomain={jiraDomain} /></span>
+                    <span className="font-semibold"><LinkedText text={a.texto} jiraDomain={jiraDomain} projectKey={projectKey} /></span>
+                    <span className="mt-0.5 block text-[12px] text-muted-foreground"><LinkedText text={a.porque} jiraDomain={jiraDomain} projectKey={projectKey} /></span>
                   </span>
                   <span className="rounded-full border border-border px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">{a.quem}</span>
                 </li>

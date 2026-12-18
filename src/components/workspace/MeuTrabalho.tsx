@@ -5,7 +5,7 @@
  * stack e observação escritas na própria linha. As horas vêm do Jira e não mudam aqui; stack e observação são só dela.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PAGE_CARD } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,16 +37,29 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Row({ item, issueUrl, onSaved }: { item: WorkItem; issueUrl?: string; onSaved: (chave: string, stack: string, observacao: string) => void }) {
   const [obs, setObs] = useState(item.observacao);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => setObs(item.observacao), [item.observacao]);
+  // Só acompanha o servidor quando o valor salvo muda de verdade (não no primeiro efeito, que apagava o que já foi digitado).
+  const savedObs = useRef(item.observacao);
+  useEffect(() => {
+    if (savedObs.current === item.observacao) return;
+    savedObs.current = item.observacao;
+    setObs(item.observacao);
+  }, [item.observacao]);
+  // As gravações da linha saem uma de cada vez e com o valor mais novo de cada campo: sair da observação e logo
+  // trocar a stack não pode deixar a resposta mais lenta voltar o valor antigo.
+  const latest = useRef({ stack: item.stack, observacao: item.observacao });
+  const queue = useRef<Promise<void>>(Promise.resolve());
 
-  async function save(stack: string, observacao: string) {
-    setError(null);
-    try {
-      const n = await meuTrabalhoApi.saveNote(item.chave, { stack, observacao });
-      onSaved(item.chave, n.stack, n.observacao);
-    } catch (e) {
-      setError((e as Error)?.message || 'Não foi possível salvar.');
-    }
+  function save(patch: { stack?: string; observacao?: string }) {
+    latest.current = { ...latest.current, ...patch };
+    queue.current = queue.current.then(async () => {
+      setError(null);
+      try {
+        const n = await meuTrabalhoApi.saveNote(item.chave, latest.current);
+        onSaved(item.chave, n.stack, n.observacao);
+      } catch (e) {
+        setError((e as Error)?.message || 'Não foi possível salvar.');
+      }
+    });
   }
 
   return (
@@ -65,7 +78,7 @@ function Row({ item, issueUrl, onSaved }: { item: WorkItem; issueUrl?: string; o
       </td>
       <td className="px-3 py-2.5 text-right text-sm font-semibold tabular-nums text-foreground">{hoursText(item.horas)}</td>
       <td className="px-3 py-2.5">
-        <select aria-label={`Stack de ${item.chave}`} className={CELL} value={item.stack} onChange={(e) => void save(e.target.value, obs)}>
+        <select aria-label={`Stack de ${item.chave}`} className={CELL} value={item.stack} onChange={(e) => save({ stack: e.target.value })}>
           <option value="">Escolher…</option>
           {STACKS.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
@@ -79,7 +92,7 @@ function Row({ item, issueUrl, onSaved }: { item: WorkItem; issueUrl?: string; o
           placeholder="Escreva uma observação"
           value={obs}
           onChange={(e) => setObs(e.target.value)}
-          onBlur={() => { if (obs.trim() !== item.observacao) void save(item.stack, obs); }}
+          onBlur={() => { if (obs.trim() !== item.observacao) save({ observacao: obs }); }}
         />
         {error && <p role="alert" className="mt-1 break-words text-xs text-destructive">{error}</p>}
       </td>
@@ -123,7 +136,10 @@ export function MeuTrabalho() {
   }
 
   const itens = useMemo(() => data?.itens ?? [], [data]);
-  const visible = useMemo(() => filterItems(itens, filters), [itens, filters]);
+  // Um tipo escolhido que não existe no período novo deixa de filtrar (o seletor já mostra "Todos").
+  const tipos = useMemo(() => typesOf(itens), [itens]);
+  const effective = filters.tipo && !tipos.includes(filters.tipo) ? { ...filters, tipo: '' } : filters;
+  const visible = useMemo(() => filterItems(itens, effective), [itens, effective]);
   const total = visible.reduce((a, i) => a + i.horas, 0);
   const noStack = visible.filter((i) => !i.stack).length;
   const noNote = visible.filter((i) => !i.observacao).length;
@@ -171,9 +187,9 @@ export function MeuTrabalho() {
             <input type="search" className={FIELD} placeholder="Número, nome, stack ou observação" value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })} />
           </label>
           <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted-foreground">Tipo
-            <select className={FIELD} value={filters.tipo} onChange={(e) => setFilters({ ...filters, tipo: e.target.value })}>
+            <select className={FIELD} value={effective.tipo} onChange={(e) => setFilters({ ...filters, tipo: e.target.value })}>
               <option value="">Todos</option>
-              {typesOf(itens).map((t) => <option key={t} value={t}>{t}</option>)}
+              {tipos.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted-foreground">Stack
@@ -198,7 +214,7 @@ export function MeuTrabalho() {
         </div>
       )}
 
-      {data && !error && (
+      {data && !error && !loading && !rangeError && (
         <>
           {data.truncado && (
             <p role="status" className="text-[13px] text-muted-foreground">O período tem muitas tarefas e só as primeiras foram lidas. Escolha um período menor para ver tudo.</p>

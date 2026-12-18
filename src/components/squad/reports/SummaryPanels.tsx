@@ -69,7 +69,7 @@ export function SummaryPanels({ squadId, leadership = false }: { squadId: string
   }, [leadership, squadId]);
 
   // Sprint ativa já sincronizada: os relatórios começam sem esperar a lista de sprints do Jira.
-  const activeSprintId = useSquadStore((s) => (s.activeSquadId === squadId ? s.config?.activeSprintId ?? null : null));
+  const activeSprintId = useSquadStore((s) => (s.configSquadId === squadId ? s.config?.activeSprintId ?? null : null));
   const shown = panels ?? [];
   const scopes = new Set(shown.map((id) => panelDef(id).scope));
   const { sprints, epics, versions } = useReportChoices(panels && shown.length > 0 ? squadId : '', {

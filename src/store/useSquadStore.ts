@@ -20,6 +20,9 @@ interface SquadStoreState {
   // resposta que chegue atrasada depois do usuário já ter trocado de squad
   // (senão dado do squad antigo podia sobrescrever o do squad novo).
   activeSquadId: string | null;
+  /** De qual squad são `members` e `config` agora (a troca de squad muda `activeSquadId` antes de os dados chegarem). */
+  membersSquadId: string | null;
+  configSquadId: string | null;
   isLoading: boolean;
   isLoadingDetail: boolean;
   isLoadingMyIssues: boolean;
@@ -97,6 +100,8 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
   myIssues: [],
   dailySnapshots: [],
   activeSquadId: null,
+  membersSquadId: null,
+  configSquadId: null,
   isLoading: false,
   isLoadingDetail: false,
   isLoadingMyIssues: false,
@@ -121,7 +126,7 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
       // Descarta se, enquanto essa leitura estava em voo, o usuário já
       // trocou de squad — senão dado do squad antigo pisa no do squad novo.
       if (get().activeSquadId !== squadId) return true;
-      set({ config, rollup });
+      set({ config, rollup, configSquadId: squadId });
       return true;
     } catch (err) {
       console.error('Erro ao buscar dados do squad:', err);
@@ -181,6 +186,7 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
       set({
         members,
         myClaim,
+        membersSquadId: squadId,
       });
       return true;
     } catch (err) {
@@ -374,7 +380,7 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
   reset: () => set({
     config: null, rollup: null, issuesSnapshot: [], memberMetrics: [],
     members: [], myClaim: null, myIssues: [], dailySnapshots: [],
-    activeSquadId: null, isLoading: false, isLoadingDetail: false, isLoadingMyIssues: false,
+    activeSquadId: null, membersSquadId: null, configSquadId: null, isLoading: false, isLoadingDetail: false, isLoadingMyIssues: false,
     isSyncing: false, syncError: null,
     viewingSprintId: null, viewedRollup: null, viewedIssuesSnapshot: [], viewedMyIssues: [],
     isLoadingViewedSprint: false, isForceResyncingSprint: false,

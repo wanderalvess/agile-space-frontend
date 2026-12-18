@@ -32,7 +32,7 @@ export function QuestionReports({ question, squadId, onOpenSettings }: { questio
   const [versionPick, setVersionPick] = useState('');
   const [days, setDays] = useState('90');
   // Sprint ativa já sincronizada: os relatórios começam sem esperar a lista de sprints do Jira.
-  const activeSprintId = useSquadStore((s) => (s.activeSquadId === squadId ? s.config?.activeSprintId ?? null : null));
+  const activeSprintId = useSquadStore((s) => (s.configSquadId === squadId ? s.config?.activeSprintId ?? null : null));
 
   if (sprints.error) {
     return (

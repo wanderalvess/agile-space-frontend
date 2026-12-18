@@ -32,11 +32,11 @@ function cockpit(over: Partial<CockpitData> = {}): CockpitData {
 
 describe('SprintVerdict: issues clicáveis e coluna da esquerda', () => {
   const comIssue = () => cockpit({ saude: { estado: 'critico', titulo: 'A sprint precisa de decisão hoje', diagnostico: [], acoes: [
-    { texto: 'Escalar o DDW-5966 e destravar o item', porque: 'Parado; depende do DDW-6088 também.', quem: 'Agile Master' },
+    { texto: 'Escalar o DDW-5966 e destravar o item', porque: 'Parado; depende do DDW-6088 também (UTF-8, ISO-8601).', quem: 'Agile Master' },
   ] } });
 
   it('com o endereço do Jira, cada número de issue vira link que abre o Jira em nova aba', () => {
-    render(<SprintVerdict cockpit={comIssue()} jiraDomain="empresa.atlassian.net" />);
+    render(<SprintVerdict cockpit={comIssue()} jiraDomain="empresa.atlassian.net" projectKey="DDW" />);
     const a = screen.getByRole('link', { name: /DDW-5966/ }) as HTMLAnchorElement;
     expect(a.href).toBe('https://empresa.atlassian.net/browse/DDW-5966');
     expect(a.target).toBe('_blank');

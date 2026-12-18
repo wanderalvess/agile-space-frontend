@@ -60,7 +60,7 @@ function AlertRow({ alert, onChange }: { alert: PersonalAlert; onChange: (a: Per
           id={id}
           checked={alert.ativo}
           disabled={busy || (!alert.ativo && !alert.contaJiraCadastrada)}
-          onCheckedChange={(v) => void run(() => personalAlertsApi.save(alert.tipo, { ativo: v, ...body() }), (a) => { onChange(a); setDraft(draftOf(a)); })}
+          onCheckedChange={(v) => void run(() => personalAlertsApi.save(alert.tipo, v ? { ativo: true, ...body() } : { ativo: false }), (a) => { onChange(a); setDraft(draftOf(a)); })}
           aria-label={alert.titulo}
         />
       </div>

@@ -60,6 +60,7 @@ export function SprintCard({
   lastSync,
   cockpit,
   jiraDomain,
+  projectKey,
 }: {
   sprintName: string;
   rollup: SquadMetricsRollup | null;
@@ -69,6 +70,8 @@ export function SprintCard({
   cockpit?: CockpitData | null;
   /** Endereço do Jira: com ele, os números de issue do veredito viram link. */
   jiraDomain?: string | null;
+  /** Chave do projeto no Jira: só ela vira link. */
+  projectKey?: string | null;
 }) {
   // Tempo a partir das datas reais da sprint; o servidor nunca grava "dias úteis restantes".
   const time = sprintTimeProgress(
@@ -117,7 +120,7 @@ export function SprintCard({
         </div>
       </div>
 
-      {cockpit ? <SprintVerdict cockpit={cockpit} jiraDomain={jiraDomain}>{progress}</SprintVerdict> : <div className="mt-5">{progress}</div>}
+      {cockpit ? <SprintVerdict cockpit={cockpit} jiraDomain={jiraDomain} projectKey={projectKey}>{progress}</SprintVerdict> : <div className="mt-5">{progress}</div>}
 
       {cockpit && <SprintCriteria cockpit={cockpit} />}
 

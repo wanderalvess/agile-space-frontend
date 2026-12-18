@@ -89,8 +89,8 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
       <Card className="p-2 lg:sticky lg:top-4 lg:self-start">
         <nav aria-label="Perguntas" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
           {groups.map((g) => (
-            <div key={g.id} role="group" aria-label={g.label} className="flex shrink-0 gap-1 lg:flex-col">
-              <p className="hidden px-3 pb-1 pt-3 text-xs font-semibold text-muted-foreground first:pt-2 lg:block">{g.label}</p>
+            <div key={g.id} role="group" aria-label={g.label} className="flex shrink-0 gap-1 lg:flex-col lg:[&:not(:first-of-type)]:pt-2">
+              <p className="hidden px-3 pb-1 pt-2 text-xs font-semibold text-muted-foreground lg:block">{g.label}</p>
           {g.items.map((q) => {
             const active = q.id === current.id;
             const suggested = isSuggestedFor(q, access.defaultTabId);

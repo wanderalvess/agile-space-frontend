@@ -11,8 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LEADERSHIP_ONLY, discrepanciasApi } from '@/app/squad/discrepancias-api';
 import Link from 'next/link';
-import { MINHAS_SQUADS_HREF } from '@/lib/squad-link';
-import { squadAvisosHref } from '@/lib/squad-link';
+import { MINHAS_SQUADS_HREF, squadAvisosHref } from '@/lib/squad-link';
 import { PAGE_CARD } from '@/components/page';
 import { useJiraReport } from '@/hooks/useJiraReport';
 import {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSquadStore } from '@/store/useSquadStore';
 import { teamApi } from '@/app/squad/api';
+import { invalidateReads } from '@/lib/read-cache';
 
 export type RosterLoadPhase = 'loading' | 'ready' | 'error';
 
@@ -15,13 +16,13 @@ export function useRosterData(squadId: string) {
   const members = useSquadStore((s) => s.members);
   const fetchSquad = useSquadStore((s) => s.fetchSquad);
   const fetchMembers = useSquadStore((s) => s.fetchMembers);
-  const storeSquadId = useSquadStore((s) => s.activeSquadId);
+  const membersSquadId = useSquadStore((s) => s.membersSquadId);
   // O resultado guarda de qual squad é: trocar de squad volta para "carregando" sem precisar limpar nada no efeito.
   const [result, setResult] = useState<{ squadId: string; phase: RosterLoadPhase }>({ squadId: '', phase: 'loading' });
   const attempt = useRef(0);
 
   // O time desta squad já está na store (outra aba leu): mostra enquanto relê, sem voltar ao esqueleto.
-  const alreadyHere = storeSquadId === squadId && members.length > 0;
+  const alreadyHere = membersSquadId === squadId && members.length > 0;
   const phase: RosterLoadPhase = !squadId ? 'ready' : result.squadId === squadId ? result.phase : alreadyHere ? 'ready' : 'loading';
 
   const run = useCallback(
@@ -51,7 +52,11 @@ export function useRosterData(squadId: string) {
 
   /** Relê só o time (depois de salvar, importar, adicionar ou mudar o cargo). */
   const refreshMembers = useCallback(
-    (hints?: { email?: string; jiraAccountId?: string; name?: string }, uid?: string) => fetchMembers(squadId, uid, hints),
+    (hints?: { email?: string; jiraAccountId?: string; name?: string }, uid?: string) => {
+      // Escritas fora da API da squad (importar do Jira, aprovar pedido) não apagam o cache curto: relê de verdade.
+      invalidateReads(`squad:${squadId}:`);
+      return fetchMembers(squadId, uid, hints);
+    },
     [squadId, fetchMembers]
   );
 

@@ -34,11 +34,12 @@ const plural = (n: number, one: string, many: string) => `${INT.format(n)} ${Mat
 const pct = (ratio: number) => `${INT.format(Math.round(Math.abs(ratio) * 100))}%`;
 /** Tempo em dias; abaixo de um dia, em horas ("0,02 dia" virava "0 dias"). */
 export function formatDays(n: number): string {
-  if (n > 0 && n < 1) {
+  if (n > 0 && Math.round(n * 24) < 24) {
     const h = Math.round(n * 24);
     return h < 1 ? 'menos de 1 h' : `${h} h`;
   }
-  return `${NUMBER.format(n)} ${n === 1 ? 'dia' : 'dias'}`;
+  const shown = NUMBER.format(n);
+  return `${shown} ${shown === '1' ? 'dia' : 'dias'}`;
 }
 const days = formatDays;
 

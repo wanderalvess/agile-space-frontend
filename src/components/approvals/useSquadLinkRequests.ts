@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { invalidateReads } from '@/lib/read-cache';
 import {
   NO_APPROVAL_ACCESS,
   approveSquadLinkRequest,
@@ -91,6 +92,7 @@ export function useSquadLinkRequests(squadId: string | undefined, enabled: boole
       setBusyId(req.id);
       try {
         await approveSquadLinkRequest(squadId, req.id, memberId);
+        invalidateReads(`squad:${squadId}:`);
         toast('Pedido aprovado', { description: `${requesterName(req)} agora tem acesso à squad.` });
       } catch (e) {
         toast.error('Não foi possível aprovar o pedido', { description: decisionErrorMessage(e) });

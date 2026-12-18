@@ -47,6 +47,9 @@ function loadTone(pct: number | null): string {
   return 'text-foreground';
 }
 
+/** Em andamento, depois a fazer, depois concluídos. */
+const categoryOrder = (c: string | null | undefined) => (c === 'indeterminate' ? 0 : c === 'done' ? 2 : 1);
+
 const CATEGORY: Record<string, string> = { done: 'Concluído', indeterminate: 'Em andamento', new: 'A fazer' };
 
 /** Itens da sprint ativa desta pessoa: pela chave do roster ou, em dado antigo (chave interna do Jira), pelo nome. */
@@ -56,7 +59,7 @@ export function itemsOf(p: CockpitPessoa, issues: SquadIssueSnapshot[], sprintId
   return issues
     .filter((i) => !sprintId || i.sprintId === sprintId)
     .filter((i) => (acc && (i.assigneeId ?? '').trim().toLowerCase() === acc) || (!!name && (i.assigneeName ?? '').trim().toLowerCase() === name))
-    .sort((a, b) => (a.statusCategory === b.statusCategory ? (a.jiraKey ?? '').localeCompare(b.jiraKey ?? '') : a.statusCategory === 'done' ? 1 : b.statusCategory === 'done' ? -1 : 0));
+    .sort((a, b) => categoryOrder(a.statusCategory) - categoryOrder(b.statusCategory) || (a.jiraKey ?? '').localeCompare(b.jiraKey ?? ''));
 }
 
 function PersonItems({ items, jiraDomain }: { items: SquadIssueSnapshot[]; jiraDomain?: string | null }) {

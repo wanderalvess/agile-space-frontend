@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useUser } from "@/context/UserContext";
 import { squadApi } from "@/app/squad/api";
 import { projectService } from "@/services/projectService";
@@ -102,6 +102,10 @@ export function useSquadDashboardData(): SquadDashboardData {
   const { config: squadConfig } = useSquadConfig(squadId);
   const [pastRollup, setPastRollup] = useState<{ sprintId: string; rollup: SquadMetricsRollup | null } | null>(null);
 
+  // Squad que este hook mostra agora: uma leitura da squad anterior que chega atrasada não pisa na nova.
+  const currentSquad = useRef(squadId);
+  currentSquad.current = squadId;
+
   const fetchData = useCallback(async () => {
     if (!squadId) {
       setLoading(false);
@@ -117,6 +121,7 @@ export function useSquadDashboardData(): SquadDashboardData {
       squadApi.getIssues(squadId),
       squadApi.getMembers(squadId),
     ]);
+    if (currentSquad.current !== squadId) return;
 
     if (issuesRes.status === "rejected") {
       setError(issuesRes.reason?.message || "Não foi possível carregar os dados da squad agora.");

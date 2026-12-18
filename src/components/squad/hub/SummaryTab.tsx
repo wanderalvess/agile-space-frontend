@@ -79,6 +79,7 @@ export function SummaryTab({
 
   // Veredito da sprint: se o servidor não responder, o cartão da sprint segue como sempre (sem erro na tela).
   const jiraDomain = useSquadStore((st) => st.config?.jiraDomain);
+  const projectKey = useSquadStore((st) => (st.configSquadId === squadId ? st.config?.jiraProjectKey ?? squadId : squadId));
   const cockpit = useJiraReport<CockpitData>(squadId ? `${squadId}|cockpit` : null, () => cockpitApi.get(squadId));
 
   // Itens fora do normal (só liderança): se o servidor não responder, o cartão simplesmente não os cita.
@@ -212,7 +213,7 @@ export function SummaryTab({
               </>
             }
           >
-            <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} cockpit={cockpit.data} jiraDomain={jiraDomain} />
+            <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} cockpit={cockpit.data} jiraDomain={jiraDomain} projectKey={projectKey} />
             <SummaryPanels squadId={squadId} leadership={canOpenPeople} />
           </PageColumns>
         </>
