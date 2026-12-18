@@ -5,7 +5,8 @@
  * trava?"), à direita o painel que responde a escolhida. Cada painel escreve a conclusão em uma frase e diz quando usar.
  * A pergunta mora na URL (`?pergunta=`), então o link de uma pergunta se compartilha.
  *
- * A carga por pessoa não é daqui: é da Capacidade (Pessoas > Capacidade).
+ * A lista é agrupada (Sprint, Pessoas, Entrega, Qualidade, Épico e versão, Painéis). Configuração não entra na lista:
+ * a de avisos abre pelo link de "O que está fora do normal?".
  */
 
 import { useMemo } from 'react';
@@ -15,7 +16,7 @@ import { LoadingSkeleton } from '@/components/page';
 import { Card } from '@/components/ui/card';
 import { useUserContext } from '@/context/UserContext';
 import { resolvePanelsAccess } from '@/lib/dashboard-roles';
-import { isSuggestedFor, questionById, questionHref, visibleQuestions, type MetricQuestionId } from '@/lib/squad-metrics-questions';
+import { QUESTION_GROUPS, isSuggestedFor, questionById, questionHref, visibleQuestions, type MetricQuestionId } from '@/lib/squad-metrics-questions';
 import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
 import { MyAlertSettings } from '@/components/squad/hub/MyAlertSettings';
@@ -29,6 +30,10 @@ const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerfo
 const RoleMetrics = dynamic(() => import('@/components/squad/hub/RoleMetrics').then((m) => m.RoleMetrics), {
   ssr: false,
   loading: () => <LoadingSkeleton variant="cards" rows={2} label="Carregando as métricas por papel" />,
+});
+const PeopleMetrics = dynamic(() => import('@/components/squad/hub/PeopleMetrics').then((m) => m.PeopleMetrics), {
+  ssr: false,
+  loading: () => <LoadingSkeleton variant="cards" rows={2} label="Carregando as pessoas da sprint" />,
 });
 const Discrepancies = dynamic(() => import('@/components/squad/hub/Discrepancies').then((m) => m.Discrepancies), {
   ssr: false,
@@ -55,18 +60,22 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
   const access = useMemo(() => resolvePanelsAccess(userProfile?.role as string | undefined, isLeadership), [userProfile?.role, isLeadership]);
   // As métricas por papel e as discrepâncias citam pessoas: só a liderança vê (o servidor também recusa).
   const list = useMemo(
-    () => visibleQuestions(access.tabs.map((t) => t.id)).filter((q) => (q.kind !== 'papeis' && q.kind !== 'discrepancias') || isLeadership),
+    () => visibleQuestions(access.tabs.map((t) => t.id)).filter((q) => (q.kind !== 'papeis' && q.kind !== 'discrepancias' && q.kind !== 'pessoas') || isLeadership),
     [access.tabs, isLeadership],
   );
   // Pergunta que a pessoa não pode ver (link de outro papel): abre a primeira, sem tela de erro.
-  const current = questionById(list.some((q) => q.id === question) ? question : list[0].id);
+  // A configuração de avisos não está na lista (não é relatório), mas abre pelo link de "O que está fora do normal?".
+  const current = questionById(list.some((q) => q.id === question) || questionById(question).hidden ? question : list[0].id);
+  const groups = QUESTION_GROUPS.map((g) => ({ ...g, items: list.filter((q) => q.group === g.id) })).filter((g) => g.items.length > 0);
 
   return (
     <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
       <Card className="p-2 lg:sticky lg:top-4 lg:self-start">
         <nav aria-label="Perguntas" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-          <p className="hidden px-3 pb-1 pt-2 text-xs font-semibold text-muted-foreground lg:block">Perguntas</p>
-          {list.map((q) => {
+          {groups.map((g) => (
+            <div key={g.id} role="group" aria-label={g.label} className="flex shrink-0 gap-1 lg:flex-col">
+              <p className="hidden px-3 pb-1 pt-3 text-xs font-semibold text-muted-foreground first:pt-2 lg:block">{g.label}</p>
+          {g.items.map((q) => {
             const active = q.id === current.id;
             const suggested = isSuggestedFor(q, access.defaultTabId);
             return (
@@ -88,12 +97,16 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
               </Link>
             );
           })}
+            </div>
+          ))}
         </nav>
       </Card>
 
       <div className="flex min-w-0 flex-col gap-5">
         {current.kind === 'reports' ? (
           <QuestionReports key={current.id} question={current} squadId={squadId} onOpenSettings={onOpenSettings} />
+        ) : current.kind === 'pessoas' ? (
+          <PeopleMetrics squadId={squadId} jiraDomain={jiraDomain} />
         ) : current.kind === 'papeis' ? (
           <RoleMetrics squadId={squadId} />
         ) : current.kind === 'discrepancias' ? (

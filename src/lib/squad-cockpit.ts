@@ -37,6 +37,12 @@ export interface CockpitPessoa {
   cargaPercentual: number | null;
   emAndamento: number;
   sinal: string | null;
+  /** Chave da pessoa no roster (para listar os itens dela). Servidores antigos não mandam. */
+  contaId?: string | null;
+  itensConcluidos?: number;
+  itensAFazer?: number;
+  horasEstimadas?: number | null;
+  horasRestantes?: number | null;
 }
 
 /** Um papel inteiro na sprint (só liderança): horas, itens e carga somados das pessoas do papel. */

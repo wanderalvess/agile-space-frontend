@@ -30,7 +30,19 @@ export type MetricQuestionId =
   | 'qualidade'
   | 'tribo'
   | 'desempenho'
-  | 'papel';
+  | 'papel'
+  | 'pessoas';
+
+/** Grupos da lista de perguntas, na ordem em que aparecem. */
+export const QUESTION_GROUPS = [
+  { id: 'sprint', label: 'Sprint' },
+  { id: 'pessoas', label: 'Pessoas' },
+  { id: 'entrega', label: 'Entrega e previsibilidade' },
+  { id: 'qualidade', label: 'Qualidade' },
+  { id: 'escopo', label: 'Épico e versão' },
+  { id: 'paineis', label: 'Painéis' },
+] as const;
+export type QuestionGroupId = (typeof QUESTION_GROUPS)[number]['id'];
 
 /** Escolha que a pergunta pede no topo: a sprint, o épico, a versão ou o período (Fluxo cumulativo e Controle). */
 export type QuestionPicker = ReportScope | 'window' | null;
@@ -47,7 +59,11 @@ export interface MetricQuestion {
    * `reports`: gráficos do Jira (`panels`); `desempenho`: horas e entregas do time; `painel`: painel por papel
    * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis); `discrepancias`: itens fora do normal (só liderança); `avisos`: cada pessoa escolhe o que quer receber no sino (todos os membros); `meutrabalho`: só os itens de quem pergunta (todos os membros); `estimativas`: estimado x lançado dos concluídos, sem nomes (todos os membros).
    */
-  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias' | 'avisos' | 'meutrabalho' | 'estimativas';
+  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias' | 'avisos' | 'meutrabalho' | 'estimativas' | 'pessoas';
+  /** Grupo na lista. */
+  group: QuestionGroupId;
+  /** Fora da lista (configuração, não relatório): só abre pelo link de outra tela. */
+  hidden?: boolean;
   panels?: readonly ReportPanelId[];
   picker?: QuestionPicker;
   panelTab?: DashboardTabId;
@@ -58,6 +74,7 @@ export interface MetricQuestion {
 export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
   {
     id: 'sprint',
+    group: 'sprint',
     title: 'A sprint vai fechar?',
     hint: 'Burndown e burnup',
     whenToUse: 'Use no meio da sprint, para decidir se dá para manter o combinado ou se é hora de renegociar o escopo.',
@@ -67,7 +84,54 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     suggestedFor: ['agile-master', 'product-owner'],
   },
   {
+    id: 'escopo',
+    group: 'sprint',
+    title: 'O que mudou na sprint?',
+    hint: 'Relatório de sprint',
+    whenToUse: 'Use na revisão da sprint, para ver o que foi concluído, o que ficou e o que entrou ou saiu no meio.',
+    kind: 'reports',
+    panels: ['sprint-report'],
+    picker: 'sprint',
+    suggestedFor: ['product-owner'],
+  },
+  {
+    id: 'discrepancias',
+    group: 'sprint',
+    title: 'O que está fora do normal na sprint?',
+    hint: 'Itens sem estimativa, parados ou sem responsável',
+    whenToUse: 'Use no meio da sprint, para achar itens com dado faltando ou parados além do normal e avisar a pessoa no Jira.',
+    kind: 'discrepancias',
+    suggestedFor: ['agile-master', 'people-lead'],
+  },
+  {
+    id: 'pessoas',
+    group: 'pessoas',
+    title: 'Como está cada pessoa?',
+    hint: 'Horas, itens e carga de cada Dev e QA',
+    whenToUse: 'Na daily ou no meio da sprint, para ver quem está com folga, quem está sobrecarregado e quem não lançou horas.',
+    kind: 'pessoas',
+  },
+  {
+    id: 'papeis',
+    group: 'pessoas',
+    title: 'Como está cada papel (Dev, QA...)?',
+    hint: 'Horas, itens e carga por papel',
+    whenToUse: 'Use no meio da sprint, para ver se o Dev, o QA ou outro papel está com folga, no ritmo ou sobrecarregado.',
+    kind: 'papeis',
+    suggestedFor: ['agile-master', 'people-lead'],
+  },
+  {
+    id: 'meutrabalho',
+    group: 'pessoas',
+    title: 'O que está comigo?',
+    hint: 'Meus itens, horas e carga',
+    whenToUse: 'Use todo dia, para ver o que falta nos seus itens, se cabe no tempo que resta e o que está fora do normal neles.',
+    kind: 'meutrabalho',
+    suggestedFor: ['member', 'tech-lead'],
+  },
+  {
     id: 'entrega',
+    group: 'entrega',
     title: 'Quanto o time entrega?',
     hint: 'Velocidade e Say/Do',
     whenToUse: 'Use no planejamento, para comprometer a próxima sprint com o que o time costuma concluir.',
@@ -78,6 +142,7 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
   },
   {
     id: 'comparar',
+    group: 'entrega',
     title: 'Esta sprint foi melhor que as anteriores?',
     hint: 'Sprints lado a lado',
     whenToUse: 'Use na retrospectiva e no planejamento, para ver se o time combina e entrega mais ou menos do que nas sprints anteriores.',
@@ -87,31 +152,8 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     suggestedFor: ['agile-master', 'product-owner'],
   },
   {
-    id: 'papeis',
-    title: 'Como está cada papel (Dev, QA...)?',
-    hint: 'Horas, itens e carga por papel',
-    whenToUse: 'Use no meio da sprint, para ver se o Dev, o QA ou outro papel está com folga, no ritmo ou sobrecarregado.',
-    kind: 'papeis',
-    suggestedFor: ['agile-master', 'people-lead'],
-  },
-  {
-    id: 'discrepancias',
-    title: 'O que está fora do normal na sprint?',
-    hint: 'Itens sem estimativa, parados ou sem responsável',
-    whenToUse: 'Use no meio da sprint, para achar itens com dado faltando ou parados além do normal e avisar a pessoa no Jira.',
-    kind: 'discrepancias',
-    suggestedFor: ['agile-master', 'people-lead'],
-  },
-  {
-    id: 'meutrabalho',
-    title: 'O que está comigo?',
-    hint: 'Meus itens, horas e carga',
-    whenToUse: 'Use todo dia, para ver o que falta nos seus itens, se cabe no tempo que resta e o que está fora do normal neles.',
-    kind: 'meutrabalho',
-    suggestedFor: ['member', 'tech-lead'],
-  },
-  {
     id: 'estimativas',
+    group: 'entrega',
     title: 'Estamos estimando bem?',
     hint: 'Estimado x lançado nos itens concluídos',
     whenToUse: 'Use antes de planejar a próxima sprint, para ver se a squad estima a mais ou a menos e calibrar as estimativas.',
@@ -119,24 +161,8 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     suggestedFor: ['agile-master', 'people-lead', 'tech-lead'],
   },
   {
-    id: 'avisos',
-    title: 'Como quero ser avisado do que está fora do normal?',
-    hint: 'Escolha o que, quando e a que horas',
-    whenToUse: 'Use para receber no sino só o que importa para o seu papel: os seus itens sem estimativa ou parados, ou o panorama da squad.',
-    kind: 'avisos',
-  },
-  {
-    id: 'trava',
-    title: 'Onde o trabalho trava?',
-    hint: 'Fluxo cumulativo',
-    whenToUse: 'Use quando os itens demoram para fechar, para achar a coluna do quadro onde eles se acumulam.',
-    kind: 'reports',
-    panels: ['cumulative-flow'],
-    picker: 'window',
-    suggestedFor: ['agile-master'],
-  },
-  {
     id: 'tempo',
+    group: 'entrega',
     title: 'Quanto tempo leva um item?',
     hint: 'Tempo de ciclo',
     whenToUse: 'Use para prometer prazo: mostra quanto os itens levam do início ao fim e quais fugiram do normal.',
@@ -146,17 +172,38 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     suggestedFor: ['agile-master', 'tech-lead'],
   },
   {
-    id: 'escopo',
-    title: 'O que mudou na sprint?',
-    hint: 'Relatório de sprint',
-    whenToUse: 'Use na revisão da sprint, para ver o que foi concluído, o que ficou e o que entrou ou saiu no meio.',
+    id: 'trava',
+    group: 'entrega',
+    title: 'Onde o trabalho trava?',
+    hint: 'Fluxo cumulativo',
+    whenToUse: 'Use quando os itens demoram para fechar, para achar a coluna do quadro onde eles se acumulam.',
     kind: 'reports',
-    panels: ['sprint-report'],
-    picker: 'sprint',
-    suggestedFor: ['product-owner'],
+    panels: ['cumulative-flow'],
+    picker: 'window',
+    suggestedFor: ['agile-master'],
+  },
+  {
+    id: 'desempenho',
+    group: 'entrega',
+    title: 'Como está o ritmo do time?',
+    hint: 'Horas lançadas e itens concluídos',
+    whenToUse: 'Use na semana, para ver se o time está registrando e concluindo no ritmo que a sprint pede.',
+    kind: 'desempenho',
+    suggestedFor: ['member', 'people-lead'],
+  },
+  {
+    id: 'qualidade',
+    group: 'qualidade',
+    title: 'Como está a qualidade?',
+    hint: 'Bugs, débito técnico e fila de revisão',
+    whenToUse: 'Use antes de fechar a sprint ou liberar uma versão, para ver o que ainda pede correção ou revisão.',
+    kind: 'painel',
+    panelTab: 'tech-lead',
+    suggestedFor: ['tech-lead'],
   },
   {
     id: 'epico',
+    group: 'escopo',
     title: 'Como anda o épico?',
     hint: 'Relatório e burndown de épico',
     whenToUse: 'Use para saber quanto de uma entrega maior já foi feito e em quantas sprints ela deve terminar.',
@@ -167,6 +214,7 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
   },
   {
     id: 'versao',
+    group: 'escopo',
     title: 'A versão sai no prazo?',
     hint: 'Relatório de versão e release burndown',
     whenToUse: 'Use perto de um lançamento, para comparar o que falta com o ritmo das últimas sprints.',
@@ -176,16 +224,16 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     suggestedFor: ['product-owner'],
   },
   {
-    id: 'qualidade',
-    title: 'Como está a qualidade?',
-    hint: 'Bugs, débito técnico e fila de revisão',
-    whenToUse: 'Use antes de fechar a sprint ou liberar uma versão, para ver o que ainda pede correção ou revisão.',
+    id: 'papel',
+    group: 'paineis',
+    title: 'Meu painel por papel',
+    hint: 'Execução, PO, Agile Master e consultas JQL',
+    whenToUse: 'Use para abrir o painel do seu papel ou as consultas do Jira que você montou.',
     kind: 'painel',
-    panelTab: 'tech-lead',
-    suggestedFor: ['tech-lead'],
   },
   {
     id: 'tribo',
+    group: 'paineis',
     title: 'Como estão as squads da tribo?',
     hint: 'Visão de várias squads',
     whenToUse: 'Use para comparar o andamento das squads e ver qual precisa de apoio.',
@@ -194,19 +242,13 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     suggestedFor: ['tribe-level'],
   },
   {
-    id: 'desempenho',
-    title: 'Como está o ritmo do time?',
-    hint: 'Horas lançadas e itens concluídos',
-    whenToUse: 'Use na semana, para ver se o time está registrando e concluindo no ritmo que a sprint pede.',
-    kind: 'desempenho',
-    suggestedFor: ['member', 'people-lead'],
-  },
-  {
-    id: 'papel',
-    title: 'Meu painel por papel',
-    hint: 'Execução, PO, Agile Master e consultas JQL',
-    whenToUse: 'Use para abrir o painel do seu papel ou as consultas do Jira que você montou.',
-    kind: 'painel',
+    id: 'avisos',
+    group: 'sprint',
+    hidden: true,
+    title: 'Como quero ser avisado do que está fora do normal?',
+    hint: 'Escolha o que, quando e a que horas',
+    whenToUse: 'Use para receber no sino só o que importa para o seu papel: os seus itens sem estimativa ou parados, ou o panorama da squad.',
+    kind: 'avisos',
   },
 ];
 
@@ -248,7 +290,7 @@ export function questionHref(id: MetricQuestionId = DEFAULT_QUESTION, opts?: { p
 
 /** Perguntas que a pessoa vê: as de painel com aba fixa só aparecem para quem pode ver aquela aba. */
 export function visibleQuestions(allowedTabs: readonly DashboardTabId[]): MetricQuestion[] {
-  return METRIC_QUESTIONS.filter((q) => !(q.kind === 'painel' && q.panelTab && !allowedTabs.includes(q.panelTab)));
+  return METRIC_QUESTIONS.filter((q) => !q.hidden && !(q.kind === 'painel' && q.panelTab && !allowedTabs.includes(q.panelTab)));
 }
 
 /** Pergunta sugerida para um papel (a aba do painel dele): marca na lista, sem esconder as outras. */

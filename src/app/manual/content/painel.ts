@@ -24,7 +24,7 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Métricas',
-    text: 'Duas visões: **Sprint atual**, com o concluído, as horas, os bugs e os itens parados, e **Desempenho do time**, que compara as horas registradas com a capacidade e mostra a composição do escopo. A liderança também vê **Por papel**, com a chave **Próxima sprint** (veja abaixo).',
+    text: 'Perguntas em grupos: **Sprint** (vai fechar?, o que mudou, o que está fora do normal), **Pessoas** (cada pessoa, cada papel, o que está comigo), **Entrega e previsibilidade**, **Qualidade**, **Épico e versão** e **Painéis**. A liderança vê **Como está cada pessoa?**: cada Dev e QA com horas lançadas e esperadas, itens, o que resta e a carga, com filtro por papel; clique na pessoa para ver os itens dela. A configuração dos seus avisos não fica na lista: abra pelo link em "O que está comigo?" ou em "O que está fora do normal?".',
   },
   {
     kind: 'step',

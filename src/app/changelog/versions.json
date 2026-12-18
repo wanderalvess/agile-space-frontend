@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.38.0",
+    "date": "17 de Dezembro, 2026",
+    "title": "Métricas por pessoa e lista em grupos",
+    "description": "Métricas ganha \"Como está cada pessoa?\" e a lista de perguntas fica organizada em grupos.",
+    "changes": [
+      "Nova pergunta \"Como está cada pessoa?\" (liderança): cada Dev e QA na sprint ativa, com horas lançadas e esperadas, itens concluídos, em andamento e a fazer, horas restantes, carga e sinal. Filtro Todos / Dev / QA / Outros papéis; clicar na pessoa mostra os itens dela, com link para o Jira.",
+      "A lista de perguntas de Métricas vem em grupos: Sprint, Pessoas, Entrega e previsibilidade, Qualidade, Épico e versão e Painéis.",
+      "A configuração \"Como quero ser avisado do que está fora do normal?\" saiu da lista de relatórios. Ela abre pelo link em \"O que está comigo?\" e em \"O que está fora do normal?\".",
+      "Corrigido: no Jira Server, as issues guardavam o responsável pela chave interna (JIRAUSER...) e não pelo nome de usuário, então \"O que está comigo?\", as horas restantes por papel, a carga por pessoa e os lembretes pessoais não achavam os itens de ninguém. Vale a partir da próxima sincronização completa da squad."
+    ]
+  },
+  {
     "tag": "v4.37.2",
     "date": "17 de Dezembro, 2026",
     "title": "Relatório de sprint na altura toda e aviso de versão menor",

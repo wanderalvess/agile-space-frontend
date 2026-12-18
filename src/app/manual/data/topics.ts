@@ -110,7 +110,7 @@ const DEFS: TopicDef[] = [
 
   // Time e acompanhamento
   {
-    id: 'painel', module: 'painel', title: 'Painel e Squad', category: 'team', updatedIn: 'v4.34.0', isNew: true,
+    id: 'painel', module: 'painel', title: 'Painel e Squad', category: 'team', updatedIn: 'v4.38.0', isNew: true,
     summary: 'Resumo, quadro, cronograma, métricas e painéis por papel da squad.',
     actionUrl: '/squad', actionLabel: 'Abrir a página da squad',
     keywords: ['squad', 'resumo', 'quadro', 'board', 'cronograma', 'métricas', 'painel do time', 'jira', 'sincronizar'],

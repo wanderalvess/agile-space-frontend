@@ -38,20 +38,36 @@ describe('Métricas por perguntas', () => {
     expect(nav().getByText('Como estão as squads da tribo?')).toBeTruthy();
   });
 
-  it('o aviso pessoal é de todos; a lista de discrepâncias e as métricas por papel são só da liderança', () => {
+  it('a configuração de avisos sai da lista (não é relatório); pessoas, papéis e discrepâncias são só da liderança', () => {
     profile = { role: 'Developer' };
     leadership = false;
     const { unmount } = render(<MetricsTab question="sprint" squadId="MISSI" onOpenSettings={vi.fn()} />);
-    expect(nav().getByText('Como quero ser avisado do que está fora do normal?')).toBeTruthy();
+    expect(nav().queryByText('Como quero ser avisado do que está fora do normal?')).toBeNull();
     expect(nav().getByText('O que está comigo?')).toBeTruthy();
     expect(nav().getByText('Estamos estimando bem?')).toBeTruthy();
     expect(nav().queryByText('O que está fora do normal na sprint?')).toBeNull();
     expect(nav().queryByText('Como está cada papel (Dev, QA...)?')).toBeNull();
+    expect(nav().queryByText('Como está cada pessoa?')).toBeNull();
     unmount();
     leadership = true;
     render(<MetricsTab question="sprint" squadId="MISSI" onOpenSettings={vi.fn()} />);
     expect(nav().getByText('O que está fora do normal na sprint?')).toBeTruthy();
-    expect(nav().getByText('Como quero ser avisado do que está fora do normal?')).toBeTruthy();
+    expect(nav().getByText('Como está cada pessoa?')).toBeTruthy();
+    expect(nav().queryByText('Como quero ser avisado do que está fora do normal?')).toBeNull();
+  });
+
+  it('a lista vem em grupos e a configuração de avisos ainda abre pelo link', () => {
+    profile = { role: 'Developer' };
+    leadership = true;
+    const { unmount } = render(<MetricsTab question="sprint" squadId="MISSI" onOpenSettings={vi.fn()} />);
+    for (const g of ['Sprint', 'Pessoas', 'Entrega e previsibilidade', 'Épico e versão']) {
+      expect(nav().getByRole('group', { name: g })).toBeTruthy();
+    }
+    expect(within(nav().getByRole('group', { name: 'Pessoas' })).getByText('Como está cada pessoa?')).toBeTruthy();
+    unmount();
+    leadership = false;
+    render(<MetricsTab question="avisos" squadId="MISSI" onOpenSettings={vi.fn()} />);
+    expect(nav().queryByRole('link', { current: 'page' })).toBeNull();
   });
 
   it('pergunta que a pessoa não pode ver abre a primeira, sem erro', () => {

@@ -7,6 +7,8 @@
  */
 
 import { useState } from 'react';
+import Link from 'next/link';
+import { questionHref } from '@/lib/squad-metrics-questions';
 import { cockpitApi } from '@/app/squad/cockpit-api';
 import { PAGE_CARD } from '@/components/page';
 import { NextSprintRoles } from '@/components/squad/hub/NextSprintRoles';
@@ -128,7 +130,10 @@ export function RoleMetrics({ squadId }: { squadId: string }) {
             <PeopleTable people={people} />
           </div>
         ) : (
-          <p className="mt-3 text-[13px] text-muted-foreground">Escolha um papel para ver as pessoas dele.</p>
+          <p className="mt-3 text-[13px] text-muted-foreground">
+            Escolha um papel para ver as pessoas dele, ou veja todos em{' '}
+            <Link href={questionHref('pessoas')} scroll={false} className="font-semibold text-primary hover:underline">Como está cada pessoa?</Link>
+          </p>
         )}
       </>
     );

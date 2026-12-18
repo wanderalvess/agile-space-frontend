@@ -9,6 +9,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { questionHref } from '@/lib/squad-metrics-questions';
 import { LEADERSHIP_ONLY, discrepanciasApi } from '@/app/squad/discrepancias-api';
 import { DiscrepancyAlertSettings } from './DiscrepancyAlertSettings';
 import { PAGE_CARD } from '@/components/page';
@@ -359,6 +361,9 @@ export function Discrepancies({ squadId, jiraDomain }: { squadId: string; jiraDo
           {data?.sprintNome ? ` Sprint: ${data.sprintNome}.` : ''}
           {' '}Itens de gestão ("Horas de gestão", "Refinamento" e "Apoio - Diversos") não entram na lista.
         </p>
+        <Link href={questionHref('avisos')} scroll={false} className="mt-1 inline-flex min-h-9 items-center text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Como quero ser avisado disto (só para mim)
+        </Link>
       </div>
       <DiscrepancyAlertSettings squadId={squadId} typeTitles={Object.fromEntries((data?.resumo ?? []).map((r) => [r.tipo, r.titulo]))} />
       {body}
