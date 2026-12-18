@@ -28,7 +28,7 @@ export function visibleAreas(isLeadership: boolean): SquadArea[] {
 
 // ── Seções ─────────────────────────────────────────────────────────────────────────────
 
-export type PessoasSectionId = 'time' | 'capacidade' | 'acompanhamento' | 'pedidos' | 'avisos';
+export type PessoasSectionId = 'time' | 'capacidade' | 'acompanhamento' | 'pedidos';
 export type ConfigSectionId = 'jira' | 'sub-tarefas' | 'fases' | 'cerimonias' | 'quadro' | 'datas' | 'avisos';
 
 export interface SquadSection<Id extends string = string> {
@@ -44,7 +44,6 @@ export const PESSOAS_SECTIONS: readonly SquadSection<PessoasSectionId>[] = [
   { id: 'capacidade', label: 'Capacidade', href: '/squad/pessoas/capacidade', leadershipOnly: true },
   { id: 'acompanhamento', label: 'Acompanhamento', href: '/squad/pessoas/acompanhamento', leadershipOnly: true },
   { id: 'pedidos', label: 'Pedidos', href: '/squad/pessoas/pedidos' },
-  { id: 'avisos', label: 'Avisos', href: '/squad/pessoas/avisos', leadershipOnly: true },
 ];
 
 export const CONFIG_SECTIONS: readonly SquadSection<ConfigSectionId>[] = [
@@ -115,6 +114,8 @@ export const SQUAD_REDIRECTS: SquadRedirect[] = [
   { source: '/squad/roster', has: [{ type: 'query', key: 'tab', value: 'pedidos' }], destination: '/squad/pessoas/pedidos', permanent: true },
   { source: '/squad/roster', destination: '/squad/pessoas', permanent: true },
   { source: '/acompanhamento', destination: '/squad/pessoas/acompanhamento', permanent: true },
+  // Pessoas › Avisos juntou-se a Configurações › Avisos (o que é da pessoa foi para Meu espaço › Notificações).
+  { source: '/squad/pessoas/avisos', destination: '/squad/configuracoes/avisos', permanent: true },
   { source: '/subtarefas', destination: '/squad/configuracoes/sub-tarefas', permanent: true },
   { source: '/envios-jira', destination: '/squad/configuracoes/jira', permanent: true },
   // Os painéis por papel viraram atalhos para perguntas das Métricas. Tech Lead e Tribo têm pergunta própria.

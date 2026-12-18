@@ -15,6 +15,9 @@ import { useApprovalAccess, useSquadLinkRequests } from '@/components/approvals/
 import { Badge } from '@/components/ui/badge';
 import { SquadHeader, type SquadHeaderProps } from '@/components/squad/shell/SquadHeader';
 import { useSquadSync } from '@/components/squad/shell/useSquadSync';
+import { SquadLinkNotice } from '@/components/squad/shell/SquadLinkNotice';
+import { useSquadFromLink } from '@/components/squad/shell/useSquadFromLink';
+import { squadPhrase } from '@/lib/squad-link';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUserContext } from '@/context/UserContext';
@@ -153,7 +156,9 @@ export function SquadShell({ area, children, header, hideTabs }: SquadShellProps
   const pathname = usePathname() ?? '';
   const { isLeadership: isLead, isInitializing } = useUserContext();
   const isLeadership = !!isLead;
-  const { squadId } = useActiveSquad();
+  const { squadId, squadName } = useActiveSquad();
+  const fromLink = useSquadFromLink();
+  const linkHoldsContent = fromLink.state.status === 'switching' || fromLink.state.status === 'not-member' || fromLink.state.status === 'failed';
 
   const inPessoas = area === 'pessoas';
   const inConfig = area === 'configuracoes';
@@ -186,7 +191,7 @@ export function SquadShell({ area, children, header, hideTabs }: SquadShellProps
     menu = <SquadSectionMenu label="Seções de Configurações" items={items} activeId={activeId} />;
   }
 
-  const blocked = inConfig && !isLeadership && !isInitializing;
+  const blocked = inConfig && !isLeadership && !isInitializing && fromLink.state.status !== 'switching';
 
   return (
     <PageShell documentTitle={title} feedbackName={sectionLabel ? `Squad · ${areaLabel} · ${sectionLabel}` : `Squad · ${areaLabel}`}>
@@ -200,10 +205,18 @@ export function SquadShell({ area, children, header, hideTabs }: SquadShellProps
 
       {!hideTabs && <SquadAreaTabs area={area} isLeadership={isLeadership} />}
 
-      {blocked ? (
+      <SquadLinkNotice state={fromLink.state} onDismiss={fromLink.dismiss} />
+
+      {linkHoldsContent ? null : blocked ? (
         <Card className="flex flex-col gap-2 p-6 text-sm" role="status">
-          <p className="font-semibold text-foreground">As configurações da squad são da liderança.</p>
-          <p className="text-muted-foreground">Para conectar o seu Jira pessoal, use o botão Configurar no Resumo da squad.</p>
+          <p className="font-semibold text-foreground">
+            As configurações da {squadPhrase(squadName || squadId)} são da liderança desta squad.
+          </p>
+          <p className="text-muted-foreground">
+            Os avisos que chegam para você ficam em{' '}
+            <Link href="/workspace?aba=conta&sub=notificacoes" className="font-semibold text-foreground underline">Meu espaço › Notificações</Link>.
+            Para conectar o seu Jira pessoal, use o botão Configurar no Resumo da squad.
+          </p>
           <Link href="/squad" className="font-semibold text-primary hover:underline">Voltar ao Resumo</Link>
         </Card>
       ) : menu ? (

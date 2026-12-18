@@ -1,5 +1,21 @@
 [
   {
+    "tag": "v4.38.0",
+    "date": "17 de Dezembro, 2026",
+    "title": "Avisos num lugar só, sempre na squad certa",
+    "description": "Os avisos da pessoa ficam em Meu espaço › Notificações, os da squad em Configurações › Avisos, e os links abrem a squad certa.",
+    "changes": [
+      "Meu espaço › Notificações ganhou Minhas squads: um bloco por squad, com o nome dela, para escolher horas no Jira e entregas de dono único (quem lidera) e as discrepâncias da sprint (todos). Os \"Escolher lá\" que levavam a outras telas acabaram.",
+      "Squad › Configurações › Avisos reúne o Google Chat da squad, o resumo diário de horas com \"Enviar status agora\" e o aviso automático de discrepâncias, que saiu de Métricas. Só a liderança daquela squad muda.",
+      "Corrigido: clicar para ligar um aviso abria a squad ativa no cabeçalho, e não a do aviso. Agora os links e os avisos do sino levam a squad; o portal troca para ela e avisa, ou diz que você não faz parte dela.",
+      "Pessoas › Avisos deixou de existir (o endereço antigo leva a Configurações › Avisos). Quem mais vê o Acompanhamento passou para Pessoas › Acompanhamento, com a marca \"fora da squad\" para quem não é do time.",
+      "Quem não lidera vê no bloco da squad quando a liderança recebe o resumo das horas lançadas no Jira.",
+      "Admin › Anúncios & Avisos mostra, só para ver, como cada squad recebe os avisos: Google Chat, resumo de horas, discrepâncias e se há liderança.",
+      "Uma regra só para os avisos da squad: vínculo de liderança naquela squad. O admin sem vínculo vê o resumo, mas não muda o aviso de discrepâncias nem recebe o panorama de squads alheias.",
+      "A conta do Jira é reconhecida do mesmo jeito no lembrete de horas e no aviso dos seus itens, e os textos do teste do Google Chat foram corrigidos."
+    ]
+  },
+  {
     "tag": "v4.37.2",
     "date": "17 de Dezembro, 2026",
     "title": "Next.js atualizado com correções de segurança",

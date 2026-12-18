@@ -53,7 +53,7 @@ describe('MyAlertSettings', () => {
     expect(screen.queryByText(/panorama da squad \(todos/)).toBeNull();
     expect(screen.queryByRole('checkbox', { name: 'Sem responsável' })).toBeNull();
     expect((screen.getByRole('checkbox', { name: 'Sem estimativa' }) as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText(/Nada vai para o Google Chat nem para o Jira/)).toBeTruthy();
+    expect(screen.getByText(/se você ligou o Meu Google Chat, lá também. Nada vai para o Jira/)).toBeTruthy();
   });
 
   it('o dev liga o aviso e salva só o que escolheu', async () => {

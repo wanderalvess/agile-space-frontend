@@ -19,7 +19,7 @@ const item = (extra: Partial<NotificationPreferenceItem>): NotificationPreferenc
 const catalogo = (): NotificationPreferenceItem[] => [
   item({}),
   item({ tipo: 'ANUNCIO', grupo: 'PORTAL', titulo: 'Avisos do portal', ativo: false }),
-  item({ tipo: 'HORAS', grupo: 'SQUAD', titulo: 'Horas no Jira', gerenciadoEm: '/squad/pessoas/avisos' }),
+  item({ tipo: 'HORAS', grupo: 'SQUAD', titulo: 'Horas no Jira', gerenciadoEm: 'minhas-squads' }),
   item({ tipo: 'CONVITE', grupo: 'CONTA', titulo: 'Convites para squads e salas', essencial: true }),
 ];
 
@@ -46,7 +46,7 @@ describe('Meu espaço › Notificações', () => {
       .toEqual({ aba: 'conta', sub: 'notificacoes' });
   });
 
-  it('mostra cada tipo no seu modo: chave, "Sempre ligado" e "Escolher lá"', async () => {
+  it('mostra cada tipo no seu modo: chave, "Sempre ligado" e "Escolher por squad" (nesta tela)', async () => {
     list.mockResolvedValue(catalogo());
     render(<NotificationSettings />);
     await screen.findByText('Lembrete de votação no Poker');
@@ -57,7 +57,13 @@ describe('Meu espaço › Notificações', () => {
     expect(screen.getByText('Sempre ligado')).toBeTruthy();
     expect(screen.queryByRole('switch', { name: 'Convites para squads e salas' })).toBeNull();
     expect(screen.queryByRole('switch', { name: 'Horas no Jira' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Escolher lá' }).getAttribute('href')).toBe('/squad/pessoas/avisos');
+    expect(screen.getByRole('link', { name: 'Escolher por squad' }).getAttribute('href')).toBe('#minhas-squads');
+  });
+
+  it('servidor antigo (gerenciadoEm com caminho): continua levando à tela', async () => {
+    list.mockResolvedValue(catalogo().map((i) => (i.tipo === 'HORAS' ? { ...i, gerenciadoEm: '/squad/pessoas/avisos' } : i)));
+    render(<NotificationSettings />);
+    expect((await screen.findByRole('link', { name: 'Escolher lá' })).getAttribute('href')).toBe('/squad/pessoas/avisos');
   });
 
   it('desligar grava na hora e passa a mostrar a lista que o servidor devolveu', async () => {
