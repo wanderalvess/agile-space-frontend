@@ -1,7 +1,7 @@
 /**
  * joltService.ts
  * Execução de transformações Jolt no servidor do portal (biblioteca oficial Bazaarvoice, em Java).
- * A rota exige login: `authFetch` manda o token da sessão.
+ * A rota é pública (visitante executa sem login, com limite por IP); `authFetch` manda o token quando há sessão.
  */
 
 import { authFetch } from '@/lib/auth-client';

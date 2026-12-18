@@ -106,7 +106,19 @@ describe('importar planilha: modal', () => {
     render(<ImportarPlanilhaDialog open onOpenChange={() => {}} onImported={() => {}} />);
     upload();
     expect(await screen.findByText(/Salve a planilha como .xlsx/)).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Nada a importar' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Importar' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('botão do rodapé: "Importar" sem planilha, "Conferindo…" enquanto lê, nunca "Nada a importar" antes da conferência', async () => {
+    let resolve: (c: ImportCheck) => void = () => {};
+    api.checkImport.mockReturnValue(new Promise<ImportCheck>((r) => { resolve = r; }));
+    render(<ImportarPlanilhaDialog open onOpenChange={() => {}} onImported={() => {}} />);
+    expect((screen.getByRole('button', { name: 'Importar' }) as HTMLButtonElement).disabled).toBe(true);
+    upload();
+    expect((await screen.findByRole('button', { name: 'Conferindo…' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Nada a importar' })).toBeNull();
+    resolve(CHECK);
+    expect(await screen.findByRole('button', { name: /^Importar \d+$/ })).toBeTruthy();
   });
 });
 
@@ -125,6 +137,28 @@ describe('trabalho fora do Jira na lista', () => {
       titulo: 'Reunião com cliente', data: '2026-12-16', horas: 1.5, stack: 'Java', observacao: '',
     }));
     expect(api.saveNote).not.toHaveBeenCalled();
+  });
+
+  it('subtarefa mostra a principal e a anotação herdada; a busca acha pela principal; mudar grava só na subtarefa', async () => {
+    const sub: WorkItem = {
+      chave: 'VD-11', titulo: 'Codificação', tipo: 'Codificação (Sub-tarefa)', horas: 2, ultimoDia: '2026-12-16',
+      stack: 'Banco', observacao: 'lote vazio na venda', principal: 'VD-10', principalTitulo: 'Venda com lote', herdadaDe: 'VD-10',
+    };
+    api.list.mockResolvedValue(data([sub, manual]));
+    api.saveNote.mockResolvedValue({ chave: 'VD-11', stack: 'Java', observacao: 'lote vazio na venda' });
+    render(<MeuTrabalho />);
+    const link = await screen.findByRole('link', { name: 'VD-10' });
+    expect(link.getAttribute('href')).toBe('https://jira.exemplo.com/browse/VD-10');
+    expect(screen.getByText(/Venda com lote/)).toBeTruthy();
+    expect(screen.getByText('Da anotação de VD-10. Ao mudar aqui, fica só nesta subtarefa.')).toBeTruthy();
+
+    fireEvent.change(screen.getByPlaceholderText('Número, nome, stack ou observação'), { target: { value: 'VD-10' } });
+    expect(screen.getByLabelText('Stack de VD-11')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Editar MEU-3' })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Stack de VD-11'), { target: { value: 'Java' } });
+    await waitFor(() => expect(api.saveNote).toHaveBeenCalledWith('VD-11', { stack: 'Java', observacao: 'lote vazio na venda' }));
+    await waitFor(() => expect(screen.queryByText(/Da anotação de VD-10/)).toBeNull());
   });
 
   it('adicionar trabalho fora do Jira cria e recarrega a lista', async () => {

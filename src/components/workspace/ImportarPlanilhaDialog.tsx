@@ -175,7 +175,7 @@ export function ImportarPlanilhaDialog({ open, onOpenChange, onImported }: {
                 {done.mantidas > 0 && <li>{plural(done.mantidas, 'issue ficou como estava', 'issues ficaram como estavam')}</li>}
                 {done.manuaisCriados > 0 && <li>{plural(done.manuaisCriados, 'trabalho fora do Jira criado', 'trabalhos fora do Jira criados')}</li>}
               </ul>
-              <p className="text-[13px] text-muted-foreground">As anotações aparecem quando o período da lista inclui a data em que você lançou horas na issue.</p>
+              <p className="text-[13px] text-muted-foreground">As anotações aparecem na issue e nas subtarefas dela em que você lançou horas, quando o período da lista inclui essas datas.</p>
             </div>
           ) : (
             <div className="flex flex-col gap-4">
@@ -270,7 +270,8 @@ export function ImportarPlanilhaDialog({ open, onOpenChange, onImported }: {
             <>
               <Button type="button" variant="outline" onClick={() => { reset(); onOpenChange(false); }}>Cancelar</Button>
               <Button type="button" disabled={!check || reading || saving || toSave === 0} onClick={() => void apply()} className={cn(saving && 'opacity-80')}>
-                {saving ? 'Importando…' : toSave === 0 ? 'Nada a importar' : `Importar ${toSave}`}
+                {/* "Nada a importar" só depois de conferir: antes disso (sem planilha ou lendo) a frase dava a entender que a planilha estava vazia. */}
+                {saving ? 'Importando…' : reading ? 'Conferindo…' : !check ? 'Importar' : toSave === 0 ? 'Nada a importar' : `Importar ${toSave}`}
               </Button>
             </>
           )}

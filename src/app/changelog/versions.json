@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.40.2",
+    "date": "18 de Dezembro, 2026",
+    "title": "Meu trabalho: subtarefas mostram a issue principal",
+    "description": "As horas vão na subtarefa e a planilha usa a principal: agora a lista liga as duas.",
+    "changes": [
+      "Cada subtarefa mostra a issue principal (com link para o Jira) logo abaixo do nome.",
+      "Subtarefa sem stack ou observação própria mostra a anotação da principal, com o aviso de onde veio. Mudar na linha grava só na subtarefa.",
+      "A busca também acha pelo número e pelo nome da issue principal.",
+      "Importar planilha: o botão diz \"Conferindo…\" enquanto lê a planilha, em vez de \"Nada a importar\"."
+    ]
+  },
+  {
     "tag": "v4.40.1",
     "date": "18 de Dezembro, 2026",
     "title": "Notificações e Meu espaço mais claros",

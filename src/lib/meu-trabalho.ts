@@ -13,6 +13,11 @@ export interface WorkItem {
   observacao: string;
   /** Tarefa feita fora do Jira (chave MEU-n): horas e data escritas pela própria pessoa. */
   manual?: boolean;
+  /** Issue principal, quando a linha é subtarefa (as horas vão na sub; a planilha usa a principal). */
+  principal?: string | null;
+  principalTitulo?: string | null;
+  /** A stack ou a observação veio da anotação da principal, porque a subtarefa não tem a sua. */
+  herdadaDe?: string | null;
 }
 
 export const MANUAL_TYPE = 'Fora do Jira';
@@ -175,7 +180,7 @@ function plain(s: string): string {
 export function filterItems(items: WorkItem[], f: WorkFilters): WorkItem[] {
   const q = plain(f.query.trim());
   return items.filter((i) => {
-    if (q && !plain(`${i.chave} ${i.titulo} ${i.stack} ${i.observacao}`).includes(q)) return false;
+    if (q && !plain(`${i.chave} ${i.titulo} ${i.principal ?? ''} ${i.principalTitulo ?? ''} ${i.stack} ${i.observacao}`).includes(q)) return false;
     if (f.tipo && i.tipo !== f.tipo) return false;
     if (f.stack === '__none' && i.stack) return false;
     if (f.stack && f.stack !== '__none' && i.stack !== f.stack) return false;

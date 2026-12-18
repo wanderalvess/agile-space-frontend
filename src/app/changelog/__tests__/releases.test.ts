@@ -44,7 +44,7 @@ describe('parseReleaseDate', () => {
   });
   it('todas as 264 versões do arquivo têm data legível', () => {
     const list = releasesFromFile(rawVersions as RawVersion[]).map(toEntry);
-    expect(list).toHaveLength(266);
+    expect(list).toHaveLength(267);
     expect(list.filter((e) => !e.iso)).toEqual([]);
   });
 });

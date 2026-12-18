@@ -39,12 +39,13 @@ const CONTROL = cn(FIELD, 'h-10');
 const CELL = cn(FIELD, 'h-9 min-w-0 px-2.5');
 const MOBILE_LABEL = cn(FIELD_LABEL, 'mb-1 hidden max-md:block');
 
-function Row({ item, issueUrl, onSaved, onOpenManual }: {
+function Row({ item, jiraUrl, onSaved, onOpenManual }: {
   item: WorkItem;
-  issueUrl?: string;
+  jiraUrl?: string;
   onSaved: (chave: string, stack: string, observacao: string) => void;
   onOpenManual: (item: WorkItem) => void;
 }) {
+  const issueUrl = jiraUrl ? `${jiraUrl}/browse/${item.chave}` : undefined;
   const [obs, setObs] = useState(item.observacao);
   const [error, setError] = useState<string | null>(null);
   // Só acompanha o servidor quando o valor salvo muda de verdade (não no primeiro efeito, que apagava o que já foi digitado).
@@ -93,7 +94,21 @@ function Row({ item, issueUrl, onSaved, onOpenManual }: {
         )}
         <span className="ml-2 text-xs text-muted-foreground md:ml-0 md:block">{shortDate(item.ultimoDia)}</span>
       </td>
-      <td className="break-words px-3 py-2.5 text-sm leading-snug text-foreground max-md:col-span-2 max-md:p-0">{item.titulo}</td>
+      <td className="break-words px-3 py-2.5 text-sm leading-snug text-foreground max-md:col-span-2 max-md:p-0">
+        {item.titulo}
+        {/* As horas vão na subtarefa ("Codificação", "Defeito"…); a principal diz de que trabalho se trata. */}
+        {item.principal && (
+          <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+            {'↳ '}
+            {jiraUrl ? (
+              <a href={`${jiraUrl}/browse/${item.principal}`} target="_blank" rel="noreferrer" className={cn('rounded font-semibold hover:text-primary hover:underline', FOCUS_RING)}>{item.principal}</a>
+            ) : (
+              <span className="font-semibold">{item.principal}</span>
+            )}
+            {item.principalTitulo ? ` · ${item.principalTitulo}` : null}
+          </span>
+        )}
+      </td>
       <td className="whitespace-nowrap px-3 py-2.5 max-md:col-span-2 max-md:p-0">
         <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold', typeTone(item.tipo))}>{item.tipo}</span>
       </td>
@@ -118,6 +133,7 @@ function Row({ item, issueUrl, onSaved, onOpenManual }: {
           onChange={(e) => setObs(e.target.value)}
           onBlur={() => { if (obs.trim() !== item.observacao) save({ observacao: obs }); }}
         />
+        {item.herdadaDe && <p className="mt-1 text-xs text-muted-foreground">Da anotação de {item.herdadaDe}. Ao mudar aqui, fica só nesta subtarefa.</p>}
         {error && <p role="alert" className="mt-1 break-words text-xs text-destructive">{error}</p>}
       </td>
     </tr>
@@ -183,7 +199,7 @@ export function MeuTrabalho() {
   useEffect(() => load(), [load, attempt]);
 
   function saved(chave: string, stack: string, observacao: string) {
-    setData((cur) => (cur ? { ...cur, itens: cur.itens.map((i) => (i.chave === chave ? { ...i, stack, observacao } : i)) } : cur));
+    setData((cur) => (cur ? { ...cur, itens: cur.itens.map((i) => (i.chave === chave ? { ...i, stack, observacao, herdadaDe: undefined } : i)) } : cur));
   }
 
   const itens = useMemo(() => data?.itens ?? [], [data]);
@@ -307,7 +323,7 @@ export function MeuTrabalho() {
                 </thead>
                 <tbody className="max-md:block">
                   {visible.map((i) => (
-                    <Row key={i.chave} item={i} issueUrl={data.jiraUrl && !i.manual ? `${data.jiraUrl}/browse/${i.chave}` : undefined} onSaved={saved} onOpenManual={openManual} />
+                    <Row key={i.chave} item={i} jiraUrl={i.manual ? undefined : data.jiraUrl || undefined} onSaved={saved} onOpenManual={openManual} />
                   ))}
                 </tbody>
               </table>
