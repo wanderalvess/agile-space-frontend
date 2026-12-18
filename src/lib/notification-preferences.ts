@@ -25,7 +25,8 @@ export interface MyChatStatus {
 export const GROUP_LABELS: Record<string, string> = {
   SALAS: 'Salas e planos de ação',
   PORTAL: 'Portal',
-  SQUAD: 'Squad (liderança)',
+  // Não é só liderança: discrepâncias valem para cada pessoa (os próprios itens). O que é só da liderança diz isso no item.
+  SQUAD: 'Por squad',
   CONTA: 'Conta e acesso',
 };
 

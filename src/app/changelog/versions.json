@@ -1,5 +1,19 @@
 [
   {
+    "tag": "v4.40.1",
+    "date": "18 de Dezembro, 2026",
+    "title": "Notificações e Meu espaço mais claros",
+    "description": "Os avisos do sino mostram o botão certo, e Perfil, Notificações e Início ficaram mais simples.",
+    "changes": [
+      "Os avisos de lembrete (resumo da semana, itens parados, horas no Jira, discrepâncias) agora mostram \"Abrir\". \"Votar agora\" fica só no aviso do poker assíncrono.",
+      "Textos dos avisos pessoais corrigidos: \"há 1 dia ou mais\" e \"Falta 1 dia útil\".",
+      "No sino, \"Marcar como lidas\" e \"Configurar\" viraram ícones e o cabeçalho não quebra mais em várias linhas.",
+      "Conta › Perfil: o botão \"Salvar perfil\" fica logo abaixo do nome e avisa quando há alteração não salva.",
+      "Conta › Notificações: o grupo agora se chama \"Por squad\", e \"Horas no Jira\" só aparece para quem lidera alguma squad.",
+      "Início: com o Kanban vazio, aparece um convite para criar a primeira tarefa no lugar dos zeros."
+    ]
+  },
+  {
     "tag": "v4.40.0",
     "date": "18 de Dezembro, 2026",
     "title": "Meu trabalho: importar planilha e trabalho fora do Jira",

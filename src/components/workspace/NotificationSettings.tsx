@@ -4,6 +4,7 @@
  * "Meu espaço › Notificações": todos os tipos de aviso do portal numa lista, com a chave de ligar e desligar no sino.
  * Cada escolha é gravada na hora. Os essenciais (convite, pedido de vínculo, suporte) ficam sempre ligados e dizem
  * por quê; os escolhidos por squad (horas, discrepâncias) apontam para "Minhas squads", logo abaixo nesta mesma tela.
+ * "Horas no Jira" é só da liderança: some para quem não lidera nenhuma squad (se não der para saber, continua aparecendo).
  */
 
 import { useEffect, useState } from 'react';
@@ -12,7 +13,11 @@ import { PAGE_CARD } from '@/components/page';
 import { Switch } from '@/components/ui/switch';
 import { groupItems, type NotificationPreferenceItem } from '@/lib/notification-preferences';
 import { cn } from '@/lib/utils';
+import { meusAvisosApi } from './meus-avisos-api';
 import { notificationPreferencesApi } from './notification-preferences-api';
+
+/** Tipos que só a liderança de alguma squad recebe. */
+const SO_LIDERANCA = new Set(['HORAS']);
 
 /** `gerenciadoEm` é uma âncora desta tela (ex.: "minhas-squads") ou, em servidor antigo, um caminho. */
 function isAnchor(where: string): boolean {
@@ -30,6 +35,17 @@ export function NotificationSettings() {
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // null = ainda não se sabe (ou falhou): na dúvida, mostra tudo.
+  const [lideraAlguma, setLideraAlguma] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    meusAvisosApi.squads().then(
+      (d) => { if (alive && Array.isArray(d?.squads)) setLideraAlguma(d.squads.some((s) => s.lidero)); },
+      () => { /* sem a lista de squads, fica tudo visível */ },
+    );
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -72,7 +88,7 @@ export function NotificationSettings() {
     body = (
       <div className="flex flex-col gap-5">
         {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
-        {groupItems(load.items).map((g) => (
+        {groupItems(lideraAlguma === false ? load.items.filter((i) => !SO_LIDERANCA.has(i.tipo)) : load.items).map((g) => (
           <section key={g.grupo} aria-label={g.label} className="flex flex-col">
             <h4 className="mb-1 text-sm font-bold text-foreground">{g.label}</h4>
             <ul className="flex flex-col divide-y divide-border/60">

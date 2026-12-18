@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const list = vi.fn();
 const set = vi.fn();
+const squads = vi.fn();
+vi.mock('../meus-avisos-api', () => ({ meusAvisosApi: { squads: (...a: unknown[]) => squads(...a) } }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a> }));
 vi.mock('../notification-preferences-api', () => ({
   notificationPreferencesApi: { list: (...a: unknown[]) => list(...a), set: (...a: unknown[]) => set(...a) },
@@ -23,7 +25,28 @@ const catalogo = (): NotificationPreferenceItem[] => [
   item({ tipo: 'CONVITE', grupo: 'CONTA', titulo: 'Convites para squads e salas', essencial: true }),
 ];
 
-beforeEach(() => { list.mockReset(); set.mockReset(); });
+beforeEach(() => {
+  list.mockReset(); set.mockReset(); squads.mockReset();
+  squads.mockResolvedValue({ squads: [{ squadId: 'S1', name: 'S1', key: null, lidero: true, horasParaLideranca: true, chatDaSquad: false, contaJiraReconhecida: true }], horasEnvioAtivo: true, discrepanciasEnvioAtivo: false });
+});
+
+describe('notificações: só para a liderança', () => {
+  it('quem não lidera nenhuma squad não vê "Horas no Jira"; o grupo se chama "Por squad"', async () => {
+    squads.mockResolvedValue({ squads: [{ squadId: 'S1', name: 'S1', key: null, lidero: false, horasParaLideranca: true, chatDaSquad: false, contaJiraReconhecida: true }], horasEnvioAtivo: true, discrepanciasEnvioAtivo: false });
+    list.mockResolvedValue([...catalogo(), item({ tipo: 'DISCREPANCIAS', grupo: 'SQUAD', titulo: 'Discrepâncias da sprint', gerenciadoEm: 'minhas-squads' })]);
+    render(<NotificationSettings />);
+    expect(await screen.findByText('Discrepâncias da sprint')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText('Horas no Jira')).toBeNull());
+    expect(screen.getByText('Por squad')).toBeTruthy();
+  });
+
+  it('se a lista de squads falhar, mostra tudo', async () => {
+    squads.mockRejectedValue(new Error('x'));
+    list.mockResolvedValue(catalogo());
+    render(<NotificationSettings />);
+    expect(await screen.findByText('Horas no Jira')).toBeTruthy();
+  });
+});
 
 describe('notificações: helpers', () => {
   it('agrupa na ordem do produto e ignora grupo vazio', () => {

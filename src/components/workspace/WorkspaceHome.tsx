@@ -62,6 +62,9 @@ export function WorkspaceHome({ tasks, history, notes, userProfile, onNavigate, 
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex max-w-xl flex-col gap-1.5">
               <h2 className="text-[28px] font-bold leading-tight tracking-tight text-foreground">Olá, {firstName}</h2>
+              {total === 0 ? (
+                <p className="text-sm leading-relaxed text-muted-foreground">Seu Kanban está vazio. Crie uma tarefa para acompanhar o que está fazendo.</p>
+              ) : (
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Você tem{' '}
                 <strong className="font-semibold text-foreground">
@@ -69,14 +72,16 @@ export function WorkspaceHome({ tasks, history, notes, userProfile, onNavigate, 
                 </strong>{' '}
                 e <strong className="font-semibold text-foreground">{counts.doing} em andamento (WIP)</strong>.
               </p>
+              )}
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/40 px-3.5 py-3">
+            {/* "0% concluído" de um Kanban vazio não diz nada: o percentual só aparece quando há tarefa. */}
+            {total > 0 && <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/40 px-3.5 py-3">
               <div className="text-right">
                 <div className="text-[28px] font-bold leading-none tabular-nums text-foreground">{pct}%</div>
                 <div className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">do Kanban concluído</div>
               </div>
               <TrendingUp className="h-[22px] w-[22px] text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
-            </div>
+            </div>}
           </div>
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">
             <ModalButton variant="primary" onClick={() => onNavigate({ aba: 'kanban' })}>
@@ -101,6 +106,16 @@ export function WorkspaceHome({ tasks, history, notes, userProfile, onNavigate, 
               {total} {total === 1 ? 'item' : 'itens'}
             </StatusChip>
           </div>
+          {total === 0 ? (
+            // Sem tarefa, a barra vazia e três zeros não diziam nada.
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border px-4 py-3">
+              <p className="text-sm text-muted-foreground">Nenhuma tarefa no seu Kanban ainda.</p>
+              <ModalButton className="h-9 gap-2 px-3 text-[13px]" onClick={onAddTask}>
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Criar tarefa
+              </ModalButton>
+            </div>
+          ) : (
+          <>
           <div
             role="img"
             aria-label={`A fazer ${counts.todo}, em andamento ${counts.doing}, concluído ${counts.done}`}
@@ -124,6 +139,8 @@ export function WorkspaceHome({ tasks, history, notes, userProfile, onNavigate, 
               </div>
             ))}
           </dl>
+          </>
+          )}
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
             <span className="text-[13px] font-semibold text-muted-foreground">
               {history?.length || 0} {(history?.length || 0) === 1 ? 'cerimônia registrada' : 'cerimônias registradas'}

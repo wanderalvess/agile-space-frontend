@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Bell, CalendarDays, ListChecks, Megaphone, MessageSquare, Wrench, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Bell, CalendarDays, CheckCheck, ListChecks, Megaphone, MessageSquare, Settings, Wrench, type LucideIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -122,24 +122,28 @@ export function NotificationCenter() {
                 </TabsTrigger>
               ))}
             </TabsList>
+            {/* Ícones: com três abas e dois textos, o cabeçalho quebrava em várias linhas num painel de 400px. */}
             <button
               type="button"
               onClick={() => void markEverythingRead()}
               disabled={unreadTotal === 0}
+              aria-label="Marcar como lidas"
+              title="Marcar como lidas"
               className={cn(
-                'mb-2 rounded-md px-1 text-xs font-semibold disabled:opacity-40',
+                'mb-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-primary/10 disabled:opacity-40 disabled:hover:bg-transparent',
                 TINT_TEXT,
                 FOCUS_RING,
               )}
             >
-              Marcar como lidas
+              <CheckCheck aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
             </button>
             <Link
               href="/workspace?aba=conta&sub=notificacoes"
               aria-label="Configurar quais notificações chegam"
-              className={cn('mb-2 rounded-md px-1 text-xs font-semibold', TINT_TEXT, FOCUS_RING)}
+              title="Configurar notificações"
+              className={cn('mb-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-primary/10', TINT_TEXT, FOCUS_RING)}
             >
-              Configurar
+              <Settings aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
             </Link>
           </div>
           {TABS.map((t) => (

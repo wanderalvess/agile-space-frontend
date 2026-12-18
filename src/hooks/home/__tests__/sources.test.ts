@@ -184,6 +184,16 @@ describe('notificações', () => {
     expect(feed?.items[2]).toMatchObject({ who: 'Nova versão', cta: undefined });
   });
 
+  it('lembrete que não é do poker (aviso pessoal, horas no Jira) não diz "Votar agora"', async () => {
+    serve('GET /notifications?category=FOR_YOU&limit=30', {
+      body: [dto({ title: 'Resumo da semana', text: '2 itens seus concluídos', link: '/squad/metricas?pergunta=meutrabalho' })],
+    });
+    serve('GET /notifications?category=ANNOUNCEMENTS&limit=30', { body: [] });
+    serve('GET /notifications/unread-count', { body: { forYou: 1, messages: 0, announcements: 0, total: 1 } });
+    const feed = await fetchNotifications();
+    expect(feed?.items[0].cta?.label).toBe('Abrir');
+  });
+
   it('contador indisponível: calcula pelas listas', async () => {
     serve('GET /notifications?category=FOR_YOU&limit=30', { body: [dto({})] });
     serve('GET /notifications?category=ANNOUNCEMENTS&limit=30', { body: [] });

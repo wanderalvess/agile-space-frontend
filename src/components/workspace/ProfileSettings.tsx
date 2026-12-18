@@ -36,15 +36,7 @@ export function ProfileSettings({ profile, onUpdate }: ProfileSettingsProps) {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <WorkspaceSectionHeader
-        title="Configuração do perfil"
-        subtitle="Informações básicas e identidade que aparecem para a sua squad"
-        action={
-          <ModalButton variant="primary" onClick={handleSave} disabled={!name.trim() || !changed}>
-            <Save className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Salvar perfil
-          </ModalButton>
-        }
-      />
+      <WorkspaceSectionHeader title="Configuração do perfil" subtitle="Informações básicas e identidade que aparecem para a sua squad" />
 
       <section className={cn(PAGE_CARD, 'flex flex-col gap-6 rounded-3xl p-6 md:p-7')}>
         <div className="flex items-center gap-4">
@@ -55,14 +47,26 @@ export function ProfileSettings({ profile, onUpdate }: ProfileSettingsProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 border-t border-border pt-5 md:grid-cols-2">
-          <Field label="Nome completo" htmlFor="ws-profile-name">
-            <input id="ws-profile-name" value={name} onChange={(e) => setName(e.target.value)} className={TEXT_INPUT} placeholder="Como você quer ser chamado?" autoComplete="name" />
-          </Field>
-          <Field label="E-mail profissional" htmlFor="ws-profile-email">
-            <input id="ws-profile-email" value={email} disabled className={cn(TEXT_INPUT, 'cursor-not-allowed')} />
-          </Field>
-        </div>
+        {/* Salvar fica junto do único campo editável (antes ficava no topo da página, longe dele). */}
+        <form
+          className="flex flex-col gap-4 border-t border-border pt-5"
+          onSubmit={(e) => { e.preventDefault(); if (name.trim() && changed) handleSave(); }}
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Field label="Nome completo" htmlFor="ws-profile-name">
+              <input id="ws-profile-name" value={name} onChange={(e) => setName(e.target.value)} className={TEXT_INPUT} placeholder="Como você quer ser chamado?" autoComplete="name" />
+            </Field>
+            <Field label="E-mail profissional" htmlFor="ws-profile-email" hint="Vem da sua conta e não muda aqui.">
+              <input id="ws-profile-email" value={email} disabled className={cn(TEXT_INPUT, 'cursor-not-allowed')} />
+            </Field>
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {changed && name.trim() && <span role="status" className="text-[13px] text-muted-foreground">Alteração não salva</span>}
+            <ModalButton type="submit" variant="primary" disabled={!name.trim() || !changed}>
+              <Save className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Salvar perfil
+            </ModalButton>
+          </div>
+        </form>
 
         <div className="flex flex-col gap-3 border-t border-border pt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">

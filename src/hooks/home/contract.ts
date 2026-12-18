@@ -190,9 +190,11 @@ export function mapSquadSummaryDto(dto: SquadSummaryDto): SquadInfo {
 
 // ---------- notificações ----------
 
+// REMINDER serve a vários avisos (poker assíncrono, horas no Jira, discrepâncias, avisos pessoais): só o do poker
+// leva para uma sala de votação, então "Votar agora" depende do destino (ver ctaLabel).
 const CTA_LABEL: Record<NotificationKind, string> = {
   INVITE: 'Abrir convite',
-  REMINDER: 'Votar agora',
+  REMINDER: 'Abrir',
   ACTION_ASSIGNED: 'Ver ações',
   MESSAGE: 'Abrir',
   ANNOUNCEMENT: 'Saiba mais',
@@ -210,6 +212,11 @@ const ICON_BY_KIND: Record<NotificationKind, NonNullable<HomeNotification['icon'
   SUPPORT_REPLY: 'message',
 };
 
+function ctaLabel(kind: NotificationKind, href: string): string {
+  if (kind === 'REMINDER' && href.startsWith('/room/')) return 'Votar agora';
+  return CTA_LABEL[kind] ?? 'Abrir';
+}
+
 export function mapNotificationDto(dto: NotificationDto, tab: HomeNotification['tab']): HomeNotification {
   const person = dto.actorName?.trim() || undefined;
   const safe = safeHref(dto.link);
@@ -224,7 +231,7 @@ export function mapNotificationDto(dto: NotificationDto, tab: HomeNotification['
     icon: ICON_BY_KIND[dto.kind] ?? 'megaphone',
     createdAt: dto.createdAt,
     unread: !dto.readAt,
-    cta: link ? { label: CTA_LABEL[dto.kind] ?? 'Abrir', href: link } : undefined,
+    cta: link ? { label: ctaLabel(dto.kind, link), href: link } : undefined,
   };
 }
 
