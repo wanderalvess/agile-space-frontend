@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.37.2",
+    "date": "17 de Dezembro, 2026",
+    "title": "Next.js atualizado com correções de segurança",
+    "description": "O Next.js passa da 16.4.3 para a 16.4.6, que corrige falhas de segurança conhecidas.",
+    "changes": [
+      "O Next.js passa da versão 16.4.3 para a 16.4.6. A 16.4.3 estava em sete avisos de segurança de gravidade moderada, todos corrigidos a partir da 16.4.5.",
+      "Entre as falhas corrigidas: vazamento e envenenamento de cache entre usuários e entre parâmetros de rota no \"use cache\", exposição de cookie HttpOnly em rotas do runtime Edge, mistura de respostas entre clientes em servidores próprios e um desvio do bloqueio de SVG na otimização de imagens.",
+      "A compilação deixa de parar com o alerta de versão vulnerável do Next.js. Nada muda nas telas."
+    ]
+  },
+  {
     "tag": "v4.37.1",
     "date": "17 de Dezembro, 2026",
     "title": "Aviso de horas só com DEV e QA, e sem pessoa repetida",
