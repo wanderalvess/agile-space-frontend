@@ -36,7 +36,7 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
     title: 'Conta',
     text: 'Duas subabas. **Perfil** tem os seus dados de exibição: cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. **Conectividade** guarda o domínio e o token do Jira, os dados do TDN e as suas chaves de API pessoais.',
   },
-  { kind: 'h2', text: 'Meu trabalho: o que você lançou no Jira' },
+  { kind: 'h2', text: 'Meu trabalho: o que você fez, no Jira e fora dele' },
   {
     kind: 'p',
     text: 'A aba **Meu trabalho** lista as tarefas em que você lançou horas no Jira, com número, nome, tipo e as horas que **você** lançou em cada uma (horas de colegas na mesma tarefa não entram). Ela lê o Jira na hora com o seu token, então precisa da sua conta do Jira cadastrada e do token em Conexão Jira.',
@@ -47,11 +47,19 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**Filtros:** a busca acha por número, nome, stack ou observação. Também dá para filtrar por tipo, por stack (ou "Sem stack") e ver só o que está sem observação.',
+    text: '**Filtros:** a busca acha por número, nome, stack ou observação. Também dá para filtrar por tipo e por stack. Na linha do resumo, **Sem stack** e **Sem observação** mostram só o que falta, com um clique.',
   },
   {
     kind: 'li',
-    text: '**Stack e observação:** em cada linha, escolha Java, Banco ou Delphi e escreva uma observação de até 500 caracteres. Salva ao escolher a stack e ao sair do campo da observação. Ficam salvas só para você, no portal; as horas não mudam aqui.',
+    text: '**Stack e observação:** em cada linha, escolha Java, Banco, Delphi, WSH ou Gestão e escreva uma observação de até 500 caracteres. Salva ao escolher a stack e ao sair do campo da observação. Ficam salvas só para você, no portal; as horas não mudam aqui.',
+  },
+  {
+    kind: 'li',
+    text: '**Trabalho fora do Jira:** em **Adicionar trabalho fora do Jira**, registre o que você fez e não está no Jira (apoio, reunião, estudo), com data, horas, stack e observação. Ele ganha um número seu, **MEU-1**, **MEU-2**…, aparece na lista com o selo "Fora do Jira" e entra no total do período. Clique no número para alterar ou excluir.',
+  },
+  {
+    kind: 'li',
+    text: '**Importar planilha:** se você controla suas tarefas numa planilha (.xlsx ou .csv), use **Importar planilha** para trazer a observação e a stack de cada tarefa. O portal acha sozinho as colunas (número da issue, observação, stack, mês), confere cada número no Jira e mostra o resumo antes de gravar. O que você já escreveu no portal é mantido, a não ser que marque "Substituir". As linhas que não forem encontradas aparecem no modal: vincule ao número certo da issue, crie como trabalho fora do Jira ou deixe para ignorar. O Jira não muda: status e tipo da planilha não são importados.',
   },
   { kind: 'h2', text: 'Notificações e lembretes pessoais' },
   {

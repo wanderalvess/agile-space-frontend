@@ -3,38 +3,48 @@
 /**
  * "Meu espaço › Meu trabalho": as issues em que a pessoa lançou horas no Jira, com período (14 dias de padrão), filtros,
  * stack e observação escritas na própria linha. As horas vêm do Jira e não mudam aqui; stack e observação são só dela.
+ * Também guarda o trabalho feito fora do Jira (MEU-n) e importa observações de uma planilha de controle.
+ *
+ * Segue o kit do Meu espaço (título de seção, pílulas, campos): o resumo cabe numa linha e "sem stack"/"sem observação"
+ * filtram com um clique. No celular a tabela vira cartões (o mesmo DOM, só o CSS muda).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FileSpreadsheet, Plus } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
+import { FIELD, FOCUS_RING } from '@/components/room-kit';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   DEFAULT_PRESET, EMPTY_FILTERS, MAX_OBS, PERIOD_PRESETS, STACKS, filterItems, hoursText, presetRange, shortDate, typesOf, validRange,
   type WorkFilters, type WorkItem, type WorkResult,
 } from '@/lib/meu-trabalho';
 import { cn } from '@/lib/utils';
+import { ImportarPlanilhaDialog } from './ImportarPlanilhaDialog';
 import { meuTrabalhoApi } from './meu-trabalho-api';
+import { TrabalhoManualDialog } from './TrabalhoManualDialog';
+import { FIELD_LABEL, SubTabs, WorkspaceSectionHeader } from './workspace-ui';
 
-const TYPE_STYLE: Record<string, string> = {
-  Bug: 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200',
-  Tarefa: 'bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-200',
-  'História': 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
-  Subtarefa: 'bg-violet-50 text-violet-800 dark:bg-violet-950 dark:text-violet-200',
-};
-const FIELD = 'h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-const CELL = 'h-9 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={cn(PAGE_CARD, 'min-w-[9rem] flex-1 px-4 py-3')}>
-      <p className="text-[13px] text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-foreground">{value}</p>
-    </div>
-  );
+/** Cor do tipo pelo nome que o Jira usa (em português ou inglês). */
+function typeTone(tipo: string): string {
+  const t = tipo.toLowerCase();
+  if (t === 'fora do jira') return 'bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200';
+  if (t.includes('defeito') || t.includes('bug')) return 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200';
+  if (t.includes('sub')) return 'bg-violet-50 text-violet-800 dark:bg-violet-950 dark:text-violet-200';
+  if (t.includes('hist') || t.includes('story')) return 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200';
+  if (t.includes('tarefa') || t.includes('task')) return 'bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-200';
+  return 'bg-muted text-foreground';
 }
 
-function Row({ item, issueUrl, onSaved }: { item: WorkItem; issueUrl?: string; onSaved: (chave: string, stack: string, observacao: string) => void }) {
+const CONTROL = cn(FIELD, 'h-10');
+const CELL = cn(FIELD, 'h-9 min-w-0 px-2.5');
+const MOBILE_LABEL = cn(FIELD_LABEL, 'mb-1 hidden max-md:block');
+
+function Row({ item, issueUrl, onSaved, onOpenManual }: {
+  item: WorkItem;
+  issueUrl?: string;
+  onSaved: (chave: string, stack: string, observacao: string) => void;
+  onOpenManual: (item: WorkItem) => void;
+}) {
   const [obs, setObs] = useState(item.observacao);
   const [error, setError] = useState<string | null>(null);
   // Só acompanha o servidor quando o valor salvo muda de verdade (não no primeiro efeito, que apagava o que já foi digitado).
@@ -54,7 +64,9 @@ function Row({ item, issueUrl, onSaved }: { item: WorkItem; issueUrl?: string; o
     queue.current = queue.current.then(async () => {
       setError(null);
       try {
-        const n = await meuTrabalhoApi.saveNote(item.chave, latest.current);
+        const n = item.manual
+          ? await meuTrabalhoApi.updateManual(item.chave, { titulo: item.titulo, data: item.ultimoDia, horas: item.horas, ...latest.current })
+          : await meuTrabalhoApi.saveNote(item.chave, latest.current);
         onSaved(item.chave, n.stack, n.observacao);
       } catch (e) {
         setError((e as Error)?.message || 'Não foi possível salvar.');
@@ -63,27 +75,39 @@ function Row({ item, issueUrl, onSaved }: { item: WorkItem; issueUrl?: string; o
   }
 
   return (
-    <tr className="border-b border-border/60 align-middle last:border-0">
-      <td className="px-3 py-2.5">
-        {issueUrl ? (
-          <a href={issueUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary hover:underline">{item.chave}</a>
+    <tr className="border-b border-border/60 align-middle last:border-0 max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-2 max-md:px-4 max-md:py-3.5">
+      <td className="whitespace-nowrap px-3 py-2.5 max-md:p-0">
+        {item.manual ? (
+          <button
+            type="button"
+            onClick={() => onOpenManual(item)}
+            aria-label={`Editar ${item.chave}`}
+            className={cn('rounded text-sm font-semibold text-foreground underline decoration-dotted underline-offset-4 hover:text-primary', FOCUS_RING)}
+          >
+            {item.chave}
+          </button>
+        ) : issueUrl ? (
+          <a href={issueUrl} target="_blank" rel="noreferrer" className={cn('rounded text-sm font-semibold text-primary hover:underline', FOCUS_RING)}>{item.chave}</a>
         ) : (
           <span className="text-sm font-semibold text-foreground">{item.chave}</span>
         )}
-        <div className="text-xs text-muted-foreground">{shortDate(item.ultimoDia)}</div>
+        <span className="ml-2 text-xs text-muted-foreground md:ml-0 md:block">{shortDate(item.ultimoDia)}</span>
       </td>
-      <td className="min-w-[14rem] break-words px-3 py-2.5 text-sm leading-snug text-foreground">{item.titulo}</td>
-      <td className="px-3 py-2.5">
-        <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold', TYPE_STYLE[item.tipo] ?? 'bg-muted text-foreground')}>{item.tipo}</span>
+      <td className="break-words px-3 py-2.5 text-sm leading-snug text-foreground max-md:col-span-2 max-md:p-0">{item.titulo}</td>
+      <td className="whitespace-nowrap px-3 py-2.5 max-md:col-span-2 max-md:p-0">
+        <span className={cn('inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold', typeTone(item.tipo))}>{item.tipo}</span>
       </td>
-      <td className="px-3 py-2.5 text-right text-sm font-semibold tabular-nums text-foreground">{hoursText(item.horas)}</td>
-      <td className="px-3 py-2.5">
+      {/* No celular as horas sobem para a primeira linha do cartão, ao lado do número. */}
+      <td className="whitespace-nowrap px-3 py-2.5 text-right text-sm font-semibold tabular-nums text-foreground max-md:col-start-2 max-md:row-start-1 max-md:p-0">{hoursText(item.horas)}</td>
+      <td className="px-3 py-2.5 max-md:col-span-2 max-md:p-0">
+        <span className={MOBILE_LABEL} aria-hidden="true">Stack</span>
         <select aria-label={`Stack de ${item.chave}`} className={CELL} value={item.stack} onChange={(e) => save({ stack: e.target.value })}>
-          <option value="">Escolher…</option>
+          <option value="">—</option>
           {STACKS.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </td>
-      <td className="min-w-[16rem] px-3 py-2.5">
+      <td className="px-3 py-2.5 max-md:col-span-2 max-md:p-0">
+        <span className={MOBILE_LABEL} aria-hidden="true">Observação</span>
         <input
           aria-label={`Observação de ${item.chave}`}
           className={CELL}
@@ -100,6 +124,25 @@ function Row({ item, issueUrl, onSaved }: { item: WorkItem; issueUrl?: string; o
   );
 }
 
+/** Contador do resumo que também filtra: um clique mostra só as que faltam, outro volta a mostrar todas. */
+function QuickFilter({ label, count, on, onToggle }: { label: string; count: number; on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onToggle}
+      className={cn(
+        'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors max-sm:h-11',
+        FOCUS_RING,
+        on ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground',
+      )}
+    >
+      {label}
+      <span className="tabular-nums text-foreground">{count}</span>
+    </button>
+  );
+}
+
 export function MeuTrabalho() {
   const [preset, setPreset] = useState<string>(DEFAULT_PRESET);
   const initial = useMemo(() => presetRange(Number(DEFAULT_PRESET)), []);
@@ -109,6 +152,14 @@ export function MeuTrabalho() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  const [importOpen, setImportOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualItem, setManualItem] = useState<WorkItem | null>(null);
+  const reload = () => setAttempt((n) => n + 1);
+  function openManual(item: WorkItem | null) {
+    setManualItem(item);
+    setManualOpen(true);
+  }
 
   const range = useMemo(() => {
     if (preset === 'custom') return custom;
@@ -138,70 +189,67 @@ export function MeuTrabalho() {
   const itens = useMemo(() => data?.itens ?? [], [data]);
   // Um tipo escolhido que não existe no período novo deixa de filtrar (o seletor já mostra "Todos").
   const tipos = useMemo(() => typesOf(itens), [itens]);
-  const effective = filters.tipo && !tipos.includes(filters.tipo) ? { ...filters, tipo: '' } : filters;
+  const effective = useMemo(() => (filters.tipo && !tipos.includes(filters.tipo) ? { ...filters, tipo: '' } : filters), [filters, tipos]);
   const visible = useMemo(() => filterItems(itens, effective), [itens, effective]);
   const total = visible.reduce((a, i) => a + i.horas, 0);
-  const noStack = visible.filter((i) => !i.stack).length;
-  const noNote = visible.filter((i) => !i.observacao).length;
+  // Os contadores olham o período inteiro (com busca e tipo), não o próprio filtro de "faltando".
+  const base = useMemo(() => filterItems(itens, { ...effective, stack: effective.stack === '__none' ? '' : effective.stack, onlyNoNote: false }), [itens, effective]);
+  const noStack = base.filter((i) => !i.stack).length;
+  const noNote = base.filter((i) => !i.observacao).length;
+  const filtered = effective.query || effective.tipo || effective.stack || effective.onlyNoNote;
+
+  const periodItems = [...PERIOD_PRESETS.map((p) => ({ id: p.id as string, label: p.label })), { id: 'custom', label: 'Personalizado' }];
 
   return (
     <section className="flex min-w-0 flex-col gap-4" aria-label="Meu trabalho no Jira">
-      <div>
-        <h3 className="text-base font-bold text-foreground">Meu trabalho no Jira</h3>
-        <p className="text-[13px] text-muted-foreground">
-          As tarefas em que você lançou horas, com o tempo de cada uma. Marque a stack e escreva uma observação para lembrar depois.
-        </p>
-      </div>
+      <WorkspaceSectionHeader
+        title="Meu trabalho"
+        subtitle="As tarefas em que você lançou horas no Jira e o que fez fora dele. Marque a stack e escreva uma observação para lembrar depois."
+        action={
+          <>
+            <Button type="button" variant="outline" onClick={() => setImportOpen(true)} className="max-sm:h-11">
+              <FileSpreadsheet className="mr-1.5 h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Importar planilha
+            </Button>
+            <Button type="button" onClick={() => openManual(null)} className="max-sm:h-11">
+              <Plus className="mr-1.5 h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Adicionar trabalho fora do Jira
+            </Button>
+          </>
+        }
+      />
+      <ImportarPlanilhaDialog open={importOpen} onOpenChange={setImportOpen} onImported={reload} />
+      <TrabalhoManualDialog open={manualOpen} item={manualItem} onOpenChange={setManualOpen} onSaved={reload} onDeleted={reload} />
 
-      <div className={cn(PAGE_CARD, 'flex flex-col gap-3 p-4')}>
-        <div role="group" aria-label="Período" className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[13px] font-semibold text-muted-foreground">Período</span>
-          {[...PERIOD_PRESETS.map((p) => ({ id: p.id as string, label: p.label })), { id: 'custom', label: 'Personalizado' }].map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={preset === p.id}
-              onClick={() => setPreset(p.id)}
-              className={cn(
-                'inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-11',
-                preset === p.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:bg-accent',
-              )}
-            >
-              {p.label}
-            </button>
-          ))}
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <SubTabs role="group" label="Período" items={periodItems} value={preset} onChange={setPreset} />
+          {preset === 'custom' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <input type="date" aria-label="De" className={cn(CONTROL, 'w-auto')} value={custom.de} onChange={(e) => setCustom({ ...custom, de: e.target.value })} />
+              <span className="text-sm text-muted-foreground">até</span>
+              <input type="date" aria-label="Até" className={cn(CONTROL, 'w-auto')} value={custom.ate} onChange={(e) => setCustom({ ...custom, ate: e.target.value })} />
+              {rangeError && <p role="alert" className="text-[13px] text-destructive">{rangeError}</p>}
+            </div>
+          )}
         </div>
-        {preset === 'custom' && (
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted-foreground">De
-              <Input type="date" value={custom.de} onChange={(e) => setCustom({ ...custom, de: e.target.value })} className="h-10" />
-            </label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted-foreground">Até
-              <Input type="date" value={custom.ate} onChange={(e) => setCustom({ ...custom, ate: e.target.value })} className="h-10" />
-            </label>
-            {rangeError && <p role="alert" className="text-[13px] text-destructive">{rangeError}</p>}
-          </div>
-        )}
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex min-w-[14rem] flex-1 flex-col gap-1 text-[13px] font-semibold text-muted-foreground">Buscar
-            <input type="search" className={FIELD} placeholder="Número, nome, stack ou observação" value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })} />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_10rem]">
+          <label className="col-span-2 flex min-w-0 flex-col gap-1.5 sm:col-span-1">
+            <span className={FIELD_LABEL}>Buscar</span>
+            <input type="search" className={CONTROL} placeholder="Número, nome, stack ou observação" value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })} />
           </label>
-          <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted-foreground">Tipo
-            <select className={FIELD} value={effective.tipo} onChange={(e) => setFilters({ ...filters, tipo: e.target.value })}>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FIELD_LABEL}>Tipo</span>
+            <select className={CONTROL} value={effective.tipo} onChange={(e) => setFilters({ ...filters, tipo: e.target.value })}>
               <option value="">Todos</option>
               {tipos.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted-foreground">Stack
-            <select className={FIELD} value={filters.stack} onChange={(e) => setFilters({ ...filters, stack: e.target.value })}>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FIELD_LABEL}>Stack</span>
+            <select className={CONTROL} value={filters.stack} onChange={(e) => setFilters({ ...filters, stack: e.target.value })}>
               <option value="">Todas</option>
               {STACKS.map((s) => <option key={s} value={s}>{s}</option>)}
               <option value="__none">Sem stack</option>
             </select>
-          </label>
-          <label className="flex h-10 cursor-pointer items-center gap-2 text-sm text-foreground">
-            <input type="checkbox" className="h-[18px] w-[18px]" checked={filters.onlyNoNote} onChange={(e) => setFilters({ ...filters, onlyNoNote: e.target.checked })} />
-            Só sem observação
           </label>
         </div>
       </div>
@@ -210,7 +258,7 @@ export function MeuTrabalho() {
       {error && !loading && (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert" className="min-w-0 break-words text-sm text-muted-foreground">{error}</p>
-          <Button type="button" variant="outline" onClick={() => setAttempt((n) => n + 1)}>Tentar de novo</Button>
+          <Button type="button" variant="outline" onClick={reload}>Tentar de novo</Button>
         </div>
       )}
 
@@ -219,48 +267,56 @@ export function MeuTrabalho() {
           {data.truncado && (
             <p role="status" className="text-[13px] text-muted-foreground">O período tem muitas tarefas e só as primeiras foram lidas. Escolha um período menor para ver tudo.</p>
           )}
-          <div className="flex flex-wrap gap-3">
-            <Stat label="Tarefas no período" value={String(visible.length)} />
-            <Stat label="Horas lançadas" value={hoursText(total)} />
-            <Stat label="Sem stack" value={String(noStack)} />
-            <Stat label="Sem observação" value={String(noNote)} />
-          </div>
           <div className={cn(PAGE_CARD, 'overflow-hidden')}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3">
+              <p className="text-sm text-foreground">
+                <b className="tabular-nums">{visible.length}</b> {visible.length === 1 ? 'tarefa' : 'tarefas'} ·{' '}
+                <b className="tabular-nums">{hoursText(total)}</b>
+              </p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Mostrar só o que falta">
+                <QuickFilter label="Sem stack" count={noStack} on={filters.stack === '__none'}
+                  onToggle={() => setFilters({ ...filters, stack: filters.stack === '__none' ? '' : '__none' })} />
+                <QuickFilter label="Sem observação" count={noNote} on={filters.onlyNoNote}
+                  onToggle={() => setFilters({ ...filters, onlyNoNote: !filters.onlyNoNote })} />
+              </div>
+              {filtered && (
+                <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className={cn('ml-auto rounded text-[13px] font-semibold text-primary hover:underline max-sm:min-h-11', FOCUS_RING)}>
+                  Limpar filtros
+                </button>
+              )}
+            </div>
             {visible.length === 0 ? (
               <div className="px-6 py-10 text-center">
                 <p className="text-base font-semibold text-foreground">{itens.length === 0 ? 'Nenhuma hora lançada neste período' : 'Nenhuma tarefa com esses filtros'}</p>
                 <p className="mb-3 mt-1 text-sm text-muted-foreground">
-                  {itens.length === 0 ? 'Escolha um período maior para ver mais do que você trabalhou.' : 'Amplie o período ou limpe os filtros.'}
+                  {itens.length === 0 ? 'Escolha um período maior, ou registre o que fez fora do Jira.' : 'Amplie o período ou limpe os filtros.'}
                 </p>
                 {itens.length > 0 && <Button type="button" variant="outline" onClick={() => setFilters(EMPTY_FILTERS)}>Limpar filtros</Button>}
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] border-collapse">
-                  <thead>
-                    <tr className="bg-muted/50 text-left text-xs font-semibold text-muted-foreground">
-                      <th scope="col" className="w-28 px-3 py-2.5">Issue</th>
-                      <th scope="col" className="px-3 py-2.5">Nome</th>
-                      <th scope="col" className="w-28 px-3 py-2.5">Tipo</th>
-                      <th scope="col" className="w-24 px-3 py-2.5 text-right">Horas</th>
-                      <th scope="col" className="w-36 px-3 py-2.5">Stack</th>
-                      <th scope="col" className="w-72 px-3 py-2.5">Observação</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((i) => (
-                      <Row key={i.chave} item={i} issueUrl={data.jiraUrl ? `${data.jiraUrl}/browse/${i.chave}` : undefined} onSaved={saved} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <table className="w-full border-collapse max-md:block">
+                <thead className="max-md:hidden">
+                  <tr className="bg-muted/50 text-left text-xs font-semibold text-muted-foreground">
+                    <th scope="col" className="w-[9.5rem] px-3 py-2.5">Issue</th>
+                    <th scope="col" className="px-3 py-2.5">Nome</th>
+                    <th scope="col" className="w-[10rem] px-3 py-2.5">Tipo</th>
+                    <th scope="col" className="w-20 px-3 py-2.5 text-right">Horas</th>
+                    <th scope="col" className="w-32 px-3 py-2.5">Stack</th>
+                    <th scope="col" className="w-[30%] px-3 py-2.5">Observação</th>
+                  </tr>
+                </thead>
+                <tbody className="max-md:block">
+                  {visible.map((i) => (
+                    <Row key={i.chave} item={i} issueUrl={data.jiraUrl && !i.manual ? `${data.jiraUrl}/browse/${i.chave}` : undefined} onSaved={saved} onOpenManual={openManual} />
+                  ))}
+                </tbody>
+              </table>
             )}
             <div className="flex flex-wrap justify-between gap-2 border-t border-border bg-muted/50 px-4 py-3 text-sm">
-              <span className="text-muted-foreground">{visible.length === 1 ? '1 tarefa no período' : `${visible.length} tarefas no período`}</span>
+              <span className="text-muted-foreground">Stack e observação ficam só para você. As horas vêm do Jira; as do trabalho fora do Jira (MEU-…) são as que você escreveu.</span>
               <span className="font-bold text-foreground">Total: {hoursText(total)}</span>
             </div>
           </div>
-          <p className="text-[13px] text-muted-foreground">Stack e observação ficam salvas só para você, no portal. As horas vêm do Jira e não mudam aqui.</p>
         </>
       )}
     </section>

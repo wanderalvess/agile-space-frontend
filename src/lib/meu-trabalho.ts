@@ -1,6 +1,6 @@
 /** "Meu trabalho no Jira": as issues em que a pessoa lançou horas, com a stack e a observação que ela escreveu. */
 
-export const STACKS = ['Java', 'Banco', 'Delphi'] as const;
+export const STACKS = ['Java', 'Banco', 'Delphi', 'WSH', 'Gestão'] as const;
 export type Stack = (typeof STACKS)[number];
 
 export interface WorkItem {
@@ -11,6 +11,102 @@ export interface WorkItem {
   ultimoDia: string;
   stack: string;
   observacao: string;
+  /** Tarefa feita fora do Jira (chave MEU-n): horas e data escritas pela própria pessoa. */
+  manual?: boolean;
+}
+
+export const MANUAL_TYPE = 'Fora do Jira';
+
+/** Tarefa fora do Jira, como vai ao servidor. */
+export interface ManualInput {
+  titulo: string;
+  data: string;
+  horas: number;
+  stack: string;
+  observacao: string;
+}
+
+// ---------------------------------------------------------------- importar planilha
+
+export interface ImportColumns { chave: string; observacao: string; stack: string; ano: string; mes: string }
+
+export interface ImportFound {
+  chave: string;
+  titulo: string;
+  tipo: string;
+  stack: string;
+  observacao: string;
+  stackAtual: string;
+  observacaoAtual: string;
+  linhas: number[];
+}
+
+export interface ImportMissing {
+  id: string;
+  linha: number;
+  texto: string;
+  chave: string;
+  motivo: string;
+  stack: string;
+  observacao: string;
+  data: string;
+}
+
+export interface ImportCheck {
+  arquivo: string;
+  colunas: ImportColumns;
+  linhasLidas: number;
+  linhasSemDados: number;
+  achadas: ImportFound[];
+  naoAchadas: ImportMissing[];
+  stacksNaoReconhecidas: string[];
+  jiraIndisponivel: boolean;
+}
+
+export interface ImportApplied { notasNovas: number; notasAtualizadas: number; mantidas: number; manuaisCriados: number }
+
+/** O que a pessoa decidiu para uma linha não encontrada. */
+export type MissingChoice =
+  | { kind: 'ignore' }
+  | { kind: 'link'; chave: string; titulo: string }
+  | { kind: 'manual' };
+
+/** Quantas achadas mudam algo e quantas batem com o que a pessoa já escreveu (para o resumo do modal). */
+export function importSummary(found: ImportFound[], replace: boolean) {
+  let novas = 0, completar = 0, conflito = 0, iguais = 0;
+  for (const f of found) {
+    const temAlgo = !!(f.observacao || f.stack);
+    if (!temAlgo) continue;
+    if (!f.observacaoAtual && !f.stackAtual) { novas++; continue; }
+    const obsMuda = !!f.observacao && f.observacao !== f.observacaoAtual;
+    const stackMuda = !!f.stack && f.stack !== f.stackAtual;
+    if (!obsMuda && !stackMuda) { iguais++; continue; }
+    const obsConflito = obsMuda && !!f.observacaoAtual;
+    const stackConflito = stackMuda && !!f.stackAtual;
+    if (obsConflito || stackConflito) { if (replace) completar++; else conflito++; } else completar++;
+  }
+  return { novas, completar, conflito, iguais };
+}
+
+/** Monta o pedido de gravação: as achadas, as vinculadas a outra issue e as viradas trabalho fora do Jira. */
+export function buildApply(check: ImportCheck, choices: Record<string, MissingChoice>, replace: boolean) {
+  const itens = check.achadas
+    .filter((f) => f.observacao || f.stack)
+    .map((f) => ({ chave: f.chave, stack: f.stack, observacao: f.observacao }));
+  const manuais: { titulo: string; data: string; stack: string; observacao: string }[] = [];
+  for (const m of check.naoAchadas) {
+    const c = choices[m.id];
+    if (!c || c.kind === 'ignore') continue;
+    if (c.kind === 'link') itens.push({ chave: c.chave, stack: m.stack, observacao: m.observacao });
+    else manuais.push({ titulo: manualTitle(m), data: m.data || isoDay(new Date()), stack: m.stack, observacao: m.observacao });
+  }
+  return { itens, manuais, substituir: replace };
+}
+
+/** Nome da tarefa fora do Jira criada a partir de uma linha: o texto da célula, senão a observação. */
+export function manualTitle(m: ImportMissing): string {
+  const t = (m.texto || m.observacao || `Linha ${m.linha} da planilha`).trim();
+  return t.length > 200 ? `${t.slice(0, 199)}…` : t;
 }
 
 export interface WorkResult {

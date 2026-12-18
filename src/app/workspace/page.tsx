@@ -164,8 +164,10 @@ function WorkspaceView() {
         onChange={(id) => go({ aba: id })}
         label="Seções do Meu espaço"
         idPrefix="workspace"
-        className="overflow-x-auto px-0"
-        tabClassName="whitespace-nowrap max-sm:h-11 [&>span]:text-xs"
+        // Rola de lado no celular sem barra nem setas: o -mb-px das abas passava 1 px da altura e o navegador
+        // desenhava uma barra de rolagem vertical (as "setinhas" à direita das abas).
+        className="overflow-x-auto overflow-y-hidden px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        tabClassName="mb-0 shrink-0 whitespace-nowrap max-sm:h-11 [&>span]:text-xs"
       />
 
       <div role="tabpanel" id={`workspace-panel-${aba}`} aria-labelledby={`workspace-tab-${aba}`} tabIndex={-1} className="flex min-w-0 flex-col gap-4 outline-none">

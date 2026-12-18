@@ -1,5 +1,19 @@
 [
   {
+    "tag": "v4.40.0",
+    "date": "18 de Dezembro, 2026",
+    "title": "Meu trabalho: importar planilha e trabalho fora do Jira",
+    "description": "Traga as observações da sua planilha de controle, registre o que fez fora do Jira e use um Meu espaço mais compacto.",
+    "changes": [
+      "Importar planilha: em Meu espaço › Meu trabalho, envie sua planilha de controle (.xlsx ou .csv). O portal acha as colunas, confere cada número de issue no Jira e traz a observação e a stack. O que você já escreveu fica, a não ser que escolha substituir. Nada muda no Jira.",
+      "As linhas que não forem encontradas aparecem no modal: vincule ao número certo da issue, crie como trabalho fora do Jira ou ignore.",
+      "Trabalho fora do Jira: registre apoio, reunião ou estudo com data, horas, stack e observação. Cada um ganha um número seu (MEU-1, MEU-2…) e entra na lista e no total do período.",
+      "Novas stacks: WSH e Gestão, além de Java, Banco e Delphi.",
+      "Meu trabalho mais compacto: o resumo cabe numa linha, \"Sem stack\" e \"Sem observação\" filtram com um clique, o número e o tipo da issue não quebram mais em várias linhas, e no celular a lista vira cartões.",
+      "As abas do Meu espaço não mostram mais setinhas de rolagem, e o aviso de versão nova ocupa uma linha só no celular."
+    ]
+  },
+  {
     "tag": "v4.39.2",
     "date": "18 de Dezembro, 2026",
     "title": "Correções da revisão das entregas da semana",
