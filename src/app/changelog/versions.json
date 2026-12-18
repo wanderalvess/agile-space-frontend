@@ -7,7 +7,8 @@
     "changes": [
       "O aviso diário de horas e o \"Enviar status agora\" listam só as pessoas com papel DEV ou QA. PO, Agile Master, People Lead e os demais papéis ficam de fora.",
       "Os nomes no aviso saem com nome e sobrenome (por exemplo, \"Wanderson Santos\"), no sino e no Google Chat.",
-      "Dar um papel a quem estava só nas horas (sem e-mail nem conta vinculada) não cria mais uma segunda linha da mesma pessoa no time."
+      "Dar um papel a quem estava só nas horas (sem e-mail nem conta vinculada) não cria mais uma segunda linha da mesma pessoa no time.",
+      "O aviso de versão nova passa para o canto de baixo, à esquerda: no topo ele cobria o cabeçalho das telas, como o botão Sincronizar da squad."
     ]
   },
   {

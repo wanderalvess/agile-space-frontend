@@ -9,7 +9,8 @@ import { moduleIcon } from '@/lib/modules-registry';
 import { useNewVersion } from '@/lib/new-version';
 
 /**
- * Aviso curto de versão nova, uma vez por versão, em qualquer página que tenha o rodapé do portal.
+ * Aviso curto de versão nova, uma vez por versão, em qualquer página que tenha o rodapé do portal. Fica no canto de baixo à esquerda
+ * (à direita ficam o feedback e a Calmaria): no topo ele cobria o cabeçalho das telas, como o Sincronizar da squad.
  * "Ver o que mudou" leva às Versões e marca como lido; "Agora não" só dispensa o aviso (o ponto no rodapé fica).
  * Não aparece para visitante sem sessão, nem na própria página Versões.
  */
@@ -19,11 +20,11 @@ export function NewVersionNotice() {
   if (!showNotice || !latest || pathname.startsWith('/changelog')) return null;
 
   return (
-    <div className="pointer-events-none fixed right-4 top-[72px] z-50 w-[min(400px,calc(100vw-2rem))] sm:right-8">
+    <div className="pointer-events-none fixed bottom-4 left-4 z-50 w-[min(360px,calc(100vw-2rem))] sm:bottom-6 sm:left-6">
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-auto flex items-start gap-3 rounded-[14px] border border-primary/50 bg-card p-3.5 pl-4 text-card-foreground shadow-[0_16px_40px_rgba(0,0,0,0.35)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2"
+        className="pointer-events-auto flex items-start gap-3 rounded-[14px] border border-primary/50 bg-card p-3.5 pl-4 text-card-foreground shadow-[0_16px_40px_rgba(0,0,0,0.35)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2"
       >
         <IconTile icon={moduleIcon('changelog')} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
