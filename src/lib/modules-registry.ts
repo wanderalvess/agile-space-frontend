@@ -6,7 +6,6 @@ import {
   HeartPulse,
   House,
   Layers,
-  LayoutDashboard,
   LifeBuoy,
   Library,
   Lightbulb,
@@ -122,9 +121,8 @@ export const MODULES: readonly PortalModule[] = [
   { key: 'home', label: 'Home', href: '/', icon: House, group: 'inicio', description: 'Suas squads, o que está ao vivo e todos os módulos', aliases: ['início', 'hub'] },
 
   // Squad
-  { key: 'painel', label: 'Painel do time', href: '/squad', icon: LayoutDashboard, group: 'squad', description: 'Sprint, board e movimentos da squad', aliases: ['resumo', 'painel'], paths: ['/painel'], home: { group: 'flow', order: 1 } },
-  { key: 'squad', label: 'Squad', href: '/squad/quadro', icon: Network, group: 'squad', description: 'Quadro, cronograma e métricas da squad', aliases: ['hub da squad', 'quadro', 'cronograma', 'métricas', 'painéis'], paths: ['/squad/cronograma', '/squad/metricas', '/squad/dashboards', '/squad/panels'] },
-  { key: 'roster', label: 'Pessoas', href: '/squad/pessoas', icon: Users, group: 'squad', description: 'Time, capacidade, acompanhamento e pedidos de vínculo', aliases: ['time da squad', 'roster', 'integrantes', 'equipe', 'pedidos', 'capacidade'], paths: ['/squad/roster'] },
+  { key: 'squad', label: 'Squad', href: '/squad', icon: Network, group: 'squad', description: 'Resumo da sprint, quadro, cronograma e métricas da squad', aliases: ['resumo', 'painel', 'painel do time', 'resumo da squad', 'hub da squad', 'quadro', 'cronograma', 'métricas', 'painéis'], paths: ['/painel', '/squad/quadro', '/squad/cronograma', '/squad/metricas', '/squad/dashboards', '/squad/panels'], home: { group: 'flow', order: 1 } },
+  { key: 'roster', label: 'Pessoas', href: '/squad/pessoas', icon: Users, group: 'squad', description: 'Time, capacidade, acompanhamento e pedidos de vínculo', aliases: ['time da squad', 'time', 'roster', 'integrantes', 'equipe', 'pedidos', 'capacidade'], paths: ['/squad/roster'] },
   { key: 'acompanhamento', label: 'Acompanhamento', href: '/squad/pessoas/acompanhamento', icon: Activity, group: 'squad', description: 'Horas lançadas no Jira por pessoa e por dia, nas squads que você lidera', aliases: ['horas', 'horas lançadas', 'lançamento de horas', 'worklog', 'gestor', 'people lead', 'liderança', 'quem lançou'], leadershipOnly: true, paths: ['/acompanhamento'], home: { group: 'flow', order: 4 } },
   { key: 'subtarefas', label: 'Sub-tarefas', href: '/squad/configuracoes/sub-tarefas', icon: ListTree, group: 'squad', description: 'Quais sub-tarefas o time cria no Jira por tipo de issue', paths: ['/subtarefas'], aliases: ['sub-tarefas do time', 'subtasks', 'sub-tarefas', 'jira', 'codificação', 'code review'] },
   { key: 'envios-jira', label: 'Configurações da squad', href: '/squad/configuracoes', icon: SendHorizontal, group: 'squad', description: 'Jira e envios do Poker, sub-tarefas, fases, cerimônias, quadro e datas', paths: ['/envios-jira'], aliases: ['envios para o jira', 'fases', 'cerimônias', 'datas', 'jira', 'fila', 'envios', 'publicação', 'log', 'erro', 'tentar novamente'] },
@@ -262,7 +260,7 @@ export function primaryNavFor(pathname: string): PrimaryNavKey | null {
   const m = moduleForPath(pathname);
   if (!m) return null;
   if (m.key === 'home') return 'home';
-  if (m.key === 'painel' || m.key === 'squad' || m.key === 'roster' || m.key === 'acompanhamento' || m.key === 'subtarefas' || m.key === 'envios-jira') return 'squad';
+  if (m.key === 'squad' || m.key === 'roster' || m.key === 'acompanhamento' || m.key === 'subtarefas' || m.key === 'envios-jira') return 'squad';
   if (m.key === 'sprint-planner') return 'planejamento';
   if (m.key === 'workspace') return 'workspace';
   if (m.group === 'rituais') return 'rituais';

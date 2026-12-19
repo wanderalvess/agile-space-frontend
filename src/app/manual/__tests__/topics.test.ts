@@ -84,7 +84,7 @@ describe('manual: consistência dos tópicos', () => {
   });
 
   it('o título do tópico de módulo é o nome do registro, salvo os títulos próprios', () => {
-    const own: Record<string, string> = { planner: 'Planejamento da sprint', painel: 'Painel e Squad' };
+    const own: Record<string, string> = { planner: 'Planejamento da sprint', painel: 'Squad' };
     for (const t of MANUAL_TOPICS) {
       if (!t.module) continue;
       if (own[t.id]) expect(t.title).toBe(own[t.id]);
@@ -115,7 +115,7 @@ describe('manual: consistência dos tópicos', () => {
     }
   });
 
-  it('a seção de API de módulo usa o catálogo e continua em Poker, Base, Prompt Hub e Painel e Squad', () => {
+  it('a seção de API de módulo usa o catálogo e continua em Poker, Base, Prompt Hub e Squad', () => {
     const using = MANUAL_TOPICS.filter((t) => TOPIC_CONTENT[t.id].some((b) => b.kind === 'module-api')).map((t) => t.id);
     expect(using.sort()).toEqual(['knowledge', 'painel', 'poker', 'prompt-hub']);
     for (const t of MANUAL_TOPICS) {

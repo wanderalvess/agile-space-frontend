@@ -24,8 +24,7 @@ describe('registro de módulos', () => {
     const hrefs = Object.fromEntries(MODULES.map((m) => [m.key, m.href]));
     expect(hrefs).toMatchObject({
       home: '/',
-      painel: '/squad',
-      squad: '/squad/quadro',
+      squad: '/squad',
       roster: '/squad/pessoas',
       subtarefas: '/squad/configuracoes/sub-tarefas',
       'envios-jira': '/squad/configuracoes',
@@ -141,7 +140,7 @@ describe('moduleForPath', () => {
     expect(moduleForPath('/squad/pessoas/acompanhamento')?.key).toBe('acompanhamento');
     expect(moduleForPath('/squad/configuracoes/sub-tarefas')?.key).toBe('subtarefas');
     expect(moduleForPath('/squad/configuracoes/fases')?.key).toBe('envios-jira');
-    expect(moduleForPath('/squad')?.key).toBe('painel');
+    expect(moduleForPath('/squad')?.key).toBe('squad');
     expect(moduleForPath('/squad/quadro')?.key).toBe('squad');
     expect(moduleForPath('/squad/metricas')?.key).toBe('squad');
     expect(moduleForPath('/squad/dashboards/member')?.key).toBe('squad');

@@ -17,16 +17,16 @@ interface RosterHeaderProps {
 }
 
 /**
- * Cabeçalho do Time da squad: caminho, título e as quatro ações da página. O nome da squad não aparece aqui:
+ * Cabeçalho de Pessoas: caminho, título e as quatro ações da página. O nome da squad não aparece aqui:
  * ele já está no seletor do cabeçalho do portal (uma fonte só).
  */
 export function RosterHeader({ canManageTeam, canInvite, onExport, onImport, onAddMember, onInvite, onImportJira }: RosterHeaderProps) {
   const icon = { className: 'h-4 w-4', strokeWidth: ICON_STROKE, 'aria-hidden': true } as const;
   return (
     <PageHeader
-      title="Time da squad"
+      title="Pessoas"
       module="roster"
-      breadcrumb={[{ label: 'Squad', href: '/squad' }, { label: 'Time da squad' }]}
+      breadcrumb={[{ label: 'Squad', href: '/squad' }, { label: 'Pessoas' }]}
       actions={
         <>
           <ModalButton onClick={onExport}>

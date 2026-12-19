@@ -63,7 +63,7 @@ export const RETRO_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**Histórico da squad:** na visão de desempenho da squad você acompanha o humor médio, as ações feitas e as ações recorrentes. Veja em [Painel e Squad](/manual/painel).',
+    text: '**Histórico da squad:** na visão de desempenho da squad você acompanha o humor médio, as ações feitas e as ações recorrentes. Veja em [Squad](/manual/painel).',
   },
   {
     kind: 'li',

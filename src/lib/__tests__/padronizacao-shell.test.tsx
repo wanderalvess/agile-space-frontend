@@ -15,11 +15,11 @@ const src = path.resolve(__dirname, '../..');
 const read = (rel: string) => fs.readFileSync(path.join(src, rel), 'utf8');
 
 describe('padronização da casca', () => {
-  it('Time da squad leva o ícone do módulo no título', () => {
+  it('Pessoas leva o ícone do módulo no título', () => {
     const { container } = render(
       <RosterHeader canManageTeam canInvite onExport={vi.fn()} onImport={vi.fn()} onAddMember={vi.fn()} onInvite={vi.fn()} />
     );
-    expect(screen.getByRole('heading', { name: 'Time da squad' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Pessoas' })).toBeTruthy();
     expect(container.querySelector('.lucide-users')).toBeTruthy();
   });
 

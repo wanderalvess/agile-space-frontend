@@ -14,7 +14,7 @@ export interface ManualCategory {
 /** As cinco categorias do Manual, na ordem em que aparecem no índice e na barra lateral. */
 export const MANUAL_CATEGORIES: ManualCategory[] = [
   { id: 'ceremonies', label: 'Cerimônias', description: 'Os encontros da squad, do início ao fim da sprint.', iconModule: 'poker' },
-  { id: 'team', label: 'Time e acompanhamento', description: 'Como ver e acompanhar o andamento do time.', iconModule: 'painel' },
+  { id: 'team', label: 'Time e acompanhamento', description: 'Como ver e acompanhar o andamento do time.', iconModule: 'squad' },
   { id: 'knowledge', label: 'Conhecimento e IA', description: 'Onde o time guarda o que sabe e usa IA no trabalho.', iconModule: 'knowledge' },
   { id: 'tools', label: 'Ferramentas', description: 'Utilitários para o trabalho técnico e integrações.', iconModule: 'devtools' },
   { id: 'account', label: 'Conta e ajuda', description: 'Entrar, proteger seus dados e pedir ajuda.', iconModule: 'support' },
@@ -110,7 +110,7 @@ const DEFS: TopicDef[] = [
 
   // Time e acompanhamento
   {
-    id: 'painel', module: 'painel', title: 'Painel e Squad', category: 'team', updatedIn: 'v4.39.0', isNew: true,
+    id: 'painel', module: 'squad', title: 'Squad', category: 'team', updatedIn: 'v4.39.0', isNew: true,
     summary: 'Resumo, quadro, cronograma, métricas e painéis por papel da squad.',
     actionUrl: '/squad', actionLabel: 'Abrir a página da squad',
     keywords: ['squad', 'resumo', 'quadro', 'board', 'cronograma', 'métricas', 'painel do time', 'jira', 'sincronizar'],

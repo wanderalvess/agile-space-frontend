@@ -11,7 +11,7 @@ import { RosterSkeleton } from '@/components/roster/RosterStates';
  */
 export default function RosterPage() {
   return (
-    <Suspense fallback={<PageShell documentTitle="Time da squad"><RosterSkeleton /></PageShell>}>
+    <Suspense fallback={<PageShell documentTitle="Pessoas"><RosterSkeleton /></PageShell>}>
       <RosterScreen />
     </Suspense>
   );

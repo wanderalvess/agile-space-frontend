@@ -1,6 +1,6 @@
 /**
  * Sinal de "acabou de criar a conta". O backend vincula quem se cadastra ao time pelo e-mail
- * (AuthService.register); o frontend usa este sinal para mandar a pessoa ao Painel do time e
+ * (AuthService.register); o frontend usa este sinal para mandar a pessoa ao Resumo da squad e
  * explicar o vínculo uma vez, em vez de largá-la na home sem contexto.
  *
  * O sinal é gravado ANTES do cadastro (não dá para depender da ordem entre o fim do `register`

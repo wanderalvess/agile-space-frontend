@@ -93,7 +93,7 @@ export interface SessionTool {
 export const SESSION_TOOLS: Record<string, SessionTool> = {
   poker: { label: 'Scrum Poker', module: 'poker', basePath: '/room' },
   retro: { label: 'Retrospectiva', module: 'retro', basePath: '/retro' },
-  health: { label: 'Health Check', module: 'health', basePath: '/health-check' },
+  health: { label: 'Radar de clima', module: 'health', basePath: '/health-check' },
   brainstorm: { label: 'Brainstorm', module: 'brainstorming', basePath: '/brainstorming' },
   showcase: { label: 'Review', module: 'showcase', basePath: '/showcase' },
   sprint_planning: { label: 'Planning', module: 'sprint-planner', basePath: null },

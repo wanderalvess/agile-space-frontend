@@ -32,7 +32,7 @@ vi.mock('../../../../components/page', () => ({
   PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
 }));
-vi.mock('../../../../components/roster/RosterHeader', () => ({ RosterHeader: () => <h1>Time da squad</h1> }));
+vi.mock('../../../../components/roster/RosterHeader', () => ({ RosterHeader: () => <h1>Pessoas</h1> }));
 vi.mock('../../../../components/roster/RosterKpis', () => ({ RosterKpis: () => <div>KPIS_DO_TIME</div> }));
 vi.mock('../../../../components/roster/RosterToolbar', () => ({ RosterToolbar: () => null }));
 vi.mock('../../../../components/roster/RosterTable', () => ({ RosterTable: () => <div>TABELA_DO_TIME</div> }));
@@ -83,7 +83,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe('Time da squad: aba Pedidos', () => {
+describe('Pessoas: aba Pedidos', () => {
   it('sem permissão de aprovar a aba não existe e o Time abre como sempre', () => {
     render(<RosterPage />);
     expect(screen.queryByRole('tab', { name: /Pedidos/ })).toBeNull();

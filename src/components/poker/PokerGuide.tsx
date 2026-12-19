@@ -22,7 +22,7 @@ const RULES = [
   { title: 'Consenso por papel', desc: 'Todo mundo do mesmo papel votou igual: a mesa marca o consenso.', dot: 'bg-emerald-500' },
   { title: 'Divergência', desc: 'Diferença por papel acima do limite de aviso ou crítico configurado.', dot: 'bg-amber-500' },
   { title: 'Teto de rodadas', desc: 'Passou do teto sem consenso: tirar da mesa ou adiar.', dot: 'bg-primary' },
-  { title: 'Depois da sessão', desc: 'Relatório, exportação e dados disponíveis no Sprint Planner.', dot: 'bg-blue-500' },
+  { title: 'Depois da sessão', desc: 'Relatório, exportação e dados disponíveis no Planejamento.', dot: 'bg-blue-500' },
 ] as const;
 
 const DECK_INFO = [

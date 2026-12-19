@@ -154,7 +154,7 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, vie
 
       {squad.people.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-          Nenhuma pessoa no time desta squad ainda. Cadastre as pessoas em Time da squad.
+          Nenhuma pessoa no time desta squad ainda. Cadastre as pessoas em Squad › Pessoas.
         </p>
       ) : (
         <div className="overflow-x-auto">

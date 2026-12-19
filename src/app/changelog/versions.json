@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.44.0",
+    "date": "19 de Dezembro, 2026",
+    "title": "Um nome para cada área e cada ritual",
+    "description": "O \"Squad\" do cabeçalho abre no Resumo, e a área de pessoas e os módulos passam a ter o mesmo nome em todas as telas.",
+    "changes": [
+      "O \"Squad\" do cabeçalho agora abre no Resumo da squad, e não mais direto no Quadro. \"Painel do time\" e \"Squad\" eram dois nomes para a mesma coisa e viraram só \"Squad\".",
+      "A tela de membros se chama \"Pessoas\" (no título, no caminho e na aba do navegador), com a seção \"Time\" dentro dela. Antes aparecia como \"Time da squad\".",
+      "Nomes iguais nos textos de ajuda: o Radar de clima não é mais chamado de \"Health Check\" na administração e o Planejamento não é mais \"Sprint Planner\" no guia do Poker.",
+      "A busca por \"painel do time\", \"time\" e \"resumo\" continua achando a Squad e as Pessoas."
+    ]
+  },
+  {
     "tag": "v4.43.0",
     "date": "19 de Dezembro, 2026",
     "title": "Os mesmos números da squad em todas as telas",

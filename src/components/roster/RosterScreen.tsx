@@ -205,13 +205,13 @@ export function RosterScreen({ section }: RosterScreenProps = {}) {
   };
 
   if (isInitializing) {
-    return <PageShell documentTitle="Time da squad"><RosterSkeleton /></PageShell>;
+    return <PageShell documentTitle="Pessoas"><RosterSkeleton /></PageShell>;
   }
 
   if (userProfile && !isPeopleAdmin) {
-    if (!approvals.loaded) return <PageShell documentTitle="Time da squad"><RosterSkeleton /></PageShell>;
+    if (!approvals.loaded) return <PageShell documentTitle="Pessoas"><RosterSkeleton /></PageShell>;
     if (!canApprove) {
-      return <PageShell documentTitle="Time da squad"><NoAccess role={userProfile.role} onBack={() => router.replace(paths.home)} /></PageShell>;
+      return <PageShell documentTitle="Pessoas"><NoAccess role={userProfile.role} onBack={() => router.replace(paths.home)} /></PageShell>;
     }
   }
 
@@ -230,7 +230,7 @@ export function RosterScreen({ section }: RosterScreenProps = {}) {
   const noResults = phase === 'ready' && members.length > 0 && filtered.length === 0;
 
   return (
-    <PageShell documentTitle="Time da squad">
+    <PageShell documentTitle="Pessoas">
       <RosterHeader
         canManageTeam={canManageTeam}
         canInvite={invites.canInvite}
