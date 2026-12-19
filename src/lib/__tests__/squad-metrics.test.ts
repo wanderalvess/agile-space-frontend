@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   percentOf, parseCalendarDate, formatShortDate, daysUntil, normalizeName, isAssignedTo,
   isDoneIssue, isInProgressIssue, isBugIssue, issuesOfSprint, countWorkdays, sprintTimeProgress,
-  dailyDeltas, workTypeBreakdown,
+  dailyDeltas, workTypeBreakdown, sprintDays, daysLeftLabel,
 } from '../squad-metrics';
 
 describe('percentOf', () => {
@@ -134,5 +134,28 @@ describe('workTypeBreakdown', () => {
       { name: 'Bugs', count: 1 },
     ]);
     expect(workTypeBreakdown([])).toEqual([]);
+  });
+});
+
+describe('sprintDays: a conta única de dias da sprint', () => {
+  it('usa os dias úteis do servidor (com feriados) quando vêm no rollup', () => {
+    expect(sprintDays({ diasUteisTotal: 9, diasUteisRestantes: 3, extraMetrics: { activeSprintStart: '2026-11-30', activeSprintEnd: '2026-12-11' } }))
+      .toEqual({ total: 9, remaining: 3, pct: 67 });
+  });
+  it('sem o servidor, conta aqui só sem fim de semana, contando hoje', () => {
+    const r = sprintDays({ extraMetrics: { activeSprintStart: '2026-11-30', activeSprintEnd: '2026-12-11' } }, new Date(2026, 11, 9, 15));
+    expect(r).toEqual({ total: 10, remaining: 3, pct: 70 });
+  });
+  it('sem rollup ou sem datas, nada', () => {
+    expect(sprintDays(null)).toBeNull();
+    expect(sprintDays({})).toBeNull();
+  });
+});
+
+describe('daysLeftLabel', () => {
+  it('fala o fim da sprint como gente', () => {
+    expect(daysLeftLabel(4, 10)).toBe('Faltam 4 dias úteis');
+    expect(daysLeftLabel(1, 10)).toBe('Último dia da sprint');
+    expect(daysLeftLabel(0, 10)).toBe('Sprint encerrada');
   });
 });

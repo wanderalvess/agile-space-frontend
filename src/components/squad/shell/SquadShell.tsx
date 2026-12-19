@@ -35,6 +35,7 @@ import {
   type SquadSection,
 } from '@/lib/squad-areas';
 import { sprintHeaderLine, syncedLabel } from '@/lib/squad-header';
+import { sprintDays } from '@/lib/squad-metrics';
 import { latestSyncAt } from '@/lib/team-people';
 import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
@@ -143,6 +144,7 @@ function StandaloneHeader() {
     sprintName: rollup?.sprintName || (config?.activeSprintId ? `Sprint ${config.activeSprintId}` : ''),
     start: rollup?.extraMetrics?.activeSprintStart as string | undefined,
     end: rollup?.extraMetrics?.activeSprintEnd as string | undefined,
+    days: sprintDays(rollup),
   });
   return (
     <SquadHeader

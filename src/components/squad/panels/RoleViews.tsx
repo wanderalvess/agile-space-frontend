@@ -10,6 +10,7 @@ import { InitialsAvatar } from '@/components/common/InitialsAvatar';
 import type { SquadDashboardData } from '@/hooks/useSquadDashboardData';
 import { CEREMONY_DAY_LABEL } from '@/lib/ceremony-schedule';
 import { cn } from '@/lib/utils';
+import { sprintDays } from '@/lib/squad-metrics';
 import type { CeremonyDayOfWeek, SquadConfig } from '@/lib/types';
 import {
   BarsCard,
@@ -164,17 +165,17 @@ export function ProductOwnerView({ data, core, unitLabel }: RoleViewProps) {
     <div className="flex flex-col gap-5">
       {unitLabel && (
         <p className="text-sm text-muted-foreground">
-          Quanto do escopo combinado foi entregue (Say/Do) e como está o backlog, em <strong className={cn('font-bold', BRAND_TEXT)}>{unitLabel}</strong>.
+          Quanto dos itens da sprint já foi concluído e como está o backlog, em <strong className={cn('font-bold', BRAND_TEXT)}>{unitLabel}</strong>.
         </p>
       )}
       <div className={GRID_2}>
         {core.doneRate === null ? (
-          <NoDataCard title="Entrega do escopo combinado (Say/Do)" message="Ainda não há itens na sprint para medir a entrega." />
+          <NoDataCard title="Itens concluídos da sprint" message="Ainda não há itens na sprint." />
         ) : (
           <GaugeCard
-            title="Entrega do escopo combinado (Say/Do)"
+            title="Itens concluídos da sprint"
             pct={core.doneRate}
-            description={`Concluídos: ${core.done} de ${core.total} itens da sprint (inclui o que entrou depois do planejamento).`}
+            description={`Concluídos: ${core.done} de ${core.total} itens da sprint (inclui o que entrou depois do planejamento). O Say/Do, que compara com o combinado no planejamento, fica em Métricas › Velocidade.`}
           />
         )}
         {m.byType.length > 0 ? (
@@ -224,10 +225,10 @@ export function AgileMasterView({ core }: RoleViewProps) {
   return (
     <div className={GRID_2}>
       {core.doneRate === null ? (
-        <NoDataCard title="Itens entregues na sprint" message="Ainda não há itens na sprint." />
+        <NoDataCard title="Itens concluídos da sprint" message="Ainda não há itens na sprint." />
       ) : (
         <GaugeCard
-          title="Itens entregues na sprint"
+          title="Itens concluídos da sprint"
           pct={core.doneRate}
           description={`${core.done} de ${core.total} histórias/itens concluídos na sprint.`}
         />
@@ -247,7 +248,7 @@ export function AgileMasterView({ core }: RoleViewProps) {
         hint={
           !core.hasData
             ? NO_DATA
-            : `${core.bugs > 0 ? `${core.bugs} ${core.bugs === 1 ? 'bug reportado' : 'bugs reportados'} na sprint.` : 'Nenhum bug na sprint.'} Impedimentos não são lidos do Jira.`
+            : `${core.bugs > 0 ? `${core.bugs} ${core.bugs === 1 ? 'bug reportado' : 'bugs reportados'} na sprint.` : 'Nenhum bug na sprint.'} Os impedimentos ficam na Saúde da sprint, no Resumo.`
         }
       />
       <PanelCard title="Plano de ação das retrospectivas">
@@ -268,13 +269,14 @@ export function AgileMasterView({ core }: RoleViewProps) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 export function PeopleLeadView({ data }: RoleViewProps) {
-  const rows = buildWorkload(data.members, data.issues);
+  const workdays = sprintDays(data.rollup)?.total ?? null;
+  const rows = buildWorkload(data.members, data.issues, workdays);
   const shown = data.members.slice(0, SHORT_LIST.roles);
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
       <PanelCard title="Carga de trabalho e capacidade" className="lg:col-span-2">
         <p className="text-[13px] text-muted-foreground">
-          Horas estimadas no Jira para as tarefas de cada pessoa, ao lado da capacidade da semana (horas por dia × 5). Tarefas sem estimativa no Jira não entram na conta, e quem não tem horas por dia cadastradas fica sem barra de capacidade.
+          Horas estimadas no Jira para as tarefas de cada pessoa, ao lado da capacidade da sprint ({workdays ? `horas por dia × ${workdays} dias úteis` : 'horas por dia × 5, enquanto as datas da sprint não chegam do Jira'}). Tarefas sem estimativa no Jira não entram na conta, e quem não tem horas por dia cadastradas fica sem barra de capacidade.
         </p>
         {rows.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">

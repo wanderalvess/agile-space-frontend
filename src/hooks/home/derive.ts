@@ -8,6 +8,7 @@ import type { ShowcaseSession } from '@/components/showcase/types';
 import { computeNextOccurrence } from '@/lib/ceremony-schedule';
 import { safeHref } from '@/lib/safe-url';
 import { findMembership } from '@/lib/memberships';
+import { sprintDays } from '@/lib/squad-metrics';
 import type { MyMemberships } from '@/lib/memberships-api';
 import type {
   AnnouncementKind,
@@ -467,17 +468,14 @@ export interface SprintProgress {
   daysLeft: number | null;
 }
 
+/**
+ * Tempo decorrido da sprint e dias úteis que faltam (contando hoje), na mesma conta do Resumo e do cabeçalho da
+ * squad: a do servidor, com os feriados da squad; sem ela, dias úteis contados aqui.
+ */
 export function sprintProgress(rollup: SquadMetricsRollup | null | undefined, now: Date): SprintProgress {
   if (!rollup) return { percent: null, daysLeft: null };
-  const start = parseDate(rollup.extraMetrics?.activeSprintStart);
-  const end = parseDate(rollup.extraMetrics?.activeSprintEnd);
-  if (start && end && end.getTime() > start.getTime()) {
-    const pct = ((now.getTime() - start.getTime()) / (end.getTime() - start.getTime())) * 100;
-    return {
-      percent: Math.min(100, Math.max(0, Math.round(pct))),
-      daysLeft: Math.max(0, Math.ceil((end.getTime() - now.getTime()) / DAY)),
-    };
-  }
+  const days = sprintDays(rollup, now);
+  if (days) return { percent: days.pct, daysLeft: days.remaining };
   const total = rollup.workdaysTotal;
   const remaining = rollup.workdaysRemaining;
   if (typeof total === 'number' && total > 0 && typeof remaining === 'number') {
@@ -489,12 +487,13 @@ export function sprintProgress(rollup: SquadMetricsRollup | null | undefined, no
   return { percent: null, daysLeft: null };
 }
 
-/** "Sprint 42 · faltam 6 dias". Sem nome de sprint devolve vazio. */
+/** "Sprint 42 · faltam 6 dias úteis" (contando hoje). Sem nome de sprint devolve vazio. */
 export function sprintLabel(name: string | undefined, daysLeft: number | null): string {
   if (!name) return '';
   if (daysLeft === null) return name;
-  if (daysLeft === 0) return `${name} · termina hoje`;
-  return `${name} · ${daysLeft === 1 ? 'falta 1 dia' : `faltam ${daysLeft} dias`}`;
+  if (daysLeft <= 0) return `${name} · encerrada`;
+  if (daysLeft === 1) return `${name} · último dia`;
+  return `${name} · faltam ${daysLeft} dias úteis`;
 }
 
 export interface UpcomingCeremony {

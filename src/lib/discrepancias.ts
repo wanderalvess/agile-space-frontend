@@ -86,9 +86,19 @@ export function filterItems(items: readonly DiscrepancyItem[], f: DiscrepancyFil
   );
 }
 
-/** Total de itens fora do normal (soma do resumo). */
-export function totalDiscrepancies(report: Pick<DiscrepancyReport, 'resumo'> | null | undefined): number {
+/**
+ * Quantos itens estão fora do normal, cada item uma vez só: um item parado e sem estimativa conta 1, não 2. Sem a
+ * lista de itens (servidor antigo), soma o resumo por tipo.
+ */
+export function totalDiscrepancies(report: Pick<DiscrepancyReport, 'resumo'> & Partial<Pick<DiscrepancyReport, 'itens'>> | null | undefined): number {
+  if (report?.itens && report.itens.length > 0) return new Set(report.itens.map((i) => i.chave)).size;
   return (report?.resumo ?? []).reduce((t, r) => t + (r.quantidade || 0), 0);
+}
+
+/** Itens parados além do normal (regra do servidor), cada um uma vez. `null` sem relatório. */
+export function staleDiscrepancies(report: Pick<DiscrepancyReport, 'itens'> | null | undefined): number | null {
+  if (!report) return null;
+  return new Set((report.itens ?? []).filter((i) => i.tipo === 'PARADO_ALEM_DO_NORMAL').map((i) => i.chave)).size;
 }
 
 export function distinct(values: (string | null | undefined)[]): string[] {

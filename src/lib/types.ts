@@ -1090,6 +1090,10 @@ export type SquadMetricsRollup = {
   loggedTotalSec: number; // soma de loggedSec do escopo
   workdaysTotal?: number; // dias úteis reais entre start/end da sprint ativa
   workdaysRemaining?: number;
+  /** Dias úteis da sprint sem os feriados da squad, calculados pelo servidor no GET (não gravados). */
+  diasUteisTotal?: number;
+  /** Dias úteis que faltam, contando hoje e sem feriados: a conta única de "faltam N dias úteis". */
+  diasUteisRestantes?: number;
   computedAt: string;
   // Campo de overflow (jsonb) pra métricas extras sem coluna fixa — quadro
   // por status (CFD simplificado), composição por tipo, datas da sprint.

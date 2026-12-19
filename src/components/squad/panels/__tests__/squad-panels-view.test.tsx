@@ -62,8 +62,8 @@ const tabLabels = () => screen.getAllByRole('tab').map((t) => t.textContent);
 // Cada painel de papel, com os cartões que ele tinha na aba "Meu painel" e nas páginas /squad/dashboards/*.
 const WIDGETS: Record<string, { papel: string; role: string; lead: boolean; titles: string[] }> = {
   execução: { papel: 'member', role: 'Developer', lead: false, titles: ['Meu progresso na sprint', 'Minhas tarefas por status', 'Bugs em aberto', 'Minhas tarefas na sprint (Jira)', 'Rituais da squad'] },
-  po: { papel: 'product-owner', role: 'Product Owner', lead: false, titles: ['Entrega do escopo combinado (Say/Do)', 'Escopo por tipo de issue (Jira)', 'Itens em andamento', 'Itens pendentes (podem passar para a próxima sprint)'] },
-  am: { papel: 'agile-master', role: 'Agile Master', lead: true, titles: ['Itens entregues na sprint', 'Status das histórias (Jira)', 'Bugs na sprint', 'Plano de ação das retrospectivas'] },
+  po: { papel: 'product-owner', role: 'Product Owner', lead: false, titles: ['Itens concluídos da sprint', 'Escopo por tipo de issue (Jira)', 'Itens em andamento', 'Itens pendentes (podem passar para a próxima sprint)'] },
+  am: { papel: 'agile-master', role: 'Agile Master', lead: true, titles: ['Itens concluídos da sprint', 'Status das histórias (Jira)', 'Bugs na sprint', 'Plano de ação das retrospectivas'] },
   pl: { papel: 'people-lead', role: 'People Lead', lead: false, titles: ['Carga de trabalho e capacidade', 'Pessoas ativas no time', 'Papéis do time'] },
   tl: { papel: 'tech-lead', role: 'Tech Lead', lead: false, titles: ['Onde o esforço está', 'Onde as entregas estão travando', 'Bugs na sprint', 'Carga de cada pessoa'] },
 };
@@ -190,9 +190,10 @@ describe('textos corrigidos', () => {
     expect(screen.queryByText(/impedimentos em aberto/i)).toBeNull();
   });
 
-  it('Agile Master: avisa que impedimentos não são lidos do Jira', () => {
+  it('Agile Master: aponta onde ficam os impedimentos (Saúde da sprint), sem dizer que não são lidos', () => {
     view('Agile Master', true, 'agile-master');
-    expect(screen.getByText(/Impedimentos não são lidos do Jira/)).toBeTruthy();
+    expect(screen.getByText(/Os impedimentos ficam na Saúde da sprint, no Resumo/)).toBeTruthy();
+    expect(screen.queryByText(/Impedimentos não são lidos do Jira/)).toBeNull();
   });
 
   it('Tech Lead: débito técnico e filas aparecem como estimativa, com a regra na dica', () => {

@@ -90,7 +90,7 @@ export function TriboView({ tribe }: { tribe: TribeState }) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <TribeKpi label="Squads com dados" value={dash(`${summary.withData} de ${summary.squads}`)} />
         <TribeKpi
-          label="Previsibilidade média"
+          label="Itens concluídos (média)"
           value={dash(summary.avgPredictability === null ? '—' : `${summary.avgPredictability}%`)}
           hint="Média das squads com dados."
         />
@@ -104,7 +104,7 @@ export function TriboView({ tribe }: { tribe: TribeState }) {
       </div>
 
       <PanelCard title="Comparação entre squads">
-        <p className="text-sm text-muted-foreground">Previsibilidade é a parte dos itens da sprint que já foi concluída.</p>
+        <p className="text-sm text-muted-foreground">Itens concluídos é a parte dos itens da sprint aberta que já foi concluída, contando o que entrou depois do planejamento.</p>
         {error && !loading ? (
           <ErrorState
             embedded
@@ -121,7 +121,7 @@ export function TriboView({ tribe }: { tribe: TribeState }) {
                   <th scope="col" className="px-4 py-2.5">Squad</th>
                   <th scope="col" className="px-3 py-2.5">Sprint</th>
                   <th scope="col" className="px-3 py-2.5">Concluídos</th>
-                  <th scope="col" className="px-3 py-2.5">Previsibilidade</th>
+                  <th scope="col" className="px-3 py-2.5">Itens concluídos</th>
                   <th scope="col" className="px-3 py-2.5">Atrasados</th>
                 </tr>
               </thead>

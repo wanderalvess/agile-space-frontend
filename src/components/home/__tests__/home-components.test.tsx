@@ -165,7 +165,8 @@ describe('Suas squads', () => {
     const onPick = vi.fn();
     const { rerender } = render(<SquadsOverview squads={squads} scope={null} liveBySquad={{ phoenix: 2 }} switchingTo={null} now={NOW} onPick={onPick} />);
     expect(screen.getByText('2 ao vivo')).toBeTruthy();
-    expect(screen.getByText('Sprint 42 · faltam 6 dias')).toBeTruthy();
+    expect(screen.getByText('Sprint 42 · faltam 6 dias úteis')).toBeTruthy();
+    expect(screen.getByText('tempo decorrido 58%')).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: /Phoenix/ }).getAttribute('aria-valuenow')).toBe('58');
     expect(screen.getByText('Sem sprint sincronizada')).toBeTruthy();
 

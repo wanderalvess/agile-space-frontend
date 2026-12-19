@@ -21,7 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { invalidateTeamAvatars, useTeamAvatars } from '@/hooks/useTeamAvatars';
 import type { SquadDashboardData } from '@/hooks/useSquadDashboardData';
 import { discrepanciasApi } from '@/app/squad/discrepancias-api';
-import { totalDiscrepancies, type DiscrepancyReport } from '@/lib/discrepancias';
+import { staleDiscrepancies, totalDiscrepancies, type DiscrepancyReport } from '@/lib/discrepancias';
 import { buildAttention, byUpdatedDesc, isCapacityMissing, sprintStats } from '@/lib/squad-summary';
 import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
 import { NextCeremonyCard } from './NextCeremonyCard';
@@ -68,7 +68,7 @@ export function SummaryTab({
 }: SummaryTabProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const { squadId, hasSquad, loading, error, rollup, issues, members, sprintName } = data;
+  const { squadId, hasSquad, loading, error, rollup, issues, members, sprintName, viewingPastSprint } = data;
   const { avatarFor, members: rosterMembers } = useTeamAvatars(squadId);
   // Uma única contagem de pessoas: Jira + cadastro do projeto, sem repetir ninguém (ver lib/team-people).
   const people = useMemo(() => mergeTeamPeople(members, rosterMembers), [members, rosterMembers]);
@@ -131,7 +131,7 @@ export function SummaryTab({
         peopleCount: people.length,
         canSync: canSyncNow,
         canOpenPeople,
-        discrepancies: totalDiscrepancies(discrepancies.data),
+        discrepancies: discrepancies.data ? totalDiscrepancies(discrepancies.data) : null,
       }),
     [rollup, people.length, canSyncNow, canOpenPeople, discrepancies.data]
   );
@@ -205,7 +205,7 @@ export function SummaryTab({
             aside={
               <>
                 <NextCeremonyCard squadId={squadId} userKey={userKey} />
-                {canOpenPeople && <AttentionSection items={attention} onSync={onSyncNow} />}
+                {canOpenPeople && !viewingPastSprint && <AttentionSection items={attention} onSync={onSyncNow} />}
                 <ForaHojeSection squadId={squadId} />
                 <TeamSection people={people} myRole={myRole} avatarFor={avatarFor} canOpenPeople={canOpenPeople} />
                 <MovementsSection items={movements} avatarFor={avatarFor} />
@@ -213,8 +213,19 @@ export function SummaryTab({
               </>
             }
           >
-            <SprintCard sprintName={sprintName} rollup={rollup} stats={stats} lastSync={lastSync} cockpit={cockpit.data} jiraDomain={jiraDomain} projectKey={projectKey} />
-            <SummaryPanels squadId={squadId} leadership={canOpenPeople} />
+            {/* Sprint encerrada em tela: só os números dela. Saúde, ações, "o que pede atenção" e Meu painel falam da
+                sprint atual, então somem até voltar (a faixa do topo do hub diz isso e tem o botão de voltar). */}
+            <SprintCard
+              sprintName={sprintName}
+              rollup={rollup}
+              stats={stats}
+              lastSync={lastSync}
+              cockpit={viewingPastSprint ? null : cockpit.data}
+              jiraDomain={jiraDomain}
+              projectKey={projectKey}
+              staleServer={viewingPastSprint ? undefined : staleDiscrepancies(discrepancies.data)}
+            />
+            {!viewingPastSprint && <SummaryPanels squadId={squadId} leadership={canOpenPeople} />}
           </PageColumns>
         </>
       )}

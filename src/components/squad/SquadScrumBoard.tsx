@@ -2,6 +2,8 @@
 
 import { SquadDataState } from '@/components/squad/SquadDataState';
 import { SQUAD_SYNCED_EVENT } from '@/lib/squad-header';
+import { daysLeftLabel, sprintDays } from '@/lib/squad-metrics';
+import { useSquadStore } from '@/store/useSquadStore';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useUserContext } from '@/context/UserContext';
@@ -92,6 +94,7 @@ export function SquadScrumBoard({
   const { toast } = useToast();
   const { settings: jiraSettings } = useJiraSettings();
   const { isLeadership } = useUserContext();
+  const syncedRollup = useSquadStore((st) => st.rollup);
 
   const [rapidViewId, setRapidViewId] = useState<number | string>(
     initialRapidViewId || ''
@@ -450,6 +453,17 @@ export function SquadScrumBoard({
   };
 
   const activeSprint = boardData.sprintsData?.sprints?.[0];
+  // Dias que faltam: a conta única do portal (dias úteis com os feriados da squad, contando hoje) quando a sprint
+  // sincronizada é a mesma do quadro; senão, o número do Jira.
+  const serverDays =
+    syncedRollup && syncedRollup.squadId === squadId && activeSprint && String(syncedRollup.sprintId) === String(activeSprint.id)
+      ? sprintDays(syncedRollup)
+      : null;
+  const daysText = serverDays
+    ? daysLeftLabel(serverDays.remaining, serverDays.total)
+    : typeof activeSprint?.daysRemaining === 'number'
+      ? `${activeSprint.daysRemaining} ${activeSprint.daysRemaining === 1 ? 'dia restante' : 'dias restantes'}`
+      : null;
 
   // Cores de badge por status ou prioridade
   const getPriorityIcon = (priority?: string) => {
@@ -560,10 +574,10 @@ export function SquadScrumBoard({
 
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Dias restantes: só aparece quando o Jira informa; antes caía num "1" inventado */}
-            {typeof activeSprint?.daysRemaining === 'number' && (
+            {daysText && (
               <div className="flex items-center gap-2 bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 px-3.5 py-1.5 rounded-2xl text-xs font-bold">
                 <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 animate-pulse motion-reduce:animate-none" />
-                <span>{activeSprint.daysRemaining} {activeSprint.daysRemaining === 1 ? 'dia restante' : 'dias restantes'}</span>
+                <span>{daysText}</span>
               </div>
             )}
 

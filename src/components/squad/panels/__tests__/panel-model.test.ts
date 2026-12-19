@@ -123,10 +123,15 @@ describe('Agile Master', () => {
 describe('People Lead', () => {
   const member = (o: Partial<SquadMember>): SquadMember => ({ dbId: 'x', squadId: 'S', jiraAccountId: 'acc', displayName: 'Ana Ribeiro', ...o });
 
-  it('soma horas estimadas por id do Jira ou nome completo e usa a capacidade da semana (horas por dia x 5)', () => {
+  it('soma horas estimadas por id do Jira ou nome completo; sem dias da sprint, capacidade = horas por dia x 5', () => {
     const issues = [issue({ assigneeId: 'acc-ana', estimateSec: 3600 * 6 }), issue({ assigneeName: 'ana ribeiro', estimateSec: 3600 * 4 }), issue({ assigneeName: 'Mariana Souza', estimateSec: 3600 * 20 })];
     const rows = buildWorkload([member({ jiraAccountId: 'acc-ana', capacityHoursPerDay: 6 })], issues);
     expect(rows).toEqual([{ name: 'Ana Ribeiro', jiraHours: 10, capacity: 30, role: 'Membro' }]);
+  });
+
+  it('com os dias úteis da sprint, a capacidade é da sprint inteira (a mesma conta do Ritmo), não de uma semana', () => {
+    const rows = buildWorkload([member({ jiraAccountId: 'acc-ana', capacityHoursPerDay: 6 })], [issue({ assigneeId: 'acc-ana', estimateSec: 3600 * 40 })], 9);
+    expect(rows[0]).toMatchObject({ jiraHours: 40, capacity: 54 });
   });
 
   it('sem horas por dia cadastradas não inventa capacidade; sem estimativa não inventa horas', () => {

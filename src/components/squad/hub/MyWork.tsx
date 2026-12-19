@@ -110,7 +110,7 @@ export function MyWork({ squadId, jiraDomain }: { squadId: string; jiraDomain?: 
             {d.temHoras && (
               <>
                 <Metric label="Horas lançadas" value={fmtHoras(d.horasLancadas)} />
-                <Metric label="Horas livres até o fim" value={fmtHoras(d.horasLivres)} note={`${d.diasUteisRestantes} ${d.diasUteisRestantes === 1 ? 'dia útil' : 'dias úteis'}`} />
+                <Metric label="Horas livres até o fim" value={fmtHoras(d.horasLivres)} note={`${d.diasUteisRestantes} ${d.diasUteisRestantes === 1 ? 'dia útil' : 'dias úteis'} depois de hoje`} />
                 <Metric label="Carga do que resta" value={fmtPct(d.cargaPercentual)} tone={d.sinal ? SINAL_TONE[d.sinal] : undefined} note={d.sinal ?? undefined} />
               </>
             )}

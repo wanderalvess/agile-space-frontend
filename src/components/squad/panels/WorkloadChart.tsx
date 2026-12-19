@@ -29,7 +29,7 @@ function firstName(name: string): string {
 }
 
 /**
- * Barras lado a lado por pessoa: horas estimadas no Jira e capacidade da semana. SVG sem escala (o texto fica em
+ * Barras lado a lado por pessoa: horas estimadas no Jira e capacidade da sprint. SVG sem escala (o texto fica em
  * 12 px); com muita gente, rola na horizontal dentro do cartão.
  */
 export function WorkloadChart({ rows }: { rows: WorkloadRow[] }) {
@@ -47,7 +47,7 @@ export function WorkloadChart({ rows }: { rows: WorkloadRow[] }) {
   return (
     <div className="flex flex-col gap-3">
       <div ref={boxRef} className="overflow-x-auto">
-        <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={`Horas estimadas e capacidade da semana por pessoa. ${summary}`} className="max-w-none">
+        <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={`Horas estimadas e capacidade da sprint por pessoa. ${summary}`} className="max-w-none">
           {[0, 1, 2, 3, 4].map((i) => {
             const v = i * step;
             return (
@@ -65,7 +65,7 @@ export function WorkloadChart({ rows }: { rows: WorkloadRow[] }) {
             const h2 = (r.capacity / top) * PLOT;
             return (
               <g key={`${r.name}-${i}`}>
-                <title>{`${r.name}: ${r.jiraHours} h estimadas no Jira, capacidade da semana ${r.capacity} h`}</title>
+                <title>{`${r.name}: ${r.jiraHours} h estimadas no Jira, capacidade da sprint ${r.capacity} h`}</title>
                 <rect x={x0} y={y(r.jiraHours)} width={BAR} height={h1} rx={3} className={cn('fill-current', INK.brand)} />
                 <rect x={x0 + BAR + 2} y={y(r.capacity)} width={BAR} height={h2} rx={3} className={cn('fill-current', INK.success)} />
                 <text x={x0 + BAR + 1} y={HEIGHT - 10} textAnchor="middle" fontSize="12" className="fill-muted-foreground">

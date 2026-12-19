@@ -1,5 +1,19 @@
 [
   {
+    "tag": "v4.43.0",
+    "date": "19 de Dezembro, 2026",
+    "title": "Os mesmos números da squad em todas as telas",
+    "description": "Dias que faltam, nomes das medidas e carga agora são iguais no Resumo, no cabeçalho, na página inicial e nas Métricas.",
+    "changes": [
+      "\"Faltam N dias úteis\" passa a ser uma conta só, feita pelo servidor, sem fim de semana nem feriados da squad e contando hoje. Vale no Resumo, no cabeçalho, na página inicial, no Quadro e no Ritmo.",
+      "Um nome por medida: \"Itens concluídos\", \"Tempo decorrido\" e \"Horas concluídas\". O Say/Do fica só em Métricas › Velocidade.",
+      "Painel do People Lead: a carga compara as horas com a capacidade da sprint inteira, como o Ritmo, em vez de uma semana.",
+      "Resumo: \"parados\" segue a regra de \"O que está fora do normal\" e leva à lista certa; o mesmo item não aparece em duas linhas.",
+      "Ao escolher uma sprint encerrada, todas as abas avisam qual sprint está em tela e têm \"Voltar à sprint atual\". Saúde da sprint e Meu painel só aparecem para a atual.",
+      "Horas em português no Ritmo (\"Lançadas\", \"7,5 h\") e \"1 atrasado\" no singular."
+    ]
+  },
+  {
     "tag": "v4.42.0",
     "date": "19 de Dezembro, 2026",
     "title": "Uma conta só e o Jira conectado em um lugar",

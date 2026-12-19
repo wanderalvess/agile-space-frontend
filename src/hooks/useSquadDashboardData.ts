@@ -27,6 +27,8 @@ export interface SquadDashboardData {
   sprintName: string;
   sprintOptions: { label: string; value: string }[];
   selectedSprint: string;
+  /** Uma sprint encerrada está em tela (escolhida no seletor): saúde, ações e Meu painel valem só para a atual. */
+  viewingPastSprint: boolean;
   setSelectedSprint: (sprint: string) => void;
   refresh: () => Promise<void>;
 }
@@ -224,6 +226,7 @@ export function useSquadDashboardData(): SquadDashboardData {
     sprintName: activeRollup?.sprintName || "Sprint atual",
     sprintOptions,
     selectedSprint,
+    viewingPastSprint: !isCurrentSelected,
     setSelectedSprint,
     refresh: fetchData,
   };

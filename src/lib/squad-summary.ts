@@ -69,8 +69,12 @@ export function buildAttention(input: {
   canSync: boolean;
   /** Quem pode abrir a tela de Pessoas (liderança da squad). */
   canOpenPeople: boolean;
-  /** Itens fora do normal (sem estimativa, parados...), do servidor; só a liderança recebe. */
-  discrepancies?: number;
+  /**
+   * Itens fora do normal (sem estimativa, parados...), do servidor, cada item uma vez; só a liderança recebe. Com
+   * ele, a linha "sem mudança há mais de 3 dias" some: os parados já estão aqui, pela regra do servidor, e o mesmo
+   * item não aparece em duas linhas.
+   */
+  discrepancies?: number | null;
 }): AttentionItem[] {
   const items: AttentionItem[] = [];
   const { overdue, stale } = input;
@@ -83,13 +87,14 @@ export function buildAttention(input: {
       href: hubHref('cronograma'),
     });
   }
-  if (stale > 0) {
+  const serverReport = typeof input.discrepancies === 'number';
+  if (stale > 0 && !serverReport) {
     items.push({
       id: 'stale',
       tone: 'warn',
       text: `${stale} ${stale === 1 ? 'item está' : 'itens estão'} sem nenhuma mudança há mais de 3 dias.`,
-      actionLabel: 'Ver nas Métricas',
-      href: hubHref('metricas'),
+      actionLabel: 'Ver no Quadro',
+      href: hubHref('quadro'),
     });
   }
   const disc = input.discrepancies ?? 0;

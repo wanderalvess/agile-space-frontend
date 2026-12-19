@@ -30,11 +30,12 @@ import {
   type HubTab,
 } from '@/lib/squad-hub';
 import { sprintHeaderLine, syncedLabel } from '@/lib/squad-header';
-import { formatShortDate } from '@/lib/squad-metrics';
+import { formatShortDate, sprintDays } from '@/lib/squad-metrics';
 import { latestSyncAt } from '@/lib/team-people';
 import { useSquadStore } from '@/store/useSquadStore';
 import { MetricsTab } from './MetricsTab';
 import { useOpenProfile } from '@/components/profile/open-profile';
+import { PastSprintBanner } from './PastSprintBanner';
 import { SquadConfigDialog } from './SquadConfigDialog';
 import { SummaryTab } from './SummaryTab';
 import { useSummarySync } from './useSummarySync';
@@ -59,7 +60,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
 
   const {
     config, rollup, myClaim,
-    viewingSprintId, isForceResyncingSprint,
+    viewingSprintId, viewedRollup, isForceResyncingSprint,
     isSyncing,
     fetchSquad, fetchSquadDetail, fetchMembers, fetchMyIssues, fetchDailySnapshots,
     saveSquadConfig, selectSprint, forceResyncSprint, reset: resetSquadStore,
@@ -135,6 +136,13 @@ export function SquadHub({ tab }: { tab: HubTab }) {
     [config?.activeSprintId, config?.sprintHistory, data.sprintOptions]
   );
   const hasHistory = (config?.sprintHistory?.length ?? 0) > 0;
+  // A escolha de uma sprint encerrada vale para o hub inteiro, inclusive nas abas sem seletor (onde o estado do Resumo
+  // recomeça): o nome e as datas mostrados vêm do que está mesmo em tela, não da sprint atual.
+  const viewedHistory = viewingSprintId ? (config?.sprintHistory ?? []).find((h) => h.sprintId === viewingSprintId) : undefined;
+  const shownRollup = viewingSprintId ? viewedRollup ?? data.rollup : data.rollup;
+  const shownSprintName = viewingSprintId
+    ? viewedRollup?.sprintName || viewedHistory?.sprintName || `Sprint ${viewingSprintId}`
+    : data.sprintName;
   const showSprintSelector = sprintChoices.length > 0 && sprintSelectorVisible(location) && (hasHistory || tab === 'resumo');
   const sprintValue = selectedSprintValue(sprintChoices, viewingSprintId, data.selectedSprint);
 
@@ -175,9 +183,10 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   const dataSyncedAt = latestSyncAt(config?.lastSyncAt, rollup?.computedAt);
   const subtitle = hasSquad
     ? sprintHeaderLine({
-        sprintName: data.rollup?.sprintName || (config?.activeSprintId ? `Sprint ${config.activeSprintId}` : ''),
-        start: data.rollup?.extraMetrics?.activeSprintStart as string | undefined,
-        end: data.rollup?.extraMetrics?.activeSprintEnd as string | undefined,
+        sprintName: shownRollup?.sprintName || (viewingSprintId ? shownSprintName : config?.activeSprintId ? `Sprint ${config.activeSprintId}` : ''),
+        start: shownRollup?.extraMetrics?.activeSprintStart as string | undefined,
+        end: shownRollup?.extraMetrics?.activeSprintEnd as string | undefined,
+        days: sprintDays(shownRollup),
       })
     : undefined;
 
@@ -223,6 +232,9 @@ export function SquadHub({ tab }: { tab: HubTab }) {
       ) : (
         <>
           <div className="flex flex-col gap-5 animate-in fade-in duration-300 motion-reduce:animate-none">
+            {(data.viewingPastSprint || viewingSprintId !== null) && (
+              <PastSprintBanner tab={tab} sprintName={shownSprintName} onBack={() => void handleSelectSprint(CURRENT_SPRINT)} />
+            )}
             {tab === 'resumo' && (
               <SummaryTab
                 data={data}

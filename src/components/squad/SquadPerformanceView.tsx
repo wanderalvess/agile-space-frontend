@@ -27,7 +27,8 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { isWeekend } from '@/lib/date-utils';
-import { dailyDeltas, isDoneIssue, percentOf, workTypeBreakdown } from '@/lib/squad-metrics';
+import { dailyDeltas, isDoneIssue, percentOf, sprintDays, workTypeBreakdown } from '@/lib/squad-metrics';
+import { fmtHoras } from '@/lib/metricas-pessoais';
 
 // Mínimo de horas registradas pelo time em um dia útil para o dia contar na "meta de ritmo".
 const DAILY_HOURS_TARGET = 4;
@@ -143,8 +144,9 @@ export function SquadPerformanceView() {
     return withHours.reduce((sum, m) => sum + (m.capacityHoursPerDay as number), 0);
   }, [members]);
 
-  // Capacidade da sprint = horas/dia do time × dias úteis da sprint (e não × 5, que era a semana).
-  const sprintWorkdays = activeRollup?.workdaysTotal || 0;
+  // Capacidade da sprint = horas/dia do time × dias úteis da sprint (e não × 5, que era a semana), sem os feriados da
+  // squad: a mesma conta de dias do Resumo e do cabeçalho.
+  const sprintWorkdays = sprintDays(activeRollup)?.total || activeRollup?.workdaysTotal || 0;
   const sprintCapacityHours = squadTotalCapacityHours !== null && sprintWorkdays > 0 ? squadTotalCapacityHours * sprintWorkdays : null;
 
   const loggedHoursTotal = useMemo(() => {
@@ -239,7 +241,7 @@ export function SquadPerformanceView() {
           </div>
           <div className="my-1">
             <span className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground font-headline">
-              {loggedHoursTotal}h
+              {loggedHoursTotal === '—' ? '—' : fmtHoras(parseFloat(loggedHoursTotal))}
             </span>
           </div>
           <div className="mt-3">
@@ -250,7 +252,7 @@ export function SquadPerformanceView() {
             ) : (
               <>
                 <div className="flex justify-between items-center text-xs font-bold text-muted-foreground mb-1">
-                  <span>Capacidade da sprint ({squadTotalCapacityHours}h/dia × {sprintWorkdays} dias úteis)</span>
+                  <span>Capacidade da sprint ({fmtHoras(squadTotalCapacityHours)}/dia × {sprintWorkdays} dias úteis)</span>
                   <span>{percentOf(parseFloat(loggedHoursTotal), sprintCapacityHours) ?? 0}%</span>
                 </div>
                 <div className="w-full h-1.5 bg-muted/50 rounded-full overflow-hidden">
@@ -280,7 +282,7 @@ export function SquadPerformanceView() {
           </div>
           <div className="mt-3 flex items-center gap-1.5">
             <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 font-bold">
-              {throughputPercentage === null ? 'Sem escopo ainda' : `${throughputPercentage}% Concluído`}
+              {throughputPercentage === null ? 'Sem escopo ainda' : `${throughputPercentage}% dos itens concluídos`}
             </Badge>
             <span className="text-xs font-medium text-muted-foreground">em relação ao escopo</span>
           </div>
@@ -302,7 +304,7 @@ export function SquadPerformanceView() {
           </div>
           <div className="mt-3 flex items-center justify-between text-xs font-bold text-muted-foreground">
             <span>Resta: <strong className="text-foreground">{remainingHoursTotal}h</strong></span>
-            <span className="text-cyan-600 dark:text-cyan-400">Logado: {loggedHoursTotal}h</span>
+            <span className="text-cyan-600 dark:text-cyan-400">Lançadas: {loggedHoursTotal === '—' ? '—' : fmtHoras(parseFloat(loggedHoursTotal))}</span>
           </div>
         </WidgetCard>
 

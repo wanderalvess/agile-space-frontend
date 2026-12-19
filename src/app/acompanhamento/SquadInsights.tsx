@@ -36,8 +36,8 @@ export function ProgressBlock({ progress, sprintName }: { progress: SprintProgre
   return (
     <div className="flex flex-col gap-1.5 text-[13px]" data-testid="sprint-progress">
       <p className="font-semibold text-foreground">Andamento da sprint{sprintName ? ` (${sprintName})` : ''}</p>
-      {progress.timeElapsedPercent !== null && <Bar label="Tempo que passou" percent={progress.timeElapsedPercent} tone="time" />}
-      {progress.workDonePercent !== null && <Bar label="Trabalho entregue" percent={progress.workDonePercent} tone="work" />}
+      {progress.timeElapsedPercent !== null && <Bar label="Tempo decorrido" percent={progress.timeElapsedPercent} tone="time" />}
+      {progress.workDonePercent !== null && <Bar label="Horas concluídas" percent={progress.workDonePercent} tone="work" />}
       {l.time && <p className="text-foreground">{l.time}</p>}
       {l.work && <p className="text-muted-foreground">{l.work}</p>}
       {l.capacity && <p className="text-muted-foreground">{l.capacity}</p>}

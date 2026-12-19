@@ -244,13 +244,22 @@ describe('squads, sprint e cerimônias', () => {
   const rollup = (extra: Partial<SquadMetricsRollup>): SquadMetricsRollup =>
     ({ squadId: 's', totalIssues: 0, doneIssues: 0, ...extra }) as SquadMetricsRollup;
 
-  it('progresso da sprint por datas', () => {
+  it('progresso da sprint por dias úteis, contando hoje (mesma conta do Resumo)', () => {
     const p = sprintProgress(
       rollup({ extraMetrics: { activeSprintStart: '2026-10-05T00:00:00', activeSprintEnd: '2026-10-19T00:00:00' } }),
       NOW,
     );
-    expect(p.percent).toBe(69);
-    expect(p.daysLeft).toBe(5);
+    // 05/10 a 19/10: 11 dias úteis; na quarta 14/10 faltam 14, 15, 16 e 19.
+    expect(p.percent).toBe(64);
+    expect(p.daysLeft).toBe(4);
+  });
+
+  it('dias úteis do servidor (com feriados da squad) valem no lugar da conta local', () => {
+    const p = sprintProgress(
+      rollup({ diasUteisTotal: 10, diasUteisRestantes: 3, extraMetrics: { activeSprintStart: '2026-10-05', activeSprintEnd: '2026-10-19' } }),
+      NOW,
+    );
+    expect(p).toEqual({ percent: 70, daysLeft: 3 });
   });
 
   it('progresso por dias úteis quando faltam as datas, e vazio sem dado', () => {
@@ -260,9 +269,9 @@ describe('squads, sprint e cerimônias', () => {
   });
 
   it('rótulo da sprint', () => {
-    expect(sprintLabel('Sprint 42', 6)).toBe('Sprint 42 · faltam 6 dias');
-    expect(sprintLabel('Sprint 42', 1)).toBe('Sprint 42 · falta 1 dia');
-    expect(sprintLabel('Sprint 42', 0)).toBe('Sprint 42 · termina hoje');
+    expect(sprintLabel('Sprint 42', 6)).toBe('Sprint 42 · faltam 6 dias úteis');
+    expect(sprintLabel('Sprint 42', 1)).toBe('Sprint 42 · último dia');
+    expect(sprintLabel('Sprint 42', 0)).toBe('Sprint 42 · encerrada');
     expect(sprintLabel('Sprint 42', null)).toBe('Sprint 42');
     expect(sprintLabel(undefined, 3)).toBe('');
   });

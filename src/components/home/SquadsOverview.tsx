@@ -54,11 +54,11 @@ export function SquadsOverview({ squads, scope, liveBySquad, switchingTo, now, o
                   <span className="flex flex-col gap-1.5">
                     <span className="flex justify-between text-xs text-muted-foreground">
                       <span>{label}</span>
-                      <span>{s.sprintPercent}%</span>
+                      <span>tempo decorrido {s.sprintPercent}%</span>
                     </span>
                     <span
                       role="progressbar"
-                      aria-label={`Progresso da sprint de ${s.name}`}
+                      aria-label={`Tempo decorrido da sprint de ${s.name}`}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={s.sprintPercent}

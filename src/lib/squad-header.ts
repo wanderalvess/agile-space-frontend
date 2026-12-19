@@ -8,14 +8,21 @@ import { formatShortDate, sprintTimeProgress } from './squad-metrics';
 export const SQUAD_SYNCED_EVENT = 'squad:synced';
 
 /** "Sprint {nome} · {início} a {fim} · dia N de M". Sem datas, só o nome; sem nome nem datas, vazio. */
-export function sprintHeaderLine(input: { sprintName?: string | null; start?: string | null; end?: string | null; now?: Date }): string {
+export function sprintHeaderLine(input: {
+  sprintName?: string | null;
+  start?: string | null;
+  end?: string | null;
+  now?: Date;
+  /** Dias úteis do servidor (com feriados da squad), de `sprintDays`: quando vierem, valem no lugar da conta local. */
+  days?: { total: number; remaining: number } | null;
+}): string {
   const name = (input.sprintName ?? '').trim();
   const parts: string[] = [];
   if (name) parts.push(/^sprint\b/i.test(name) ? name : `Sprint ${name}`);
   const from = formatShortDate(input.start);
   const to = formatShortDate(input.end);
   if (from && to) parts.push(`${from} a ${to}`);
-  const progress = sprintTimeProgress(input.start, input.end, input.now);
+  const progress = input.days ?? sprintTimeProgress(input.start, input.end, input.now);
   const startsAt = input.start ? new Date(`${input.start.slice(0, 10)}T00:00:00`) : null;
   const today = input.now ?? new Date();
   const started = !startsAt || Number.isNaN(startsAt.getTime()) || new Date(today.getFullYear(), today.getMonth(), today.getDate()) >= startsAt;

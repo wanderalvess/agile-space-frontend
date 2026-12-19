@@ -51,7 +51,7 @@ describe('MyWork — O que está comigo?', () => {
     await screen.findByText(/2 itens seus em aberto/);
     expect(meuTrabalho).toHaveBeenCalledWith('S1');
     expect(screen.getByText('Horas livres até o fim')).toBeTruthy();
-    expect(screen.getByText('5 dias úteis')).toBeTruthy();
+    expect(screen.getByText('5 dias úteis depois de hoje')).toBeTruthy();
     expect(screen.getByText('33,3%')).toBeTruthy();
     expect(screen.getByText(/Fora do normal: Sem estimativa, Parado além do normal/)).toBeTruthy();
     const link = screen.getByRole('link', { name: /ABC-3/ });

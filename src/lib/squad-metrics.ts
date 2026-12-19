@@ -113,6 +113,34 @@ export function sprintTimeProgress(
 }
 
 /**
+ * A conta única de dias da sprint para todas as telas (Resumo, cabeçalho, página inicial): os dias úteis que o
+ * servidor calcula com os feriados da squad, contando hoje. Sem eles (servidor antigo ou rollup sem datas), a conta
+ * local, só sem fim de semana.
+ */
+export function sprintDays(
+  rollup: { diasUteisTotal?: number | null; diasUteisRestantes?: number | null; extraMetrics?: { activeSprintStart?: unknown; activeSprintEnd?: unknown } | null } | null | undefined,
+  now: Date = new Date(),
+): { total: number; remaining: number; pct: number } | null {
+  if (!rollup) return null;
+  const total = rollup.diasUteisTotal;
+  const remaining = rollup.diasUteisRestantes;
+  if (typeof total === 'number' && total > 0 && typeof remaining === 'number') {
+    const left = Math.min(total, Math.max(0, remaining));
+    return { total, remaining: left, pct: Math.round(((total - left) / total) * 100) };
+  }
+  const start = rollup.extraMetrics?.activeSprintStart;
+  const end = rollup.extraMetrics?.activeSprintEnd;
+  return sprintTimeProgress(typeof start === 'string' ? start : null, typeof end === 'string' ? end : null, now);
+}
+
+/** "Faltam 3 dias úteis", "Falta 1 dia útil", "Último dia da sprint" (só hoje) e "Sprint encerrada". */
+export function daysLeftLabel(remaining: number, total?: number): string {
+  if (remaining <= 0) return 'Sprint encerrada';
+  if (remaining === 1 && total !== 1) return 'Último dia da sprint';
+  return remaining === 1 ? 'Falta 1 dia útil' : `Faltam ${remaining} dias úteis`;
+}
+
+/**
  * Variação diária a partir dos snapshots do dia. `loggedSec` e `doneIssues` do snapshot são ACUMULADOS da sprint;
  * o que aconteceu num dia é a diferença para o snapshot anterior. O primeiro snapshot não tem anterior, então não
  * entra (não há como saber o que foi feito só naquele dia).

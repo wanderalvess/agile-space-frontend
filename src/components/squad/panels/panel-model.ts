@@ -134,19 +134,24 @@ export interface WorkloadRow {
   name: string;
   /** Horas estimadas no Jira para as tarefas da pessoa. Sem estimativa fica 0. */
   jiraHours: number;
-  /** Horas por dia × 5. Sem horas por dia cadastradas fica 0 (sem barra de capacidade). */
+  /** Horas por dia × dias úteis da sprint (a mesma conta do Ritmo). Sem horas por dia cadastradas fica 0 (sem barra). */
   capacity: number;
   role: string;
 }
 
 /** Casa a pessoa por id do Jira ou nome completo igual (nunca "contém": "Ana" pegava as tarefas de "Mariana"). */
-export function buildWorkload(members: SquadMember[], issues: SquadIssueSnapshot[]): WorkloadRow[] {
+/**
+ * `workdays`: dias úteis da sprint (de `sprintDays`, com feriados). Antes era sempre × 5 (uma semana) contra as horas
+ * da sprint inteira: a mesma pessoa parecia sobrecarregada aqui e livre no Ritmo. Sem dias conhecidos, usa 5.
+ */
+export function buildWorkload(members: SquadMember[], issues: SquadIssueSnapshot[], workdays?: number | null): WorkloadRow[] {
+  const days = workdays && workdays > 0 ? workdays : 5;
   return members.map((m) => {
     const assigned = issues.filter((iss) => isAssignedTo(iss, m));
     return {
       name: m.displayName || m.jiraAccountId,
       jiraHours: Math.round(assigned.reduce((acc, iss) => acc + (iss.estimateSec || 0), 0) / 3600),
-      capacity: m.capacityHoursPerDay ? m.capacityHoursPerDay * 5 : 0,
+      capacity: m.capacityHoursPerDay ? Math.round(m.capacityHoursPerDay * days) : 0,
       role: m.role || 'Membro',
     };
   });

@@ -56,12 +56,18 @@ describe('buildAttention', () => {
   it('sem nada pendente, lista vazia', () => {
     expect(buildAttention(base)).toEqual([]);
   });
-  it('atrasados levam ao Cronograma e parados às Métricas, com singular e plural', () => {
+  it('atrasados levam ao Cronograma e parados ao Quadro, com singular e plural', () => {
     const items = buildAttention({ ...base, overdue: 1, stale: 3 });
     expect(items[0]).toMatchObject({ id: 'overdue', href: '/squad/cronograma' });
     expect(items[0].text).toContain('1 item está');
-    expect(items[1]).toMatchObject({ id: 'stale', href: '/squad/metricas' });
+    expect(items[1]).toMatchObject({ id: 'stale', href: '/squad/quadro' });
     expect(items[1].text).toContain('3 itens estão');
+  });
+  it('com o relatório do servidor, os parados ficam só em "fora do normal": o mesmo item não aparece em duas linhas', () => {
+    const items = buildAttention({ ...base, stale: 3, discrepancies: 2 });
+    expect(items.map((i) => i.id)).toEqual(['discrepancies']);
+    expect(buildAttention({ ...base, stale: 3, discrepancies: 0 }).map((i) => i.id)).toEqual([]);
+    expect(buildAttention({ ...base, stale: 3, discrepancies: null }).map((i) => i.id)).toEqual(['stale']);
   });
   it('sprint não sincronizada oferece sincronizar só a quem pode', () => {
     expect(buildAttention({ ...base, hasRollup: false })[0]).toMatchObject({ id: 'not-synced', action: 'sync' });
