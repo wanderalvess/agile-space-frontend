@@ -135,7 +135,7 @@ describe('casca da Squad: menu de seção', () => {
     leadership = false;
     pathname = '/squad/configuracoes';
     render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
-    expect(screen.getByText(/As configurações da squad DDW são da liderança/)).toBeTruthy();
+    expect(screen.getByText(/Só a liderança da squad altera as configurações da squad DDW/)).toBeTruthy();
     expect(screen.queryByText('conteudo')).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Seções de Configurações' })).toBeNull();
   });
@@ -167,13 +167,13 @@ describe('casca da Squad: squad do link', () => {
     linkState = { status: 'switching', squadId: 'ALFA' };
     render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
     expect(screen.queryByText('conteudo')).toBeNull();
-    expect(screen.queryByText(/são da liderança/)).toBeNull();
+    expect(screen.queryByText(/Só a liderança da squad altera/)).toBeNull();
   });
 
   it('quem não lidera vê de qual squad são as configurações e onde ficam os seus avisos', () => {
     leadership = false;
     render(<SquadShell area="configuracoes"><p>conteudo</p></SquadShell>);
-    expect(screen.getByText(/As configurações da squad DDW são da liderança desta squad/)).toBeTruthy();
+    expect(screen.getByText(/Só a liderança da squad altera as configurações da squad DDW/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Meu espaço › Notificações' }).getAttribute('href')).toBe('/workspace?aba=conta&sub=notificacoes');
   });
 });

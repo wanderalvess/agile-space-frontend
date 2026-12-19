@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { resolvePostLoginRedirect, isOpenRoute } from '../AuthGuard';
 import { SQUAD_SUMMARY_HREF } from '@/lib/squad-hub';
-import { isCollaborativeRoute, ONBOARDING_EXEMPT_ROUTES } from '../IdentityGatekeeper';
+import { isCollaborativeRoute, isOpenWithoutSquad, ONBOARDING_EXEMPT_ROUTES } from '../IdentityGatekeeper';
 
 describe('Auth Routing - Proteção de Rotas, Redirecionamentos e Isenções Colaborativas', () => {
 
@@ -86,6 +86,19 @@ describe('Auth Routing - Proteção de Rotas, Redirecionamentos e Isenções Col
       expect(isCollaborativeRoute('/admin')).toBe(false);
       expect(isCollaborativeRoute('/profile')).toBe(false);
       expect(isCollaborativeRoute('/settings')).toBe(false);
+    });
+  });
+
+  describe('Telas abertas para quem ainda não tem squad (isOpenWithoutSquad)', () => {
+    it('libera ajuda, Jolt e a resposta de pesquisa por link', () => {
+      for (const p of ['/manual', '/manual/poker', '/support', '/changelog', '/governance', '/jolt', '/jolt/sandbox', '/pesquisa/abc']) {
+        expect(isOpenWithoutSquad(p), p).toBe(true);
+      }
+    });
+    it('continua pedindo squad nas telas que dependem dela', () => {
+      for (const p of ['/squad', '/pesquisas', '/pesquisas/nova', '/workspace', '/manualx', '/room']) {
+        expect(isOpenWithoutSquad(p), p).toBe(false);
+      }
     });
   });
 

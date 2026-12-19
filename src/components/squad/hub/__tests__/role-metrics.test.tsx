@@ -40,7 +40,7 @@ describe('métricas por papel', () => {
   it('quem não é liderança vê o aviso e nenhum número', async () => {
     get.mockResolvedValue({ ...base, lideranca: false, papeis: [], pessoas: [] });
     render(<RoleMetrics squadId="S-papel-2" />);
-    expect(await screen.findByText(/são só da liderança/)).toBeTruthy();
+    expect(await screen.findByText(/Só a liderança da squad vê as métricas por papel/)).toBeTruthy();
   });
 
   it('sem papéis diz "Sem dado" em vez de zerar', async () => {

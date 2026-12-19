@@ -162,9 +162,9 @@ export function ForgotForm({ flow }: { flow: LoginFlow }) {
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
           <CheckCircle2 aria-hidden="true" strokeWidth={1.5} className="h-7 w-7" />
         </span>
-        <span className="text-[15px] font-bold text-foreground">Solicitação registrada</span>
+        <span className="text-[15px] font-bold text-foreground">Pedido registrado</span>
         <span className="text-[13px] leading-relaxed text-muted-foreground">
-          Aguarde a aprovação de um Admin.
+          Um Admin do portal vai gerar o link para você criar uma nova senha e enviar a você. O portal não manda e-mail: se demorar, fale com o seu Admin ou com a liderança da squad. O link vale por 2 horas e só funciona uma vez.
         </span>
         <SecondaryButton onClick={flow.backToLogin}>Voltar para o login</SecondaryButton>
       </div>
@@ -189,7 +189,7 @@ export function ForgotForm({ flow }: { flow: LoginFlow }) {
         error={show('email')}
       />
       <div className="flex flex-col gap-2 pt-1">
-        <SubmitButton loading={loading} idle="Solicitar reset" busy="Enviando…" />
+        <SubmitButton loading={loading} idle="Pedir nova senha" busy="Enviando…" />
         <GhostButton disabled={loading} onClick={() => flow.switchMode('login')}>
           Voltar para o login
         </GhostButton>

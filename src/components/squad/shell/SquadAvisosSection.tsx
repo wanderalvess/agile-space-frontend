@@ -19,6 +19,7 @@ import { DiscrepancyAlertSettings } from '@/components/squad/hub/DiscrepancyAler
 import { ActionsAlertSettings } from '@/components/squad/hub/ActionsAlertSettings';
 import { meusAvisosApi } from '@/components/workspace/meus-avisos-api';
 import { MINHAS_SQUADS_HREF, squadPhrase } from '@/lib/squad-link';
+import { leadershipOnlyEdit } from '@/lib/leadership-copy';
 
 const LINK = 'font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -77,7 +78,7 @@ export function SquadAvisosSection() {
   const header = (
     <PageHeader
       title={`Avisos da ${squadPhrase(name)}`}
-      subtitle="O que a squad recebe e onde. Só a liderança desta squad muda."
+      subtitle={`O que a squad recebe e onde. ${leadershipOnlyEdit()}`}
     />
   );
 
@@ -94,7 +95,7 @@ export function SquadAvisosSection() {
       <>
         {header}
         <Card className="flex flex-col gap-2 p-5 text-sm" role="status">
-          <p className="font-semibold text-foreground">Os avisos da {squadPhrase(name)} são da liderança desta squad.</p>
+          <p className="font-semibold text-foreground">{leadershipOnlyEdit(`os avisos da ${squadPhrase(name)}`)}</p>
           <p className="text-muted-foreground">
             Os avisos que chegam para você ficam em <Link href={MINHAS_SQUADS_HREF} className={LINK}>Meu espaço › Notificações</Link>.
             Se você lidera outra squad, troque de squad no cabeçalho.

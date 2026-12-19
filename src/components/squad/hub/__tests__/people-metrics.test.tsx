@@ -68,7 +68,7 @@ describe('Como está cada pessoa?', () => {
   it('quem não é da liderança vê o recado e não a tabela', async () => {
     get.mockResolvedValue(cockpit({ lideranca: false, pessoas: [] }));
     render(<PeopleMetrics squadId="SQ" />);
-    expect(await screen.findByText(/só da liderança/)).toBeTruthy();
+    expect(await screen.findByText(/Só a liderança da squad vê a visão pessoa a pessoa/)).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
   });
 });

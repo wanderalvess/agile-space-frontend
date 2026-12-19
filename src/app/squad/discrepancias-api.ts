@@ -2,6 +2,7 @@ import { authFetch } from '@/lib/auth-client';
 import type { DiscrepancyReport, NotifyPreviewItem, NotifyResultItem } from '@/lib/discrepancias';
 import type { AvisoConfig, AvisoState, AvisoTestResult, PessoalConfig, PessoalState } from '@/lib/discrepancias-aviso';
 import { SquadApiError } from './api';
+import { leadershipOnlyView } from '@/lib/leadership-copy';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
 
@@ -28,7 +29,7 @@ interface NotifyResponse {
 }
 
 /** Mensagem da recusa 403: a tela a reconhece e mostra o aviso de "só liderança". */
-export const LEADERSHIP_ONLY = 'Esta lista é só da liderança da squad.';
+export const LEADERSHIP_ONLY = leadershipOnlyView();
 
 const base = (squadId: string) => `/squads/${encodeURIComponent(squadId)}/discrepancias`;
 

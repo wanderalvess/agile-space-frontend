@@ -15,6 +15,7 @@ import { NextSprintRoles } from '@/components/squad/hub/NextSprintRoles';
 import { useJiraReport } from '@/hooks/useJiraReport';
 import type { CockpitData, CockpitPapel, CockpitPessoa } from '@/lib/squad-cockpit';
 import { cn } from '@/lib/utils';
+import { leadershipOnlyView } from '@/lib/leadership-copy';
 
 const nf = (v: number | null | undefined, unit = '') => (v === null || v === undefined ? '—' : `${String(Math.round(v * 10) / 10).replace('.', ',')}${unit}`);
 
@@ -111,7 +112,7 @@ export function RoleMetrics({ squadId }: { squadId: string }) {
   } else if (cockpit.error && !data) {
     body = <p role="alert" className="text-sm text-muted-foreground">Não foi possível carregar as métricas por papel agora. Tente de novo em instantes.</p>;
   } else if (!data?.lideranca) {
-    body = <p className="text-sm text-muted-foreground">As métricas por papel são só da liderança da squad.</p>;
+    body = <p className="text-sm text-muted-foreground">{leadershipOnlyView("as métricas por papel")}</p>;
   } else if (!data.papeis || data.papeis.length === 0) {
     body = <p className="text-sm text-muted-foreground">Sem dado: a squad ainda não tem pessoas que lançam horas cadastradas com papel. Cadastre o time em Pessoas.</p>;
   } else {

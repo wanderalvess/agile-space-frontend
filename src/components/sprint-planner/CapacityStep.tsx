@@ -15,6 +15,7 @@ import { expandHolidays } from '@/lib/squad-holidays/api';
 import { useSquadHolidays } from '@/lib/squad-holidays/useSquadHolidays';
 import { ReserveSettings } from './ReserveSettings';
 import { SubtaskTypesSection } from './SubtaskTypesSection';
+import { leadershipOnlyEdit } from '@/lib/leadership-copy';
 
 function Card({ title, description, children, className, id }: { title: string; description?: string; children: React.ReactNode; className?: string; id: string }) {
   return (
@@ -73,7 +74,7 @@ export function CapacityStep({ plan, onUpdatePerson, onPatch, onAddAbsence, onRe
       {!canEdit && (
         <p className="flex items-start gap-2 rounded-[10px] bg-muted px-4 py-3 text-[13px] text-muted-foreground" role="note">
           <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
-          Só a liderança da squad monta a capacidade. Você vê como ficou a sua.
+          {leadershipOnlyEdit("a capacidade")} Você vê como ficou a sua.
         </p>
       )}
 

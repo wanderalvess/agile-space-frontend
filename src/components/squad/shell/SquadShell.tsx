@@ -39,6 +39,7 @@ import { sprintDays } from '@/lib/squad-metrics';
 import { latestSyncAt } from '@/lib/team-people';
 import { useSquadStore } from '@/store/useSquadStore';
 import { cn } from '@/lib/utils';
+import { leadershipOnlyEdit } from '@/lib/leadership-copy';
 
 export interface SquadAreaTabsProps {
   area: SquadAreaId;
@@ -215,7 +216,7 @@ export function SquadShell({ area, children, header, hideTabs }: SquadShellProps
       {linkHoldsContent ? null : blocked ? (
         <Card className="flex flex-col gap-2 p-6 text-sm" role="status">
           <p className="font-semibold text-foreground">
-            As configurações da {squadPhrase(squadName || squadId)} são da liderança desta squad.
+            {leadershipOnlyEdit(`as configurações da ${squadPhrase(squadName || squadId)}`)}
           </p>
           <p className="text-muted-foreground">
             Os avisos que chegam para você ficam em{' '}

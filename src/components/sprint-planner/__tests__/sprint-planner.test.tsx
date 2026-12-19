@@ -183,7 +183,7 @@ describe('Capacidade', () => {
     h.types.get.mockResolvedValue({ status: 'ok', data: { sprintKey: 'plan:p1', canEdit: false, types: [type()] } });
     renderPlan();
     await screen.findAllByTestId('cap-a1');
-    expect(screen.getByText(/Só a liderança da squad monta a capacidade/)).toBeTruthy();
+    expect(screen.getByText(/Só a liderança da squad altera a capacidade/)).toBeTruthy();
     expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
     expect(screen.queryByRole('form', { name: 'Lançar ausência' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Avançar/ })).toBeNull();

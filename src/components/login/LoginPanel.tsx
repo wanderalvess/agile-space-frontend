@@ -21,13 +21,13 @@ const HEADING: Record<LoginMode, string> = {
 const SUBTITLE: Record<LoginMode, string> = {
   login: 'Insira suas credenciais corporativas para continuar.',
   register: 'Use seu e-mail corporativo para vincular seus projetos.',
-  forgot: 'O pedido vai para aprovação de um Admin.',
+  forgot: 'Um Admin do portal gera o link de nova senha e envia a você.',
 };
 
 const ERROR_TITLE: Record<LoginMode, string> = {
   login: 'Falha na autenticação',
   register: 'Erro no cadastro',
-  forgot: 'Erro na solicitação',
+  forgot: 'Erro no pedido',
 };
 
 const TAB_TRIGGER =

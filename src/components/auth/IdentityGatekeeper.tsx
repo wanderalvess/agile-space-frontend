@@ -20,11 +20,21 @@ export const isCollaborativeRoute = (path: string) => {
   );
 };
 
+/**
+ * Telas que não dependem de squad: ajuda (Manual, Suporte, Versões, Segurança e dados), o Jolt e a resposta de pesquisa
+ * por link. Quem ainda não tem squad entra nelas sem ser mandado para o onboarding.
+ */
+const OPEN_WITHOUT_SQUAD_PREFIXES = ['/manual', '/support', '/changelog', '/governance', '/jolt', '/pesquisa'];
+
+export function isOpenWithoutSquad(path: string): boolean {
+  return OPEN_WITHOUT_SQUAD_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
 const LEGACY_NOTICE_DISMISSED_KEY = 'agileSpace_legacyNoticeDismissed';
 
 /** Rotas onde o aviso de "sem vínculo" não aparece: o próprio fluxo de vínculo, login, salas e convites. */
 export function hidesLegacyNotice(path: string): boolean {
-  return ONBOARDING_EXEMPT_ROUTES.includes(path) || isCollaborativeRoute(path) || path.startsWith('/invite/');
+  return ONBOARDING_EXEMPT_ROUTES.includes(path) || isCollaborativeRoute(path) || isOpenWithoutSquad(path) || path.startsWith('/invite/');
 }
 
 export function IdentityGatekeeper({ children }: { children: React.ReactNode }) {
@@ -54,7 +64,7 @@ export function IdentityGatekeeper({ children }: { children: React.ReactNode }) 
     // /invite/{token} precisa do mesmo passe livre que as rotas colaborativas: é
     // exatamente o link que resolve "usuário sem squad ainda" — forçar onboarding
     // antes jogaria fora o vínculo que o convite ia estabelecer.
-    if (mustOnboard && !ONBOARDING_EXEMPT_ROUTES.includes(pathname) && !isCollaborativeRoute(pathname) && !pathname.startsWith('/invite/')) {
+    if (mustOnboard && !ONBOARDING_EXEMPT_ROUTES.includes(pathname) && !isCollaborativeRoute(pathname) && !isOpenWithoutSquad(pathname) && !pathname.startsWith('/invite/')) {
       router.replace('/onboarding');
     }
   }, [mustOnboard, isInitializing, pathname, router]);

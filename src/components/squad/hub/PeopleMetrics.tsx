@@ -16,6 +16,7 @@ import type { CockpitData, CockpitPessoa } from '@/lib/squad-cockpit';
 import type { SquadIssueSnapshot } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useSquadStore } from '@/store/useSquadStore';
+import { leadershipOnlyView } from '@/lib/leadership-copy';
 
 const nf = (v: number | null | undefined, unit = '') => (v === null || v === undefined ? '—' : `${String(Math.round(v * 10) / 10).replace('.', ',')}${unit}`);
 
@@ -102,7 +103,7 @@ export function PeopleMetrics({ squadId, jiraDomain }: { squadId: string; jiraDo
   } else if (cockpit.error && !data) {
     body = <p role="alert" className="text-sm text-muted-foreground">Não foi possível carregar as pessoas agora. Tente de novo em instantes.</p>;
   } else if (!data?.lideranca) {
-    body = <p className="text-sm text-muted-foreground">A visão pessoa a pessoa é só da liderança da squad. Os seus itens estão em &quot;O que está comigo?&quot;.</p>;
+    body = <p className="text-sm text-muted-foreground">{leadershipOnlyView("a visão pessoa a pessoa")} Os seus itens estão em &quot;O que está comigo?&quot;.</p>;
   } else if ((data.pessoas ?? []).length === 0) {
     body = <p className="text-sm text-muted-foreground">Sem dado: a squad ainda não tem pessoas que lançam horas cadastradas com papel. Cadastre o time em Pessoas.</p>;
   } else {

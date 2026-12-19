@@ -210,8 +210,8 @@ export function useLoginFlow() {
 
       setForgotSent(true);
       toast({
-        title: 'Solicitação registrada',
-        description: 'Um evento foi gravado na Auditoria. Solicite a aprovação a um Admin.',
+        title: 'Pedido registrado',
+        description: 'Um Admin vai gerar o link de nova senha e enviar a você.',
       });
     } catch (err) {
       failAuth(errorMessage(err, 'Não foi possível registrar o pedido de reset.'));

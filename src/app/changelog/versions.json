@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.46.0",
+    "date": "19 de Dezembro, 2026",
+    "title": "Entrar sem squad e um aviso só para a liderança",
+    "description": "Quem ainda não tem squad usa a ajuda, o Jolt e as pesquisas, o aviso de \"só a liderança\" é igual em todo lugar e a senha esquecida diz o que fazer.",
+    "changes": [
+      "Quem ainda não tem squad não é mais mandado para o onboarding ao abrir o Manual, o Suporte, as Versões, Segurança e dados, o Jolt ou uma pesquisa recebida por link.",
+      "O aviso de \"só a liderança\" tem uma frase só: \"Só a liderança da squad vê …\" para o que é de leitura e \"Só a liderança da squad altera …\" para o que se edita. Vale em Métricas, Discrepâncias, Capacidade, Configurações e Avisos.",
+      "Esqueci a senha: a tela agora diz o que acontece. Um Admin gera o link de nova senha e envia a você (o portal não manda e-mail); o link vale por 2 horas e só funciona uma vez. O botão passou a \"Pedir nova senha\"."
+    ]
+  },
+  {
     "tag": "v4.45.0",
     "date": "19 de Dezembro, 2026",
     "title": "Rituais com a mesma entrada e o mesmo jeito de encerrar",
