@@ -44,7 +44,7 @@ describe('módulos', () => {
     expect(screen.queryByText('Em breve')).toBeNull();
 
     rerender(<ModuleGrid query="conhecimento" />);
-    expect(screen.getByText('1 encontrado(s)')).toBeTruthy();
+    expect(screen.getByText('1 encontrado')).toBeTruthy();
 
     rerender(<ModuleGrid query="zzzz" />);
     expect(screen.getByText('Nenhum módulo encontrado')).toBeTruthy();

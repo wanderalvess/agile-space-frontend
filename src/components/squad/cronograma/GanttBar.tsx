@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 import { Check } from 'lucide-react';
 import { formatMinutes, formatPt, minutesOfFrac } from '@/lib/cronograma/dates';
@@ -19,14 +20,14 @@ export function barAriaLabel(p: PlannedTask): string {
   const t = p.task;
   const who = t.assigneeName || 'sem responsável';
   const when = p.effective ? `de ${formatPt(p.effective.start)} a ${formatPt(p.effective.end)}` : 'sem datas';
-  const slip = p.slip.shift > 0 ? `, atraso de ${p.slip.shift} dia(s) útil(eis)` : '';
+  const slip = p.slip.shift > 0 ? `, atraso de ${plural(p.slip.shift, 'dia útil', 'dias úteis')}` : '';
   return `${t.key}, ${p.phase.label}, ${who}, ${when}, ${ORIGIN_NOTE[p.origin]}${slip}`;
 }
 
 export function storyAriaLabel(s: StoryModel): string {
   const when = s.effective ? `de ${formatPt(s.effective.start)} a ${formatPt(s.effective.end)}` : 'sem datas';
-  const delay = s.delayDays > 0 ? `, prevê ${s.delayDays} dia(s) útil(eis) a mais` : '';
-  return `${s.key}, história com ${s.tasks.length} fase(s), ${when}${delay}`;
+  const delay = s.delayDays > 0 ? `, prevê ${plural(s.delayDays, 'dia útil', 'dias úteis')} a mais` : '';
+  return `${s.key}, história com ${plural(s.tasks.length, 'fase')}, ${when}${delay}`;
 }
 
 interface TaskBarProps {

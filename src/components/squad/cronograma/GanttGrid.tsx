@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 import { Fragment, memo, useEffect, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
@@ -146,7 +147,7 @@ const GanttGridImpl = ({ rows, days, dayWidth, leftWidth, onLeftWidth, grouping,
             selected={isSel('task', p.task.key)} onSelect={() => onSelect({ kind: 'task', key: p.task.key })}
           />
         )}
-        {sg && <SlipOverlay left={sg.left} width={sg.width} top={top} height={height} title={`Atraso: ${p.slip.own} dia(s) útil(eis)`} />}
+        {sg && <SlipOverlay left={sg.left} width={sg.width} top={top} height={height} title={`Atraso: ${plural(p.slip.own, 'dia útil', 'dias úteis')}`} />}
       </>
     );
   };
@@ -159,7 +160,7 @@ const GanttGridImpl = ({ rows, days, dayWidth, leftWidth, onLeftWidth, grouping,
     return (
       <>
         {g && <StoryBar story={s} geom={g} top={top} height={28} rowIndex={rowIndex} selected={isSel('story', s.key)} onSelect={() => onSelect({ kind: 'story', key: s.key })} />}
-        {sg && <SlipOverlay left={sg.left} width={sg.width} top={top} height={28} title={`Previsão: ${s.delayDays} dia(s) útil(eis) a mais`} />}
+        {sg && <SlipOverlay left={sg.left} width={sg.width} top={top} height={28} title={`Previsão: ${plural(s.delayDays, 'dia útil', 'dias úteis')} a mais`} />}
       </>
     );
   };

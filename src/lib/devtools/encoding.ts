@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural';
 /**
  * Codificação: Base64, URL e decodificação em camadas (Deep Decoder).
  * O código veio das antigas telas base64, url-encoder e deep-decoder; o comportamento é o mesmo.
@@ -129,7 +130,7 @@ export function deepDecode(input: string): DeepResult {
         if (typeof parsed === 'string') { layers.push({ kind: 'String JSON' }); cur = parsed.trim(); continue; }
         const counter = { n: 0 };
         const result = decodeNested(parsed, counter);
-        layers.push({ kind: 'JSON', note: counter.n ? `${counter.n} campo(s) Base64 decodificado(s)` : undefined });
+        layers.push({ kind: 'JSON', note: counter.n ? plural(counter.n, 'campo Base64 decodificado', 'campos Base64 decodificados') : undefined });
         return { layers, output: JSON.stringify(result, null, 2) };
       } catch { /* não é JSON */ }
     }

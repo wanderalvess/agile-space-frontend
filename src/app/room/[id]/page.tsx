@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 export const dynamic = 'force-dynamic';
 
@@ -1002,7 +1003,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       const results = await Promise.allSettled(targets.map(vote => pokerApi.removeVote(roomId, vote.participantId)));
       const failed = results.filter(r => r.status === 'rejected').length;
       if (failed > 0) {
-        throw new Error(`${failed} voto(s) não puderam ser removidos. Use "Revotar todos" ou tente novamente.`);
+        throw new Error(`${plural(failed, 'voto não pôde', 'votos não puderam')} ser removido${failed === 1 ? '' : 's'}. Use "Revotar todos" ou tente novamente.`);
       }
     }).catch(error => {
       console.error('Erro ao revotar seletivamente:', error);
@@ -1393,7 +1394,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       toast({
         title: 'Refinamento encerrado',
         description: pendentes > 0
-          ? `${pendentes} tarefa(s) ficaram como não abordadas no relatório.`
+          ? `${plural(pendentes, 'tarefa ficou', 'tarefas ficaram')} como não abordada${pendentes === 1 ? '' : 's'} no relatório.`
           : 'Relatório da sessão disponível.',
       });
     }).catch(notifyError);

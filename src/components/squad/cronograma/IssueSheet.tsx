@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 import { Minus, Plus } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -45,13 +46,13 @@ function TaskDetail({ p, jiraBaseUrl, simDays, onSimDays, onClose }: { p: Planne
   const slipTitle = p.slip.manual
     ? 'Simulação'
     : p.slip.own > 0
-      ? `Atraso de ${p.slip.own} dia(s) útil(eis)`
+      ? `Atraso de ${plural(p.slip.own, 'dia útil', 'dias úteis')}`
       : p.slip.pushed > 0 ? 'Empurrada por fase anterior' : '';
   const slipMsg = p.slip.manual
-    ? `As fases seguintes desta história foram empurradas ${p.slip.own} dia(s) útil(eis). Nada é gravado no Jira.`
+    ? `As fases seguintes desta história foram empurradas ${plural(p.slip.own, 'dia útil', 'dias úteis')}. Nada é gravado no Jira.`
     : p.slip.own > 0
       ? slipReasonText(p.slip.reason, p.task.end ? formatStamp(p.task.end) : '')
-      : p.slip.pushed > 0 ? `Uma fase anterior desta história atrasou ${p.slip.pushed} dia(s) útil(eis) e empurrou esta.` : '';
+      : p.slip.pushed > 0 ? `Uma fase anterior desta história atrasou ${plural(p.slip.pushed, 'dia útil', 'dias úteis')} e empurrou esta.` : '';
   const url = jiraUrl(jiraBaseUrl, t.key);
   const hasJiraDates = !t.datesAreInferred && t.start !== null;
 
@@ -109,7 +110,7 @@ function TaskDetail({ p, jiraBaseUrl, simDays, onSimDays, onClose }: { p: Planne
 
       {p.slip.presumedDays > 0 && (
         <div className={`rounded-xl p-3.5 text-sm leading-relaxed ${WARN_BOX}`}>
-          <strong>Pode atrasar em {p.slip.presumedDays} dia(s) útil(eis)</strong>
+          <strong>Pode atrasar em {plural(p.slip.presumedDays, 'dia útil', 'dias úteis')}</strong>
           <p className="m-0 text-muted-foreground">Estimativa, não confirmado: sobrou mais trabalho do que dias até o prazo. Não empurra as outras fases.</p>
         </div>
       )}
@@ -138,7 +139,7 @@ function TaskDetail({ p, jiraBaseUrl, simDays, onSimDays, onClose }: { p: Planne
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
             </button>
-            <span className="min-w-[88px] text-center text-xl font-bold tabular-nums text-foreground" aria-live="polite">{simDays} dia(s)</span>
+            <span className="min-w-[88px] text-center text-xl font-bold tabular-nums text-foreground" aria-live="polite">{plural(simDays, 'dia')}</span>
             <button
               type="button"
               aria-label="Mais um dia"
@@ -151,7 +152,7 @@ function TaskDetail({ p, jiraBaseUrl, simDays, onSimDays, onClose }: { p: Planne
           </div>
           <p className="m-0 text-sm leading-relaxed text-muted-foreground">
             {simDays > 0
-              ? `O fim previsto das fases seguintes desta história muda em ${simDays} dia(s) útil(eis). Nada é gravado no Jira.`
+              ? `O fim previsto das fases seguintes desta história muda em ${plural(simDays, 'dia útil', 'dias úteis')}. Nada é gravado no Jira.`
               : 'Mexa nos dias para ver quanto as fases seguintes desta história se deslocam. Nada é gravado no Jira.'}
           </p>
         </div>
@@ -194,7 +195,7 @@ function StoryDetail({ s, jiraBaseUrl, onClose }: { s: StoryModel; jiraBaseUrl?:
       </dl>
       {s.delayDays > 0 && (
         <div className={`rounded-xl p-3.5 text-sm leading-relaxed ${WARN_BOX}`}>
-          <strong>Prevê {s.delayDays} dia(s) útil(eis) a mais</strong>
+          <strong>Prevê {plural(s.delayDays, 'dia útil', 'dias úteis')} a mais</strong>
           <p className="m-0 text-muted-foreground">Alguma fase atrasou e empurrou as seguintes. Abra uma fase para ver o motivo.</p>
         </div>
       )}

@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -191,12 +192,12 @@ export function PokerChat({ isOpen, onClose, activeTopic, activeIssue }: PokerCh
       let responseText = '';
       if (localResults.length > 0) {
         const topDoc = localResults[0];
-        responseText = `Encontrei **${localResults.length} documento(s)** relevante(s) na Base de Conhecimento interna.`;
+        responseText = `Encontrei **${plural(localResults.length, 'documento')}** ${localResults.length === 1 ? 'relevante' : 'relevantes'} na Base de Conhecimento interna.`;
         if (topDoc.tech?.bestSnippet) {
           responseText += `\n\n📌 **Trecho em Destaque (${topDoc.title}):**\n> "${topDoc.tech.bestSnippet}"`;
         }
       } else if (tdnResults.length > 0) {
-        responseText = `Encontrei **${tdnResults.length} página(s)** correspondente(s) no TDN (Confluence):`;
+        responseText = `Encontrei **${plural(tdnResults.length, 'página')}** ${tdnResults.length === 1 ? 'correspondente' : 'correspondentes'} no TDN (Confluence):`;
       } else {
         responseText = `Não encontrei nenhum documento exato para **"${userQuery}"** na base de conhecimento. Tente buscar por termos como nome da API, serviço ou tabela (ex: PCPEDC).`;
       }

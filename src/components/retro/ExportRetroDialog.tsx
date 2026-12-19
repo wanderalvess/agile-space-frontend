@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 import React, { useState, useMemo } from 'react';
 import { ChevronDown, ChevronUp, Link2 } from 'lucide-react';
@@ -461,7 +462,7 @@ export function ExportRetroDialog({
 
       // Contexto da sessão
       setFont(8, 'normal', [100, 116, 139]);
-      const contextLine = `Sessão com ${columns.length} colunas no quadro. ${completedActions} plano(s) de ação concluído(s) de ${actionCards.length} registrado(s).`;
+      const contextLine = `Sessão com ${plural(columns.length, 'coluna')} no quadro. ${plural(completedActions, 'plano de ação concluído', 'planos de ação concluídos')} de ${plural(actionCards.length, 'registrado')}.`;
       wrapped(contextLine, M, CW, 8, 'normal', [100, 116, 139]);
       y += 2;
 

@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.47.0",
+    "date": "19 de Dezembro, 2026",
+    "title": "Textos certos: plural, horas e números",
+    "description": "O portal passa a escrever \"1 documento\" e \"3 documentos\" em vez de \"documento(s)\", e as horas do Acompanhamento seguem o formato do resto.",
+    "changes": [
+      "Acabou o \"(s)\": avisos e telas do Cronograma, do Poker, das Sub-tarefas, da Base de conhecimento, da Retro e de outros lugares agora dizem \"1 dia útil\" e \"3 dias úteis\", \"1 voto não pôde ser removido\" e assim por diante. A Retro também deixou de escrever \"1 colunas\".",
+      "As horas do Acompanhamento aparecem como \"12,5 h\" (com espaço e vírgula), igual ao Ritmo, ao Planejamento e à administração. O texto \"(DEV 10h / QA 4h)\" que o Poker copia para o Jira e os relatórios exportados não mudaram.",
+      "Os números dos gráficos passam a usar o formato brasileiro (1.234,5)."
+    ]
+  },
+  {
     "tag": "v4.46.0",
     "date": "19 de Dezembro, 2026",
     "title": "Entrar sem squad e um aviso só para a liderança",

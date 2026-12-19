@@ -45,15 +45,15 @@ describe('formatação', () => {
   });
 
   it('horas: inteiro sem casa, fração com vírgula, nulo vira traço', () => {
-    expect(formatHours(6)).toBe('6h');
-    expect(formatHours(1.5)).toBe('1,5h');
-    expect(formatHours(0)).toBe('0h');
+    expect(formatHours(6)).toBe('6 h');
+    expect(formatHours(1.5)).toBe('1,5 h');
+    expect(formatHours(0)).toBe('0 h');
     expect(formatHours(null)).toBe('—');
   });
 
-  it('descrição de célula diz "de 6h" com capacidade e nunca chama não lido de 0h', () => {
-    expect(cellLabel('2026-12-09', 3, 6)).toBe('qua 09/12: 3h de 6h');
-    expect(cellLabel('2026-12-09', 3, null)).toBe('qua 09/12: 3h');
+  it('descrição de célula diz "de 6 h" com capacidade e nunca chama não lido de 0 h', () => {
+    expect(cellLabel('2026-12-09', 3, 6)).toBe('qua 09/12: 3 h de 6 h');
+    expect(cellLabel('2026-12-09', 3, null)).toBe('qua 09/12: 3 h');
     expect(cellLabel('2026-12-09', 0, 6)).toBe('qua 09/12: sem lançamento');
     expect(cellLabel('2026-12-09', null, 6)).toContain('não lidas');
   });
@@ -67,7 +67,7 @@ describe('formatação', () => {
 });
 
 describe('resumo do time', () => {
-  it('soma o último dia, conta 0h e calcula a média só sobre o que foi lido', () => {
+  it('soma o último dia, conta 0 h e calcula a média só sobre o que foi lido', () => {
     const s = summarize(DAYS, [
       squad('A', [person('Ana', [6, 6, 6]), person('Beto', [4, 0, 0], { zeroStreak: 2 })]),
       squad('B', [person('Caio', [null, null, null], { habit: 'UNKNOWN' })], { status: 'NO_TOKEN', asOf: null }),
@@ -81,13 +81,13 @@ describe('resumo do time', () => {
     expect(s.squadsWithProblem).toBe(1);
   });
 
-  it('sem nenhum dado lido a média é nula (a tela mostra traço, não 0h)', () => {
+  it('sem nenhum dado lido a média é nula (a tela mostra traço, não 0 h)', () => {
     const s = summarize(DAYS, [squad('A', [person('Ana', [null, null, null])], { status: 'ERROR', asOf: null })]);
     expect(s.avgPerPersonDay).toBeNull();
     expect(s.people).toBe(0);
   });
 
-  it('pessoas com 0h no último dia por squad', () => {
+  it('pessoas com 0 h no último dia por squad', () => {
     expect(zeroOnLastDay(DAYS, squad('A', [person('Ana', [6, 6, 0]), person('Beto', [0, 0, 6])]))).toBe(1);
     expect(zeroOnLastDay([], squad('A', []))).toBe(0);
   });
@@ -114,15 +114,15 @@ const work = { doneIssues: 3, doneEstimateHours: 8, doneLoggedHours: 9, doneOver
 describe('mistura de tipos', () => {
   it('lista os maiores e resume o resto', () => {
     const types = [{ type: 'Subtarefa', hours: 6 }, { type: 'Bug', hours: 2.5 }, { type: 'História', hours: 2 }, { type: 'Spike', hours: 1 }];
-    expect(typeMixText(types)).toBe('Subtarefa 6h · Bug 2,5h · História 2h · mais 1 tipo');
-    expect(typeMixText(types, 5)).toBe('Subtarefa 6h · Bug 2,5h · História 2h · Spike 1h');
+    expect(typeMixText(types)).toBe('Subtarefa 6 h · Bug 2,5 h · História 2 h · mais 1 tipo');
+    expect(typeMixText(types, 5)).toBe('Subtarefa 6 h · Bug 2,5 h · História 2 h · Spike 1 h');
     expect(typeMixText([])).toBe('Sem lançamento no período');
   });
 });
 
 describe('sprint em palavras', () => {
   it('entregues: estimado, lançado, os que passaram e os sem estimativa', () => {
-    expect(deliveredText(work)).toBe('3 tarefas entregues: estimadas em 8h, 9h lançadas; 1 passou do estimado; 1 sem estimativa');
+    expect(deliveredText(work)).toBe('3 tarefas entregues: estimadas em 8 h, 9 h lançadas; 1 passou do estimado; 1 sem estimativa');
   });
 
   it('entregues sem nenhuma estimativa não comparam horas', () => {
@@ -131,14 +131,14 @@ describe('sprint em palavras', () => {
   });
 
   it('em aberto: restante e as sem estimativa', () => {
-    expect(openText(work)).toBe('2 tarefas em aberto, 12h restantes');
+    expect(openText(work)).toBe('2 tarefas em aberto, 12 h restantes');
     expect(openText({ ...work, openIssues: 1, openRemainingHours: 0, openWithoutEstimate: 1 })).toBe('1 tarefa em aberto (1 sem estimativa)');
     expect(openText({ ...work, openIssues: 0 })).toBeNull();
   });
 
   it('aviso de entrega usa horas quando há estimativa e tarefas quando não há', () => {
     const base = { parentKey: 'ENT-1', parentTitle: 'Cadastro', ownerAccountId: 'ana', ownerName: 'Ana', openIssues: 3, ownerSharePercent: 100 };
-    expect(riskText({ ...base, remainingHours: 16 })).toBe('ENT-1 Cadastro: 16h restantes, 100% com Ana');
+    expect(riskText({ ...base, remainingHours: 16 })).toBe('ENT-1 Cadastro: 16 h restantes, 100% com Ana');
     expect(riskText({ ...base, remainingHours: 0, parentTitle: null })).toBe('ENT-1: 3 tarefas abertas, 100% com Ana');
   });
 });
@@ -153,11 +153,11 @@ describe('resumo para o 1:1', () => {
 
     expect(text).toContain('Resumo para 1:1 — Ana (Squad Um)');
     expect(text).toContain('Período: 3 dias úteis, de seg 07/12 a qua 09/12');
-    expect(text).toContain('Horas lançadas: 4h em 1 de 3 dias (capacidade cadastrada: 6h/dia)');
+    expect(text).toContain('Horas lançadas: 4 h em 1 de 3 dias (capacidade cadastrada: 6 h/dia)');
     expect(text).toContain('Hábito de lançamento: 2 dias úteis sem lançamento');
-    expect(text).toContain('Onde foram as horas: Bug 4h');
+    expect(text).toContain('Onde foram as horas: Bug 4 h');
     expect(text).toContain('Sprint (Sprint 9): 3 tarefas entregues');
-    expect(text).toContain('- ENT-1 Cadastro: 10h restantes, 90% com Ana');
+    expect(text).toContain('- ENT-1 Cadastro: 10 h restantes, 90% com Ana');
     expect(text).toContain('Houve ausência, folga ou outro motivo');
     expect(text).toContain('Quem poderia apoiar as entregas');
     expect(text).toContain('não produtividade');
@@ -183,10 +183,10 @@ describe('feriados e ausências do Sprint Planner', () => {
 
   it('descrição da célula marcada não chama de falta de lançamento; com horas, mostra as horas', () => {
     expect(cellLabel('2026-12-09', 0, 6, absence())).toBe('qua 09/12: ausente: férias, sem expectativa de lançamento');
-    expect(cellLabel('2026-12-09', 4, 6, absence())).toBe('qua 09/12: 4h de 6h');
+    expect(cellLabel('2026-12-09', 4, 6, absence())).toBe('qua 09/12: 4 h de 6 h');
   });
 
-  it('o resumo do time e o selo do cartão não contam 0h de dia marcado como falta', () => {
+  it('o resumo do time e o selo do cartão não contam 0 h de dia marcado como falta', () => {
     const marks = [null, null, absence()];
     const squads = [squad('A', [person('Ana', [6, 6, 0], { marks }), person('Beto', [6, 6, 0])])];
     const s = summarize(DAYS, squads);
@@ -199,7 +199,7 @@ describe('feriados e ausências do Sprint Planner', () => {
   it('o resumo do 1:1 lista os dias sem expectativa e conta só os dias esperados', () => {
     const p = person('Ana', [6, 0, 0], { marks: [null, holiday(), absence('Férias')], zeroStreak: 0 });
     const text = oneOnOneSummary({ person: p, days: DAYS, squadName: 'A', sprintName: null, risks: [] });
-    expect(text).toContain('Horas lançadas: 6h em 1 de 1 dia esperado');
+    expect(text).toContain('Horas lançadas: 6 h em 1 de 1 dia esperado');
     expect(text).toContain('Sem expectativa de lançamento: ter 08/12 (feriado: padroeira), qua 09/12 (ausente: férias)');
     expect(text).toContain('só são descontados quando lançados no Sprint Planner');
   });
@@ -214,7 +214,7 @@ describe('tendência da squad', () => {
   it('descreve a direção das horas e dos dias com lançamento, sem julgar', () => {
     const t = trendLines(trend());
     expect(t.period).toBe('qui 03/12 a qua 09/12 contra qui 26/11 a qua 02/12');
-    expect(t.hours).toBe('A squad lançou 120h, mais do que nos 5 dias úteis anteriores (90h).');
+    expect(t.hours).toBe('A squad lançou 120 h, mais do que nos 5 dias úteis anteriores (90 h).');
     expect(t.days).toContain('80% agora, 70% antes');
     expect(trendLines(trend({ currentHours: 50 })).hours).toContain('menos do que');
     expect(trendLines(trend({ currentHours: 90 })).hours).toContain('o mesmo tanto');
@@ -240,9 +240,9 @@ describe('andamento da sprint', () => {
     const l = progressLines(progress());
     expect(l.time).toBe('8 de 10 dias úteis já passaram; faltam 2, contando hoje.');
     expect(l.work).toContain('2 tarefas entregues, 3 em aberto.');
-    expect(l.work).toContain('25% está entregue (10h entregues, 30h restantes)');
+    expect(l.work).toContain('25% está entregue (10 h entregues, 30 h restantes)');
     expect(l.work).toContain('1 tarefa aberta sem estimativa fica fora dessa conta');
-    expect(l.capacity).toContain('28h');
+    expect(l.capacity).toContain('28 h');
     expect(l.notes).toEqual([
       'O tempo passou mais do que o trabalho estimado entregue. Vale conversar com a squad sobre o escopo.',
       'O trabalho estimado que falta é maior que a capacidade cadastrada até o fim da sprint.',

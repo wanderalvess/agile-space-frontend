@@ -16,11 +16,11 @@ export function shortDay(iso: string): string {
   return d && m ? `${d}/${m}` : iso;
 }
 
-/** 6 vira "6h", 1.5 vira "1,5h", `null` vira "—". */
+/** 6 vira "6 h", 1.5 vira "1,5 h", `null` vira "—". */
 export function formatHours(h: number | null | undefined): string {
   if (h === null || h === undefined) return '—';
   const r = Math.round(h * 10) / 10;
-  return `${Number.isInteger(r) ? r : String(r).replace('.', ',')}h`;
+  return `${Number.isInteger(r) ? r : String(r).replace('.', ',')} h`;
 }
 
 /** Texto do hábito de lançamento. Descreve o padrão; não é nota. */

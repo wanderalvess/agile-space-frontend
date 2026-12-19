@@ -1,4 +1,5 @@
 "use client";
+import { plural } from '@/lib/plural';
 
 import { ModuleIcon } from '@/components/brand/ModuleIcon';
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
@@ -326,8 +327,8 @@ function KBExplorerContent() {
       }
     }
     const failed = ids.length - ok;
-    if (ok > 0) toast.success(`${ok} documento(s) movido(s) para a lixeira.`);
-    if (failed > 0) toast.error(`${failed} documento(s) não puderam ser apagados: ${firstError}`);
+    if (ok > 0) toast.success(`${plural(ok, 'documento movido', 'documentos movidos')} para a lixeira.`);
+    if (failed > 0) toast.error(`${plural(failed, 'documento não pôde', 'documentos não puderam')} ser apagado${failed === 1 ? '' : 's'}: ${firstError}`);
     setSelectedIds(new Set());
   };
 

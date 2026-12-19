@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 import Link from 'next/link';
 import { useMemo } from 'react';
@@ -63,7 +64,7 @@ export function ModuleGrid({ query }: { query: string }) {
 
   return (
     <section aria-labelledby="home-modules" className="flex flex-col gap-3.5">
-      <SectionHeading id="home-modules" aside={<span aria-live="polite">{searching ? `${hits} encontrado(s)` : `${count} módulos`}</span>}>
+      <SectionHeading id="home-modules" aside={<span aria-live="polite">{searching ? plural(hits, 'encontrado', 'encontrados') : `${count} módulos`}</span>}>
         Todos os módulos
       </SectionHeading>
       {searching && hits === 0 && <p className="text-sm text-muted-foreground">Nenhum módulo encontrado</p>}

@@ -42,7 +42,7 @@ function Cell({ day, hours, capacity, mark }: { day: string; hours: number | nul
     // Capacidade 0: a pessoa está fora desta sprint (em outra squad), então o 0h não é falta.
     return (
       <span title={`${label}. Fora desta sprint.`} aria-label={label} className="inline-block min-w-[3.25rem] rounded-lg px-2 py-1.5 text-muted-foreground">
-        0h
+        0 h
       </span>
     );
   }
@@ -53,7 +53,7 @@ function Cell({ day, hours, capacity, mark }: { day: string; hours: number | nul
         aria-label={label}
         className="inline-block min-w-[3.25rem] rounded-lg border border-amber-500/50 bg-amber-500/15 px-2 py-1.5 font-bold text-amber-800 dark:text-amber-300"
       >
-        0h
+        0 h
       </span>
     );
   }
@@ -93,7 +93,7 @@ export function SquadHoursCard({ squad, days, opening, onOpenSquad, onRetry, vie
         <div className="flex flex-wrap items-center gap-3">
           {zeros > 0 && (
             <span className="rounded-full border border-amber-500/50 bg-amber-500/15 px-3 py-1 text-[13px] font-semibold text-amber-800 dark:text-amber-300">
-              {zeros} {zeros === 1 ? 'pessoa' : 'pessoas'} com 0h em {lastDay}
+              {zeros} {zeros === 1 ? 'pessoa' : 'pessoas'} com 0 h em {lastDay}
             </span>
           )}
           {!viewerOf && (

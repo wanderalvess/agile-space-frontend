@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, Send, XCircle } from 'lucide-react';
@@ -61,7 +62,7 @@ export function JiraPublishDialog({ roomId, issue, open, onOpenChange, onPublish
       setResult(job);
       onPublished?.(job);
       if (job.status === 'DONE') {
-        toast({ title: 'Publicado no Jira', description: `${job.parentKey}: ${job.steps.length} ação(ões) concluída(s).` });
+        toast({ title: 'Publicado no Jira', description: `${job.parentKey}: ${plural(job.steps.length, 'ação concluída', 'ações concluídas')}.` });
       } else {
         toast({ title: 'O envio parou com erro', description: job.errorMessage ?? 'Veja a fila do Jira para tentar novamente.', variant: 'destructive' });
       }

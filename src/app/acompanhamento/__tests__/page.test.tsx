@@ -86,7 +86,7 @@ beforeEach(() => {
 });
 
 describe('página Acompanhamento', () => {
-  it('mostra as pessoas na ordem recebida, o 0h escrito e o selo de quem ficou sem lançamento', async () => {
+  it('mostra as pessoas na ordem recebida, o 0 h escrito e o selo de quem ficou sem lançamento', async () => {
     api.get.mockResolvedValue(payload([
       squad('DDWMISSI', [person('Ana Lima', [6, 6, 6]), person('Beto Souza', [4, 0, 0], { zeroStreak: 2, capacityHoursPerDay: 6 })]),
     ]));
@@ -95,14 +95,14 @@ describe('página Acompanhamento', () => {
     const table = await screen.findByRole('table');
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual(['Ana Lima', 'Beto Souza']);
-    expect(within(rows[1]).getByLabelText('qua 09/12: sem lançamento').textContent).toBe('0h');
+    expect(within(rows[1]).getByLabelText('qua 09/12: sem lançamento').textContent).toBe('0 h');
     expect(within(rows[1]).getByText('2 dias úteis sem lançamento')).toBeTruthy();
-    expect(within(rows[1]).getByText('6h/dia')).toBeTruthy();
-    expect(screen.getByText('1 pessoa com 0h em qua 09/12')).toBeTruthy();
+    expect(within(rows[1]).getByText('6 h/dia')).toBeTruthy();
+    expect(screen.getByText('1 pessoa com 0 h em qua 09/12')).toBeTruthy();
     expect(api.get).toHaveBeenCalledWith(5, false);
   });
 
-  it('horas não lidas aparecem como traço e nunca como 0h', async () => {
+  it('horas não lidas aparecem como traço e nunca como 0 h', async () => {
     api.get.mockResolvedValue(payload([
       squad('DDWMISSI', [person('Ana Lima', [null, null, null], { habit: 'UNKNOWN' })], {
         status: 'NO_TOKEN', asOf: null, message: 'Ninguém da liderança desta squad tem o token do Jira cadastrado em Configurações.',
@@ -112,8 +112,8 @@ describe('página Acompanhamento', () => {
 
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByText(/token do Jira cadastrado/)).toBeTruthy();
-    expect(screen.queryByText('0h')).toBeNull();
-    expect(screen.queryByText(/com 0h em/)).toBeNull();
+    expect(screen.queryByText('0 h')).toBeNull();
+    expect(screen.queryByText(/com 0 h em/)).toBeNull();
   });
 
   it('dado velho mostra o aviso com a hora e deixa tentar de novo', async () => {
@@ -211,7 +211,7 @@ describe('página Acompanhamento', () => {
       squad('DDWMISSI', [person('Ana Lima', [6, 6, 6])], { outsiders: { totalHours: 4, people: [{ name: 'Fulano de Fora', hours: 4 }] } }),
     ]));
     render(<AcompanhamentoPage />);
-    expect(await screen.findByText(/Fulano de Fora \(4h\)/)).toBeTruthy();
+    expect(await screen.findByText(/Fulano de Fora \(4 h\)/)).toBeTruthy();
   });
 
   it('filtra as pessoas por papel; sem mais de um papel não mostra o filtro', async () => {
@@ -252,9 +252,9 @@ describe('página Acompanhamento', () => {
     ]));
     render(<AcompanhamentoPage />);
 
-    expect(await screen.findByText(/Subtarefa 12h · Bug 6h/)).toBeTruthy();
+    expect(await screen.findByText(/Subtarefa 12 h · Bug 6 h/)).toBeTruthy();
     expect(screen.getByText(/Entregas da sprint que dependem de uma pessoa só \(Sprint 9\)/)).toBeTruthy();
-    expect(screen.getByText('ENT-1 Cadastro: 16h restantes, 100% com Ana Lima')).toBeTruthy();
+    expect(screen.getByText('ENT-1 Cadastro: 16 h restantes, 100% com Ana Lima')).toBeTruthy();
     expect(screen.getByText(/não uma avaliação/)).toBeTruthy();
   });
 
@@ -278,10 +278,10 @@ describe('página Acompanhamento', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Detalhes e resumo para 1:1 de Beto Souza' }));
     const dialog = await screen.findByRole('dialog');
 
-    expect(within(dialog).getByText('2 tarefas entregues: estimadas em 8h, 11h lançadas; 1 passou do estimado')).toBeTruthy();
-    expect(within(dialog).getByText('1 tarefa em aberto, 5h restantes')).toBeTruthy();
+    expect(within(dialog).getByText('2 tarefas entregues: estimadas em 8 h, 11 h lançadas; 1 passou do estimado')).toBeTruthy();
+    expect(within(dialog).getByText('1 tarefa em aberto, 5 h restantes')).toBeTruthy();
     const text = within(dialog).getByText(/Resumo para 1:1 — Beto Souza/).textContent ?? '';
-    expect(text).toContain('Horas lançadas: 4h em 1 de 3 dias');
+    expect(text).toContain('Horas lançadas: 4 h em 1 de 3 dias');
     expect(text).toContain('Para conversar:');
     expect(text).toContain('não produtividade');
 
@@ -300,7 +300,7 @@ describe('página Acompanhamento', () => {
     expect(within(dialog).getByText('A sprint desta squad ainda não foi lida.')).toBeTruthy();
   });
 
-  it('feriado e ausência aparecem escritos, sem o laranja de 0h, e saem do selo de quem ficou sem lançamento', async () => {
+  it('feriado e ausência aparecem escritos, sem o laranja de 0 h, e saem do selo de quem ficou sem lançamento', async () => {
     api.get.mockResolvedValue(payload([
       squad('DDWMISSI', [
         person('Ana Lima', [6, 6, 0], { marks: [null, null, { kind: 'ABSENCE', label: 'Férias', day: '2026-12-09' }] }),
@@ -314,8 +314,8 @@ describe('página Acompanhamento', () => {
     expect(within(rows[0]).getByLabelText('qua 09/12: ausente: férias, sem expectativa de lançamento').textContent).toBe('Ausente');
     expect(within(rows[1]).getByLabelText('ter 08/12: feriado: padroeira, sem expectativa de lançamento').textContent).toBe('Feriado');
     expect(within(table).getByText('feriado')).toBeTruthy(); // marca no cabeçalho do dia
-    // Ana está ausente no último dia; Beto ficou com 0h: só ele entra no selo
-    expect(screen.getByText('1 pessoa com 0h em qua 09/12')).toBeTruthy();
+    // Ana está ausente no último dia; Beto ficou com 0 h: só ele entra no selo
+    expect(screen.getByText('1 pessoa com 0 h em qua 09/12')).toBeTruthy();
   });
 
   it('mostra a tendência e o andamento da sprint, e esconde os blocos quando não há dado', async () => {
@@ -337,7 +337,7 @@ describe('página Acompanhamento', () => {
     render(<AcompanhamentoPage />);
 
     const trendBlock = await screen.findByTestId('squad-trend');
-    expect(within(trendBlock).getByText('A squad lançou 120h, mais do que nos 5 dias úteis anteriores (90h).')).toBeTruthy();
+    expect(within(trendBlock).getByText('A squad lançou 120 h, mais do que nos 5 dias úteis anteriores (90 h).')).toBeTruthy();
     const progressBlock = screen.getByTestId('sprint-progress');
     expect(within(progressBlock).getByText('Andamento da sprint (Sprint 5)')).toBeTruthy();
     expect(within(progressBlock).getByText('8 de 10 dias úteis já passaram; faltam 2, contando hoje.')).toBeTruthy();

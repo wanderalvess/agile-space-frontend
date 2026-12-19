@@ -1,4 +1,5 @@
 "use client"
+import { plural } from '@/lib/plural';
 
 import * as React from "react"
 import * as RechartsPrimitive from "recharts"
@@ -240,7 +241,7 @@ const ChartTooltipContent = React.forwardRef<
                       </div>
                       {item.value && (
                         <span className="font-code font-medium tabular-nums text-foreground">
-                          {item.value.toLocaleString()}
+                          {item.value.toLocaleString('pt-BR')}
                         </span>
                       )}
                     </div>

@@ -1,4 +1,5 @@
 'use client';
+import { plural } from '@/lib/plural';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ListTree, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
@@ -165,7 +166,7 @@ export default function SubtaskTemplatesPage() {
       })));
       setRows(saved.map(t => newRow(t)));
       setDirty(false);
-      toast({ title: 'Sub-tarefas salvas', description: `${saved.length} sub-tarefa(s) configurada(s) para ${squadName || squadId}.` });
+      toast({ title: 'Sub-tarefas salvas', description: `${plural(saved.length, 'sub-tarefa configurada', 'sub-tarefas configuradas')} para ${squadName || squadId}.` });
     } catch (e) {
       toast({ title: 'Não foi possível salvar', description: e instanceof Error ? e.message : 'Erro inesperado.', variant: 'destructive' });
     } finally {
@@ -205,7 +206,7 @@ export default function SubtaskTemplatesPage() {
             <div className="min-w-0 flex-1">
               {types ? (
                 <p className="text-muted-foreground">
-                  <strong className="text-foreground">{subtaskTypes.length}</strong> tipo(s) de sub-tarefa e <strong className="text-foreground">{parentTypes.length}</strong> tipo(s) de issue lidos do Jira do projeto.
+                  <strong className="text-foreground">{subtaskTypes.length}</strong> {subtaskTypes.length === 1 ? 'tipo' : 'tipos'} de sub-tarefa e <strong className="text-foreground">{parentTypes.length}</strong> {parentTypes.length === 1 ? 'tipo' : 'tipos'} de issue {parentTypes.length === 1 ? 'lido' : 'lidos'} do Jira do projeto.
                 </p>
               ) : (
                 <p className="text-muted-foreground">

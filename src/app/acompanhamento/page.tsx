@@ -196,7 +196,7 @@ export default function AcompanhamentoPage() {
           )}
 
           <p className="text-xs leading-relaxed text-muted-foreground">
-            As horas vêm do Jira e mostram o hábito de lançar, não a produtividade de ninguém: 0h pode ser férias, folga ou reunião.
+            As horas vêm do Jira e mostram o hábito de lançar, não a produtividade de ninguém: 0 h pode ser férias, folga ou reunião.
             O dia de hoje entra amanhã. Sábado, domingo e feriados ficam fora da conta, e quem estiver fora do time cadastrado aparece só na linha de aviso de cada squad.
           </p>
         </>

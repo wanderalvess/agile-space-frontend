@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural';
 // Transformações de texto do String Master (funções puras, testáveis).
 
 export interface TextStats {
@@ -141,7 +142,7 @@ export function applyTool(tool: ToolId, input: string, p: ToolParams): string {
       // texto literal: escapa metacaracteres (o legado interpretava como regex)
       const esc = p.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const count = (input.match(new RegExp(esc, 'gi')) || []).length;
-      return `"${p.word}" aparece ${count} vez(es) no texto.`;
+      return `"${p.word}" aparece ${count} ${count === 1 ? 'vez' : 'vezes'} no texto.`;
     }
     case 'split': return input.split(p.delimiter || ',').map(i => i.trim()).join('\n');
     case 'cut': {

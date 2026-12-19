@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural';
 /**
  * PDF de uma página (A4 retrato) com o resumo executivo de uso do portal: texto real (não imagem),
  * pensado para imprimir ou anexar num e-mail para a liderança. Mesmo princípio do relatório do
@@ -29,7 +30,7 @@ export function growthPdfKpis(g: GrowthMetrics): PdfKpi[] {
     {
       title: g.avgDurationMinutes != null ? 'TEMPO DE USO MÉDIO' : 'TEMPO DE USO',
       value: g.avgDurationMinutes != null ? formatDuration(g.avgDurationMinutes) : 'Em breve',
-      subtitle: g.avgDurationMinutes != null ? `Retro e Sprint Review · ${g.durationSampleSize} sessão(ões)` : 'Aguardando a próxima sessão finalizada',
+      subtitle: g.avgDurationMinutes != null ? `Retro e Sprint Review · ${plural(g.durationSampleSize, 'sessão', 'sessões')}` : 'Aguardando a próxima sessão finalizada',
     },
     { title: 'USUÁRIOS TOTAIS', value: formatInt(g.users), subtitle: 'Perfis cadastrados na plataforma' },
     { title: 'TOTAL DE INTERAÇÕES', value: formatInt(g.interactions), subtitle: 'Sessões de todas as ferramentas' },

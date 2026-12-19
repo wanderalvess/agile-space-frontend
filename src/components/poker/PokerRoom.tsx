@@ -1,4 +1,5 @@
 "use client";
+import { plural } from '@/lib/plural';
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -911,7 +912,7 @@ const PokerRoomComponent = ({
   if (votesRevealed && settings?.groomingFlag && votes.some(v => v.value === '?')) {
     banners.push(
       <div key="grooming" className="flex flex-col justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3.5 sm:flex-row sm:items-center">
-        <span className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300"><HelpCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} /> {votes.filter(v => v.value === '?').length} pessoa(s) pediram mais informação (voto &quot;?&quot;).</span>
+        <span className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300"><HelpCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} /> {plural(votes.filter(v => v.value === '?').length, 'pessoa pediu', 'pessoas pediram')} mais informação (voto &quot;?&quot;).</span>
         {isCurrentUserFacilitator && (
           <Button size="sm" variant="outline" onClick={() => onSkipIssue('Enviado para grooming — faltou informação para estimar.')} className="h-9 gap-2 whitespace-nowrap rounded-lg">
             <SkipForward className="h-4 w-4" strokeWidth={1.5} /> Enviar para grooming
