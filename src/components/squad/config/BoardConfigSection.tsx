@@ -29,12 +29,14 @@ import {
 import { describeParts, legacyOnlyParts } from './board-config-migration';
 import { useBoardConfigSave } from './useBoardConfigSave';
 import { useResetKey, useSquadConfigData } from './useSquadConfigData';
+import { useOpenProfile } from '@/components/profile/open-profile';
 
 type Phase = 'loading' | 'ready' | 'no-jira' | 'no-board' | 'error';
 
 export function BoardConfigSection() {
   const { squadId, config, jiraSettings } = useSquadConfigData();
   const save = useBoardConfigSave(squadId);
+  const openProfile = useOpenProfile();
   const [resetKey, reset] = useResetKey();
   const [phase, setPhase] = useState<Phase>('loading');
   const [data, setData] = useState<GreenhopperWorkData>(EMPTY_GREENHOPPER_DATA);
@@ -111,7 +113,8 @@ export function BoardConfigSection() {
       {phase === 'loading' && <LoadingSkeleton variant="cards" rows={2} label="Carregando o quadro do Jira" />}
       {phase === 'no-jira' && (
         <Notice>
-          Conecte o seu Jira para configurar o quadro. <Link href="/squad/configuracoes/jira" className="font-semibold text-primary hover:underline">Abrir Configurações › Jira</Link>
+          Conecte o seu Jira para configurar o quadro.{' '}
+          <button type="button" onClick={() => openProfile('jira')} className="font-semibold text-primary hover:underline">Informar o token no meu perfil</button>
         </Notice>
       )}
       {phase === 'no-board' && (

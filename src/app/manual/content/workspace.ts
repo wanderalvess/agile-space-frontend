@@ -34,7 +34,7 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Conta',
-    text: 'Duas subabas. **Perfil** tem os seus dados de exibição: cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. **Conectividade** guarda o domínio e o token do Jira, os dados do TDN e as suas chaves de API pessoais.',
+    text: 'Três subabas. **Perfil** é a mesma ficha do Meu perfil do menu: nome, foto, cargo, squads, a conexão com o Jira (o único lugar onde o token se informa), senha e aparência. Cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. **Notificações** reúne os seus avisos. **Conexões** mostra se o Jira está conectado e guarda os dados do TDN, a Agenda do Google e as suas chaves de API pessoais.',
   },
   { kind: 'h2', text: 'Meu trabalho: o que você fez, no Jira e fora dele' },
   {
@@ -109,7 +109,7 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**Chaves de API:** na aba Conta, em Conectividade, você gera as chaves pessoais para scripts e agentes. Veja [Integrações e API](/manual/integracoes).',
+    text: '**Chaves de API:** na aba Conta, em Conexões, você gera as chaves pessoais para scripts e agentes. Veja [Integrações e API](/manual/integracoes).',
   },
   { kind: 'h2', text: 'Quando algo dá errado' },
   {

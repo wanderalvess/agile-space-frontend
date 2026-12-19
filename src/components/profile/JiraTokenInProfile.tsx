@@ -7,7 +7,7 @@
 
 import { CheckCircle2, UserRound, XCircle } from 'lucide-react';
 import { ModalButton } from '@/components/room-kit';
-import { useUserContext } from '@/context/UserContext';
+import { useOpenProfile } from './open-profile';
 
 export interface JiraTokenInProfileProps {
   /** Há token salvo na conta (vem de `useJiraSettings`). */
@@ -17,7 +17,7 @@ export interface JiraTokenInProfileProps {
 }
 
 export function JiraTokenInProfile({ hasToken, onBeforeOpen }: JiraTokenInProfileProps) {
-  const { setIsEditProfileOpen } = useUserContext();
+  const openProfile = useOpenProfile();
 
   return (
     <div className="space-y-1.5" data-testid="jira-token-in-profile">
@@ -39,7 +39,7 @@ export function JiraTokenInProfile({ hasToken, onBeforeOpen }: JiraTokenInProfil
       <ModalButton
         onClick={() => {
           onBeforeOpen?.();
-          setIsEditProfileOpen(true);
+          openProfile('jira');
         }}
         className="h-9 gap-1.5 px-3 text-[13px]"
       >

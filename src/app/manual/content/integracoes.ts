@@ -28,7 +28,7 @@ export const INTEGRACOES_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Gere a sua chave',
-    text: 'Em Meu espaço, na aba Conta, em Conectividade, use a seção “Minhas API Keys”. Dê um nome que diga quem vai usar, como “script de backup”. Administradores também veem e gerenciam as chaves de todo mundo em Administração, na aba API Keys.',
+    text: 'Em Meu espaço, na aba Conta, em Conexões, use a seção “Minhas API Keys”. Dê um nome que diga quem vai usar, como “script de backup”. Administradores também veem e gerenciam as chaves de todo mundo em Administração, na aba API Keys.',
   },
   {
     kind: 'step',

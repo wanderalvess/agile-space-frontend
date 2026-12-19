@@ -14,6 +14,7 @@ import { FileSpreadsheet, Plus } from 'lucide-react';
 import { PAGE_CARD } from '@/components/page';
 import { FIELD, FOCUS_RING } from '@/components/room-kit';
 import { Button } from '@/components/ui/button';
+import { ConnectJiraLink } from '@/components/profile/ConnectJiraLink';
 import {
   DEFAULT_PRESET, EMPTY_FILTERS, MAX_OBS, PERIOD_PRESETS, STACKS, filterItems, hoursText, presetRange, shortDate, typesOf, validRange,
   type WorkFilters, type WorkItem, type WorkResult,
@@ -274,6 +275,8 @@ export function MeuTrabalho() {
       {error && !loading && (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert" className="min-w-0 break-words text-sm text-muted-foreground">{error}</p>
+          {/* Sem a conta do Jira no login, o caminho é conectar no perfil (tentar de novo não resolve). */}
+          {/conta do jira|seu jira/i.test(error) && <ConnectJiraLink />}
           <Button type="button" variant="outline" onClick={reload}>Tentar de novo</Button>
         </div>
       )}

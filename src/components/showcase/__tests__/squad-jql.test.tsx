@@ -14,6 +14,7 @@ vi.mock('../../../app/showcase/api', () => ({
   showcaseApi: h.api,
   isUnavailableError: (e: unknown) => [404, 405, 501].includes((e as { status?: number })?.status ?? 0),
 }));
+vi.mock('../../../components/profile/open-profile', () => ({ useOpenProfile: () => vi.fn() }));
 vi.mock('../../../hooks/use-toast', () => ({ useToast: () => ({ toast: h.toast }) }));
 vi.mock('../../../hooks/useJiraSettings', () => ({ useJiraSettings: () => ({ settings: { domain: 'jira.exemplo.com', token: 'tok' }, saveSettings: vi.fn() }) }));
 vi.mock('../../../hooks/useSavedJqls', () => ({ useSavedJqls: () => ({ savedJqls: h.saved, saveJql: h.saveLocal, deleteJql: h.deleteLocal }) }));

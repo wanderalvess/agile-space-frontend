@@ -48,7 +48,7 @@ export const PALETTE_ITEMS: readonly PaletteItem[] = [
   { id: 'nav-atalhos', group: 'Navegação', label: 'Meus Atalhos', keywords: ['links', 'biblioteca'], icon: Link2, run: { type: 'nav', loc: { aba: 'biblioteca', sub: 'atalhos' } } },
   { id: 'nav-snippets', group: 'Navegação', label: 'Biblioteca de Snippets', keywords: ['código'], icon: Code, run: { type: 'nav', loc: { aba: 'biblioteca', sub: 'snippets' } } },
   { id: 'nav-historico', group: 'Navegação', label: 'Histórico de Sessões', keywords: ['cerimônias', 'poker', 'retro'], icon: History, run: { type: 'nav', loc: { aba: 'historico' } } },
-  { id: 'nav-conectividade', group: 'Navegação', label: 'Conectividade e chaves de API', keywords: ['jira', 'tdn', 'token', 'agenda', 'google'], icon: KeyRound, run: { type: 'nav', loc: { aba: 'conta', sub: 'conectividade' } } },
+  { id: 'nav-conectividade', group: 'Navegação', label: 'Conexões e chaves de API', keywords: ['jira', 'tdn', 'token', 'agenda', 'google'], icon: KeyRound, run: { type: 'nav', loc: { aba: 'conta', sub: 'conectividade' } } },
 
   { id: 'act-task', group: 'Ações rápidas', label: 'Nova Tarefa (Kanban)', icon: Plus, run: { type: 'action', action: 'new-task' } },
   { id: 'act-note', group: 'Ações rápidas', label: 'Criar Nova Nota', icon: Plus, run: { type: 'action', action: 'new-note' } },

@@ -16,6 +16,7 @@ import {
 import { DISCREPANCY_TYPES } from '@/lib/discrepancias';
 import { cn } from '@/lib/utils';
 import { PAGE_CARD } from '@/components/page';
+import { ConnectJiraLink } from '@/components/profile/ConnectJiraLink';
 
 const BUTTON =
   'inline-flex h-9 items-center justify-center rounded-lg px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 max-sm:h-11';
@@ -130,10 +131,8 @@ export function MyAlertSettings({ squadId, variant = 'card' }: { squadId: string
 
         {meus && !saved.contaJiraCadastrada && (
           <p role="alert" className="break-words text-sm text-destructive">
-            Falta cadastrar a sua conta do Jira, que o portal usa para saber quais itens são seus.{' '}
-            <Link href="/configuracoes" className="font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              Abrir Configurações
-            </Link>
+            O portal ainda não sabe qual é a sua conta no Jira, que ele usa para saber quais itens são seus.{' '}
+            <ConnectJiraLink className="text-destructive" />
           </p>
         )}
 

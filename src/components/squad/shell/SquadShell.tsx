@@ -15,6 +15,7 @@ import { useApprovalAccess, useSquadLinkRequests } from '@/components/approvals/
 import { Badge } from '@/components/ui/badge';
 import { SquadHeader, type SquadHeaderProps } from '@/components/squad/shell/SquadHeader';
 import { useSquadSync } from '@/components/squad/shell/useSquadSync';
+import { useOpenProfile } from '@/components/profile/open-profile';
 import { SquadLinkNotice } from '@/components/squad/shell/SquadLinkNotice';
 import { useSquadFromLink } from '@/components/squad/shell/useSquadFromLink';
 import { squadPhrase } from '@/lib/squad-link';
@@ -130,7 +131,9 @@ function StandaloneHeader() {
   const rollup = useSquadStore((s) => s.rollup);
   const isSyncing = useSquadStore((s) => s.isSyncing);
   const fetchSquad = useSquadStore((s) => s.fetchSquad);
-  const sync = useSquadSync(squadId, { onNeedToken: () => router.push('/squad/configuracoes/jira') });
+  const openProfile = useOpenProfile();
+  // Sem token pessoal, o perfil abre na linha do Jira: é o único lugar onde o token se informa.
+  const sync = useSquadSync(squadId, { onNeedToken: () => openProfile('jira') });
 
   useEffect(() => {
     if (squadId) fetchSquad(squadId);

@@ -63,6 +63,6 @@ export const QUALIDADE_CONTENT: ManualBlock[] = [
   {
     kind: 'faq',
     q: 'Por que o Zephyr pede o domínio do Jira?',
-    a: 'Ele consulta o Zephyr pelo Jira da sua squad. Informe o domínio e o token em Meu espaço, na aba Conta, em Conectividade.',
+    a: 'Ele consulta o Zephyr pelo Jira da sua squad. O endereço e o token do Jira ficam no seu perfil (menu da sua foto › Meu perfil › Jira), o mesmo token das outras telas.',
   },
 ];

@@ -88,17 +88,28 @@ export function SquadConfigDialog({ open, onOpenChange, squadId, config, isLeade
       open={open}
       onOpenChange={onOpenChange}
       icon={Settings2}
-      title="Configurar a squad"
+      title={isLeadership ? 'Configurar a squad' : 'Jira da squad'}
       description={
-        <>
-          Conecte o Jira e diga de onde vêm as issues da sprint de <strong className="text-foreground">{squadId}</strong>. O essencial está logo abaixo; o resto fica em Opções avançadas.
-        </>
+        isLeadership ? (
+          <>
+            Conecte o Jira e diga de onde vêm as issues da sprint de <strong className="text-foreground">{squadId}</strong>. O essencial está logo abaixo; o resto fica em Opções avançadas.
+          </>
+        ) : (
+          <>
+            Como <strong className="text-foreground">{squadId}</strong> se liga ao Jira. Daqui você só confere o seu token; o resto é da liderança.
+          </>
+        )
       }
       footer={
-        <>
-          <ModalButton onClick={() => onOpenChange(false)}>Cancelar</ModalButton>
-          <ModalButton variant="primary" onClick={handleSave}>Salvar configuração</ModalButton>
-        </>
+        // Quem não lidera não muda nada aqui: um "Salvar" que só fechava a janela dava a entender que algo foi gravado.
+        isLeadership ? (
+          <>
+            <ModalButton onClick={() => onOpenChange(false)}>Cancelar</ModalButton>
+            <ModalButton variant="primary" onClick={handleSave}>Salvar configuração</ModalButton>
+          </>
+        ) : (
+          <ModalButton onClick={() => onOpenChange(false)}>Fechar</ModalButton>
+        )
       }
     >
         <div className="space-y-5">

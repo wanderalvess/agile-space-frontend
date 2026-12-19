@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { list, save, test } = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn(), test: vi.fn() }));
+const openProfile = vi.hoisted(() => vi.fn());
+vi.mock('@/components/profile/open-profile', () => ({ useOpenProfile: () => openProfile }));
 vi.mock('../notification-preferences-api', () => ({
   personalAlertsApi: { list: (...a: unknown[]) => list(...a), save: (...a: unknown[]) => save(...a), test: (...a: unknown[]) => test(...a) },
 }));
@@ -40,7 +42,9 @@ describe('lembretes pessoais', () => {
   it('sem conta do Jira o aviso não liga e diz o que fazer', async () => {
     list.mockResolvedValue([{ ...horas, contaJiraCadastrada: false }]);
     render(<PersonalAlerts />);
-    expect(await screen.findByText(/Cadastre a sua conta do Jira/)).toBeTruthy();
+    expect(await screen.findByText(/precisa saber qual é a sua conta no Jira/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar o meu Jira' }));
+    expect(openProfile).toHaveBeenCalledWith('jira');
     expect((screen.getByRole('switch', { name: 'Lembrete de horas' }) as HTMLButtonElement).disabled).toBe(true);
   });
 

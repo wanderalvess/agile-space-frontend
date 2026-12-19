@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, Copy, FileText, Folder, Key, Loader2, Search, TestTube } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { ToolPane } from '@/components/devtools/ToolPane';
 import { FIELD_LABEL } from '@/components/devtools/tool-kit';
 import { useToast } from '@/hooks/use-toast';
 import { useJiraSettings } from '@/hooks/useJiraSettings';
+import { useOpenProfile } from '@/components/profile/open-profile';
 import { authFetch } from '@/lib/auth-client';
 
 interface ZephyrStep {
@@ -38,10 +39,12 @@ interface ZephyrTestCase {
 
 export default function ZephyrPage() {
   const { toast } = useToast();
-  const { settings: jiraSettings, saveSettings: saveJiraSettings } = useJiraSettings();
+  const openProfile = useOpenProfile();
+  // O token e o endereço do Jira vêm do perfil (o único lugar onde se informam), como nas outras telas.
+  const { settings: jiraSettings, loading: jiraLoading } = useJiraSettings();
+  const patToken = jiraSettings?.token || '';
 
   const [testCaseKey, setTestCaseKey] = useState('');
-  const [patToken, setPatToken] = useState(jiraSettings?.token || '');
   const [loading, setLoading] = useState(false);
   const [testCaseData, setTestCaseData] = useState<ZephyrTestCase | null>(null);
   const [copied, setCopied] = useState(false);
@@ -51,26 +54,14 @@ export default function ZephyrPage() {
   const [blockedCount, setBlockedCount] = useState(1);
   const [unexecutedCount, setUnexecutedCount] = useState(5);
 
-  // Se o token salvo só chegar depois da montagem, preenche o campo (sem sobrescrever o que o usuário digitou).
-  useEffect(() => {
-    if (jiraSettings?.token) setPatToken(prev => prev || jiraSettings.token);
-  }, [jiraSettings?.token]);
-
   const fetchTestCase = async () => {
     if (!testCaseKey.trim()) {
       toast({ title: 'Atenção', description: 'Informe o código do caso de teste (ex: PROJ-T123).' });
       return;
     }
-    if (!patToken.trim()) {
-      toast({ title: 'Atenção', description: 'Informe o seu Personal Access Token (PAT) do Jira/Zephyr.' });
-      return;
-    }
-    if (!jiraSettings?.domain?.trim()) {
-      toast({
-        title: 'Domínio do Jira não configurado',
-        description: 'Cadastre o domínio do Jira (ex.: suaempresa.atlassian.net) nas configurações de integração com o Jira e tente de novo.',
-        variant: 'destructive',
-      });
+    if (!patToken.trim() || !jiraSettings?.domain?.trim()) {
+      toast({ title: 'Conecte o seu Jira', description: 'Informe o endereço e o token no seu perfil (linha Jira) e tente de novo.', variant: 'destructive' });
+      openProfile('jira');
       return;
     }
 
@@ -78,9 +69,6 @@ export default function ZephyrPage() {
     setTestCaseData(null);
 
     try {
-      // Salva o PAT para conveniência do usuário (mesmo comportamento da ferramenta antiga)
-      saveJiraSettings({ domain: jiraSettings?.domain || '', token: patToken.trim() });
-
       const res = await authFetch('/api/jira/testcase', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -159,10 +147,16 @@ export default function ZephyrPage() {
           </header>
 
           <div className="flex shrink-0 flex-col gap-2 border-b border-border/60 p-3 sm:flex-row">
-            <div className="relative flex-1">
-              <Key className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input type="password" placeholder="Jira Token PAT…" value={patToken} onChange={e => setPatToken(e.target.value)} className="h-9 rounded-lg pl-9 font-code text-xs" />
-            </div>
+            <button
+              type="button"
+              onClick={() => openProfile('jira')}
+              className="inline-flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-border px-3 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Key className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {jiraLoading ? 'Verificando o Jira…' : patToken && jiraSettings?.domain ? `Jira conectado (${jiraSettings.domain})` : 'Jira não conectado: informar no meu perfil'}
+              </span>
+            </button>
             <div className="relative sm:w-48">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
@@ -184,7 +178,7 @@ export default function ZephyrPage() {
               <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
                 <TestTube className="h-8 w-8 text-muted-foreground" />
                 <p className="text-xs font-semibold text-foreground">Nenhum caso de teste carregado.</p>
-                <p className="max-w-xs text-xs font-medium text-muted-foreground">Informe o seu token PAT do Jira e o código do caso (ex.: PROJ-T123) para consultar o Zephyr.</p>
+                <p className="max-w-xs text-xs font-medium text-muted-foreground">Informe o código do caso (ex.: PROJ-T123). A consulta usa o Jira conectado no seu perfil.</p>
               </div>
             ) : (
               <div className="space-y-4">

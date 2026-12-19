@@ -2,14 +2,19 @@
 
 import { useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle, Bookmark, ChevronDown, CloudDownload, ExternalLink, FileUp, Globe, Loader2, Plug, RotateCcw, Search, Settings2, Tag, User, X,
+  AlertTriangle, Bookmark, ChevronDown, CloudDownload, ExternalLink, FileUp, Globe, Loader2, Monitor, Plug, RotateCcw, Search, Settings2, Tag, User, X,
+  type LucideIcon,
 } from 'lucide-react';
 import { FIELD, FOCUS_RING, Modal, ModalButton, StatusChip, TabBar } from '@/components/room-kit';
 import { Checkbox } from '@/components/ui/checkbox';
+import { JiraTokenInProfile } from '@/components/profile/JiraTokenInProfile';
+import { useOpenProfile } from '@/components/profile/open-profile';
+import { SQUAD_JQL_HELP, squadJqlTitle, validateSquadJql } from '@/components/showcase/squad-jql';
+import { useSquadJqls } from '@/components/showcase/useSquadJqls';
 import { useToast } from '@/hooks/use-toast';
+import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useJiraSettings } from '@/hooks/useJiraSettings';
 import { useSavedJqls } from '@/hooks/useSavedJqls';
-import { useUserContext } from '@/context/UserContext';
 import { cn, toSafeExternalUrl } from '@/lib/utils';
 import {
   EMPTY_FILTER, JQL_PRESETS, cleanJiraDomain, countDistinct, dedupeByKey, filterJiraResults, jiraStatusTone, stripHtml,
@@ -41,9 +46,15 @@ const NO_KEYS: ReadonlySet<string> = new Set();
 export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEYS }: JiraImportModalProps) {
   const inQueue = (key: string) => existingKeys.has(key.toUpperCase());
   const { toast } = useToast();
-  const { settings, saveSettings } = useJiraSettings();
-  const { savedJqls, saveJql, deleteJql } = useSavedJqls();
-  const { setIsEditProfileOpen } = useUserContext();
+  // O token e o endereço do Jira vêm do perfil: é o único lugar onde se informam (antes este modal tinha campos próprios).
+  const { settings } = useJiraSettings();
+  const openProfileAt = useOpenProfile();
+  const { squadId } = useActiveSquad();
+  // Consultas salvas: as da squad ficam no servidor (a mesma lista da Review); as antigas, só deste navegador, continuam
+  // aparecendo para a pessoa usar ou apagar.
+  const squadJqls = useSquadJqls(squadId || undefined, open);
+  const squadReady = squadJqls.status === 'ready';
+  const { savedJqls: browserJqls, saveJql: saveBrowserJql, deleteJql: deleteBrowserJql } = useSavedJqls();
 
   const [source, setSource] = useState<Source>('api');
   const [loading, setLoading] = useState(false);
@@ -54,22 +65,18 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
   const [filter, setFilter] = useState<JiraResultFilter>(EMPTY_FILTER);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
-  const [editingCreds, setEditingCreds] = useState(false);
-  // Vazio (null) = usa a conexão salva; digitar assume o campo.
-  const [domainInput, setDomainInput] = useState<string | null>(null);
-  const [tokenInput, setTokenInput] = useState<string | null>(null);
-  const [remember, setRemember] = useState(true);
   const [jql, setJql] = useState('');
 
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   const [saveLabel, setSaveLabel] = useState('');
   const [savePublic, setSavePublic] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const xmlRef = useRef<HTMLInputElement>(null);
 
   const connected = !!(settings?.domain && settings?.token);
-  const showCredFields = !connected || editingCreds;
-  const domain = domainInput ?? settings?.domain ?? '';
-  const token = tokenInput ?? settings?.token ?? '';
+  const domain = settings?.domain ?? '';
+  const token = settings?.token ?? '';
 
   const reset = () => {
     setResults(null);
@@ -78,9 +85,6 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
     setFilter(EMPTY_FILTER);
     setExpanded(new Set());
     setError(null);
-    setEditingCreds(false);
-    setDomainInput(null);
-    setTokenInput(null);
     setSource('api');
     setJql('');
     setLoading(false);
@@ -121,14 +125,12 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
     setLoading(true);
     setError(null);
     try {
-      if (showCredFields && remember) await saveSettings({ domain: useDomain, token: useToken });
       const { issues, total: count } = await fetchJiraIssues(useDomain, useToken, jql);
       // Problema/solução às vezes só existem na subtarefa "Codificação" (ou na história pai):
       // busca extra só para quem ficou sem esse contexto.
       const withChildren = await enrichWithCodificacaoChildren(useDomain, useToken, issues);
       const enriched = await enrichWithParentContext(useDomain, useToken, withChildren);
       startResults(enriched, typeof count === 'number' ? count : null);
-      setEditingCreds(false);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'Não foi possível consultar o Jira.');
     } finally {
@@ -179,13 +181,30 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
     onClose();
   };
 
-  const openProfile = () => { close(); setIsEditProfileOpen(true); };
+  const openProfile = () => { close(); openProfileAt('jira'); };
 
-  const confirmSaveJql = () => {
-    if (!saveLabel.trim() || !jql.trim()) return;
-    saveJql({ label: saveLabel, jql, isPublic: savePublic });
+  const confirmSaveJql = async () => {
+    const problem = validateSquadJql(saveLabel, jql);
+    if (problem) { setSaveError(problem); return; }
+    if (!squadReady) {
+      // Sem squad (ou servidor sem as consultas): fica só neste navegador, e a janela diz isso.
+      saveBrowserJql({ label: saveLabel, jql, isPublic: false });
+      setIsSaveOpen(false);
+      toast({ title: 'Consulta salva neste navegador' });
+      return;
+    }
+    setSaving(true);
+    setSaveError(null);
+    const result = await squadJqls.save(saveLabel, jql, savePublic ? 'SQUAD' : 'PRIVATE');
+    setSaving(false);
+    if (!result.ok) { setSaveError(result.message); return; }
     setIsSaveOpen(false);
-    toast({ title: 'Consulta salva', description: savePublic ? 'Disponível para a squad.' : 'Disponível só para você.' });
+    toast({ title: 'Consulta salva', description: savePublic ? 'A squad vê esta consulta, em qualquer navegador.' : 'Só você vê, em qualquer navegador.' });
+  };
+
+  const removeSquadJql = async (id: string) => {
+    const result = await squadJqls.remove(id);
+    toast(result.ok ? { title: 'Consulta excluída' } : { title: 'Não foi possível excluir', description: result.message, variant: 'destructive' });
   };
 
   const hasResults = results !== null && results.length > 0;
@@ -313,39 +332,17 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
           source === 'api' ? (
             <div id="jira-source-panel-api" role="tabpanel" aria-labelledby="jira-source-tab-api" className="flex flex-col gap-5">
               {/* Conexão */}
-              {showCredFields ? (
-                <fieldset className="m-0 flex flex-col gap-3 rounded-xl border border-border p-3.5">
-                  <legend className="sr-only">Conexão com o Jira</legend>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="jira-domain" className="text-[13px] font-semibold text-foreground">Domínio</label>
-                      <input id="jira-domain" value={domain} onChange={(e) => setDomainInput(e.target.value)} placeholder="empresa.atlassian.net" autoComplete="off" className={cn(FIELD, 'h-10 text-[13px]')} />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="jira-token" className="text-[13px] font-semibold text-foreground">Token (PAT)</label>
-                      <input id="jira-token" type="password" value={token} onChange={(e) => setTokenInput(e.target.value)} placeholder="••••••••••••" autoComplete="off" className={cn(FIELD, 'h-10 font-code text-[13px]')} />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <label htmlFor="jira-remember" className="flex cursor-pointer items-center gap-2 text-[13px] text-foreground">
-                      <Checkbox id="jira-remember" checked={remember} onCheckedChange={(v) => setRemember(!!v)} />
-                      Lembrar credenciais
-                    </label>
-                    {connected && (
-                      <ModalButton variant="ghost" onClick={() => { setEditingCreds(false); setDomainInput(null); setTokenInput(null); }} className="h-8 px-3 text-[13px]">
-                        Usar a conexão salva
-                      </ModalButton>
-                    )}
-                  </div>
-                </fieldset>
+              {!connected ? (
+                <div className="rounded-xl border border-border p-3.5">
+                  <JiraTokenInProfile hasToken={false} onBeforeOpen={close} />
+                </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/30 px-3.5 py-3">
                   <Plug className="h-4 w-4 text-emerald-700 dark:text-emerald-300" strokeWidth={1.5} aria-hidden="true" />
                   <StatusChip tone="success">Conectado</StatusChip>
                   <span className="min-w-0 flex-1 truncate font-code text-[13px] text-foreground">{settings?.domain}</span>
-                  <ModalButton variant="ghost" onClick={() => setEditingCreds(true)} className="h-8 px-3 text-[13px]">Alterar</ModalButton>
                   <ModalButton variant="ghost" onClick={openProfile} className="h-8 gap-1.5 px-3 text-[13px]">
-                    <Settings2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Perfil
+                    <Settings2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Trocar no meu perfil
                   </ModalButton>
                 </div>
               )}
@@ -357,7 +354,7 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
                   <ModalButton
                     variant="ghost"
                     disabled={!jql.trim()}
-                    onClick={() => { setSaveLabel(''); setSavePublic(false); setIsSaveOpen(true); }}
+                    onClick={() => { setSaveLabel(''); setSavePublic(false); setSaveError(null); setIsSaveOpen(true); }}
                     className="h-8 gap-1.5 px-3 text-[13px]"
                   >
                     <Bookmark className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Salvar consulta
@@ -374,26 +371,25 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
                   className={cn(FIELD, 'min-h-[84px] resize-none py-2.5 font-code text-xs leading-relaxed')}
                 />
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {savedJqls.map((sj) => (
-                    <span key={sj.id} className="group inline-flex items-center">
-                      <button
-                        type="button"
-                        onClick={() => setJql(sj.jql)}
-                        title={`${sj.isPublic ? 'Da squad' : 'Sua'} · ${sj.createdBy || 'Usuário'}\n${sj.jql}`}
-                        className={cn(CHIP, 'rounded-r-none border-r-0', FOCUS_RING)}
-                      >
-                        {sj.isPublic ? <Globe className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> : <User className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />}
-                        <span className="max-w-[140px] truncate">{sj.label}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { deleteJql(sj.id); toast({ title: 'Consulta excluída' }); }}
-                        aria-label={`Excluir consulta ${sj.label}`}
-                        className={cn('inline-flex h-7 w-7 items-center justify-center rounded-r-full border border-border text-muted-foreground hover:bg-accent hover:text-foreground', FOCUS_RING)}
-                      >
-                        <X className="h-3 w-3" strokeWidth={1.5} />
-                      </button>
-                    </span>
+                  {squadJqls.items.map((q) => (
+                    <SavedChip
+                      key={q.id}
+                      label={q.name}
+                      title={squadJqlTitle(q)}
+                      icon={q.visibility === 'SQUAD' ? Globe : User}
+                      onUse={() => setJql(q.jql)}
+                      onDelete={q.canDelete ? () => void removeSquadJql(q.id) : undefined}
+                    />
+                  ))}
+                  {browserJqls.map((sj) => (
+                    <SavedChip
+                      key={sj.id}
+                      label={sj.label}
+                      title={`Só neste navegador\n${sj.jql}`}
+                      icon={Monitor}
+                      onUse={() => setJql(sj.jql)}
+                      onDelete={() => { deleteBrowserJql(sj.id); toast({ title: 'Consulta excluída' }); }}
+                    />
                   ))}
                   {JQL_PRESETS.map((p) => (
                     <button key={p.id} type="button" onClick={() => setJql(p.jql)} className={cn(CHIP, jql === p.jql && 'border-primary/50 bg-primary/10 font-semibold', FOCUS_RING)}>
@@ -494,7 +490,10 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
         footer={
           <>
             <ModalButton onClick={() => setIsSaveOpen(false)}>Cancelar</ModalButton>
-            <ModalButton variant="primary" onClick={confirmSaveJql} disabled={!saveLabel.trim() || !jql.trim()}>Salvar</ModalButton>
+            <ModalButton variant="primary" onClick={() => void confirmSaveJql()} disabled={saving || !saveLabel.trim() || !jql.trim()}>
+              {saving && <Loader2 className="h-4 w-4 motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />}
+              Salvar
+            </ModalButton>
           </>
         }
       >
@@ -504,6 +503,14 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
             <label htmlFor="jira-save-label" className="text-[13px] font-semibold text-foreground">Nome</label>
             <input id="jira-save-label" value={saveLabel} onChange={(e) => setSaveLabel(e.target.value)} placeholder="Ex.: Sprint ativa" autoComplete="off" className={cn(FIELD, 'h-10 text-[13px]')} />
           </div>
+          {saveError && (
+            <p role="alert" className="m-0 text-[13px] text-red-700 dark:text-red-300">{saveError}</p>
+          )}
+          {!squadReady ? (
+            <p className="m-0 text-[13px] text-muted-foreground">
+              {squadJqls.status === 'loading' ? 'Carregando as consultas da squad…' : 'Sem squad ativa, a consulta fica só neste navegador.'}
+            </p>
+          ) : (
           <div role="radiogroup" aria-label="Quem vê" className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-muted/40 p-1">
             {([[false, 'Só para mim', User], [true, 'Para a squad', Globe]] as const).map(([pub, label, Icon]) => (
               <button
@@ -522,9 +529,33 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
               </button>
             ))}
           </div>
+          )}
+          {squadReady && <p className="m-0 text-xs text-muted-foreground">{savePublic ? SQUAD_JQL_HELP.squad : SQUAD_JQL_HELP.private}</p>}
         </div>
       </Modal>
     </>
+  );
+}
+
+/** Consulta salva: usar (clique no nome) e, quando a pessoa pode, apagar. */
+function SavedChip({ label, title, icon: Icon, onUse, onDelete }: { label: string; title: string; icon: LucideIcon; onUse: () => void; onDelete?: () => void }) {
+  return (
+    <span className="group inline-flex items-center">
+      <button type="button" onClick={onUse} title={title} className={cn(CHIP, onDelete && 'rounded-r-none border-r-0', FOCUS_RING)}>
+        <Icon className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+        <span className="max-w-[140px] truncate">{label}</span>
+      </button>
+      {onDelete && (
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label={`Excluir consulta ${label}`}
+          className={cn('inline-flex h-7 w-7 items-center justify-center rounded-r-full border border-border text-muted-foreground hover:bg-accent hover:text-foreground', FOCUS_RING)}
+        >
+          <X className="h-3 w-3" strokeWidth={1.5} />
+        </button>
+      )}
+    </span>
   );
 }
 

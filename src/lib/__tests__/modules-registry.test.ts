@@ -45,7 +45,7 @@ describe('registro de módulos', () => {
       changelog: '/changelog',
       governance: '/governance',
       admin: '/admin',
-      settings: '/configuracoes',
+      settings: '/workspace?aba=conta',
     });
   });
 

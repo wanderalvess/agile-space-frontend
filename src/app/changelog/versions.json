@@ -1,5 +1,19 @@
 [
   {
+    "tag": "v4.42.0",
+    "date": "19 de Dezembro, 2026",
+    "title": "Uma conta só e o Jira conectado em um lugar",
+    "description": "O perfil virou uma ficha única e todo aviso de \"sem token\" leva direto ao campo do Jira.",
+    "changes": [
+      "Meu espaço › Conta › Perfil agora é a mesma ficha do \"Meu perfil\": nome, foto, cargo, squads, Jira, senha e aparência. O endereço /configuracoes leva para lá e o menu diz \"Minha conta\".",
+      "O token do Jira só se digita no perfil. Poker, Review e Zephyr mostram se o Jira está conectado e levam até lá; todo aviso de \"sem token\" abre o perfil já na linha do Jira.",
+      "Conectar o Jira passa a ligar a conta do Jira ao seu login, o que resolve o \"Cadastre a sua conta do Jira em Configurações\" dos lembretes e do Meu trabalho. A caixa \"Lembrar credenciais\" saiu.",
+      "Conectividade virou \"Conexões\", com \"Salvar TDN\" no próprio bloco do TDN.",
+      "Poker: a consulta JQL \"Para a squad\" agora fica no servidor e vale para a squad toda. As antigas, salvas só no navegador, seguem aparecendo marcadas.",
+      "Quem não lidera vê só \"Fechar\" na janela do Jira da squad, em vez de um botão que não salvava."
+    ]
+  },
+  {
     "tag": "v4.41.0",
     "date": "19 de Dezembro, 2026",
     "title": "Aviso diário das ações da sprint",

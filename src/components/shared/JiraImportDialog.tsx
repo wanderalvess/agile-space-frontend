@@ -13,6 +13,8 @@ import { JiraImportConferir } from '@/components/shared/JiraImportConferir';
 import { applyChoices, pendingFields, summarize, type ImportChoices, type ProvenanceField } from '@/services/jiraProvenance';
 import { refineSourcesWithServer } from '@/services/jiraTextSources';
 import { useJiraSettings } from '@/hooks/useJiraSettings';
+import { JiraTokenInProfile } from '@/components/profile/JiraTokenInProfile';
+import { useOpenProfile } from '@/components/profile/open-profile';
 import { useSavedJqls } from '@/hooks/useSavedJqls';
 import { JQL_VISIBILITY_HELP, jqlPresets } from '@/components/showcase/review-room-logic';
 import { SQUAD_JQL_HELP, squadJqlTitle, validateSquadJql } from '@/components/showcase/squad-jql';
@@ -97,28 +99,20 @@ export function JiraImportDialog({
   const [step, setStep] = useState<ImportStep>('selecionar');
   const [choices, setChoices] = useState<ImportChoices>({});
 
-  // API State
-  const [domain, setDomain] = useState('');
-  const [token, setToken] = useState('');
+  // API: o endereço e o token vêm do perfil, o único lugar onde se informam (antes este diálogo tinha campos próprios).
   const [jql, setJql] = useState('');
-  const [saveDefault, setSaveDefault] = useState(false);
-
-  const { settings, saveSettings } = useJiraSettings();
+  const { settings } = useJiraSettings();
+  const domain = settings?.domain || '';
+  const token = settings?.token || '';
+  const connected = !!(domain && token);
+  const openProfile = useOpenProfile();
   const shared = useSquadJqls(squadJql?.squadId, open && tab === 'api');
   const sharedReady = shared.status === 'ready';
 
-  // Auto-populate saved credentials e prioriza API quando token já existe
+  // Com o Jira conectado, a busca pela API é o caminho mais curto: abre nela.
   useEffect(() => {
-    if (settings && open) {
-      if (settings.token) setTab('api');
-      if (!domain && !token) {
-        setDomain(settings.domain || 'jiraproducao.totvs.com.br');
-        setToken(settings.token || '');
-        setSaveDefault(true);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings, open]);
+    if (open && settings?.token) setTab('api');
+  }, [settings?.token, open]);
 
   const clearFilters = () => {
     setFilterText('');
@@ -163,7 +157,6 @@ export function JiraImportDialog({
     if (!domain || !token || !jql) return;
     setLoading(true);
     try {
-      if (saveDefault) await saveSettings({ domain, token });
       const { issues, total } = await fetchJiraIssues(domain, token, jql);
       // Problema/solução às vezes só existem na subtarefa "Codificação" (issue filha), não na história em si.
       const enrichedFromChildren = await enrichWithCodificacaoChildren(domain, token, issues);
@@ -234,10 +227,6 @@ export function JiraImportDialog({
     setStep('selecionar');
     setChoices({});
     setJql('');
-    if (!saveDefault) {
-      setDomain('');
-      setToken('');
-    }
   };
 
   const toggleExpand = (key: string) => {
@@ -388,16 +377,19 @@ export function JiraImportDialog({
 
           {results.length === 0 && tab === 'api' && (
             <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="jira-domain" className={LABEL}>Domínio do Jira</label>
-                  <input id="jira-domain" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="exemplo.atlassian.net" className={cn(FIELD, 'h-10')} />
+              {connected ? (
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/40 px-3.5 py-3">
+                  <span className="text-[13px] font-semibold text-foreground">Jira conectado</span>
+                  <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-muted-foreground">{domain}</span>
+                  <ModalButton className="h-8 px-3 text-[13px]" onClick={() => { onClose(); openProfile('jira'); }}>
+                    Trocar no meu perfil
+                  </ModalButton>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="jira-token" className={LABEL}>Token (PAT)</label>
-                  <input id="jira-token" type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="••••••••••••" autoComplete="off" className={cn(FIELD, 'h-10 font-mono')} />
+              ) : (
+                <div className="rounded-xl border border-border p-3.5">
+                  <JiraTokenInProfile hasToken={false} onBeforeOpen={onClose} />
                 </div>
-              </div>
+              )}
 
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
@@ -498,11 +490,6 @@ export function JiraImportDialog({
                   {sharedReady && <p className="m-0 text-[13px] text-muted-foreground">{SQUAD_JQL_HELP.note}</p>}
                 </div>
               </div>
-
-              <label htmlFor="save-creds" className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-muted/40 p-3">
-                <Checkbox id="save-creds" checked={saveDefault} onCheckedChange={(v) => setSaveDefault(!!v)} className="h-4 w-4 shrink-0 rounded-md" />
-                <span className="text-[13px] font-medium">Lembrar as credenciais para as próximas sessões</span>
-              </label>
             </div>
           )}
 

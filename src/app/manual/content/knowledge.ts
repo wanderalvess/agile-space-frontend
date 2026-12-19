@@ -19,7 +19,7 @@ export const KNOWLEDGE_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Importar do TDN',
-    text: 'Com o token do TDN configurado em Meu espaço, na aba Conta, em Conectividade, busque páginas, importe e depois sincronize para atualizar o conteúdo.',
+    text: 'Com o token do TDN configurado em Meu espaço, na aba Conta, em Conexões, busque páginas, importe e depois sincronize para atualizar o conteúdo.',
   },
   {
     kind: 'step',

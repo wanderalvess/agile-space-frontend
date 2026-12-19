@@ -30,6 +30,7 @@ const h = vi.hoisted(() => ({
   toast: vi.fn(),
   createTicket: vi.fn(),
   getMyself: vi.fn(),
+  linkJiraAccount: vi.fn(),
   saveSettings: vi.fn(),
   removeSettings: vi.fn(),
   jiraSettings: null as null | { domain: string; token: string },
@@ -63,7 +64,7 @@ vi.mock('@/hooks/useProfilePhoto', () => ({
   useProfilePhoto: () => ({ photo: undefined, reportBroken: vi.fn(), available: false, photoOff: false, setPhotoOff: h.setPhotoOff, hasUploaded: false }),
 }));
 vi.mock('@/hooks/useMyLinkRequests', () => ({ useMyLinkRequests: () => ({ requests: [], reload: vi.fn() }) }));
-vi.mock('@/app/users/api', () => ({ userApi: { getMyself: h.getMyself } }));
+vi.mock('@/app/users/api', () => ({ userApi: { getMyself: h.getMyself, linkJiraAccount: h.linkJiraAccount } }));
 vi.mock('@/app/support/api', () => ({ supportApi: { createTicket: h.createTicket } }));
 vi.mock('@/components/profile/useMyLinks', () => ({
   useMyLinks: () => {
@@ -74,6 +75,7 @@ vi.mock('@/components/profile/useMyLinks', () => ({
 vi.mock('@/components/layout/ChangePasswordSection', () => ({ ChangePasswordSection: () => <div>formulário de senha</div> }));
 
 import { UserProfileModal } from '../UserProfileModal';
+import { requestProfileRow } from '@/components/profile/open-profile';
 
 const ana = { id: 'u1', name: 'Ana Ribeiro', email: 'ana@totvs.com.br', role: 'user', cargo: 'Developer', isGuest: false, squadId: 'FLUXOTST' };
 
@@ -123,11 +125,11 @@ describe('UserProfileModal: ficha única', () => {
     expect(screen.getByRole('form', { name: 'Pedir ajuste do cargo' })).toBeTruthy();
     fireEvent.click(rowButton(/Conectar, Jira/));
     expect(screen.queryByRole('form', { name: 'Pedir ajuste do cargo' })).toBeNull();
-    expect(screen.getByLabelText('Domínio')).toBeTruthy();
+    expect(screen.getByLabelText('Endereço do Jira')).toBeTruthy();
     expect(rowButton(/Pedir ajuste, Cargo/).getAttribute('aria-expanded')).toBe('false');
     expect(rowButton(/Fechar, Jira/).getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(rowButton(/Fechar, Jira/));
-    expect(screen.queryByLabelText('Domínio')).toBeNull();
+    expect(screen.queryByLabelText('Endereço do Jira')).toBeNull();
   });
 
   it('Fechar fecha a janela', () => {
@@ -267,7 +269,7 @@ describe('UserProfileModal: linha Jira', () => {
     h.getMyself.mockResolvedValue({ displayName: 'Ana R. Jira', accountId: 'acc1', emailAddress: 'ana@x.com', avatarUrls: {} });
     render(<UserProfileModal />);
     fireEvent.click(rowButton(/Conectar, Jira/));
-    fireEvent.change(screen.getByLabelText('Domínio'), { target: { value: 'totvs.atlassian.net' } });
+    fireEvent.change(screen.getByLabelText('Endereço do Jira'), { target: { value: 'totvs.atlassian.net' } });
     fireEvent.change(screen.getByLabelText('Token pessoal (PAT)'), { target: { value: 'segredo' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sincronizar com o Jira' }));
     await waitFor(() => expect(h.getMyself).toHaveBeenCalledWith('totvs.atlassian.net', 'segredo'));
@@ -276,16 +278,55 @@ describe('UserProfileModal: linha Jira', () => {
     expect(await screen.findByText('Conta do Jira sincronizada')).toBeTruthy();
   });
 
-  it('sem "Lembrar credenciais" não grava o token', async () => {
-    h.getMyself.mockResolvedValue({ displayName: 'Ana', accountId: 'a' });
+  it('conectar sempre guarda o token na conta (não há mais "Lembrar credenciais")', () => {
     render(<UserProfileModal />);
     fireEvent.click(rowButton(/Conectar, Jira/));
-    fireEvent.change(screen.getByLabelText('Domínio'), { target: { value: 'd.net' } });
+    expect(screen.queryByRole('checkbox', { name: /Lembrar credenciais/ })).toBeNull();
+  });
+
+  it('grava a conta do Jira no login (Data Center: o usuário), para lembretes e Meu trabalho acharem os seus itens', async () => {
+    h.getMyself.mockResolvedValue({ displayName: 'Ana', name: 'ana.ribeiro', key: 'JIRAUSER1' });
+    h.linkJiraAccount.mockResolvedValue(undefined);
+    render(<UserProfileModal />);
+    fireEvent.click(rowButton(/Conectar, Jira/));
+    fireEvent.change(screen.getByLabelText('Endereço do Jira'), { target: { value: 'd.net' } });
     fireEvent.change(screen.getByLabelText('Token pessoal (PAT)'), { target: { value: 't' } });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Lembrar credenciais/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Sincronizar com o Jira' }));
-    await waitFor(() => expect(h.getMyself).toHaveBeenCalled());
-    expect(h.saveSettings).not.toHaveBeenCalled();
+    await waitFor(() => expect(h.linkJiraAccount).toHaveBeenCalledWith('u1', 'ana.ribeiro'));
+    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Jira sincronizado', description: 'Identidade carregada: Ana.' }));
+  });
+
+  it('não regrava a conta do Jira que já é a do login', async () => {
+    h.profile = { ...ana, jiraAccountId: 'ANA.RIBEIRO' };
+    h.getMyself.mockResolvedValue({ displayName: 'Ana', name: 'ana.ribeiro' });
+    render(<UserProfileModal />);
+    fireEvent.click(rowButton(/Conectar, Jira/));
+    fireEvent.change(screen.getByLabelText('Endereço do Jira'), { target: { value: 'd.net' } });
+    fireEvent.change(screen.getByLabelText('Token pessoal (PAT)'), { target: { value: 't' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sincronizar com o Jira' }));
+    await waitFor(() => expect(h.saveSettings).toHaveBeenCalled());
+    expect(h.linkJiraAccount).not.toHaveBeenCalled();
+  });
+
+  it('conta do Jira recusada pelo servidor (já é de outra pessoa): conecta e avisa o que fica faltando', async () => {
+    h.getMyself.mockResolvedValue({ displayName: 'Ana', name: 'ana.ribeiro' });
+    h.linkJiraAccount.mockRejectedValue(new Error('403'));
+    render(<UserProfileModal />);
+    fireEvent.click(rowButton(/Conectar, Jira/));
+    fireEvent.change(screen.getByLabelText('Endereço do Jira'), { target: { value: 'd.net' } });
+    fireEvent.change(screen.getByLabelText('Token pessoal (PAT)'), { target: { value: 't' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sincronizar com o Jira' }));
+    await waitFor(() =>
+      expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Jira sincronizado', description: expect.stringContaining('não pôde ser ligada ao seu login') })),
+    );
+    expect(h.saveSettings).toHaveBeenCalled();
+  });
+
+  it('quem abre o perfil pela falta do token já encontra a linha do Jira aberta', () => {
+    requestProfileRow('jira');
+    render(<UserProfileModal />);
+    expect(rowButton(/Fechar, Jira/).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByLabelText('Token pessoal (PAT)')).toBeTruthy();
   });
 
   it('sem token avisa e não chama o Jira', () => {
@@ -300,7 +341,7 @@ describe('UserProfileModal: linha Jira', () => {
     h.getMyself.mockRejectedValue(new Error('401'));
     render(<UserProfileModal />);
     fireEvent.click(rowButton(/Conectar, Jira/));
-    fireEvent.change(screen.getByLabelText('Domínio'), { target: { value: 'd.net' } });
+    fireEvent.change(screen.getByLabelText('Endereço do Jira'), { target: { value: 'd.net' } });
     fireEvent.change(screen.getByLabelText('Token pessoal (PAT)'), { target: { value: 't' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sincronizar com o Jira' }));
     await waitFor(() => expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Erro ao conectar ao Jira', variant: 'destructive' })));
@@ -313,7 +354,7 @@ describe('UserProfileModal: linha Jira', () => {
     expect(screen.getByText('Conectado')).toBeTruthy();
     fireEvent.click(rowButton(/Gerenciar, Jira/));
     expect(screen.getByText('Token salvo')).toBeTruthy();
-    expect((screen.getByLabelText('Domínio') as HTMLInputElement).value).toBe('totvs.atlassian.net');
+    expect((screen.getByLabelText('Endereço do Jira') as HTMLInputElement).value).toBe('totvs.atlassian.net');
     fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
     await waitFor(() => expect(h.removeSettings).toHaveBeenCalled());
     expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Token do Jira removido' }));

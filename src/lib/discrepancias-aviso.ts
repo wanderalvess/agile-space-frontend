@@ -122,7 +122,7 @@ export function validatePessoal(c: PessoalConfig, contaJiraCadastrada: boolean):
   if (c.frequencia === 'SEMANAL' && c.diasSemana.length === 0) return 'Escolha ao menos um dia da semana.';
   if (typesForScope(c.tipos, c.escopo).length === 0) return 'Escolha ao menos um tipo de discrepância.';
   if (!isHourInRange(c.hora)) return 'Escolha uma hora entre 06:00 e 20:00.';
-  if (c.ativo && c.escopo === 'MEUS' && !contaJiraCadastrada) return 'Cadastre a sua conta do Jira em Configurações para receber o aviso dos seus itens.';
+  if (c.ativo && c.escopo === 'MEUS' && !contaJiraCadastrada) return 'Conecte o seu Jira em Meu perfil › Jira para receber o aviso dos seus itens.';
   return null;
 }
 

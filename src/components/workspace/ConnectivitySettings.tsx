@@ -44,52 +44,36 @@ export function ConnectivitySettings() {
     }
   }, [tdnSettings]);
 
-  const handleSaveAll = async () => {
+  const handleSaveTdn = async () => {
     setIsSaving(true);
     try {
       await saveTdn({ baseUrl: tdnUrl, token: tdnToken, space: tdnSpace, label: tdnLabel });
-      toast({
-        title: 'Conexões Atualizadas',
-        description: 'Suas credenciais de integração foram salvas com sucesso.',
-      });
+      toast({ title: 'TDN salvo', description: 'A conexão com o TDN ficou guardada na sua conta.' });
     } catch {
-      toast({
-        title: 'Erro ao Salvar',
-        description: 'Não foi possível salvar uma ou mais configurações.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Não foi possível salvar o TDN', description: 'Confira os dados e tente de novo.', variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }
   };
 
-  const calendarState = calendar.isConnected ? { label: 'Conectada', tone: 'success' as const } : calendar.isConnecting ? { label: 'Conectando...', tone: 'neutral' as const } : { label: 'Não conectada', tone: 'neutral' as const };
+  const calendarState = calendar.isConnected ? { label: 'Conectada', tone: 'success' as const } : calendar.isConnecting ? { label: 'Conectando…', tone: 'neutral' as const } : { label: 'Não conectada', tone: 'neutral' as const };
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <WorkspaceSectionHeader
-        title="Conexões e integrações"
-        subtitle="Suas credenciais para trazer dados de ferramentas externas"
-        action={
-          <ModalButton variant="primary" onClick={handleSaveAll} disabled={isSaving || loadingJira || loadingTdn}>
-            {isSaving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" strokeWidth={1.5} aria-hidden="true" /> : <Save className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
-            Salvar configurações
-          </ModalButton>
-        }
-      />
+      <WorkspaceSectionHeader title="Conexões" subtitle="As ferramentas de fora que o portal usa em seu nome" />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Jira */}
+        {/* Jira: o token se informa só no perfil; aqui fica o estado e o caminho até lá. */}
         <section className={cn(PAGE_CARD, 'flex flex-col gap-5 rounded-3xl p-6')}>
           <header className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <IconTile icon={Database} size="lg" />
               <div>
-                <h3 className="text-base font-bold text-foreground">Jira Software</h3>
-                <p className="text-xs text-muted-foreground">Atlassian Cloud Sync</p>
+                <h3 className="text-base font-bold text-foreground">Jira</h3>
+                <p className="text-xs text-muted-foreground">O mesmo token em todas as telas</p>
               </div>
             </div>
-            <StatusChip tone="neutral">v2.0 API</StatusChip>
+            <StatusChip tone={jiraSettings?.token ? 'success' : 'neutral'}>{loadingJira ? 'Verificando…' : jiraSettings?.token ? 'Conectado' : 'Não conectado'}</StatusChip>
           </header>
           <div className="flex flex-col gap-4">
             {jiraSettings?.domain && (
@@ -101,7 +85,7 @@ export function ConnectivitySettings() {
             <JiraTokenInProfile hasToken={!!jiraSettings?.token} />
           </div>
           <p className="rounded-2xl border border-border bg-muted/40 p-3.5 text-[13px] leading-relaxed text-muted-foreground">
-            Utilizado para importar Histórias de Usuário e Critérios de Aceite para as sessões de Poker.
+            Usado para sincronizar a squad, importar issues no Poker e na Review, e nos seus lembretes e no Meu trabalho.
           </p>
         </section>
 
@@ -111,11 +95,10 @@ export function ConnectivitySettings() {
             <div className="flex items-center gap-3">
               <IconTile icon={Globe} size="lg" />
               <div>
-                <h3 className="text-base font-bold text-foreground">TDN / Confluence Wiki</h3>
-                <p className="text-xs text-muted-foreground">Technical Knowledge Hub</p>
+                <h3 className="text-base font-bold text-foreground">TDN (Confluence)</h3>
+                <p className="text-xs text-muted-foreground">Documentação técnica da empresa</p>
               </div>
             </div>
-            <StatusChip tone="neutral">Confluence</StatusChip>
           </header>
           <div className="flex flex-col gap-4">
             <Field label="URL base do TDN" htmlFor="ws-tdn-url">
@@ -134,8 +117,14 @@ export function ConnectivitySettings() {
             </div>
           </div>
           <p className="rounded-2xl border border-border bg-muted/40 p-3.5 text-[13px] leading-relaxed text-muted-foreground">
-            Permite buscar documentações técnicas da empresa e importá-las para sua Wiki local com um clique.
+            Permite buscar páginas do TDN e importá-las para a Base de conhecimento.
           </p>
+          <div className="flex justify-end">
+            <ModalButton variant="primary" onClick={handleSaveTdn} disabled={isSaving || loadingTdn}>
+              {isSaving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" strokeWidth={1.5} aria-hidden="true" /> : <Save className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
+              Salvar TDN
+            </ModalButton>
+          </div>
         </section>
       </div>
 

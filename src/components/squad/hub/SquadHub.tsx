@@ -34,6 +34,7 @@ import { formatShortDate } from '@/lib/squad-metrics';
 import { latestSyncAt } from '@/lib/team-people';
 import { useSquadStore } from '@/store/useSquadStore';
 import { MetricsTab } from './MetricsTab';
+import { useOpenProfile } from '@/components/profile/open-profile';
 import { SquadConfigDialog } from './SquadConfigDialog';
 import { SummaryTab } from './SummaryTab';
 import { useSummarySync } from './useSummarySync';
@@ -80,8 +81,15 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   const jiraConnected = jiraSettingsLoading || !!jiraSettings?.token;
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  // Liderança configura em Configurações › Jira; quem não lidera só conecta o próprio Jira (janela).
-  const openJiraSettings = () => (isLeadership ? router.push('/squad/configuracoes/jira') : setIsSettingsOpen(true));
+  const openProfile = useOpenProfile();
+  // Sem o token pessoal, o caminho é o perfil (linha do Jira aberta), para qualquer papel: é lá que o token se informa.
+  // Com token, a liderança revisa a squad em Configurações › Jira; quem não lidera vê a janela com o que a liderança definiu.
+  const connectMyJira = () => openProfile('jira');
+  const openJiraSettings = () => {
+    if (!jiraSettingsLoading && !jiraSettings?.token) return connectMyJira();
+    if (isLeadership) router.push('/squad/configuracoes/jira');
+    else setIsSettingsOpen(true);
+  };
 
   // Dados do Resumo (placar, issues, time). A mesma sprint em foco vale para o hub inteiro (ver o seletor).
   const data = useSquadDashboardData();
@@ -147,7 +155,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   // A mesma ação de sincronizar serve ao botão do cabeçalho, ao Resumo e ao Cronograma.
   const refreshData = data.refresh;
   const handleSync = useSquadSync(squadId, {
-    onNeedToken: openJiraSettings,
+    onNeedToken: connectMyJira,
     afterSync: () => { void refreshData(); },
   });
 
@@ -194,7 +202,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
     syncDisabledHint: 'Volte para a sprint atual para sincronizar',
     onResync: viewingSprintId && isLeadership ? () => void handleResyncSprint() : undefined,
     isResyncing: isForceResyncingSprint,
-    onConnectJira: isLeadership ? undefined : () => setIsSettingsOpen(true),
+    onConnectJira: connectMyJira,
   };
 
   return (
@@ -244,7 +252,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
               <CronogramaView
                 squadId={squadId}
                 jiraConnected={jiraConnected}
-                onConnectJira={openJiraSettings}
+                onConnectJira={connectMyJira}
                 onSync={() => handleSync()}
                 canConfigure={isLeadership}
               />

@@ -20,7 +20,7 @@ describe('itens da paleta', () => {
 
   it('traz os itens do board e o Painel da squad aponta para /squad', () => {
     const labels = PALETTE_ITEMS.map((i) => i.label);
-    expect(labels).toEqual(expect.arrayContaining(['Meus Atalhos', 'Conectividade e chaves de API', 'Novo Atalho', 'Buscar tarefas e notas', 'Painel da squad']));
+    expect(labels).toEqual(expect.arrayContaining(['Meus Atalhos', 'Conexões e chaves de API', 'Novo Atalho', 'Buscar tarefas e notas', 'Painel da squad']));
     const squad = PALETTE_ITEMS.find((i) => i.label === 'Painel da squad');
     expect(squad?.run).toEqual({ type: 'href', href: '/squad' });
   });

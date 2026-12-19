@@ -106,6 +106,30 @@ export const userApi = {
   },
 
   /**
+   * Grava qual é a conta da pessoa no Jira (o que o `/myself` devolveu ao conectar no perfil). É ela que liga a conta às
+   * linhas do time: lembretes, Meu trabalho e o aviso dos seus itens dependem disso. Não engole erro: o servidor recusa
+   * (403) uma conta que já é de outra pessoa, e a tela precisa dizer isso.
+   */
+  async linkJiraAccount(id: string, jiraAccountId: string): Promise<void> {
+    const res = await authFetch(`${API_BASE_URL}/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, jiraAccountId }),
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      let message = '';
+      try {
+        const body = JSON.parse(text) as { message?: string; error?: string };
+        message = body.message || body.error || '';
+      } catch {
+        message = text;
+      }
+      throw new Error(message.trim() || `Erro HTTP ${res.status}`);
+    }
+  },
+
+  /**
    * Alteração feita pelo admin no painel. Diferente de saveUser, NÃO engole erro: a tela precisa mostrar
    * "último admin", "não pode se rebaixar" etc. Manda só os campos alterados (o servidor só mexe em
    * papel/ativo quando o corpo traz esses campos).

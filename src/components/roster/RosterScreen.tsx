@@ -7,6 +7,7 @@ import { Trash2 } from 'lucide-react';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useUserContext } from '@/context/UserContext';
 import { getJiraCredentials } from '@/hooks/useJiraSettings';
+import { useOpenProfile } from '@/components/profile/open-profile';
 import { useSquadStore } from '@/store/useSquadStore';
 import { useToast } from '@/hooks/use-toast';
 import type { SquadMember } from '@/lib/types';
@@ -58,6 +59,7 @@ const OLD_PATHS = { time: '/squad/roster', pedidos: '/squad/roster', home: '/squ
 export function RosterScreen({ section }: RosterScreenProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const openProfile = useOpenProfile();
   const cameFromOnboarding = searchParams.get('onboarding') === '1';
   const { userProfile, isInitializing, isLeadership } = useUserContext();
   const { toast } = useToast();
@@ -186,11 +188,11 @@ export function RosterScreen({ section }: RosterScreenProps = {}) {
     const creds = await getJiraCredentials(userIdentifier);
     if (!creds?.token) {
       toast({
-        title: 'Token Jira não encontrado',
-        description: 'Informe o token (PAT) nas configurações da squad antes de sincronizar.',
+        title: 'Token do Jira não encontrado',
+        description: 'Informe o seu token no perfil (já aberto na linha do Jira) e sincronize de novo.',
         variant: 'destructive',
       });
-      router.push('/squad');
+      openProfile('jira');
       return;
     }
     try {

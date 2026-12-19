@@ -26,7 +26,7 @@ export const API_KEY_ADMIN_PATH = '/admin';
 
 /**
  * Onde qualquer usuário autenticado gera/revoga as próprias chaves — Meu espaço,
- * aba Conta, subaba Conectividade (a aba vem do parâmetro ?aba=&sub= da URL).
+ * aba Conta, subaba Conexões (a aba vem do parâmetro ?aba=&sub= da URL).
  * Único caminho pra quem não é administrador; sem passar por /admin em nenhum momento.
  */
 export const API_KEY_SELF_SERVICE_PATH = '/workspace?aba=conta&sub=conectividade';

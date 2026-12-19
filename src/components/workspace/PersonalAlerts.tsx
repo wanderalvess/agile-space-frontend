@@ -17,6 +17,7 @@ import {
 } from '@/lib/personal-alerts';
 import { cn } from '@/lib/utils';
 import { personalAlertsApi } from './notification-preferences-api';
+import { ConnectJiraLink } from '@/components/profile/ConnectJiraLink';
 
 function AlertRow({ alert, onChange }: { alert: PersonalAlert; onChange: (a: PersonalAlert) => void }) {
   const [draft, setDraft] = useState<AlertDraft>(draftOf(alert));
@@ -66,7 +67,9 @@ function AlertRow({ alert, onChange }: { alert: PersonalAlert; onChange: (a: Per
       </div>
 
       {!alert.contaJiraCadastrada && !alert.ativo && (
-        <p className="text-[13px] text-muted-foreground">Cadastre a sua conta do Jira em Configurações para ligar este aviso.</p>
+        <p className="text-[13px] text-muted-foreground">
+          Para ligar este aviso, o portal precisa saber qual é a sua conta no Jira. <ConnectJiraLink />
+        </p>
       )}
 
       {alert.ativo && (

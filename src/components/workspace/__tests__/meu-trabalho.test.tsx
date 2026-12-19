@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { list, saveNote } = vi.hoisted(() => ({ list: vi.fn(), saveNote: vi.fn() }));
+const openProfile = vi.hoisted(() => vi.fn());
+vi.mock('@/components/profile/open-profile', () => ({ useOpenProfile: () => openProfile }));
 vi.mock('../meu-trabalho-api', () => ({ meuTrabalhoApi: { list: (...a: unknown[]) => list(...a), saveNote: (...a: unknown[]) => saveNote(...a) } }));
 
 import { MeuTrabalho } from '../MeuTrabalho';
@@ -82,9 +84,11 @@ describe('Meu trabalho no Jira', () => {
   });
 
   it('falha ao carregar mostra a mensagem do servidor e tenta de novo', async () => {
-    list.mockRejectedValueOnce(new Error('Cadastre a sua conta do Jira em Configurações para ver o seu trabalho.')).mockResolvedValueOnce(data(SAMPLE));
+    list.mockRejectedValueOnce(new Error('Conecte o seu Jira em Meu perfil › Jira para ver o seu trabalho.')).mockResolvedValueOnce(data(SAMPLE));
     render(<MeuTrabalho />);
-    expect((await screen.findByRole('alert')).textContent).toContain('Cadastre a sua conta do Jira');
+    expect((await screen.findByRole('alert')).textContent).toContain('Conecte o seu Jira');
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar o meu Jira' }));
+    expect(openProfile).toHaveBeenCalledWith('jira');
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByText('VD-2044')).toBeTruthy();
   });

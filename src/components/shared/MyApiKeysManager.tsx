@@ -35,7 +35,7 @@ const EXPIRY_TONE: Record<string, Tone> = { expired: 'danger', soon: 'warn', ok:
  * vê KNOWLEDGE_READ/SQUAD_READ (ver scopesAllowedForRole); squad:read nunca
  * pede squadId, o backend trava na squad do próprio usuário.
  *
- * Usado em dois lugares: ConnectivitySettings.tsx (Meu espaço → Conta → Conectividade, seção completa) e
+ * Usado em dois lugares: ConnectivitySettings.tsx (Meu espaço → Conta → Conexões, seção completa) e
  * ModuleIntegrationDialog.tsx (botão "Gerar minha chave", dentro de um Dialog compact) — mesma lógica, sem duplicar.
  */
 export function MyApiKeysManager({ compact = false }: MyApiKeysManagerProps) {

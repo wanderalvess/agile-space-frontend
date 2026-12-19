@@ -61,7 +61,7 @@ export function ModuleApiToolSection({ moduleId, id }: ModuleApiToolSectionProps
             Toda chamada leva o cabeçalho <code className="rounded-md border border-border bg-card px-1.5 py-0.5 font-code text-sm text-foreground">{API_KEY_HEADER}: ask_…</code>.
             Gere a sua em{' '}
             <Link href={API_KEY_SELF_SERVICE_PATH} className={LINK}>
-              Meu espaço, na aba Conta, em Conectividade
+              Meu espaço, na aba Conta, em Conexões
             </Link>
             . Administradores também gerenciam as chaves em{' '}
             <Link href={API_KEY_ADMIN_PATH} className={LINK}>

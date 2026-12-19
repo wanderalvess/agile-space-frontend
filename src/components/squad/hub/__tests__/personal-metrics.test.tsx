@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const meuTrabalho = vi.fn();
 const estimativas = vi.fn();
 vi.mock('next/link', () => ({ default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a> }));
+const openProfile = vi.hoisted(() => vi.fn());
+vi.mock('@/components/profile/open-profile', () => ({ useOpenProfile: () => openProfile }));
 vi.mock('@/app/squad/metricas-pessoais-api', () => ({
   metricasPessoaisApi: { meuTrabalho: (...a: unknown[]) => meuTrabalho(...a), estimativas: (...a: unknown[]) => estimativas(...a) },
 }));
@@ -66,11 +68,12 @@ describe('MyWork — O que está comigo?', () => {
     expect(screen.getByText('Horas restantes')).toBeTruthy();
   });
 
-  it('sem conta do Jira: só o aviso e o link para Configurações, sem números', async () => {
-    meuTrabalho.mockResolvedValue(trabalho({ contaJiraCadastrada: false, itens: [], leitura: 'Cadastre a sua conta do Jira em Configurações para ver os seus itens.' }));
+  it('sem conta do Jira: só o aviso e o botão que abre o perfil no Jira, sem números', async () => {
+    meuTrabalho.mockResolvedValue(trabalho({ contaJiraCadastrada: false, itens: [], leitura: 'Conecte o seu Jira em Meu perfil › Jira para ver os seus itens.' }));
     render(<MyWork squadId="S1" />);
-    await screen.findByText(/Cadastre a sua conta do Jira/);
-    expect(screen.getByRole('link', { name: 'Abrir Configurações' }).getAttribute('href')).toBe('/configuracoes');
+    await screen.findByText(/Conecte o seu Jira/);
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar o meu Jira' }));
+    expect(openProfile).toHaveBeenCalledWith('jira');
     expect(screen.queryByText('A fazer')).toBeNull();
     expect(screen.queryByRole('table')).toBeNull();
   });

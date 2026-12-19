@@ -13,6 +13,7 @@ import { jiraIssueUrl } from '@/lib/discrepancias';
 import { fmtHoras, fmtPct, type MeuItem, type MeuTrabalho } from '@/lib/metricas-pessoais';
 import { MINHAS_SQUADS_HREF } from '@/lib/squad-link';
 import { cn } from '@/lib/utils';
+import { ConnectJiraLink } from '@/components/profile/ConnectJiraLink';
 
 const SINAL_TONE: Record<string, string> = {
   sobrecarga: 'text-red-600 dark:text-red-400',
@@ -97,9 +98,7 @@ export function MyWork({ squadId, jiraDomain }: { squadId: string; jiraDomain?: 
         <p className="mb-4 break-words text-sm text-foreground">{d.leitura}</p>
         {!d.contaJiraCadastrada && (
           <p className="mb-4 text-sm text-muted-foreground">
-            <Link href="/configuracoes" className="font-semibold text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              Abrir Configurações
-            </Link>
+            <ConnectJiraLink />
           </p>
         )}
         {d.contaJiraCadastrada && (

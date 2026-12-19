@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const getMeuAviso = vi.fn();
 const saveMeuAviso = vi.fn();
 vi.mock('next/link', () => ({ default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a> }));
+const openProfile = vi.hoisted(() => vi.fn());
+vi.mock('@/components/profile/open-profile', () => ({ useOpenProfile: () => openProfile }));
 vi.mock('@/app/squad/discrepancias-api', () => ({
   LEADERSHIP_ONLY: 'Esta lista é só da liderança da squad.',
   discrepanciasApi: {
@@ -35,7 +37,7 @@ describe('aviso pessoal: helpers', () => {
   it('valida o que o servidor também recusaria', () => {
     const ok = { ativo: true, escopo: 'MEUS' as const, frequencia: 'DIARIA' as const, diasSemana: [], hora: '08:00', tipos: ['SEM_ESTIMATIVA'] };
     expect(validatePessoal(ok, true)).toBeNull();
-    expect(validatePessoal(ok, false)).toMatch(/conta do Jira/);
+    expect(validatePessoal(ok, false)).toMatch(/Meu perfil › Jira/);
     expect(validatePessoal({ ...ok, ativo: false }, false)).toBeNull();
     expect(validatePessoal({ ...ok, escopo: 'SQUAD' }, false)).toBeNull();
     expect(validatePessoal({ ...ok, frequencia: 'SEMANAL' }, true)).toMatch(/dia da semana/);
@@ -82,12 +84,13 @@ describe('MyAlertSettings', () => {
     expect((screen.getByRole('button', { name: 'Salvar' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('sem conta do Jira: avisa com link para Configurações e não deixa ligar os meus itens', async () => {
+  it('sem conta do Jira: avisa e abre o perfil na linha do Jira, e não deixa ligar os meus itens', async () => {
     getMeuAviso.mockResolvedValue(state({ ativo: true, contaJiraCadastrada: false }));
     render(<MyAlertSettings squadId="S1" />);
     await screen.findByRole('form', { name: /Configurar os meus avisos/ });
-    expect((screen.getAllByRole('alert')[0]).textContent).toMatch(/conta do Jira/);
-    expect(screen.getByRole('link', { name: 'Abrir Configurações' }).getAttribute('href')).toBe('/configuracoes');
+    expect((screen.getAllByRole('alert')[0]).textContent).toMatch(/sua conta no Jira/);
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar o meu Jira' }));
+    expect(openProfile).toHaveBeenCalledWith('jira');
     expect((screen.getByRole('button', { name: 'Salvar' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -109,12 +112,12 @@ describe('MyAlertSettings', () => {
 
   it('erro do servidor ao salvar aparece e a tela continua usável', async () => {
     getMeuAviso.mockResolvedValue(state());
-    saveMeuAviso.mockRejectedValue(new Error('Cadastre a sua conta do Jira em Configurações para receber o aviso dos seus itens.'));
+    saveMeuAviso.mockRejectedValue(new Error('Conecte o seu Jira em Meu perfil › Jira para receber o aviso dos seus itens.'));
     render(<MyAlertSettings squadId="S1" />);
     await screen.findByRole('form', { name: /Configurar os meus avisos/ });
     fireEvent.click(screen.getByRole('checkbox', { name: /Quero receber este aviso/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/conta do Jira/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Meu perfil › Jira/);
     expect((screen.getByRole('button', { name: 'Salvar' }) as HTMLButtonElement).disabled).toBe(false);
   });
 

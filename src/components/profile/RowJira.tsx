@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { AtSign, CircleCheck, Clock, Eye, EyeOff, Loader2, Mail, Plug, RefreshCw, UserRound } from 'lucide-react';
-import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { InitialsAvatar } from '@/components/common/InitialsAvatar';
 import { bestJiraAvatar } from '@/lib/profile-photo';
@@ -39,10 +38,12 @@ export function RowJira({ open, onToggle, jira, currentName, onUseJiraName }: Ro
       onToggle={onToggle}
     >
       <p className="text-[13px] text-muted-foreground">
-        {jira.connected ? 'O token fica neste navegador e na sua conta. Sincronize para atualizar nome e foto.' : 'Conecte com o seu domínio e um token pessoal para trazer a sua foto e o seu nome do Jira.'}
+        {jira.connected
+          ? 'O token fica guardado na sua conta e vale em todas as telas do portal. Sincronize para atualizar nome e foto.'
+          : 'Informe o endereço do Jira e um token pessoal. Fica guardado na sua conta, vale em todas as telas e traz o seu nome e a sua foto.'}
       </p>
 
-      <Field htmlFor="jiraInstanceDomain" label="Domínio">
+      <Field htmlFor="jiraInstanceDomain" label="Endereço do Jira">
         <input
           id="jiraInstanceDomain"
           name="jiraInstanceDomain"
@@ -50,7 +51,7 @@ export function RowJira({ open, onToggle, jira, currentName, onUseJiraName }: Ro
           data-lpignore="true"
           value={jira.domain}
           onChange={(e) => jira.setDomain(e.target.value)}
-          placeholder="empresa.atlassian.net"
+          placeholder="jira.suaempresa.com.br"
           className={FIELD_INPUT}
         />
       </Field>
@@ -106,11 +107,6 @@ export function RowJira({ open, onToggle, jira, currentName, onUseJiraName }: Ro
           </div>
         )}
       </div>
-
-      <label htmlFor="identity-jira-remember" className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5 text-[13px] text-foreground">
-        <Checkbox id="identity-jira-remember" checked={jira.remember} onCheckedChange={(v) => jira.setRemember(!!v)} className="h-[18px] w-[18px] rounded-[5px]" />
-        Lembrar credenciais neste navegador
-      </label>
 
       <div>
         <ModalButton variant="primary" onClick={() => void jira.sync()} disabled={jira.syncing} className="h-11 gap-2 max-sm:w-full">

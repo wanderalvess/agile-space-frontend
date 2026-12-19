@@ -16,7 +16,7 @@ import { SEM_CARGO } from '@/lib/cargo';
 import { cn } from '@/lib/utils';
 import { FOCUS_RING } from './home-ui';
 
-/** Menu da conta (com `compact`, de 1024 a 1359 px só o avatar, para caber no AppHeader; com `compact="wide"`, só o avatar até 1799 px, para caber nas barras de sala com ações extras): Meu perfil, Meu espaço, Notificações, Manual de uso, Configurações, Administração (só admin) e Sair. */
+/** Menu da conta (com `compact`, de 1024 a 1359 px só o avatar, para caber no AppHeader; com `compact="wide"`, só o avatar até 1799 px, para caber nas barras de sala com ações extras): Meu perfil, Meu espaço, Notificações, Manual de uso, Minha conta, Administração (só admin) e Sair. */
 export function ProfileMenu({ compact = false }: { compact?: boolean | 'wide' }) {
   const { userProfile, logout, setIsEditProfileOpen, requestIdentity } = useUserContext();
 
@@ -79,9 +79,9 @@ export function ProfileMenu({ compact = false }: { compact?: boolean | 'wide' })
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="cursor-pointer gap-2 rounded-lg py-2 text-[13px]">
-          <Link href="/configuracoes">
+          <Link href="/workspace?aba=conta">
             <ModuleIcon module="settings" />
-            Configurações
+            Minha conta
           </Link>
         </DropdownMenuItem>
         {isAdmin && (

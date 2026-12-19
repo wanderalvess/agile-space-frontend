@@ -4,12 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // Smoke do invólucro das telas migradas para o PageShell: um cabeçalho do portal, um rodapé, um h1 certo.
 const push = vi.fn();
 let pathname = '/';
+let redirected = '';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => pathname,
   useRouter: () => ({ push, replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
   useParams: () => ({ token: 'abc' }),
+  redirect: (to: string) => { redirected = to; },
 }));
 vi.mock('../../../context/AuthContext', () => ({
   useAuth: () => ({ session: { id: 'u1', name: 'Ana', accessibleProjects: [] }, isAuthenticated: true, isLoading: false, switchProject: vi.fn(), acceptInvite: vi.fn(), logout: vi.fn() }),
@@ -141,9 +143,9 @@ describe('telas no PageShell', () => {
     expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === '/jolt/sandbox')).toBe(true);
   });
 
-  it('Configurações', () => {
-    render(<ConfiguracoesPage />);
-    expectShell('Configurações');
+  it('Configurações leva a Meu espaço › Conta (a conta tem um lugar só)', () => {
+    ConfiguracoesPage();
+    expect(redirected).toBe('/workspace?aba=conta');
   });
 
   it('Prompt Hub: tutorial de skill', () => {

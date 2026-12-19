@@ -42,7 +42,7 @@ export const LIBRARY_LABELS: Record<LibrarySub, string> = {
 export const ACCOUNT_LABELS: Record<AccountSub, string> = {
   perfil: 'Perfil',
   notificacoes: 'Notificações',
-  conectividade: 'Conectividade',
+  conectividade: 'Conexões',
 };
 
 /**

@@ -155,7 +155,7 @@ export const MODULES: readonly PortalModule[] = [
 
   // Conta
   { key: 'admin', label: 'Administração', href: '/admin', icon: UserCog, group: 'conta', description: 'Usuários, vínculos, aprovações e configurações do portal', aliases: ['admin'], adminOnly: true },
-  { key: 'settings', label: 'Configurações', href: '/configuracoes', icon: Settings, group: 'conta', description: 'Preferências da sua conta', aliases: ['preferências'] },
+  { key: 'settings', label: 'Minha conta', href: '/workspace?aba=conta', icon: Settings, group: 'conta', description: 'Perfil, notificações, conexões e aparência', aliases: ['configurações', 'preferências', 'perfil', 'tema', 'aparência', 'token', 'jira', 'senha'] },
 ];
 
 const BY_KEY = new Map<ModuleKey, PortalModule>(MODULES.map((m) => [m.key, m]));

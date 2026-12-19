@@ -28,7 +28,6 @@ import { TaskDialog } from '@/components/workspace/TaskDialog';
 import { WorkspaceHome } from '@/components/workspace/WorkspaceHome';
 import { SubTabs } from '@/components/workspace/workspace-ui';
 import { useWorkspaceData } from '@/components/workspace/useWorkspaceData';
-import { useToast } from '@/hooks/use-toast';
 import type { KanbanCardData, KanbanStatus } from '@/components/workspace/types';
 import {
   ACCOUNT_LABELS,
@@ -51,8 +50,7 @@ function WorkspaceView() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { session } = useAuth();
-  const { toast } = useToast();
-  const { userProfile, updateProfile, requestIdentity, isInitializing } = useUserContext();
+  const { userProfile, requestIdentity, isInitializing } = useUserContext();
   const { squadId: activeSquadId } = useActiveSquad();
 
   // O servidor só aceita o próprio id do login na rota; ele vem primeiro.
@@ -93,12 +91,6 @@ function WorkspaceView() {
     label: TAB_LABELS[id],
     count: id === 'kanban' ? todoCount : id === 'notas' ? data.notes.length : id === 'biblioteca' ? data.links.length : id === 'historico' ? data.history?.length ?? 0 : undefined,
   }));
-
-  const handleUpdateProfile = (changes: Parameters<typeof updateProfile>[0]) => {
-    data.markSaving();
-    updateProfile(changes);
-    toast({ title: 'Perfil atualizado!', description: 'Suas permissões foram validadas.' });
-  };
 
   const handleSaveLink = (link: QuickLinkInput) =>
     data.saveLink({
@@ -258,7 +250,7 @@ function WorkspaceView() {
               items={ACCOUNT_SUBS.map((id) => ({ id, label: ACCOUNT_LABELS[id] }))}
             />
             <div role="tabpanel" id="workspace-conta-panel" aria-labelledby={`workspace-conta-tab-${location.sub}`} className="flex min-w-0 flex-col outline-none">
-              {location.sub === 'perfil' && <ProfileSettings profile={userProfile} onUpdate={handleUpdateProfile} />}
+              {location.sub === 'perfil' && <ProfileSettings />}
               {location.sub === 'notificacoes' && (
                 <div className="flex min-w-0 flex-col gap-4">
                   <NotificationSettings />
