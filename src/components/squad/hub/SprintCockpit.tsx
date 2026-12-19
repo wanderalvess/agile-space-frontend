@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { CircleCheck, CircleDashed, OctagonAlert, TriangleAlert, type LucideIcon } from 'lucide-react';
 import {
   COCKPIT_CRITERION_LABEL,
@@ -106,7 +107,7 @@ export function SprintVerdict({ cockpit, jiraDomain, projectKey, children }: { c
           ) : (
             <ol className="mt-2 flex flex-col divide-y divide-border">
               {saude.acoes.map((a, i) => (
-                <li key={a.texto} className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-2.5 first:pt-0">
+                <li key={a.id ?? a.texto} className="grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-2.5 first:pt-0">
                   <span
                     aria-hidden="true"
                     className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-[12px] font-bold text-background"
@@ -116,11 +117,24 @@ export function SprintVerdict({ cockpit, jiraDomain, projectKey, children }: { c
                   <span className="min-w-0 text-[14px] text-foreground">
                     <span className="font-semibold"><LinkedText text={a.texto} jiraDomain={jiraDomain} projectKey={projectKey} /></span>
                     <span className="mt-0.5 block text-[12px] text-muted-foreground"><LinkedText text={a.porque} jiraDomain={jiraDomain} projectKey={projectKey} /></span>
+                    {a.link && a.link.startsWith('/') && !a.link.startsWith('//') && (
+                      <Link
+                        href={a.link}
+                        className="mt-1 inline-block rounded text-[12px] font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+                      >
+                        Ver os itens
+                      </Link>
+                    )}
                   </span>
                   <span className="rounded-full border border-border px-2 py-0.5 text-[12px] font-semibold text-muted-foreground">{a.quem}</span>
                 </li>
               ))}
             </ol>
+          )}
+          {(saude.acoesOcultas ?? 0) > 0 && (
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              {saude.acoesOcultas === 1 ? 'E mais 1 ação, que aparece quando estas forem resolvidas.' : `E mais ${saude.acoesOcultas} ações, que aparecem quando estas forem resolvidas.`}
+            </p>
           )}
         </div>
       )}

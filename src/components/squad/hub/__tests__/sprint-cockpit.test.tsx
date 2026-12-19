@@ -84,6 +84,18 @@ describe('SprintVerdict', () => {
     expect(screen.queryByRole('heading', { name: 'O que fazer agora' })).toBeNull();
   });
 
+  it('ação com tela própria ganha "Ver os itens"; o que passou das 5 aparece como "E mais N"', () => {
+    render(<SprintVerdict cockpit={cockpit({ saude: { estado: 'atencao', titulo: 'A sprint pede atenção', diagnostico: [], acoesOcultas: 2, acoes: [
+      { id: 'sem-responsavel', texto: 'Definir quem cuida do T-9', porque: 'Em andamento e sem responsável no Jira: T-9.', quem: 'Agile Master',
+        link: '/squad/metricas?pergunta=discrepancias&tipo=SEM_RESPONSAVEL' },
+      { id: 'externo', texto: 'Outra', porque: 'x', quem: 'Time', link: '//fora.com' },
+    ] } })} />);
+    const links = screen.getAllByRole('link', { name: 'Ver os itens' });
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/squad/metricas?pergunta=discrepancias&tipo=SEM_RESPONSAVEL');
+    expect(screen.getByText('E mais 2 ações, que aparecem quando estas forem resolvidas.')).toBeTruthy();
+  });
+
   it('veredito sem ação pede para manter o ritmo', () => {
     render(<SprintVerdict cockpit={cockpit({ saude: { estado: 'ok', titulo: 'A sprint está no rumo', diagnostico: [], acoes: [] } })} />);
     expect(screen.getByText('No rumo')).toBeTruthy();

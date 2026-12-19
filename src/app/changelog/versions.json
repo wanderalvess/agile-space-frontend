@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.41.0",
+    "date": "19 de Dezembro, 2026",
+    "title": "Aviso diário das ações da sprint",
+    "description": "A liderança recebe todo dia útil o que a sprint pede de ação, só quando aparece algo novo.",
+    "changes": [
+      "Configurações › Avisos: a liderança liga o aviso das ações (o \"O que fazer agora\" do Resumo), escolhe a hora e os canais (sino e Google Chat da squad) e pode testar.",
+      "O aviso só sai quando surge uma ação que não estava na última leitura. Sem ação nova, nada é enviado.",
+      "As ações sobre a carga de uma pessoa não vão para o Google Chat: chegam só no sino de quem lidera.",
+      "O texto do alerta agora diz que o espaço do Google Chat deve ser só da liderança."
+    ]
+  },
+  {
     "tag": "v4.40.2",
     "date": "18 de Dezembro, 2026",
     "title": "Meu trabalho: subtarefas mostram a issue principal",

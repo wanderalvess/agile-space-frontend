@@ -17,7 +17,7 @@ import { meusAvisosApi } from './meus-avisos-api';
 import { notificationPreferencesApi } from './notification-preferences-api';
 
 /** Tipos que só a liderança de alguma squad recebe. */
-const SO_LIDERANCA = new Set(['HORAS']);
+const SO_LIDERANCA = new Set(['HORAS', 'ACOES']);
 
 /** `gerenciadoEm` é uma âncora desta tela (ex.: "minhas-squads") ou, em servidor antigo, um caminho. */
 function isAnchor(where: string): boolean {

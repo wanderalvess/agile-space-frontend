@@ -16,6 +16,7 @@ import { SendNowBand, SendNowButton, useSendNow } from '@/app/acompanhamento/Sen
 import { useAvisos, type AvisosState } from '@/app/acompanhamento/useAvisos';
 import { useSquadChat } from '@/app/acompanhamento/useSquadChat';
 import { DiscrepancyAlertSettings } from '@/components/squad/hub/DiscrepancyAlertSettings';
+import { ActionsAlertSettings } from '@/components/squad/hub/ActionsAlertSettings';
 import { meusAvisosApi } from '@/components/workspace/meus-avisos-api';
 import { MINHAS_SQUADS_HREF, squadPhrase } from '@/lib/squad-link';
 
@@ -116,6 +117,10 @@ export function SquadAvisosSection() {
       </Card>
 
       <HoursDigestCard squadId={squadId} squadName={name} avisos={avisos} chatOn={!!status.configured} horasAtivo={envios.horas} />
+
+      <Card className="p-5">
+        <ActionsAlertSettings squadId={squadId} />
+      </Card>
 
       <Card className="flex flex-col gap-3 p-5">
         {envios.discrepancias === false && (

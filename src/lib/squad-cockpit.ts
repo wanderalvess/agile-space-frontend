@@ -17,9 +17,13 @@ export interface CockpitCriterio {
 }
 
 export interface CockpitAcao {
+  /** Estável enquanto a causa existe (ex.: "impedimento:ABC-1"); o aviso diário usa para saber o que é novo. */
+  id?: string | null;
   texto: string;
   porque: string;
   quem: string;
+  /** Tela do portal onde se resolve (ex.: discrepâncias filtradas), quando há. */
+  link?: string | null;
 }
 
 export interface CockpitSaude {
@@ -27,6 +31,8 @@ export interface CockpitSaude {
   titulo: string;
   diagnostico: string[];
   acoes: CockpitAcao[];
+  /** Ações que ficaram fora das mostradas (o servidor mostra até 5). */
+  acoesOcultas?: number;
 }
 
 export interface CockpitPessoa {
