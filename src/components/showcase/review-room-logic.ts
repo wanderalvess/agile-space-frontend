@@ -36,7 +36,7 @@ export function normalizeReviewStatus(raw?: string | null, updatedAt?: string | 
 }
 
 export function reviewStatusLabel(status: ReviewStatus): string {
-  return status === 'active' ? 'Ao vivo' : status === 'finished' ? 'Finalizada' : 'Em preparação';
+  return status === 'active' ? 'Ao vivo' : status === 'finished' ? 'Encerrada' : 'Em preparação';
 }
 
 /** Estado do selo do cabeçalho da sala (kit): Ao vivo, Em preparação (waiting) ou Encerrada (done). */
@@ -339,12 +339,12 @@ export type HistoryStatusFilter = 'all' | 'planning' | 'finished';
 export const HISTORY_FILTERS: readonly { id: HistoryStatusFilter; label: string }[] = [
   { id: 'all', label: 'Todas' },
   { id: 'planning', label: 'Em preparação' },
-  { id: 'finished', label: 'Finalizadas' },
+  { id: 'finished', label: 'Encerradas' },
 ];
 
 /**
  * Busca por nome ou sprint e filtro por status. "Em preparação" inclui as que estão ao vivo (ainda não
- * foram finalizadas); "Finalizadas" só as finalizadas.
+ * foram encerradas); "Encerradas" só as encerradas.
  */
 export function filterHistory(sessions: readonly ShowcaseSession[], filter: HistoryStatusFilter, query: string, now: number = Date.now()): ShowcaseSession[] {
   const q = query.trim().toLowerCase();

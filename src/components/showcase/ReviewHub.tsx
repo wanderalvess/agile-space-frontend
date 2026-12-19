@@ -103,7 +103,7 @@ function StartCard({ onNewSession, isCreating }: { onNewSession: () => void; isC
             id="review-join"
             value={joinText}
             onChange={(e) => setJoinText(e.target.value)}
-            placeholder="Entrar com o ID ou link da sala"
+            placeholder="Entrar com o código ou link da Review"
             autoComplete="off"
             aria-describedby={helpId}
             className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"

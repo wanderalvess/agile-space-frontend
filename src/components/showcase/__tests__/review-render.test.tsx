@@ -96,14 +96,14 @@ describe('hub da Review', () => {
     expect(screen.getByText('2 registros')).toBeTruthy();
   });
 
-  it('o filtro do histórico mostra só as finalizadas e a busca acha por nome', () => {
+  it('o filtro do histórico mostra só as encerradas e a busca acha por nome', () => {
     const sessions = [
       session({ id: 'a', name: 'Alfa', status: 'planning' }),
       session({ id: 'b', name: 'Beta', status: 'finished' }),
     ];
     render(<ReviewHub sessions={sessions} state="ready" onRetry={() => {}} onNewSession={() => {}} isCreating={false} />);
     const table = () => screen.getByRole('table', { name: 'Histórico de Reviews' });
-    fireEvent.click(screen.getByRole('button', { name: 'Finalizadas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Encerradas' }));
     expect(within(table()).queryByText('Alfa')).toBeNull();
     expect(within(table()).getByText('Beta')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Todas' }));

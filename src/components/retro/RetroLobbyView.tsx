@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 import { RetroFormatChip } from './RetroFormatChip';
 import { RetroGuide } from './RetroGuide';
 import { dueStatus, formatDueShort } from './retro-room-logic';
+import { joinCodeFromInput } from '@/lib/join-code';
 
 /** Leitura dos cartões de uma retro anterior: contagens e ações ainda abertas. */
 export interface RetroLobbyDetail {
@@ -117,15 +118,15 @@ export function RetroLobbyView({
         actions={
           <>
             <form
-              onSubmit={(e) => { e.preventDefault(); if (joinId.trim()) onJoin(joinId.trim().toUpperCase()); }}
+              onSubmit={(e) => { e.preventDefault(); const code = joinCodeFromInput(joinId); if (code) onJoin(code); }}
               className="flex h-11 items-center rounded-xl border border-border bg-card pl-3.5 pr-1.5 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/30"
             >
-              <label htmlFor="join-retro-id" className="sr-only">Entrar com o código da retro</label>
+              <label htmlFor="join-retro-id" className="sr-only">Entrar com o código ou link da retro</label>
               <input
                 id="join-retro-id"
                 value={joinId}
                 onChange={(e) => setJoinId(e.target.value.toUpperCase())}
-                placeholder="Entrar com o código"
+                placeholder="Entrar com o código ou link da retro"
                 autoComplete="off"
                 className="w-44 bg-transparent text-sm uppercase tracking-wider text-foreground outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground"
               />

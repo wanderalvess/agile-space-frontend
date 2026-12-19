@@ -360,7 +360,7 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
       const finished = await healthCheckApi.finishBoard(boardId);
       setBoardData(finished);
       setPresentationStage(publishedStageOf(finished));
-      toast({ title: "Radar finalizado!" });
+      toast({ title: "Radar encerrado!" });
       return { ok: true };
     } catch (error) {
       console.error("Error finalizing health check:", error);

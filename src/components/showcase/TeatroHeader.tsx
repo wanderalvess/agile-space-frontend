@@ -25,7 +25,7 @@ interface TeatroHeaderProps {
   onToggleSidebar: () => void;
   /** Encerrar a apresentação sem finalizar a Review (ela continua "Ao vivo"). */
   onClose: () => void;
-  /** Finalizar a Review: pede confirmação na sala e abre o resumo. Disponível em qualquer card. */
+  /** Encerrar a Review: pede confirmação na sala e abre o resumo. Disponível em qualquer card. */
   onFinish: () => void;
   onApprove: (taskId: string) => void;
   onRequestFeedback: (decision: Decision) => void;
@@ -190,14 +190,14 @@ export function TeatroHeader({
             <button
               type="button"
               onClick={onFinish}
-              title="Finalizar a Review e abrir o resumo"
+              title="Encerrar a Review e abrir o resumo"
               className={cn(
                 'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors max-sm:h-11',
                 isLast ? 'border-transparent bg-primary text-primary-foreground hover:opacity-90' : subtle,
                 FOCUS
               )}
             >
-              <Flag className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Finalizar
+              <Flag className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Encerrar
             </button>
 
             <div className={cn('mx-1 hidden h-6 w-px sm:block', isLight ? 'bg-muted' : 'bg-foreground/15')} aria-hidden="true" />
@@ -211,8 +211,8 @@ export function TeatroHeader({
             <button
               type="button"
               onClick={onClose}
-              title="Encerrar a apresentação (Esc). A Review continua ao vivo."
-              aria-label="Encerrar apresentação"
+              title="Sair da apresentação (Esc). A Review continua ao vivo."
+              aria-label="Sair da apresentação"
               className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-700 transition-colors max-sm:h-11 max-sm:w-11 dark:text-red-300', DANGER_HOVER, FOCUS)}
             >
               <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />

@@ -266,8 +266,8 @@ export function ActionPlanLobbyView({ hasSquad, rows, loading, failed, onRetry, 
                 <input
                   value={joinText}
                   onChange={(e) => setJoinText(e.target.value)}
-                  placeholder="Entrar com o ID ou link do plano"
-                  aria-label="Entrar com o ID ou link do plano"
+                  placeholder="Entrar com o código ou link do plano"
+                  aria-label="Entrar com o código ou link do plano"
                   autoComplete="off"
                   className="h-11 w-full rounded-[10px] border border-border bg-background pl-3.5 pr-14 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />

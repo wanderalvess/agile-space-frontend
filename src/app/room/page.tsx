@@ -20,6 +20,7 @@ import { CreateSessionModal } from '@/components/poker/CreateSessionModal';
 import { ConfirmDialog, FOCUS_RING, IconTile, OUTLINE_BUTTON, StatusChip } from '@/components/room-kit';
 import { roomLobbyStatus, ROOM_LOBBY_STATUS_LABEL, stripNewSessionParam, wantsNewSession, type RoomLobbyStatus } from '@/lib/poker-lobby';
 import { cn } from '@/lib/utils';
+import { joinCodeFromInput } from '@/lib/join-code';
 
 type StatusFilter = 'all' | RoomLobbyStatus;
 
@@ -256,8 +257,8 @@ export default function PokerHubPage() {
   const countOf = (id: StatusFilter) => (id === 'all' ? rooms.length : rooms.filter((r) => roomLobbyStatus(r) === id).length);
 
   const joinRoom = () => {
-    const id = joinId.trim();
-    if (id) router.push(`/room/${id.toUpperCase()}`);
+    const id = joinCodeFromInput(joinId);
+    if (id) router.push(`/room/${id}`);
   };
 
   const openRoom = (id: string) => router.push(`/room/${id}`);
@@ -294,12 +295,12 @@ export default function PokerHubPage() {
               onSubmit={(e) => { e.preventDefault(); joinRoom(); }}
               className="flex h-11 items-center overflow-hidden rounded-xl border border-border bg-background focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/30"
             >
-              <label htmlFor="join-room-id" className="sr-only">Entrar com o ID da sala</label>
+              <label htmlFor="join-room-id" className="sr-only">Entrar com o código ou link da sala</label>
               <input
                 id="join-room-id"
                 value={joinId}
                 onChange={(e) => setJoinId(e.target.value.toUpperCase())}
-                placeholder="Entrar com o ID da sala"
+                placeholder="Entrar com o código ou link da sala"
                 autoComplete="off"
                 className="h-11 w-52 bg-transparent px-3.5 text-sm uppercase tracking-wider text-foreground outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground"
               />

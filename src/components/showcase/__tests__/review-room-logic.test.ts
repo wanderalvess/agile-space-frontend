@@ -87,7 +87,7 @@ describe('status e fases', () => {
   it('rótulos do hub e do cabeçalho da sala', () => {
     expect(reviewStatusLabel('planning')).toBe('Em preparação');
     expect(reviewStatusLabel('active')).toBe('Ao vivo');
-    expect(reviewStatusLabel('finished')).toBe('Finalizada');
+    expect(reviewStatusLabel('finished')).toBe('Encerrada');
     expect(topBarStatus('planning')).toBe('waiting');
     expect(topBarStatus('active')).toBe('live');
     expect(topBarStatus('finished')).toBe('done');
@@ -316,7 +316,7 @@ describe('histórico do hub', () => {
     session({ id: '4', name: 'Review antiga', sprintName: 'Sprint 39', status: 'active', updatedAt: '2026-10-01T11:00:00Z' }),
   ];
 
-  it('filtra por status: Em preparação inclui ao vivo e abandonadas; Finalizadas só as finalizadas', () => {
+  it('filtra por status: Em preparação inclui ao vivo e abandonadas; Encerradas só as encerradas', () => {
     expect(filterHistory(list, 'all', '', now)).toHaveLength(4);
     expect(filterHistory(list, 'planning', '', now).map((s) => s.id)).toEqual(['1', '3', '4']);
     expect(filterHistory(list, 'finished', '', now).map((s) => s.id)).toEqual(['2']);
@@ -328,7 +328,7 @@ describe('histórico do hub', () => {
     expect(filterHistory(list, 'finished', 'especial', now)).toEqual([]);
   });
 
-  it('botão e endereço dependem do estado: finalizada abre o resumo', () => {
+  it('botão e endereço dependem do estado: encerrada abre o resumo', () => {
     expect(sessionActionLabel('planning')).toBe('Retomar');
     expect(sessionActionLabel('active')).toBe('Entrar');
     expect(sessionActionLabel('finished')).toBe('Ver resumo');

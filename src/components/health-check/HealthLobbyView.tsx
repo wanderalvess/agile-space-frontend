@@ -136,7 +136,7 @@ function StartCard({ onNew, onJoin, isCreating }: Pick<HealthLobbyViewProps, 'on
             id="health-join"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Entrar com o ID ou link da pesquisa"
+            placeholder="Entrar com o código ou link da pesquisa"
             autoComplete="off"
             spellCheck={false}
             aria-describedby={helpId}

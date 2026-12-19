@@ -555,14 +555,14 @@ export default function ShowcaseRoomPage({ params }: { params: Promise<{ id: str
         onOpenChange={setFinishAsk}
         tone="warn"
         icon={openDecisions > 0 ? AlertTriangle : Flag}
-        title={openDecisions > 0 ? 'Finalizar a Review com cards sem decisão?' : 'Finalizar a Review?'}
+        title={openDecisions > 0 ? 'Encerrar a Review com cards sem decisão?' : 'Encerrar a Review?'}
         description={
           openDecisions > 0
-            ? `Ainda há ${openDecisions} ${openDecisions === 1 ? 'card sem decisão' : 'cards sem decisão'}. Finalizar marca a Review como finalizada e abre o resumo.`
-            : 'Finalizar marca a Review como finalizada e abre o resumo. Você pode reabri-la depois pelo menu Mais.'
+            ? `Ainda há ${openDecisions} ${openDecisions === 1 ? 'card sem decisão' : 'cards sem decisão'}. Encerrar marca a Review como encerrada e abre o resumo.`
+            : 'Encerrar marca a Review como encerrada e abre o resumo. Você pode reabri-la depois pelo menu Mais.'
         }
         cancelLabel="Continuar apresentando"
-        confirmLabel={openDecisions > 0 ? 'Finalizar mesmo assim' : 'Finalizar'}
+        confirmLabel={openDecisions > 0 ? 'Encerrar mesmo assim' : 'Encerrar'}
         onConfirm={confirmFinish}
       />
 

@@ -108,7 +108,7 @@ describe('hub do Plano de ação', () => {
   it('entrar por link extrai o ID e avisa que reconheceu', async () => {
     h.api.listBoardsBySquad.mockResolvedValue([]);
     render(<ActionPlanHubPage />);
-    const input = screen.getByRole('textbox', { name: 'Entrar com o ID ou link do plano' });
+    const input = screen.getByRole('textbox', { name: 'Entrar com o código ou link do plano' });
     expect((screen.getByRole('button', { name: 'Entrar no plano' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(input, { target: { value: 'https://portal.espacoagil.com.br/action-plan/9B2E41D8-6C37-4F5A-8D10-2A7C5E93B0F4' } });
     expect(screen.getByText(/ID reconhecido no link/).textContent).toContain('9b2e41d8-6c37-4f5a-8d10-2a7c5e93b0f4');

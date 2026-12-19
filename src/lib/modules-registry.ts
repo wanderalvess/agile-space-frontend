@@ -128,7 +128,7 @@ export const MODULES: readonly PortalModule[] = [
   { key: 'envios-jira', label: 'Configurações da squad', href: '/squad/configuracoes', icon: SendHorizontal, group: 'squad', description: 'Jira e envios do Poker, sub-tarefas, fases, cerimônias, quadro e datas', paths: ['/envios-jira'], aliases: ['envios para o jira', 'fases', 'cerimônias', 'datas', 'jira', 'fila', 'envios', 'publicação', 'log', 'erro', 'tentar novamente'] },
   { key: 'workspace', label: 'Meu espaço', href: '/workspace', icon: PanelsTopLeft, group: 'squad', description: 'Kanban pessoal, tarefas e agendas', aliases: ['meu quadro', 'workspace'], home: { group: 'flow', order: 2 } },
 
-  // Rituais (os cinco módulos de sessão)
+  // Rituais (os cinco módulos de sessão e o Plano de ação)
   { key: 'poker', label: 'Scrum Poker', href: '/room', icon: Layers, group: 'rituais', description: 'Estimativa em horas por papel, com a squad na mesma sala', aliases: ['poker', 'estimativa', 'planning poker'] },
   { key: 'retro', label: 'Retrospectiva', href: '/retro', icon: RefreshCw, group: 'rituais', description: 'O que foi bem, o que melhorar e as ações', aliases: ['retro'] },
   { key: 'showcase', label: 'Review', href: '/showcase', icon: MonitorPlay, group: 'rituais', description: 'Apresentação das entregas da sprint', aliases: ['showcase', 'sprint review'] },
@@ -182,7 +182,7 @@ export function moduleHref(key: ModuleKey): string {
 }
 
 /** Os cinco módulos de sessão, na ordem do menu "Rituais". */
-export const RITUAL_MODULE_KEYS: readonly ModuleKey[] = ['poker', 'retro', 'showcase', 'health', 'brainstorming'];
+export const RITUAL_MODULE_KEYS: readonly ModuleKey[] = ['poker', 'retro', 'showcase', 'health', 'brainstorming', 'action-plan'];
 
 export function modulesInGroup(group: ModuleGroupKey): PortalModule[] {
   return MODULES.filter((m) => m.group === group);

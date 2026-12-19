@@ -57,7 +57,7 @@ describe('registro de módulos', () => {
   });
 
   it('o menu Rituais lista cinco módulos de sessão', () => {
-    expect(RITUAL_MODULE_KEYS).toHaveLength(5);
+    expect(RITUAL_MODULE_KEYS).toHaveLength(6);
     for (const k of RITUAL_MODULE_KEYS) expect(getModule(k).group).toBe('rituais');
   });
 

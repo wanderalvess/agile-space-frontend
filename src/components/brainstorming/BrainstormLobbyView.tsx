@@ -82,12 +82,12 @@ function JoinByCode({ onJoin }: { onJoin: (id: string) => void }) {
   return (
     <form onSubmit={submit} className="flex min-w-0 flex-1 flex-col gap-1.5" noValidate>
       <div className="relative">
-        <label htmlFor="brain-join" className="sr-only">Entrar com o ID ou link do brainstorming</label>
+        <label htmlFor="brain-join" className="sr-only">Entrar com o código ou link do brainstorming</label>
         <input
           id="brain-join"
           value={value}
           onChange={(e) => { setValue(e.target.value); setInvalid(false); }}
-          placeholder="Entrar com o ID ou link do brainstorming"
+          placeholder="Entrar com o código ou link do brainstorming"
           autoComplete="off"
           spellCheck={false}
           aria-invalid={invalid}

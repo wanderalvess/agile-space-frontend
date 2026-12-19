@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.45.0",
+    "date": "19 de Dezembro, 2026",
+    "title": "Rituais com a mesma entrada e o mesmo jeito de encerrar",
+    "description": "Todos os rituais entram pelo código ou link, encerram com o mesmo verbo e o Plano de ação aparece no menu Rituais.",
+    "changes": [
+      "O menu Rituais agora lista também o Plano de ação, que antes só aparecia na Home e na busca.",
+      "\"Entrar com o código ou link\" é igual em Poker, Retro, Review, Radar de clima, Brainstorming e Plano de ação. No Poker e na Retro agora também dá para colar o link da sala, não só o código.",
+      "A Review passa a \"Encerrar\" (e \"Encerrada\") como os outros rituais, em vez de \"Finalizar\". Dentro da apresentação, a saída virou \"Sair da apresentação\", para não confundir com encerrar a Review.",
+      "Radar de clima encerrado e Poker \"Sessão encerrada\" usam a mesma palavra."
+    ]
+  },
+  {
     "tag": "v4.44.0",
     "date": "19 de Dezembro, 2026",
     "title": "Um nome para cada área e cada ritual",

@@ -8,7 +8,7 @@ const STEPS = [
   { title: 'Prepare as evidências', desc: 'Em cada card: problema, solução, links, anexos. Marque Pronta quando terminar; o card recolhe.' },
   { title: 'Apresente', desc: 'Apresentar abre o Modo Teatro em tela cheia. Setas trocam de card; Esc sai.' },
   { title: 'Colete o aceite', desc: 'PO ou SME aprova, pede ajuste ou rejeita. Ajuste e rejeição levam um feedback.' },
-  { title: 'Finalize e exporte', desc: 'O resumo traz PDF, log em Markdown, a tabela de aprovações e a lista de links das issues.' },
+  { title: 'Encerre e exporte', desc: 'O resumo traz PDF, log em Markdown, a tabela de aprovações e a lista de links das issues.' },
 ] as const;
 
 const NOTES = [

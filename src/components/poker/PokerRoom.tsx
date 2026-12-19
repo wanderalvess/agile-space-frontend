@@ -1183,7 +1183,7 @@ const PokerRoomComponent = ({
               ) : (
                 <section className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center">
                   <Users className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="text-sm font-semibold">{!activeIssueId ? 'Sessão finalizada' : 'Você acompanha como espectador'}</span>
+                  <span className="text-sm font-semibold">{!activeIssueId ? 'Sessão encerrada' : 'Você acompanha como espectador'}</span>
                 </section>
               )}
             </div>

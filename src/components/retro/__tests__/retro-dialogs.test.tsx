@@ -287,7 +287,7 @@ describe('lobby da Retro', () => {
     render(<RetroLobbyView {...base} onJoin={onJoin} />);
     const submit = screen.getByRole('button', { name: 'Entrar na retro' }) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Entrar com o código da retro'), { target: { value: ' ab12 ' } });
+    fireEvent.change(screen.getByLabelText('Entrar com o código ou link da retro'), { target: { value: ' ab12 ' } });
     fireEvent.submit(submit.closest('form')!);
     expect(onJoin).toHaveBeenCalledWith('AB12');
   });

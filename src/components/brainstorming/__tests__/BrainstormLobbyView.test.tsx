@@ -76,7 +76,7 @@ describe('hub do Brainstorming', () => {
 
   it('entrar por link colado extrai o ID em minúsculas', () => {
     const { handlers } = setup();
-    const input = screen.getByLabelText('Entrar com o ID ou link do brainstorming');
+    const input = screen.getByLabelText('Entrar com o código ou link do brainstorming');
     fireEvent.change(input, { target: { value: `https://portal.espacoagil.com.br/brainstorming/${ID.toUpperCase()}?x=1` } });
     expect(screen.getByText(new RegExp(`ID reconhecido no link: ${ID}`))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
@@ -85,7 +85,7 @@ describe('hub do Brainstorming', () => {
 
   it('texto que não é ID nem link não abre sala e avisa', () => {
     const { handlers } = setup();
-    fireEvent.change(screen.getByLabelText('Entrar com o ID ou link do brainstorming'), { target: { value: 'duas palavras' } });
+    fireEvent.change(screen.getByLabelText('Entrar com o código ou link do brainstorming'), { target: { value: 'duas palavras' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(handlers.onJoin).not.toHaveBeenCalled();
     expect(screen.getByRole('alert').textContent).toMatch(/não parece um ID/);
