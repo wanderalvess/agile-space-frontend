@@ -14,6 +14,7 @@ import type { MetricQuestion } from '@/lib/squad-metrics-questions';
 import { ReportPanel, type ReportContext } from './ReportPanel';
 import { useReportChoices } from './useReportChoices';
 import { useSquadStore } from '@/store/useSquadStore';
+import { SprintPhotoSection } from '@/components/squad/hub/SprintPhotoSection';
 
 const WINDOWS = [
   { value: '30', label: 'Últimos 30 dias' },
@@ -33,6 +34,7 @@ export function QuestionReports({ question, squadId, onOpenSettings }: { questio
   const [days, setDays] = useState('90');
   // Sprint ativa já sincronizada: os relatórios começam sem esperar a lista de sprints do Jira.
   const activeSprintId = useSquadStore((s) => (s.configSquadId === squadId ? s.config?.activeSprintId ?? null : null));
+  const jiraDomain = useSquadStore((s) => s.config?.jiraDomain);
 
   if (sprints.error) {
     return (
@@ -113,6 +115,7 @@ export function QuestionReports({ question, squadId, onOpenSettings }: { questio
         </div>
         {selector}
       </div>
+      {question.id === 'escopo' && <SprintPhotoSection squadId={squadId} sprintId={sprintId ? String(sprintId) : null} jiraDomain={jiraDomain} />}
       <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-2">
         {arrangePanels(defs).map(({ def, full }) => (
           <ReportPanel key={def.id} id={def.id} ctx={ctx} showWhenToUse className={full ? 'xl:col-span-2' : undefined} />

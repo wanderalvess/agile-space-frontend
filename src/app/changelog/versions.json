@@ -1,5 +1,15 @@
 [
   {
+    "tag": "v4.48.1",
+    "date": "20 de Dezembro, 2026",
+    "title": "A foto da sprint também está nas Métricas",
+    "description": "A foto da sprint, com o que entrou, saiu e mudou de estimativa, agora também aparece em Métricas, na pergunta \"O que mudou na sprint?\".",
+    "changes": [
+      "Em Métricas, a pergunta \"O que mudou na sprint?\" mostra a foto da sprint acima do relatório de sprint, com o mesmo conteúdo do Resumo.",
+      "A foto acompanha a sprint escolhida no seletor da pergunta."
+    ]
+  },
+  {
     "tag": "v4.48.0",
     "date": "20 de Dezembro, 2026",
     "title": "Foto da sprint: o que entrou, saiu e mudou de estimativa",
