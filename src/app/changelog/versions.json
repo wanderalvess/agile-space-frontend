@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.48.0",
+    "date": "20 de Dezembro, 2026",
+    "title": "Foto da sprint: o que entrou, saiu e mudou de estimativa",
+    "description": "No Resumo da Squad, a sprint agora tem uma foto do primeiro dia e outra do último, e a tela compara as duas. Dá para ver com números, e não só pela sensação, se a sprint mudou no caminho.",
+    "changes": [
+      "O portal tira sozinho a foto da sprint no primeiro dia (na primeira sincronização com o Jira em que ela aparece) e no último dia. Qualquer pessoa da squad vê.",
+      "O cartão \"Foto da sprint\" mostra quantos itens e quantas horas entraram, saíram ou mudaram de estimativa (por exemplo, de 6 h para 9 h), com a lista de cada grupo e o link para o Jira.",
+      "Com a sprint em andamento, a comparação é com o estado de agora. Depois do último dia, é com a foto do fim.",
+      "A foto só existe a partir da primeira sprint capturada: as sprints antigas não têm o primeiro dia guardado, então não aparecem."
+    ]
+  },
+  {
     "tag": "v4.47.0",
     "date": "19 de Dezembro, 2026",
     "title": "Textos certos: plural, horas e números",

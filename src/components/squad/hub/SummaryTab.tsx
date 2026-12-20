@@ -25,6 +25,7 @@ import { staleDiscrepancies, totalDiscrepancies, type DiscrepancyReport } from '
 import { buildAttention, byUpdatedDesc, isCapacityMissing, sprintStats } from '@/lib/squad-summary';
 import { latestSyncAt, mergeTeamPeople } from '@/lib/team-people';
 import { NextCeremonyCard } from './NextCeremonyCard';
+import { SprintPhotoSection } from './SprintPhotoSection';
 import { SprintCard } from './SprintCard';
 import { useSquadStore } from '@/store/useSquadStore';
 import { cockpitApi } from '@/app/squad/cockpit-api';
@@ -79,6 +80,7 @@ export function SummaryTab({
 
   // Veredito da sprint: se o servidor não responder, o cartão da sprint segue como sempre (sem erro na tela).
   const jiraDomain = useSquadStore((st) => st.config?.jiraDomain);
+  const photoSprintId = useSquadStore((st) => st.viewingSprintId ?? st.config?.activeSprintId ?? null);
   const projectKey = useSquadStore((st) => (st.configSquadId === squadId ? st.config?.jiraProjectKey ?? squadId : squadId));
   const cockpit = useJiraReport<CockpitData>(squadId ? `${squadId}|cockpit` : null, () => cockpitApi.get(squadId));
 
@@ -225,6 +227,7 @@ export function SummaryTab({
               projectKey={projectKey}
               staleServer={viewingPastSprint ? undefined : staleDiscrepancies(discrepancies.data)}
             />
+            <SprintPhotoSection squadId={squadId} sprintId={photoSprintId} jiraDomain={jiraDomain} />
             {!viewingPastSprint && <SummaryPanels squadId={squadId} leadership={canOpenPeople} />}
           </PageColumns>
         </>
