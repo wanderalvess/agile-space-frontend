@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.48.2",
+    "date": "20 de Dezembro, 2026",
+    "title": "Carga com nome certo em Capacidade e em Métricas",
+    "description": "A carga de cada pessoa tinha dois números com o mesmo nome e contas diferentes. Agora cada tela diz o que está somando.",
+    "changes": [
+      "Em Pessoas › Capacidade, a coluna agora se chama \"Horas estimadas na sprint\": soma tudo o que a pessoa tem na sprint, inclusive o que já foi feito.",
+      "Em Métricas › Como está cada pessoa?, a coluna agora se chama \"Carga do que resta\": só o que falta, nos dias úteis que restam.",
+      "O texto de ajuda da Capacidade explica a diferença e aponta para as Métricas."
+    ]
+  },
+  {
     "tag": "v4.48.1",
     "date": "20 de Dezembro, 2026",
     "title": "A foto da sprint também está nas Métricas",

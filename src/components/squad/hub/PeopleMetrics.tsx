@@ -128,7 +128,7 @@ export function PeopleMetrics({ squadId, jiraDomain }: { squadId: string; jiraDo
                 <th scope="col" className="py-2 pr-3 text-right font-semibold">Em andamento</th>
                 <th scope="col" className="py-2 pr-3 text-right font-semibold">A fazer</th>
                 <th scope="col" className="py-2 pr-3 text-right font-semibold">Restante</th>
-                <th scope="col" className="py-2 pr-3 text-right font-semibold">Carga</th>
+                <th scope="col" className="py-2 pr-3 text-right font-semibold">Carga do que resta</th>
                 <th scope="col" className="py-2 font-semibold">Sinal</th>
               </tr>
             </thead>

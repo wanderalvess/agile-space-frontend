@@ -55,7 +55,7 @@ export function CapacidadeTable({ members, rule, edits, canEdit, loadHours }: Ca
           <TableHead className="text-right">Sprint (h)</TableHead>
           <TableHead className="text-right">Variação</TableHead>
           <TableHead>Origem</TableHead>
-          <TableHead className="text-right">Carga na sprint</TableHead>
+          <TableHead className="text-right">Horas estimadas na sprint</TableHead>
           {canEdit && <TableHead className="text-right">Ações</TableHead>}
         </TableRow>
       </TableHeader>

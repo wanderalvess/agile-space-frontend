@@ -136,7 +136,7 @@ export function CapacidadeScreen() {
           </Card>
           <p className="text-xs text-muted-foreground">
             PL, PO, SME e Agile Master não lançam horas no Jira, mas a capacidade deles pode existir e aparece aqui.
-            A carga na sprint soma as horas estimadas no Jira para as tarefas da pessoa; tarefas sem estimativa não entram.
+            As horas estimadas na sprint somam tudo o que a pessoa tem na sprint, inclusive o que já foi feito; tarefas sem estimativa não entram. A carga do que resta, nos dias que faltam, está em Métricas › Como está cada pessoa?.
           </p>
 
           <CapacidadeAusencias squadId={squadId} />
