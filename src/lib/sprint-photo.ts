@@ -57,6 +57,26 @@ export function hoursLabel(sec: number | null | undefined): string {
   return `${nf.format(sec / 3600)} h`;
 }
 
+/** Itens e horas de um tipo (Tarefa, Bug...), para ver de que tipo é o que entrou ou saiu. */
+export interface TypeTotal {
+  type: string;
+  count: number;
+  estimateSec: number;
+}
+
+/** Agrupa por tipo, somando itens e horas; sem tipo vira "Sem tipo". Maior total de horas primeiro, depois nome. */
+export function totalsByType(lines: ReadonlyArray<Pick<PhotoLine, 'type' | 'estimateSec'>>): TypeTotal[] {
+  const map = new Map<string, TypeTotal>();
+  for (const l of lines) {
+    const type = l.type?.trim() || 'Sem tipo';
+    const t = map.get(type) ?? { type, count: 0, estimateSec: 0 };
+    t.count += 1;
+    t.estimateSec += l.estimateSec ?? 0;
+    map.set(type, t);
+  }
+  return [...map.values()].sort((a, b) => b.estimateSec - a.estimateSec || a.type.localeCompare(b.type, 'pt-BR'));
+}
+
 /** "+3 h", "−4 h", "0 h": a diferença sempre com sinal. */
 export function signedHours(sec: number): string {
   if (sec === 0) return '0 h';

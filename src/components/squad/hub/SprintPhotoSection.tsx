@@ -8,6 +8,7 @@ import { jiraIssueUrl } from '@/lib/discrepancias';
 import {
   changeLabel,
   hoursLabel,
+  totalsByType,
   photoMoment,
   signedHours,
   type PhotoChange,
@@ -42,7 +43,7 @@ function LineItem({ l, jiraDomain, right }: { l: PhotoLine | PhotoChange; jiraDo
   return (
     <li className="flex items-baseline justify-between gap-3 text-[13px]">
       <span className="min-w-0 truncate">
-        <IssueKey k={l.key} jiraDomain={jiraDomain} /> <span className="text-muted-foreground">{l.title}</span>
+        <IssueKey k={l.key} jiraDomain={jiraDomain} /> {l.type && <span className="text-muted-foreground">[{l.type}] </span>}<span className="text-muted-foreground">{l.title}</span>
       </span>
       <span className="shrink-0 tabular-nums text-foreground">{right}</span>
     </li>
@@ -56,6 +57,22 @@ function Stat({ label, count, hours }: { label: string; count: number; hours: st
       <span className="text-lg font-bold tabular-nums text-foreground">{count}</span>
       <span className="text-xs tabular-nums text-muted-foreground">{hours}</span>
     </div>
+  );
+}
+
+/** Por tipo: "Tarefa 2 · 9 h, Bug 1 · 4 h". Some quando o grupo está vazio. */
+function TypeBreakdown({ label, lines }: { label: string; lines: PhotoLine[] }) {
+  if (lines.length === 0) return null;
+  return (
+    <p className="text-[13px] text-muted-foreground">
+      <span className="font-semibold text-foreground">{label}</span>{' '}
+      {totalsByType(lines).map((t, i) => (
+        <span key={t.type}>
+          {i > 0 && ', '}
+          {t.type} {t.count} · {hoursLabel(t.estimateSec)}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -89,6 +106,8 @@ export function SprintPhotoBody({ photo, jiraDomain }: { photo: SprintPhotoCompa
           <Stat label="Estimativa mudou" count={diff.changed.length} hours={signedHours(diff.changedNetSec)} />
         </div>
       )}
+      <TypeBreakdown label="O que entrou, por tipo:" lines={diff.added} />
+      <TypeBreakdown label="O que saiu, por tipo:" lines={diff.removed} />
       <p className="text-[13px] text-muted-foreground">
         Do que estava na foto, {plural(diff.deliveredFromStart.count, 'item concluído', 'itens concluídos')} ({hoursLabel(diff.deliveredFromStart.estimateSec)}).
         {diff.deliveredAdded.count > 0 && <> Dos que entraram depois, {plural(diff.deliveredAdded.count, 'concluído')}.</>}

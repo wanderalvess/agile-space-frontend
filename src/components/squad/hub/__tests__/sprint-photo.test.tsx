@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { SprintPhotoBody } from '../SprintPhotoSection';
-import { changeLabel, hoursLabel, signedHours } from '@/lib/sprint-photo';
+import { changeLabel, hoursLabel, signedHours, totalsByType } from '@/lib/sprint-photo';
 import type { SprintPhotoComparison } from '@/lib/sprint-photo';
 
 const H = 3600;
@@ -58,5 +58,34 @@ describe('SprintPhotoBody', () => {
   it('na sprint em andamento compara com agora', () => {
     render(<SprintPhotoBody photo={{ ...base, endKind: 'AGORA' }} />);
     expect(screen.getByText(/^Agora/)).toBeTruthy();
+  });
+});
+
+describe('por tipo', () => {
+  it('agrupa itens e horas por tipo, maior total primeiro, e sem tipo ganha nome', () => {
+    const r = totalsByType([
+      { type: 'Task', estimateSec: 2 * H },
+      { type: 'Bug', estimateSec: 4 * H },
+      { type: 'Task', estimateSec: 3 * H },
+      { type: null, estimateSec: null },
+    ]);
+    expect(r).toEqual([
+      { type: 'Task', count: 2, estimateSec: 5 * H },
+      { type: 'Bug', count: 1, estimateSec: 4 * H },
+      { type: 'Sem tipo', count: 1, estimateSec: 0 },
+    ]);
+  });
+
+  it('a foto mostra o que entrou e o que saiu por tipo', () => {
+    render(<SprintPhotoBody photo={base} />);
+    expect(screen.getByText('O que entrou, por tipo:')).toBeTruthy();
+    expect(screen.getByText('O que saiu, por tipo:')).toBeTruthy();
+    expect(screen.getAllByText(/Task 1 · 5 h/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Task 1 · 4 h/).length).toBeGreaterThan(0);
+  });
+
+  it('sem ninguém que entrou, a linha de entrada não aparece', () => {
+    render(<SprintPhotoBody photo={{ ...base, diff: { ...base.diff!, added: [], addedSec: 0 } }} />);
+    expect(screen.queryByText('O que entrou, por tipo:')).toBeNull();
   });
 });

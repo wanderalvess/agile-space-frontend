@@ -1,5 +1,15 @@
 [
   {
+    "tag": "v4.48.3",
+    "date": "21 de Dezembro, 2026",
+    "title": "Foto da sprint: o que entrou e saiu, por tipo",
+    "description": "A foto da sprint agora mostra de que tipo é o que entrou e o que saiu, com os itens e as horas de cada tipo.",
+    "changes": [
+      "Abaixo dos números de Entraram e Saíram, duas linhas somam itens e horas por tipo (por exemplo, Tarefa 2 · 9 h, Bug 1 · 4 h).",
+      "Cada item das listas de Entraram e Saíram mostra o tipo ao lado da chave."
+    ]
+  },
+  {
     "tag": "v4.48.2",
     "date": "20 de Dezembro, 2026",
     "title": "Carga com nome certo em Capacidade e em Métricas",
