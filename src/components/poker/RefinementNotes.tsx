@@ -10,7 +10,8 @@ interface RefinementNotesProps {
   qaNotes?: string;
   // Recebe só o campo que mudou: o backend mescla por campo, então quem edita DEV
   // não apaga o que outra pessoa escreveu em QA ao mesmo tempo.
-  onUpdateNotes?: (notes: { devNotes?: string; qaNotes?: string }) => void;
+  // O id é o da tarefa em que o texto foi escrito, que pode já não ser a que está na mesa.
+  onUpdateNotes?: (notes: { devNotes?: string; qaNotes?: string }, issueId: string) => void;
   isTheaterMode?: boolean;
   activeIssueId?: string | null;
   // Somente leitura (sem como salvar). Na sala, todos os presentes podem escrever.
@@ -20,7 +21,11 @@ interface RefinementNotesProps {
 const SAVE_DELAY_MS = 800;
 const same = (a: string, b?: string | null) => a.trim() === (b ?? '').trim();
 
-/** Um campo de notas com salvamento automático (debounce) que não pisa em quem está digitando. */
+/**
+ * Um campo de notas com salvamento automático (debounce) que não pisa em quem está digitando.
+ * Cada tarefa tem o seu: quem usa passa `key` com o id da tarefa. Sem isso, trocar de tarefa com o
+ * cursor no campo mantinha o texto da anterior, e o salvamento automático o gravava na nova.
+ */
 function NotesField({
   id,
   title,
@@ -31,7 +36,6 @@ function NotesField({
   remote,
   onSave,
   readOnly,
-  issueKey,
   large,
   compact,
   hidden,
@@ -45,7 +49,6 @@ function NotesField({
   remote: string;
   onSave?: (value: string) => void;
   readOnly: boolean;
-  issueKey?: string | null;
   large?: boolean;
   /** Painel lateral: só o campo, sem o cartão com cabeçalho (a aba já diz o papel). */
   compact?: boolean;
@@ -58,19 +61,33 @@ function NotesField({
   const saveRef = useRef(onSave);
   saveRef.current = onSave;
   const canSave = !!onSave;
+  // Texto que ainda espera o debounce: se o campo sair da tela antes, é salvo na saída.
+  const pendingRef = useRef<string | null>(null);
 
   // Atualizações de outras pessoas entram no campo — menos o que está sendo digitado agora
   // (foco): sobrescrever no meio da frase faria o texto de quem digita pular.
   useEffect(() => {
     if (document.activeElement !== ref.current) setLocal(remote);
-  }, [remote, issueKey]);
+  }, [remote]);
 
   // Salva com debounce, só quando difere do que o servidor já tem.
   useEffect(() => {
-    if (!canSave || readOnly || !issueKey || same(local, remote)) return;
-    const timer = setTimeout(() => saveRef.current?.(local), SAVE_DELAY_MS);
+    if (!canSave || readOnly || same(local, remote)) {
+      pendingRef.current = null;
+      return;
+    }
+    pendingRef.current = local;
+    const timer = setTimeout(() => {
+      pendingRef.current = null;
+      saveRef.current?.(local);
+    }, SAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [local, remote, canSave, readOnly, issueKey]);
+  }, [local, remote, canSave, readOnly]);
+
+  useEffect(() => () => {
+    if (pendingRef.current !== null) saveRef.current?.(pendingRef.current);
+    pendingRef.current = null;
+  }, []);
 
   if (compact) {
     return (
@@ -155,6 +172,7 @@ export function RefinementNotesPanel({ devNotes = '', qaNotes = '', onUpdateNote
       <NotesField
         compact
         hidden={tab !== 'dev'}
+        key={`dev-${activeIssueId}`}
         id="notes-panel-dev"
         title="Notas técnicas"
         roleCategory="Developer"
@@ -162,13 +180,13 @@ export function RefinementNotesPanel({ devNotes = '', qaNotes = '', onUpdateNote
         placeholder="Solução, riscos e pontos de atenção"
         icon={Code}
         remote={devNotes}
-        onSave={onUpdateNotes ? (v) => onUpdateNotes({ devNotes: v }) : undefined}
+        onSave={onUpdateNotes ? (v) => onUpdateNotes({ devNotes: v }, activeIssueId) : undefined}
         readOnly={readOnly}
-        issueKey={activeIssueId}
       />
       <NotesField
         compact
         hidden={tab !== 'qa'}
+        key={`qa-${activeIssueId}`}
         id="notes-panel-qa"
         title="Cenários de teste"
         roleCategory="QA"
@@ -176,9 +194,8 @@ export function RefinementNotesPanel({ devNotes = '', qaNotes = '', onUpdateNote
         placeholder="Cenários de teste e riscos"
         icon={Bug}
         remote={qaNotes}
-        onSave={onUpdateNotes ? (v) => onUpdateNotes({ qaNotes: v }) : undefined}
+        onSave={onUpdateNotes ? (v) => onUpdateNotes({ qaNotes: v }, activeIssueId) : undefined}
         readOnly={readOnly}
-        issueKey={activeIssueId}
       />
       <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Users className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
@@ -198,6 +215,7 @@ export function RefinementNotes({ devNotes = '', qaNotes = '', onUpdateNotes, is
     <div className="flex flex-col gap-3">
       <div className="grid gap-4 md:grid-cols-2">
         <NotesField
+          key={`dev-${activeIssueId}`}
           id="notes-dev"
           title="Notas técnicas"
           roleCategory="Developer"
@@ -205,12 +223,12 @@ export function RefinementNotes({ devNotes = '', qaNotes = '', onUpdateNotes, is
           placeholder="Solução, riscos e pontos de atenção"
           icon={Code}
           remote={devNotes}
-          onSave={onUpdateNotes ? (v) => onUpdateNotes({ devNotes: v }) : undefined}
+          onSave={onUpdateNotes ? (v) => onUpdateNotes({ devNotes: v }, activeIssueId) : undefined}
           readOnly={readOnly}
-          issueKey={activeIssueId}
           large={isTheaterMode}
         />
         <NotesField
+          key={`qa-${activeIssueId}`}
           id="notes-qa"
           title="Cenários de teste"
           roleCategory="QA"
@@ -218,9 +236,8 @@ export function RefinementNotes({ devNotes = '', qaNotes = '', onUpdateNotes, is
           placeholder="Cenários de teste e riscos"
           icon={Bug}
           remote={qaNotes}
-          onSave={onUpdateNotes ? (v) => onUpdateNotes({ qaNotes: v }) : undefined}
+          onSave={onUpdateNotes ? (v) => onUpdateNotes({ qaNotes: v }, activeIssueId) : undefined}
           readOnly={readOnly}
-          issueKey={activeIssueId}
           large={isTheaterMode}
         />
       </div>

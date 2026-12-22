@@ -19,6 +19,7 @@ export type MetricQuestionId =
   | 'trava'
   | 'tempo'
   | 'comparar'
+  | 'mudancas'
   | 'papeis'
   | 'discrepancias'
   | 'avisos'
@@ -59,7 +60,7 @@ export interface MetricQuestion {
    * `reports`: gráficos do Jira (`panels`); `desempenho`: horas e entregas do time; `painel`: painel por papel
    * (`panelTab` fixa a aba; sem ela, mostra as abas de todos os papéis); `discrepancias`: itens fora do normal (só liderança); `avisos`: cada pessoa escolhe o que quer receber no sino (todos os membros); `meutrabalho`: só os itens de quem pergunta (todos os membros); `estimativas`: estimado x lançado dos concluídos, sem nomes (todos os membros).
    */
-  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias' | 'avisos' | 'meutrabalho' | 'estimativas' | 'pessoas';
+  kind: 'reports' | 'desempenho' | 'painel' | 'papeis' | 'discrepancias' | 'avisos' | 'meutrabalho' | 'estimativas' | 'pessoas' | 'historico';
   /** Grupo na lista. */
   group: QuestionGroupId;
   /** Fora da lista (configuração, não relatório): só abre pelo link de outra tela. */
@@ -149,6 +150,15 @@ export const METRIC_QUESTIONS: readonly MetricQuestion[] = [
     kind: 'reports',
     panels: ['sprint-comparison'],
     picker: null,
+    suggestedFor: ['agile-master', 'product-owner'],
+  },
+  {
+    id: 'mudancas',
+    group: 'entrega',
+    title: 'O escopo muda depois que a sprint começa?',
+    hint: 'Foto do início contra a do fim, sprint a sprint',
+    whenToUse: 'Use no planejamento e na retrospectiva, para ver com números quanto entra, sai e muda de estimativa depois do início e combinar um escopo que se sustente.',
+    kind: 'historico',
     suggestedFor: ['agile-master', 'product-owner'],
   },
   {

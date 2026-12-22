@@ -867,11 +867,11 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   // Qualquer participante presente pode escrever. Vai por endpoint próprio (merge no servidor),
   // não por saveOrUpdateRoom: salvar a sala inteira com uma cópia local desatualizada poderia
   // sobrescrever a fila do facilitador.
-  const handleUpdateRefinementNotes = useCallback((notes: { devNotes?: string; qaNotes?: string }) => {
-    const issueId = roomData?.activeIssueId;
+  // O id vem do campo: a tarefa da mesa pode ter mudado entre digitar e salvar.
+  const handleUpdateRefinementNotes = useCallback((notes: { devNotes?: string; qaNotes?: string }, issueId: string) => {
     if (!issueId || !currentUser) return;
     pokerApi.updateIssueNotes(roomId, issueId, notes).catch(notifyError);
-  }, [roomData?.activeIssueId, roomId, currentUser]);
+  }, [roomId, currentUser]);
 
   // Revelar: primeiro vira a chave da sala (é isso que libera os votos para todos); só então busca os votos
   // definitivos e grava a rodada, com id fixo por (tarefa, versão da sala) — clicar de novo, auto-reveal em

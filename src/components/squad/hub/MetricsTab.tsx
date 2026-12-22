@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { MINHAS_SQUADS_HREF } from '@/lib/squad-link';
 import { MyWork } from '@/components/squad/hub/MyWork';
 import { EstimateAccuracy } from '@/components/squad/hub/EstimateAccuracy';
+import { SprintScopeHistory } from '@/components/squad/hub/SprintScopeHistory';
 
 const SquadPerformanceView = dynamic(() => import('@/components/squad/SquadPerformanceView').then((m) => m.SquadPerformanceView), {
   ssr: false,
@@ -131,6 +132,8 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
           <MyWork squadId={squadId} jiraDomain={jiraDomain} />
         ) : current.kind === 'estimativas' ? (
           <EstimateAccuracy squadId={squadId} jiraDomain={jiraDomain} />
+        ) : current.kind === 'historico' ? (
+          <SprintScopeHistory squadId={squadId} />
         ) : current.kind === 'avisos' ? (
           <AlertsMoved />
         ) : current.kind === 'desempenho' ? (

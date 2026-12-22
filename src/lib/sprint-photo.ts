@@ -88,6 +88,54 @@ export function changeLabel(c: Pick<PhotoChange, 'fromSec' | 'toSec'>): string {
   return `${hoursLabel(c.fromSec)} → ${hoursLabel(c.toSec)}`;
 }
 
+/** Uma sprint no histórico: o quanto o escopo mexeu entre a foto do início e a do fim. */
+export interface SprintChange {
+  sprintId: string;
+  sprintName: string | null;
+  sprintStart: string | null;
+  sprintEnd: string | null;
+  active: boolean;
+  /** "FIM" = foto do último dia; "AGORA" = sprint ativa; null = encerrada sem foto do fim. */
+  endKind: "FIM" | "AGORA" | null;
+  startCount: number;
+  startSec: number;
+  endCount: number;
+  endSec: number;
+  addedCount: number;
+  addedSec: number;
+  removedCount: number;
+  removedSec: number;
+  changedCount: number;
+  /** Soma, em módulo, de quanto as estimativas mudaram. */
+  changedAbsSec: number;
+  /** Quanto o total de horas cresceu (ou caiu) do início ao fim, em %. Nulo sem horas no início. */
+  growthPct: number | null;
+  /** Quanto o escopo mexeu, para cima e para baixo, sobre as horas do início, em %. Nulo sem horas no início. */
+  churnPct: number | null;
+}
+
+/** "22,2%" ou "+22,2%" com sinal; sem número vira "—". */
+export function percentLabel(v: number | null | undefined, signed = false): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  const sign = signed ? (v > 0 ? "+" : v < 0 ? "−" : "") : v < 0 ? "−" : "";
+  return `${sign}${nf.format(Math.abs(v))}%`;
+}
+
+/** A conclusão em uma frase, só com as sprints que têm número. Sem nenhuma, diz que ainda não dá para concluir. */
+export function scopeReading(rows: ReadonlyArray<Pick<SprintChange, "churnPct" | "growthPct">>): string {
+  const withNumbers = rows.filter((r) => r.churnPct !== null && r.growthPct !== null);
+  if (withNumbers.length === 0) {
+    return "Ainda não há sprint com foto do início e do fim para comparar. A primeira aparece quando uma sprint com foto terminar.";
+  }
+  const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const churn = avg(withNumbers.map((r) => r.churnPct as number));
+  const growth = avg(withNumbers.map((r) => r.growthPct as number));
+  const n = withNumbers.length;
+  const sprints = n === 1 ? "na sprint comparada" : `em média nas ${n} sprints comparadas`;
+  const dir = growth > 0.05 ? `o total de horas cresceu ${percentLabel(growth)}` : growth < -0.05 ? `o total de horas caiu ${percentLabel(Math.abs(growth))}` : "o total de horas ficou igual";
+  return `Depois que a sprint começa, o escopo mexe ${percentLabel(churn)} das horas do início ${sprints}, e ${dir}.`;
+}
+
 /** "18/12 às 09:30" no fuso de São Paulo; vazio se a data não é válida. */
 export function photoMoment(iso: string | null | undefined): string {
   const t = iso ? Date.parse(iso) : NaN;

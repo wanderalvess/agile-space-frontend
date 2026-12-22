@@ -66,7 +66,7 @@ interface PokerRoomProps {
   onSetConfidence?: (confidence: 'low' | 'medium' | 'high') => void;
   currentUserConfidence?: 'low' | 'medium' | 'high' | null;
   onSetDecisionNote?: (note: string) => void;
-  onUpdateRefinementNotes?: (notes: { devNotes?: string; qaNotes?: string }) => void;
+  onUpdateRefinementNotes?: (notes: { devNotes?: string; qaNotes?: string }, issueId: string) => void;
   reactionsEnabled?: boolean;
   reactions?: RoomReaction[];
   onReact?: (emoji: string) => void;

@@ -1,5 +1,17 @@
 [
   {
+    "tag": "v4.49.0",
+    "date": "22 de Dezembro, 2026",
+    "title": "Métricas: o escopo muda depois que a sprint começa?",
+    "description": "Uma pergunta nova em Métricas compara, sprint a sprint, a foto do início com a do fim.",
+    "changes": [
+      "Em Métricas, a pergunta \"O escopo muda depois que a sprint começa?\" lista cada sprint com foto: o que havia no início, o que entrou, saiu ou mudou de estimativa, e o quanto o total de horas cresceu ou caiu.",
+      "Acima da tabela, uma frase resume a média de quanto o escopo mexe depois do início.",
+      "Sprints em que o escopo mexeu 30% ou mais das horas do início ficam destacadas.",
+      "Correção no Poker: as notas do refinamento agora ficam só na tarefa em que foram escritas. Antes, trocar de tarefa com o cursor no campo levava o texto para a tarefa seguinte."
+    ]
+  },
+  {
     "tag": "v4.48.3",
     "date": "21 de Dezembro, 2026",
     "title": "Foto da sprint: o que entrou e saiu, por tipo",
