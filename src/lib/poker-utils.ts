@@ -1,5 +1,6 @@
-import { DECKS, ROLES, Participant, Vote, DeckType, Role, GlobalRole, IssueType, TshirtEquivalent, TSHIRT_UNIT_HOURS, VotingRound, Issue } from './types';
+import { ROLES, Participant, Vote, DeckType, Role, GlobalRole, IssueType, TshirtEquivalent, TSHIRT_UNIT_HOURS, VotingRound, Issue } from './types';
 import { CARGO_DEV, CARGO_QA, canonicalCargo } from './cargo';
+import { getDeckCards } from './poker-deck';
 
 /**
  * Configurações que uma sala NOVA já nasce com ligadas. Antes tudo nascia
@@ -68,7 +69,7 @@ export function resolveRoundingMode(value?: string | null): RoundingMode {
   return (ROUNDING_MODES as readonly string[]).includes(value || '') ? (value as RoundingMode) : 'up';
 }
 
-export function roundEstimate(value: number, mode: RoundingMode = 'up', deck?: DeckType): number {
+export function roundEstimate(value: number, mode: RoundingMode = 'up', deck?: DeckType, maxHours?: unknown): number {
   if (!isFinite(value)) return value;
   switch (mode) {
     case 'nearest':
@@ -76,7 +77,7 @@ export function roundEstimate(value: number, mode: RoundingMode = 'up', deck?: D
     case 'down':
       return Math.floor(value);
     case 'deck': {
-      const cards = (deck ? DECKS[deck] : [])
+      const cards = (deck ? getDeckCards(deck, maxHours) : [])
         .map(Number)
         .filter(n => !isNaN(n))
         .sort((a, b) => a - b);
@@ -116,10 +117,11 @@ export type TopicTimingRow = {
 export const TOPIC_IDLE_GAP_MS = 15 * 60 * 1000;
 
 /**
- * Tempo real gasto por tópico, derivado dos timestamps das rodadas: pra cada
- * tópico usa a ÚLTIMA rodada (caso houve revotação) como conclusão, e o tempo
- * é o delta entre conclusões consecutivas (a primeira conta a partir do início
- * da sessão). Usado tanto na visão ao vivo (TopicTiming) quanto no relatório
+ * Tempo real gasto por tópico, derivado dos timestamps das rodadas: percorre as
+ * rodadas em ordem, mede cada uma (delta desde a conclusão da anterior; a
+ * primeira conta a partir do início da sessão) e soma por tópico. Tarefa adiada
+ * ou revotada mais tarde fica com o tempo de todas as passagens pela mesa, sem
+ * que a primeira vire "pausa". Usado tanto na visão ao vivo (TopicTiming) quanto no relatório
  * exportado — mesma conta nos dois lugares.
  *
  * Pausas longas (> TOPIC_IDLE_GAP_MS) entre o fim de um tópico e a primeira
@@ -132,75 +134,61 @@ export function computeTopicTiming(
 ): TopicTimingRow[] {
   if (!rounds || rounds.length === 0) return [];
 
-  type Agg = { title: string; end: number; firstActivity: number; startedAt: number | null; skipped: boolean; discussed: boolean };
+  const valid = rounds
+    .map(r => ({ r, end: new Date(r.timestamp).getTime() }))
+    .filter(x => !isNaN(x.end))
+    .sort((a, b) => a.end - b.end)
+    .map(({ r, end }) => {
+      const voteTimes = (r.votes || [])
+        .map(v => new Date(v.timestamp).getTime())
+        .filter(t => !isNaN(t));
+      // Primeira atividade real da rodada: primeiro voto. Rodada sem voto (pulo) cai no próprio timestamp.
+      return { r, end, voted: voteTimes.length > 0, firstActivity: voteTimes.length > 0 ? Math.min(...voteTimes) : end };
+    });
+  if (valid.length === 0) return [];
+
+  type Agg = { title: string; end: number; ms: number; idleMs: number; skipped: boolean; discussed: boolean };
   const byIssue = new Map<string, Agg>();
+  const issueById = new Map(issues.map(i => [i.id, i]));
+  const sessionStartMs = sessionStartedAt ? new Date(sessionStartedAt).getTime() : NaN;
+  let prevEnd = isNaN(sessionStartMs) ? valid[0].firstActivity : sessionStartMs;
 
-  rounds.forEach(r => {
-    const key = r.issueId || r.topic;
-    const ts = new Date(r.timestamp).getTime();
-    if (isNaN(ts)) return;
-
-    const voteTimes = (r.votes || [])
-      .map(v => new Date(v.timestamp).getTime())
-      .filter(t => !isNaN(t));
-    // Primeira atividade real do tópico: primeiro voto da rodada. Rodada sem
-    // voto (pulo) cai no próprio timestamp da rodada.
-    const firstActivity = voteTimes.length > 0 ? Math.min(...voteTimes) : ts;
-    const issue = issues.find(i => i.id === r.issueId);
-    const title = issue?.title || r.topic || 'Tópico';
-    // Marco explícito de entrada na mesa (só existe depois que a sessão foi
-    // iniciada). É o mais fiel: conta o debate que acontece ANTES do primeiro
-    // voto — 10 min discutindo antes de alguém votar não somem mais.
+  valid.forEach(({ r, end, voted, firstActivity }) => {
+    const issue = r.issueId ? issueById.get(r.issueId) : undefined;
+    // Marco explícito de entrada na mesa (só existe depois que a sessão foi iniciada). É o mais fiel: conta o
+    // debate que acontece ANTES do primeiro voto. A tarefa guarda só a última entrada, então ele vale para a
+    // rodada que vem depois dele; as anteriores caem na heurística do primeiro voto.
     const startedAtMs = issue?.startedAt ? new Date(issue.startedAt).getTime() : NaN;
+    let start = prevEnd;
+    if (startedAtMs >= prevEnd && startedAtMs <= end) start = startedAtMs;
+    else if (firstActivity - prevEnd > TOPIC_IDLE_GAP_MS) start = firstActivity;
 
+    const ms = Math.max(0, end - start);
+    const idleMs = start - prevEnd;
+    prevEnd = Math.max(end, start);
+
+    const key = r.issueId || r.topic;
+    const title = issue?.title || r.topic || 'Tópico';
     const prev = byIssue.get(key);
     if (!prev) {
-      byIssue.set(key, {
-        title,
-        end: ts,
-        firstActivity,
-        startedAt: isNaN(startedAtMs) ? null : startedAtMs,
-        skipped: !!r.skipped,
-        discussed: voteTimes.length > 0,
-      });
+      byIssue.set(key, { title, end, ms, idleMs, skipped: !!r.skipped, discussed: voted });
       return;
     }
-    prev.firstActivity = Math.min(prev.firstActivity, firstActivity);
-    prev.discussed = prev.discussed || voteTimes.length > 0;
-    if (ts >= prev.end) {
-      prev.end = ts;
-      prev.title = title;
-      prev.skipped = !!r.skipped;
-    }
+    prev.title = title;
+    prev.end = end;
+    prev.ms += ms;
+    prev.idleMs += idleMs;
+    prev.skipped = !!r.skipped;
+    prev.discussed = prev.discussed || voted;
   });
 
-  const ordered = [...byIssue.values()].sort((a, b) => a.end - b.end);
-  const sessionStartMs = sessionStartedAt ? new Date(sessionStartedAt).getTime() : NaN;
-  let prevEnd = isNaN(sessionStartMs) ? (ordered[0]?.firstActivity ?? 0) : sessionStartMs;
-
-  return ordered.map(o => {
-    let start = prevEnd;
-    let idleMs = 0;
-    if (o.startedAt !== null && o.startedAt >= prevEnd) {
-      // Caminho preferido: marco explícito de entrada na mesa. Nada de heurística.
-      idleMs = o.startedAt - prevEnd;
-      start = o.startedAt;
-    } else if (o.firstActivity - start > TOPIC_IDLE_GAP_MS) {
-      // Fallback (sessões antigas, sem `startedAt`): corta pausa longa antes do
-      // primeiro voto. Perde o debate pré-voto, mas evita a distorção de horas.
-      idleMs = o.firstActivity - start;
-      start = o.firstActivity;
-    }
-    const mins = Math.max(0, Math.round((o.end - start) / 60000));
-    prevEnd = Math.max(o.end, start);
-    return {
-      title: o.title,
-      mins,
-      idleMins: Math.round(idleMs / 60000),
-      skipped: o.skipped,
-      discussed: o.discussed,
-    };
-  });
+  return [...byIssue.values()].sort((a, b) => a.end - b.end).map(o => ({
+    title: o.title,
+    mins: Math.round(o.ms / 60000),
+    idleMins: Math.round(o.idleMs / 60000),
+    skipped: o.skipped,
+    discussed: o.discussed,
+  }));
 }
 
 export type SessionBreakdown = {
@@ -214,7 +202,9 @@ export type SessionBreakdown = {
   cancelled: number;
   /** Itens adiados ao menos uma vez durante a sessão (park). */
   parked: number;
-  /** Itens que nunca chegaram à mesa (sessão encerrada com fila pendente). */
+  /** Adiados que terminaram a sessão sem estimativa (subconjunto de `untouched`). */
+  parkedPending: number;
+  /** Itens que ficaram sem desfecho: nunca chegaram à mesa ou foram adiados e não voltaram. */
   untouched: number;
   total: number;
 };
@@ -231,18 +221,21 @@ export function computeSessionBreakdown(issues: Issue[], rounds: VotingRound[]):
     if (r.issueId && (r.votes || []).length > 0) issuesWithVotes.add(r.issueId);
   });
 
-  let estimated = 0, discussed = 0, skipped = 0, cancelled = 0, parked = 0, untouched = 0;
+  let estimated = 0, discussed = 0, skipped = 0, cancelled = 0, parked = 0, parkedPending = 0, untouched = 0;
   (issues || []).forEach(i => {
     if (i.cancelled) cancelled++;
     else if (i.skipped) skipped++;
     else if (i.status === 'completed') estimated++;
-    else untouched++;
+    else {
+      untouched++;
+      if ((i.parkCount || 0) > 0 || i.parked) parkedPending++;
+    }
 
     if (issuesWithVotes.has(i.id)) discussed++;
     if ((i.parkCount || 0) > 0 || i.parked) parked++;
   });
 
-  return { estimated, discussed, skipped, cancelled, parked, untouched, total: (issues || []).length };
+  return { estimated, discussed, skipped, cancelled, parked, parkedPending, untouched, total: (issues || []).length };
 }
 
 /**
@@ -477,7 +470,9 @@ export function calculateRoleEfforts(
   participants: Participant[],
   deck: DeckType,
   tshirtEquivalents?: Partial<Record<string, TshirtEquivalent>>,
-  rounding: RoundingMode = 'up'
+  rounding: RoundingMode = 'up',
+  /** Horas máximas do baralho da sala: só pesa no arredondamento "Carta mais próxima". */
+  maxHours?: unknown
 ) {
   const participantMap = new Map(participants.map(p => [p.id, p]));
   const categoryVotes: Record<string, number[]> = {};
@@ -516,7 +511,7 @@ export function calculateRoleEfforts(
 
   Object.entries(categoryVotes).forEach(([category, values]) => {
     if (values.length > 0) {
-      const avg = roundEstimate(values.reduce((a, b) => a + b, 0) / values.length, rounding, deck);
+      const avg = roundEstimate(values.reduce((a, b) => a + b, 0) / values.length, rounding, deck, maxHours);
       rolePoints[category] = String(avg);
       totalSum += avg;
     }
@@ -531,13 +526,18 @@ export function calculateRoleEfforts(
   };
 }
 
+/** O voto é uma estimativa de fato? "?", café, vazio e voto mascarado ("*", votos às cegas) não são. */
+export function isEstimateVote(value: string | null | undefined): value is string {
+  return !!value && value !== '?' && value !== '☕' && value !== '*';
+}
+
 /**
- * Verifica se houve consenso em uma categoria específica ou geral.
+ * Verifica se houve consenso em uma categoria específica ou geral: dois ou mais votos, todos estimativas e iguais.
+ * Todo mundo no "?" ou no café concorda que falta informação, não numa estimativa.
  */
-export function checkConsensus(votes: Vote[]) {
+export function checkConsensus(votes: readonly Pick<Vote, 'value'>[]) {
   if (votes.length <= 1) return false;
-  const values = new Set(votes.map(v => v.value));
-  return values.size === 1;
+  return votes.every(v => isEstimateVote(v.value)) && new Set(votes.map(v => v.value)).size === 1;
 }
 
 /**

@@ -3,7 +3,7 @@
  * contagens, filtro/ordem, leitura do lote (texto ou CSV) e conversão de
  * issues do Jira em itens da fila. Sem React — testável isoladamente.
  */
-import type { Issue } from '@/lib/types';
+import type { Issue, VotingRound } from '@/lib/types';
 import { isValidJiraKey } from '@/lib/utils';
 import { mapJiraTypeToIssueType } from '@/lib/poker-utils';
 
@@ -248,6 +248,14 @@ export function jiraIssueToQueueItem(r: JiraIssueLike): Partial<Issue> {
     jiraPoints: r.points ? String(r.points) : '',
     type: mapJiraTypeToIssueType(r.type),
   };
+}
+
+/** Quantas entraram na fila; a promessa resolve só depois de a sala gravar e rejeita se a gravação falhar. */
+export type BulkAddResult = number | void | Promise<number | void>;
+
+/** Rodada (mais recente) da tarefa. O título só vale para rodada antiga, sem `issueId`: há tarefas de mesmo nome. */
+export function roundOfIssue(rounds: readonly VotingRound[], issue: Pick<Issue, 'id' | 'title'>): VotingRound | null {
+  return rounds.find((r) => r.issueId === issue.id) ?? rounds.find((r) => !r.issueId && r.topic === issue.title) ?? null;
 }
 
 /** Texto do aviso depois de importar: conta só o que entrou de fato. */

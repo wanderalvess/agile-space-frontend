@@ -57,6 +57,15 @@ interface PokerChatProps {
   activeIssue?: any;
 }
 
+/** Mostra **trecho** em negrito (as respostas usam só essa marca). */
+function renderBold(text: string): React.ReactNode[] {
+  return text.split(/\*\*([^*]+)\*\*/g).map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
+}
+
+const welcomeText = (taskTitle?: string) => (taskTitle
+  ? `Olá! As buscas consideram a tarefa **${taskTitle}**. O que você deseja consultar (ex: API de pedido, tabela, serviço)?`
+  : 'Olá! Sou o Assistente Técnico da Base de Conhecimento. Digite sua dúvida (ex: "api de pedido", "winthor-faturamento", "tabela PCPEDC") para buscar instantaneamente.');
+
 export function PokerChat({ isOpen, onClose, activeTopic, activeIssue }: PokerChatProps) {
   const { session } = useAuth();
   const { settings: tdnSettings } = useTdnSettings();
@@ -68,20 +77,17 @@ export function PokerChat({ isOpen, onClose, activeTopic, activeIssue }: PokerCh
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
 
+  // Tarefa que entra na busca: a da mesa, com o interruptor "Analisar a tarefa em votação" ligado.
+  const contextTitle: string | undefined = useContext ? activeIssue?.title : undefined;
+
+  // A saudação acompanha a tarefa da mesa; a conversa em si não muda.
   useEffect(() => {
-    if (messages.length === 0) {
-      setMessages([
-        {
-          id: 'welcome',
-          role: 'assistant',
-          content: activeIssue
-            ? `Olá! Estou analisando a documentação para a tarefa **${activeIssue.title}**. O que você deseja consultar (ex: API de pedido, tabela, serviço)?`
-            : 'Olá! Sou o Assistente Técnico da Base de Conhecimento. Digite sua dúvida (ex: "api de pedido", "winthor-faturamento", "tabela PCPEDC") para buscar instantaneamente.',
-          timestamp: Date.now()
-        }
-      ]);
-    }
-  }, [activeIssue]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- espelha a tarefa da mesa na saudação
+    setMessages((prev) => {
+      const welcome: Message = { id: 'welcome', role: 'assistant', content: welcomeText(contextTitle), timestamp: prev[0]?.timestamp ?? Date.now() };
+      return prev.length === 0 ? [welcome] : prev.map((m) => (m.id === 'welcome' ? welcome : m));
+    });
+  }, [contextTitle]);
 
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -153,7 +159,7 @@ export function PokerChat({ isOpen, onClose, activeTopic, activeIssue }: PokerCh
 
       let localResults: ExtractedDoc[] = [];
       try {
-        const kbResponse = await knowledgeApi.semanticSearch(userQuery, 10);
+        const kbResponse = await knowledgeApi.semanticSearch(contextTitle ? `${userQuery} (tarefa: ${contextTitle})` : userQuery, 10);
         if (kbResponse?.content && kbResponse.content.length > 0) {
           localResults = kbResponse.content.map(doc => ({
             ...doc,
@@ -311,7 +317,7 @@ export function PokerChat({ isOpen, onClose, activeTopic, activeIssue }: PokerCh
                           msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'border border-border bg-muted/50 text-foreground'
                         )}
                       >
-                        {msg.content}
+                        {msg.role === 'assistant' ? renderBold(msg.content) : msg.content}
                       </div>
 
                       {((msg.extractedEndpoints && msg.extractedEndpoints.length > 0) || (msg.extractedTables && msg.extractedTables.length > 0)) && (

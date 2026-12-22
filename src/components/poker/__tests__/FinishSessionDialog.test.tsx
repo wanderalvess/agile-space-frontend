@@ -33,6 +33,22 @@ describe('Encerrar a sessão', () => {
     expect(screen.getByText(/1 de 3 estimadas já estão no Jira/)).toBeTruthy();
   });
 
+  it('com o resultado da mesa sem salvar, oferece salvar e encerrar', () => {
+    const onConfirm = vi.fn();
+    const onSaveAndConfirm = vi.fn();
+    render(<FinishSessionDialog open onOpenChange={() => {}} issues={issues} rounds={[]} onConfirm={onConfirm} unsaved={{ task: 'DDW-3', estimate: '(DEV 10h / QA 4h)', onSaveAndConfirm }} />);
+    expect(screen.getByRole('alert').textContent).toContain('(DEV 10h / QA 4h)');
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar e encerrar' }));
+    expect(onSaveAndConfirm).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('adiada sem estimativa conta uma vez só, fora da lista de não abordadas', () => {
+    render(<FinishSessionDialog open onOpenChange={() => {}} issues={[...issues, issue({ id: 'd', title: 'Ficou para depois', parked: true, parkCount: 1 })]} rounds={[]} onConfirm={vi.fn()} />);
+    expect(screen.queryByText('Ficou para depois')).toBeNull();
+    expect(screen.getByText('Sobrou na fila')).toBeTruthy();
+  });
+
   it('sem nada para o Jira fica só "Encerrar e gerar relatório", e mostra o que não foi abordado', () => {
     render(<FinishSessionDialog open onOpenChange={() => {}} issues={issues} rounds={[]} onConfirm={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'Encerrar e gerar relatório' })).toBeTruthy();

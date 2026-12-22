@@ -55,7 +55,7 @@ export function JiraPublishDialog({ roomId, issue, open, onOpenChange, onPublish
     if (!issueId || !draft || invalid || loading) return;
     setSending(true);
     try {
-      const job = await jiraPublishApi.submit(roomId, issueId, buildSteps(draft));
+      const job = await jiraPublishApi.submit(roomId, issueId, buildSteps(draft), draft.preview.alreadySent);
       setResult(job);
       onPublished?.(job);
       if (job.status === 'DONE') {

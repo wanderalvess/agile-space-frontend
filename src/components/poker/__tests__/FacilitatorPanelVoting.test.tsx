@@ -12,6 +12,31 @@ function renderPanel(props: Partial<React.ComponentProps<typeof FacilitatorPanel
   return onUpdateSettings;
 }
 
+describe('FacilitatorPanel: campos numéricos e padrões', () => {
+  it('grava as horas máximas só ao sair do campo', () => {
+    const save = renderPanel({ deck: 'hours', maxHours: 37 });
+    const input = screen.getByLabelText('Horas máximas (valor personalizado)') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '2' } });
+    fireEvent.change(input, { target: { value: '24' } });
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.blur(input);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith({ maxHours: 24 });
+  });
+
+  it('sala antiga, sem os campos, mostra Adiar e Cancelar ligados (é o que a mesa faz)', () => {
+    renderPanel();
+    for (const id of ['park-task', 'cancel-task']) {
+      expect(document.getElementById(id)?.getAttribute('aria-checked')).toBe('true');
+    }
+  });
+
+  it('cargo de gestão em "Quem vota" avisa que não entra na estimativa', () => {
+    renderPanel({ votingCargos: ['Developer', 'Tech Lead'] });
+    expect(screen.getByText(/não entra na estimativa por papel/)).toBeTruthy();
+  });
+});
+
 describe('FacilitatorPanel: "Quem vota"', () => {
   it('troca o interruptor "Gestão pode votar" por "Quem vota", na aba Votação', () => {
     renderPanel();

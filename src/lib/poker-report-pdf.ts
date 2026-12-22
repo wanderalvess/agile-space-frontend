@@ -96,6 +96,9 @@ export interface ReportPdfOptions {
 
 type Align = 'left' | 'right' | 'center';
 
+/** Linhas de nota por cartão: a página A4 comporta com folga um cartão cheio. */
+const NOTE_CARD_LINES = 40;
+
 class Sheet {
   y = M.top;
   /** Páginas de continuação ganham o cabeçalho corrido. */
@@ -714,16 +717,20 @@ function drawReportBody(s: Sheet, report: SessionReportData, now: Date) {
   if (hl.withNotes.length > 0) {
     s.ensure(s.lh(11) + 24);
     s.heading('Notas de refinamento');
-    for (let i = 0; i < hl.withNotes.length; i += 2) {
-      const pair = hl.withNotes.slice(i, i + 2);
-      const laid = pair.map((t) => {
-        const innerW = cardW - 6;
-        const head = s.wrap(`${t.key ? `${t.key} · ` : ''}${t.title}`, innerW, 'bold', 9, 2);
-        const dev = t.devNotes ? s.wrap(`DEV  ${t.devNotes}`, innerW, 'normal', 9, 8) : [];
-        const qa = t.qaNotes ? s.wrap(`QA  ${t.qaNotes}`, innerW, 'normal', 9, 8) : [];
-        const hh = 3 + head.length * s.lh(9) + 1 + (dev.length + qa.length) * s.lh(9) + 3;
-        return { head, dev, qa, hh };
-      });
+    // A nota sai inteira: a que não cabe num cartão segue em outro, marcado como continuação.
+    const innerW = cardW - 6;
+    const noteCards = hl.withNotes.flatMap((t) => {
+      const name = `${t.key ? `${t.key} · ` : ''}${t.title}`;
+      const body = [t.devNotes ? `DEV  ${t.devNotes}` : '', t.qaNotes ? `QA  ${t.qaNotes}` : ''].flatMap((text) =>
+        (text ? s.wrap(text, innerW, 'normal', 9) : []).map((line, i) => ({ line, first: i === 0 }))
+      );
+      return Array.from({ length: Math.max(1, Math.ceil(body.length / NOTE_CARD_LINES)) }, (_, part) => ({
+        head: s.wrap(part === 0 ? name : `${t.key ?? t.title} (continuação)`, innerW, 'bold', 9, 2),
+        body: body.slice(part * NOTE_CARD_LINES, (part + 1) * NOTE_CARD_LINES),
+      }));
+    });
+    for (let i = 0; i < noteCards.length; i += 2) {
+      const laid = noteCards.slice(i, i + 2).map((c) => ({ ...c, hh: 3 + (c.head.length + c.body.length) * s.lh(9) + 1 + 3 }));
       const rowH = Math.max(...laid.map((l) => l.hh));
       s.ensure(rowH);
       laid.forEach((l, j) => {
@@ -732,8 +739,8 @@ function drawReportBody(s: Sheet, report: SessionReportData, now: Date) {
         s.font('bold', 9, NAVY);
         let ny = s.y + 3;
         ny += s.lines(l.head, x + 3, ny, 9) + 1;
-        [...l.dev, ...l.qa].forEach((line) => {
-          const m = /^(DEV|QA) /.exec(line);
+        l.body.forEach(({ line, first }) => {
+          const m = first ? /^(DEV|QA) /.exec(line) : null;
           if (m) {
             s.font('bold', 9, NAVY);
             s.line(m[1], x + 3, ny);

@@ -12,7 +12,7 @@ async function httpError(res: Response, fallback: string): Promise<Error> {
     if (text) {
       try {
         const body = JSON.parse(text);
-        detail = body.error || body.message || text;
+        detail = body.message || body.error || text;
       } catch {
         detail = text;
       }
@@ -20,7 +20,7 @@ async function httpError(res: Response, fallback: string): Promise<Error> {
   } catch {
     // corpo ilegível: segue só com o status
   }
-  return new Error(`${fallback} (HTTP ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ''})`);
+  return Object.assign(new Error(`${fallback} (HTTP ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ''})`), { status: res.status, detail });
 }
 
 

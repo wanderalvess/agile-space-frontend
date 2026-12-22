@@ -7,6 +7,7 @@ import {
   formatEstimateCopy,
   formatRoleForCopy,
   getParticipantCategory,
+  isEstimateVote,
   type SessionBreakdown,
   type TopicTimingRow,
 } from './poker-utils';
@@ -136,7 +137,7 @@ export interface ReportTask {
   rounds: number;
   parkCount: number;
   /** Como a tarefa adiada terminou. */
-  parkOutcome: 'retomada e estimada' | 'terminou pulada' | 'ficou pendente' | null;
+  parkOutcome: 'retomada e estimada' | 'terminou pulada' | 'terminou cancelada' | 'ficou pendente' | null;
   parkedNote: string | null;
   divergence: TaskDivergence | null;
   decisionNote: string | null;
@@ -332,7 +333,9 @@ export function criticalDivergence(
 ): TaskDivergence | null {
   const byRole = roleVotesOfRound(round, participants);
   let worst: { role: string; spread: number; low: string; high: string } | null = null;
-  for (const [role, values] of Object.entries(byRole)) {
+  for (const [role, all] of Object.entries(byRole)) {
+    // "?" e café não são estimativa: não contam como valor divergente.
+    const values = all.filter(isEstimateVote);
     if (values.length < 2) continue;
     if (deck === 'hours') {
       const nums = values.map(Number).filter((n) => !isNaN(n));
@@ -378,6 +381,7 @@ function rolePointsOf(issue: Issue): Record<string, number> {
 
 function parkOutcomeOf(i: Issue): ReportTask['parkOutcome'] {
   if (!((i.parkCount || 0) > 0 || i.parked)) return null;
+  if (i.cancelled) return 'terminou cancelada';
   if (i.skipped) return 'terminou pulada';
   return i.status === 'completed' ? 'retomada e estimada' : 'ficou pendente';
 }

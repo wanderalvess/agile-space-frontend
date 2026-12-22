@@ -50,6 +50,16 @@ describe('PDF do relatório', () => {
     expect(drawn.some((d) => d.text === 'Resultados da sessão')).toBe(false);
   });
 
+  it('nota longa sai inteira, em cartões de continuação', () => {
+    const input = bigSession();
+    const words = Array.from({ length: 900 }, (_, i) => `palavra${i}`);
+    input.issues = input.issues.map((i, n) => (n === 0 ? { ...i, devNotes: words.join(' ') } : i));
+    const { drawn } = make(input, { includeResults: false });
+    const text = drawn.map((d) => d.text).join(' ');
+    expect(words.filter((w) => !new RegExp(`\\b${w}\\b`).test(text))).toEqual([]);
+    expect(text).toContain('(continuação)');
+  });
+
   it('tabela pagina sem perder tarefas e repete o cabeçalho', () => {
     const { drawn } = make(bigSession(), { includeResults: false });
     const headerPages = drawn.filter((d) => d.text === 'TAREFA').map((d) => d.page);

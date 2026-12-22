@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { FIELD, SelectField } from '@/components/room-kit';
 import { HOURS_MAX_LIMIT, HOURS_MAX_MIN, HOURS_MAX_PRESETS } from '@/lib/poker-deck';
@@ -16,11 +16,13 @@ const OPTIONS = [
  * "Horas máximas do baralho": opções prontas e valor personalizado (inteiro de 1 a 100).
  * `value` é sempre um número válido; quem usa decide o que gravar.
  */
-export function MaxHoursField({ id, value, onChange, className }: {
+export function MaxHoursField({ id, value, onChange, className, commitOnBlur = false }: {
   id: string;
   value: number;
   onChange: (value: number) => void;
   className?: string;
+  /** Grava só ao sair do campo ou no Enter (sala ao vivo: cada gravação salva a sala inteira). */
+  commitOnBlur?: boolean;
 }) {
   const isPreset = (HOURS_MAX_PRESETS as readonly number[]).includes(value);
   const [custom, setCustom] = useState(!isPreset);
@@ -42,6 +44,16 @@ export function MaxHoursField({ id, value, onChange, className }: {
     if (clamped !== value) onChange(clamped);
   };
 
+  // Fechar a janela com Esc desmonta o campo sem passar pelo "blur": o que foi digitado não se perde.
+  const flushRef = useRef(() => {});
+  useEffect(() => {
+    flushRef.current = () => {
+      const n = Math.floor(Number(draft));
+      if (commitOnBlur && custom && Number.isFinite(n) && n >= HOURS_MAX_MIN && Math.min(HOURS_MAX_LIMIT, n) !== value) onChange(Math.min(HOURS_MAX_LIMIT, n));
+    };
+  });
+  useEffect(() => () => flushRef.current(), []);
+
   return (
     <div className={cn('flex items-center gap-2', className)}>
       {custom && (
@@ -56,6 +68,7 @@ export function MaxHoursField({ id, value, onChange, className }: {
           aria-label="Horas máximas (valor personalizado)"
           onChange={(e) => {
             setDraft(e.target.value);
+            if (commitOnBlur) return;
             const n = Math.floor(Number(e.target.value));
             if (Number.isFinite(n) && n >= HOURS_MAX_MIN && n <= HOURS_MAX_LIMIT && n !== value) onChange(n);
           }}

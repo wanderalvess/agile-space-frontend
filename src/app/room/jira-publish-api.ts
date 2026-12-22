@@ -37,6 +37,8 @@ export interface JiraPublishPreview {
   qaHours?: number | null;
   steps: JiraPublishStep[];
   warnings: string[];
+  /** Já foi enviada antes: enviar de novo atualiza as sub-tarefas daquele envio (backend antigo não manda). */
+  alreadySent?: boolean;
 }
 
 export interface JiraPublishJob {
@@ -53,6 +55,9 @@ export interface JiraPublishJob {
   updatedAt?: string | null;
   finishedAt?: string | null;
   steps: JiraPublishStep[];
+  /** Horas levadas ao Jira; nulas nos envios antigos (não dá para saber). */
+  devHours?: number | null;
+  qaHours?: number | null;
   // Só na tela de envios da squad:
   requestedByName?: string | null;
   roomTitle?: string | null;
@@ -134,10 +139,10 @@ export const jiraPublishApi = {
     return res.json();
   },
 
-  async submit(roomId: string, issueId: string, steps: JiraPublishStep[]): Promise<JiraPublishJob> {
+  async submit(roomId: string, issueId: string, steps: JiraPublishStep[], resend = false): Promise<JiraPublishJob> {
     const res = await authFetch(`${API_BASE_URL}/poker/${encodeURIComponent(roomId)}/jira-publish`, {
       method: 'POST',
-      body: JSON.stringify({ issueId, steps }),
+      body: JSON.stringify(resend ? { issueId, steps, resend: true } : { issueId, steps }),
     });
     if (!res.ok) throw await readError(res, 'Falha ao enviar para o Jira');
     return res.json();
@@ -187,6 +192,23 @@ export const jiraPublishApi = {
     if (!res.ok) throw await readError(res, 'Falha ao descartar o envio');
   },
 };
+
+/**
+ * A tarefa foi revotada depois de enviada? Compara as horas que o envio levou com a estimativa de agora. Só responde
+ * sim quando dá para saber: envio concluído, com horas registradas, e estimativa atual em número.
+ */
+export function isSendOutdated(
+  job: Pick<JiraPublishJob, 'status' | 'devHours' | 'qaHours'>,
+  issue: { devPoints?: string | null; qaPoints?: string | null }
+): boolean {
+  if (job.status !== 'DONE' || (job.devHours == null && job.qaHours == null)) return false;
+  const now = (raw?: string | null) => {
+    const n = Number(String(raw ?? '').trim().replace(/h$/i, '').replace(',', '.'));
+    return raw != null && String(raw).trim() !== '' && Number.isFinite(n) ? n : null;
+  };
+  return ([[job.devHours, now(issue.devPoints)], [job.qaHours, now(issue.qaPoints)]] as const)
+    .some(([sent, current]) => current !== null && current !== (sent ?? 0));
+}
 
 /** Rótulo curto de um passo para listas e prévias. */
 export function describeStep(step: JiraPublishStep): string {

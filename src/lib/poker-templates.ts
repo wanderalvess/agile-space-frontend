@@ -1,4 +1,5 @@
 import type { DeckType, Room, Issue } from './types';
+import { isValidJiraKey } from './utils';
 
 /**
  * Templates de sala de poker: deck + configurações do facilitador + backlog (títulos/links), para reabrir uma
@@ -12,7 +13,8 @@ export interface PokerTemplate {
   name: string;
   deckType: DeckType;
   settings: NonNullable<Room['settings']>;
-  backlog: { title: string; jiraLink?: string; type?: Issue['type'] }[];
+  /** `key`: o servidor ainda guarda só título, link e tipo; na volta ela sai do link ou do título (templateItemKey). */
+  backlog: { title: string; key?: string; jiraLink?: string; type?: Issue['type'] }[];
   createdAt: string;
   /** Só nos templates do servidor. */
   squadId?: string;
@@ -58,18 +60,29 @@ export function cleanTemplateName(name: string | null | undefined, fallback = TE
   return cleaned || fallback;
 }
 
+/** Chave do Jira de uma tarefa do template: a gravada, a do link (/browse/ABC-123) ou a que abre o título ("ABC-123 - ..."). */
+export function templateItemKey(item: { title: string; key?: string | null; jiraLink?: string }): string | null {
+  const candidates = [
+    item.key,
+    /\/browse\/([A-Za-z][A-Za-z0-9_]*-\d+)/.exec(item.jiraLink ?? '')?.[1],
+    /^\s*([A-Z][A-Z0-9_]*-\d+)(?:\s+-\s|\s*$)/.exec(item.title)?.[1],
+  ];
+  const found = candidates.find((c) => !!c && isValidJiraKey(c));
+  return found ? found.toUpperCase() : null;
+}
+
 /** Template a partir de uma sala em andamento (baralho, configurações e títulos do backlog). */
 export function templateFromRoom(input: {
   name: string;
   deckType: DeckType;
   settings?: Room['settings'];
-  issues?: readonly Pick<Issue, 'title' | 'jiraLink' | 'type'>[];
+  issues?: readonly (Pick<Issue, 'title' | 'jiraLink' | 'type'> & { key?: string | null })[];
 }): Omit<PokerTemplate, 'id' | 'createdAt'> {
   return {
     name: cleanTemplateName(input.name),
     deckType: input.deckType,
     settings: { ...(input.settings ?? {}) },
-    backlog: (input.issues ?? []).map((i) => ({ title: i.title, jiraLink: i.jiraLink || undefined, type: i.type })),
+    backlog: (input.issues ?? []).map((i) => ({ title: i.title, key: i.key || undefined, jiraLink: i.jiraLink || undefined, type: i.type })),
   };
 }
 

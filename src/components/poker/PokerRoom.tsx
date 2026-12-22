@@ -4,9 +4,11 @@ import { plural } from '@/lib/plural';
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Participant, DeckType, Vote, VotingRound, TimerState, Role, Issue, Room } from '@/lib/types';
-import { calculateRoleEfforts, buildDefaultSettingsPatch, getParticipantCategory, checkConsensus, canParticipantVote, TECHNICAL_CATEGORIES, isParticipantPresent, getEligibleStatsVotes, votingCargosOf, resolveTshirtHours, computeSessionBreakdown, computeTopicTiming, roundEstimate, resolveRoundingMode } from '@/lib/poker-utils';
+import { calculateRoleEfforts, buildDefaultSettingsPatch, getParticipantCategory, checkConsensus, isEstimateVote, formatEstimateCopy, canParticipantVote, TECHNICAL_CATEGORIES, isParticipantPresent, getEligibleStatsVotes, votingCargosOf, resolveTshirtHours, computeSessionBreakdown, computeTopicTiming, roundEstimate, resolveRoundingMode } from '@/lib/poker-utils';
 import { summarizeRound, divergenceLabel } from '@/lib/poker-results';
 import { plainSnippet } from '@/lib/poker-table';
+import type { BulkAddResult } from '@/lib/poker-queue';
+import { formatEstimateLabel } from '@/lib/poker-report';
 import { ParticipantList } from '@/components/poker/ParticipantList';
 import { Controls } from '@/components/poker/Controls';
 import { RoundCenter, RoleBreakdown } from '@/components/poker/Results';
@@ -19,7 +21,8 @@ import { History } from './History';
 import { JiraPublishDialog } from './JiraPublishDialog';
 import { JiraPublishQueue } from './JiraPublishQueue';
 import { JiraBatchPublishDialog } from './JiraBatchPublishDialog';
-import { jiraPublishApi, JIRA_PUBLISH_EVENT, type JiraPublishJob } from '@/app/room/jira-publish-api';
+import { isSendOutdated, jiraPublishApi, JIRA_PUBLISH_EVENT, type JiraPublishJob } from '@/app/room/jira-publish-api';
+import type { JiraTaskStatus } from './report/ReportTaskTable';
 import { FacilitatorPanel } from './FacilitatorPanel';
 import { pokerApi } from '../../app/room/api';
 import { TopicQueue } from './TopicQueue';
@@ -104,7 +107,7 @@ interface PokerRoomProps {
   sessionStartedAt?: string;
   sessionEndedAt?: string;
   onAddIssue: (title: string, jiraLink?: string, type?: Issue['type'], extraData?: Partial<Issue>) => void;
-  onBulkAddIssues: (items: Partial<Issue>[]) => number | void;
+  onBulkAddIssues: (items: Partial<Issue>[]) => BulkAddResult;
   onSelectIssue: (issueId: string, autoSavePoints?: { points: string; devPoints?: string; qaPoints?: string; rolePoints?: Record<string, string> }) => void;
   onDeleteIssue: (issueId: string) => void;
   onCompleteIssue: (points: string, devPoints?: string, qaPoints?: string, rolePoints?: Record<string, string>) => void;
@@ -112,7 +115,8 @@ interface PokerRoomProps {
   onParkIssue?: (note: string) => void;
   onCancelIssue?: (issueId: string, note?: string) => void;
   onStartSession?: () => void;
-  onFinishSession?: () => void;
+  /** Com `estimate`, a tarefa da mesa (já revelada) é salva na mesma gravação do encerramento. */
+  onFinishSession?: (estimate?: SavableEstimate) => void;
   onUnskipIssue?: (id: string) => void;
   onUncancelIssue?: (id: string) => void;
   onRevoteIssue?: (id: string) => void;
@@ -123,6 +127,8 @@ interface PokerRoomProps {
   onSendMessage?: (text: string, kind: 'text' | 'code', channelId: string) => void;
   onDeleteMessage?: (messageId: string, channelId: string) => void;
 }
+
+type SavableEstimate = { points: string; devPoints?: string; qaPoints?: string; rolePoints?: Record<string, string> };
 
 const PokerRoomComponent = ({
   roomId,
@@ -288,7 +294,8 @@ const PokerRoomComponent = ({
   useEffect(() => {
     if (!isTheaterMode) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsTheaterMode(false);
+      // Esc que já fechou um menu ou diálogo não tira também da apresentação.
+      if (e.key === 'Escape' && !e.defaultPrevented) setIsTheaterMode(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -329,7 +336,8 @@ const PokerRoomComponent = ({
   const notifiedTurnRef = useRef<string | null>(null);
   useEffect(() => {
     if (!settings?.turnNotification) { notifiedTurnRef.current = null; return; }
-    if (!activeIssueId || votesRevealed || currentUserVote) return;
+    // Antes de "Iniciar refinamento" o baralho está fechado: ainda não é a vez de ninguém.
+    if (!sessionStartedAt || !activeIssueId || votesRevealed || currentUserVote) return;
     if (!canParticipantVote(currentUser, votingCargos)) return;
     if (notifiedTurnRef.current === activeIssueId) return;
     notifiedTurnRef.current = activeIssueId;
@@ -353,7 +361,7 @@ const PokerRoomComponent = ({
         };
       } catch { /* ignore */ }
     }
-  }, [settings?.turnNotification, votingCargos, activeIssueId, votesRevealed, currentUserVote, currentUser, isSoundEnabled, toast, issuesQueue]);
+  }, [settings?.turnNotification, votingCargos, sessionStartedAt, activeIssueId, votesRevealed, currentUserVote, currentUser, isSoundEnabled, toast, issuesQueue]);
 
   const isInitialState = issuesQueue.length === 0;
   // Sessão encerrada: ou a fila acabou (todos concluídos), ou o facilitador
@@ -370,7 +378,8 @@ const PokerRoomComponent = ({
     const participantMap = new Map(participants.map(p => [p.id, p]));
     const groupedVotes = new Map<string, { participantId: string; value: string }[]>();
 
-    votes.forEach(vote => {
+    // "?" e café são pedido de informação ou pausa, não um valor divergente.
+    getEligibleStatsVotes(votes, participants, votingCargos).filter(v => isEstimateVote(v.value)).forEach(vote => {
       const p = participantMap.get(vote.participantId);
       if (!p) return;
       
@@ -403,7 +412,7 @@ const PokerRoomComponent = ({
             }
           }
         } else {
-          if (!checkConsensus(roleVotes as any)) {
+          if (!checkConsensus(roleVotes)) {
             roleVotes.forEach(v => map.set(v.participantId, 'destructive'));
           }
         }
@@ -411,7 +420,7 @@ const PokerRoomComponent = ({
     });
 
     return map;
-  }, [votesRevealed, votes, participants, deck, settings?.divergenceThresholds?.warn, settings?.divergenceThresholds?.high]);
+  }, [votesRevealed, votes, participants, votingCargos, deck, settings?.divergenceThresholds?.warn, settings?.divergenceThresholds?.high]);
 
   const stats = useMemo(() => {
     if (!isSessionFinished) return null;
@@ -488,17 +497,35 @@ const PokerRoomComponent = ({
     }
 
     // Salvamento manual (caso queiram forçar uma atualização)
-    const finishedIssues = issuesQueue.filter(i => i.status === 'completed');
-    const summary = {
-      estimatedTasks: finishedIssues.map(i => ({ title: i.title, points: i.estimatedPoints })),
-      stats: stats || {}
-    };
+    // Pulada e cancelada também ficam "completed", mas não foram estimadas.
+    const estimated = issuesQueue.filter(i => i.status === 'completed' && !i.skipped && !i.cancelled);
 
     try {
       // saveOrUpdateRoom persiste o registro inteiro (sem PATCH parcial no
       // backend), então buscamos o estado atual da sala antes de gravar só o
       // resumo por cima, evitando sobrescrever os demais campos com valores vazios.
       const currentRoom = await pokerApi.getRoom(roomId);
+      // Junta ao resumo do encerramento: puladas, canceladas, adiadas e a contagem continuam lá.
+      const previous = currentRoom.summary ?? {};
+      const summary = {
+        ...previous,
+        estimatedTasks: estimated.map(i => ({ title: i.title, points: i.estimatedPoints })),
+        ...(stats ? {
+          breakdown: stats.breakdown,
+          stats: {
+            ...previous.stats,
+            totalTopics: stats.breakdown.estimated,
+            discussedTopics: stats.breakdown.discussed,
+            skippedTopics: stats.breakdown.skipped,
+            cancelledTopics: stats.breakdown.cancelled,
+            parkedTopics: stats.breakdown.parked,
+            untouchedTopics: stats.breakdown.untouched,
+            totalPoints: stats.totalPoints,
+            durationStr: stats.durationStr,
+            avgTimePerTopic: stats.avgTimePerTopic,
+          },
+        } : {}),
+      };
       await pokerApi.saveOrUpdateRoom({ ...currentRoom, summary });
       toast({ title: "Histórico sincronizado!", description: "O resumo da sessão foi atualizado para todos no Workspace." });
     } catch (err) {
@@ -510,10 +537,12 @@ const PokerRoomComponent = ({
   const roundingMode = resolveRoundingMode(settings?.roundingMode);
 
   const getCalculatedPoints = () => {
+    // Só quem vota na sala: "Quem vota" pode ter mudado com votos já na mesa.
+    const eligible = getEligibleStatsVotes(votes, participants, votingCargos);
     if (votes.length === 0) return null;
 
     if (deck === 'hours' || deck === 'fibonacci' || !deck) {
-      const result = calculateRoleEfforts(votes, participants, deck || 'fibonacci', undefined, roundingMode);
+      const result = calculateRoleEfforts(eligible, participants, deck || 'fibonacci', undefined, roundingMode, settings?.maxHours);
       if (deck === 'hours' && Object.keys(adjusted).length > 0) {
         const rolePoints = { ...result.rolePoints, ...adjusted };
         const total = Object.values(rolePoints).reduce((acc, v) => acc + (Number(v) || 0), 0);
@@ -535,8 +564,6 @@ const PokerRoomComponent = ({
       // FINAL salva na issue ficava presa na moda mesmo quando o card já
       // mostrava a média real em horas (inconsistência entre o que se vê e
       // o que se salva).
-      // Só os votos de quem vota na sala (observador e espectador ficam de fora), igual ao que o resumo da revelação mostra.
-      const eligible = getEligibleStatsVotes(votes, participants, votingCargos);
       const numericVals = eligible
         .map(v => resolveTshirtHours(v.value, settings?.tshirtEquivalents))
         .filter(n => !isNaN(n));
@@ -544,7 +571,7 @@ const PokerRoomComponent = ({
         const avg = roundEstimate(numericVals.reduce((a, b) => a + b, 0) / numericVals.length, roundingMode, deck);
         return { points: String(avg) };
       }
-      const allVoteValues = eligible.map(v => v.value).filter(v => v !== '?' && v !== '☕');
+      const allVoteValues = eligible.map(v => v.value).filter(isEstimateVote);
       if (allVoteValues.length === 0) return null;
       const voteCounts = allVoteValues.reduce((acc, value) => { acc[value] = (acc[value] || 0) + 1; return acc; }, {} as Record<string, number>);
       const points = Object.keys(voteCounts).reduce((a, b) => voteCounts[a] > voteCounts[b] ? a : b);
@@ -582,10 +609,16 @@ const PokerRoomComponent = ({
   }, [roomId]);
   const jiraStatusByIssueId = useMemo(() => {
     // O envio mais recente de cada tarefa (a lista vem do mais novo para o mais antigo).
-    const out: Record<string, JiraPublishJob['status']> = {};
-    for (const j of jiraJobs) if (j.issueId && !(j.issueId in out)) out[j.issueId] = j.status;
+    const out: Record<string, JiraTaskStatus> = {};
+    const byId = new Map(issuesQueue.map(i => [i.id, i]));
+    for (const j of jiraJobs) {
+      if (!j.issueId || j.issueId in out) continue;
+      const issue = byId.get(j.issueId);
+      // Revotada depois do envio: o Jira está com as horas antigas.
+      out[j.issueId] = issue?.status === 'completed' && isSendOutdated(j, issue) ? 'OUTDATED' : j.status;
+    }
     return out;
-  }, [jiraJobs]);
+  }, [jiraJobs, issuesQueue]);
   const handleJiraRetry = async (jobId: string) => {
     setJiraRetryingId(jobId);
     try {
@@ -596,7 +629,7 @@ const PokerRoomComponent = ({
       setJiraRetryingId(null);
     }
   };
-  // Estimadas com chave do Jira que ainda não foram (ou falharam): o encerrar e o relatório oferecem enviar todas de uma vez.
+  // Estimadas com chave do Jira que ainda não foram, falharam ou mudaram depois do envio: o encerrar e o relatório oferecem enviar todas de uma vez.
   const jiraPendingIssues = useMemo(
     () => issuesQueue.filter(i => i.key && i.status === 'completed' && !i.skipped && !i.cancelled && jiraStatusByIssueId[i.id] !== 'DONE' && jiraStatusByIssueId[i.id] !== 'RUNNING'),
     [issuesQueue, jiraStatusByIssueId]
@@ -605,6 +638,8 @@ const PokerRoomComponent = ({
     () => issuesQueue.filter(i => i.key && i.status === 'completed' && jiraStatusByIssueId[i.id] === 'DONE').length,
     [issuesQueue, jiraStatusByIssueId]
   );
+  const jiraFailedCount = jiraPendingIssues.filter(i => jiraStatusByIssueId[i.id] === 'ERROR').length;
+  const jiraOutdatedCount = jiraPendingIssues.filter(i => jiraStatusByIssueId[i.id] === 'OUTDATED').length;
   const [jiraBatch, setJiraBatch] = useState<Issue[] | null>(null);
   const [isJiraBatchOpen, setIsJiraBatchOpen] = useState(false);
   const openJiraBatch = (list: Issue[]) => {
@@ -618,11 +653,14 @@ const PokerRoomComponent = ({
   );
 
   /** Estimativa que pode ser salva, ou null quando ninguém estimou de fato. */
-  const getSavableEstimate = () => {
-    const result = getCalculatedPoints() as { points: string; devPoints?: string; qaPoints?: string; rolePoints?: Record<string, string> } | null;
+  const getSavableEstimate = (): SavableEstimate | null => {
+    const result = getCalculatedPoints() as SavableEstimate | null;
+    // Horas definidas à mão pelo facilitador valem mesmo que todos tenham votado "?".
+    if (result && deck === 'hours' && Object.values(adjusted).some(v => Number(v) > 0) && Number(result.points) > 0) return result;
+    const eligible = getEligibleStatsVotes(votes, participants, votingCargos);
     // Só "?" / café (ou só gestão) não é estimativa: salvar "0" apagaria a informação de que ninguém estimou.
-    const hasNumericVote = votes.some(v => v.value !== '?' && v.value !== '☕');
-    if (!result || !hasNumericVote || (deck !== 'tshirt' && Number(result.points) === 0 && !votes.some(v => Number(v.value) === 0))) return null;
+    const hasNumericVote = eligible.some(v => isEstimateVote(v.value));
+    if (!result || !hasNumericVote || (deck !== 'tshirt' && Number(result.points) === 0 && !eligible.some(v => Number(v.value) === 0))) return null;
     return result;
   };
 
@@ -672,18 +710,16 @@ const PokerRoomComponent = ({
 
   // Consenso pleno (todos os votos elegíveis iguais) e divergência crítica —
   // alimentam o auto-consenso e a sugestão de revotação (ambos opt-in).
-  const hasConsensus = useMemo(() => {
-    const eligible = getEligibleStatsVotes(votes, participants, votingCargos);
-    return eligible.length > 1 && new Set(eligible.map(v => v.value)).size === 1;
-  }, [votes, participants, votingCargos]);
+  // Todo mundo no "?" (ou votos ainda mascarados, "*") não é consenso.
+  const hasConsensus = useMemo(() => checkConsensus(getEligibleStatsVotes(votes, participants, votingCargos)), [votes, participants, votingCargos]);
   const hasHighDivergence = useMemo(() => [...divergences.values()].some(d => d === 'destructive'), [divergences]);
 
   // Resultado da rodada revelada (mesma conta do salvar): alimenta o centro da mesa, os cartões por papel e o "Copiar estimativa".
   const summary = useMemo(
     () => (votesRevealed
-      ? summarizeRound(votes, participants, deck, { votingCargos, tshirtEquivalents: settings?.tshirtEquivalents, roundingMode })
+      ? summarizeRound(votes, participants, deck, { votingCargos, tshirtEquivalents: settings?.tshirtEquivalents, roundingMode, maxHours: settings?.maxHours })
       : null),
-    [votesRevealed, votes, participants, deck, votingCargos, settings?.tshirtEquivalents, roundingMode]
+    [votesRevealed, votes, participants, deck, votingCargos, settings?.tshirtEquivalents, settings?.maxHours, roundingMode]
   );
   const roundDivergenceLabel = useMemo(() => {
     if (!summary) return undefined;
@@ -715,10 +751,12 @@ const PokerRoomComponent = ({
   // tópico). Ao completar, votesRevealed volta a false e o gate impede repetir.
   const autoConsensusRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!settings?.autoConsensus || !runsAutomations || !votesRevealed || !activeIssueId || !hasConsensus) return;
+    // Votação reaberta: a próxima revelação da mesma tarefa pode salvar sozinha de novo.
+    if (!votesRevealed) { autoConsensusRef.current = null; return; }
+    if (!settings?.autoConsensus || !runsAutomations || !activeIssueId || !hasConsensus) return;
     if (autoConsensusRef.current === activeIssueId) return;
-    autoConsensusRef.current = activeIssueId;
-    handleCalculateAndComplete();
+    // Só marca como feito se um salvamento saiu de fato.
+    if (getSavableEstimate() && handleCalculateAndComplete()) autoConsensusRef.current = activeIssueId;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings?.autoConsensus, runsAutomations, votesRevealed, activeIssueId, hasConsensus]);
 
@@ -752,13 +790,23 @@ const PokerRoomComponent = ({
   };
 
   const activeIssue = issuesQueue.find(i => i.id === activeIssueId);
+  // Encerrar com a rodada revelada e sem salvar descartaria o resultado: o diálogo oferece salvar junto.
+  const unsavedEstimate = isFinishDialogOpen && votesRevealed && activeIssueId ? getSavableEstimate() : null;
+  const unsavedResult = unsavedEstimate ? {
+    estimate: unsavedEstimate,
+    label: (deck === 'hours' && formatEstimateCopy(Object.entries(unsavedEstimate.rolePoints ?? {}).map(([role, value]) => ({ role, value })), 'h', { skipZero: true }))
+      || formatEstimateLabel(unsavedEstimate.points, deck),
+  } : null;
   const activeIssueIndex = issuesQueue.findIndex(i => i.id === activeIssueId);
   const hasNextPending = activeIssueIndex !== -1 && issuesQueue.slice(activeIssueIndex + 1).some(i => i.status === 'pending');
 
   // Quórum: votantes elegíveis (mesma regra do denominador) E online que ainda
   // não votaram. Excluir offline evita que um fantasma (aba fechada) trave o
   // "FALTAM N" pra sempre. Alimenta o aviso antes da revelação.
-  const eligibleVoters = participants.filter(p => canParticipantVote(p, votingCargos) && onlineIds.has(p.id));
+  // Quem votou e caiu continua na conta (nos dois lados), senão "3/3" escondia alguém online sem votar.
+  const votedIds = new Set(votes.map(v => v.participantId));
+  const eligibleVoters = participants.filter(p => canParticipantVote(p, votingCargos) && (onlineIds.has(p.id) || votedIds.has(p.id)));
+  const votedCount = eligibleVoters.filter(p => votedIds.has(p.id)).length;
 
   // Categorias técnicas realmente presentes na sala — alimentam o revote
   // seletivo genérico (antes só Dev/QA fixos).
@@ -785,6 +833,7 @@ const PokerRoomComponent = ({
       deck={deck}
       rounds={votingRounds || []}
       participants={participants}
+      anonymousReveal={!!settings?.anonymousReveal}
       autoOpenJiraImportSignal={jiraImportSignal}
       autoOpenAddFormSignal={addFormSignal}
     />
@@ -970,8 +1019,8 @@ const PokerRoomComponent = ({
             onDeleteRoom={onDeleteRoom}
             canReveal={votes.length > 0}
             showReveal={showRevealButton && !showReadyScreen}
-            votedCount={votes.length}
-            voterTotal={Math.max(eligibleVoters.length, votes.length)}
+            votedCount={votedCount}
+            voterTotal={eligibleVoters.length}
             onReveal={handleReveal}
             save={canSaveRound ? { label: hasNextPending ? 'Salvar e avançar' : 'Salvar final', onSave: handleSaveAndAdvance } : null}
             progress={sessionProgress}
@@ -1044,9 +1093,9 @@ const PokerRoomComponent = ({
               sessionStartedAt={sessionStartedAt}
               sessionEndedAt={sessionEndedAt}
               settings={settings}
-              onRefreshHistory={handleExportTasksToWorkspace}
+              onRefreshHistory={isCurrentUserFacilitator ? handleExportTasksToWorkspace : undefined}
               onNewSession={() => router.push('/room?nova=1')}
-              jira={isCurrentUserFacilitator ? { sent: jiraSentCount, pending: jiraPendingIssues.length, onSend: () => openJiraBatch(jiraPendingIssues), statusByIssueId: jiraStatusByIssueId } : null}
+              jira={isCurrentUserFacilitator ? { sent: jiraSentCount, pending: jiraPendingIssues.length, failed: jiraFailedCount, outdated: jiraOutdatedCount, onSend: () => openJiraBatch(jiraPendingIssues), statusByIssueId: jiraStatusByIssueId } : null}
             />
           ) : (
             <>
@@ -1104,11 +1153,12 @@ const PokerRoomComponent = ({
                       onlineIds={onlineIds}
                       large={isTheaterMode}
                       revealedCenter={
-                        settings?.anonymousReveal ? (
-                          <span className="flex items-center gap-2 text-sm text-muted-foreground"><EyeOff className="h-4 w-4" strokeWidth={1.5} /> Revelação anônima: só o resultado aparece</span>
-                        ) : (
+                        <div className="flex flex-col items-center gap-2">
                           <RoundCenter summary={summary} deck={deck} tshirtEquivalents={settings?.tshirtEquivalents} divergenceLabel={roundDivergenceLabel} large={isTheaterMode} />
-                        )
+                          {settings?.anonymousReveal && (
+                            <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Revelação anônima</span>
+                          )}
+                        </div>
                       }
                     />
                     <RoleBreakdown summary={summary} deck={deck} showBars={!!settings?.showDistribution} />
@@ -1257,6 +1307,7 @@ const PokerRoomComponent = ({
               rounds={votingRounds || []}
               participants={participants}
               issues={issuesQueue}
+              anonymous={!!settings?.anonymousReveal}
               onPublishToJira={setJiraPublishIssue}
               jiraPublishStatusByIssueId={jiraStatusByIssueId}
             />
@@ -1347,7 +1398,12 @@ const PokerRoomComponent = ({
         onOpenChange={setIsFinishDialogOpen}
         issues={issuesQueue}
         rounds={votingRounds || []}
-        onConfirm={() => { onFinishSession && onFinishSession(); }}
+        onConfirm={() => { onFinishSession?.(); }}
+        unsaved={unsavedResult ? {
+          task: activeIssue?.key || activeIssue?.title || 'Tarefa da mesa',
+          estimate: unsavedResult.label,
+          onSaveAndConfirm: () => onFinishSession?.(unsavedResult.estimate),
+        } : null}
         jira={jiraPendingIssues.length > 0 || jiraSentCount > 0 ? {
           sent: jiraSentCount,
           pending: jiraPendingIssues.length,

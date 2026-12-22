@@ -45,10 +45,11 @@ interface Props {
   sessionStartedAt?: string;
   sessionEndedAt?: string;
   settings?: Room['settings'];
-  onRefreshHistory: () => void;
+  /** Só para quem facilita: o servidor não aceita o resumo gravado por outra pessoa. */
+  onRefreshHistory?: () => void;
   onNewSession: () => void;
   /** Estimadas com chave do Jira: enviadas e prontas para enviar (abre a prévia de todas). */
-  jira?: { sent: number; pending: number; onSend: () => void; statusByIssueId?: Record<string, JiraTaskStatus> } | null;
+  jira?: { sent: number; pending: number; failed?: number; outdated?: number; onSend: () => void; statusByIssueId?: Record<string, JiraTaskStatus> } | null;
 }
 
 /**
@@ -100,11 +101,14 @@ export function PokerSessionReport({ roomId, roomTitle, roomTeam, deck, issues, 
     }
   };
 
-  const b = report.breakdown;
-  const offTable = b.skipped + b.parked;
-  const agenda = Math.max(1, b.estimated + offTable + b.untouched);
+  // Situações exclusivas (cada tarefa conta uma vez): as fatias somam a pauta inteira.
+  const offTable = k.skipped + k.parkedPending;
+  const agenda = Math.max(1, k.agenda);
   const deg = (n: number) => Math.round((n / agenda) * 360);
-  const donut = `conic-gradient(rgb(16 185 129) 0 ${deg(b.estimated)}deg, rgb(245 158 11) ${deg(b.estimated)}deg ${deg(b.estimated + offTable)}deg, hsl(var(--border)) ${deg(b.estimated + offTable)}deg 360deg)`;
+  const a1 = deg(k.estimated);
+  const a2 = deg(k.estimated + offTable);
+  const a3 = deg(k.estimated + offTable + k.cancelled);
+  const donut = `conic-gradient(rgb(16 185 129) 0 ${a1}deg, rgb(245 158 11) ${a1}deg ${a2}deg, rgb(239 68 68) ${a2}deg ${a3}deg, hsl(var(--border)) ${a3}deg 360deg)`;
 
   return (
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5">
@@ -151,14 +155,15 @@ export function PokerSessionReport({ roomId, roomTitle, roomTeam, deck, issues, 
         <div className="flex items-center gap-6">
           <div aria-hidden="true" className="flex h-[168px] w-[168px] shrink-0 items-center justify-center rounded-full" style={{ background: donut }}>
             <span className="flex h-[124px] w-[124px] flex-col items-center justify-center gap-0.5 rounded-full bg-card">
-              <span className="text-4xl font-extrabold leading-none tabular-nums">{b.estimated}/{agenda}</span>
+              <span className="text-4xl font-extrabold leading-none tabular-nums">{k.estimated}/{k.agenda}</span>
               <span className="text-xs text-muted-foreground">estimadas</span>
             </span>
           </div>
           <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[13px]" aria-label="Situação das tarefas">
-            <li className="flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-emerald-500" />{b.estimated} {b.estimated === 1 ? 'estimada' : 'estimadas'}</li>
+            <li className="flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-emerald-500" />{k.estimated} {k.estimated === 1 ? 'estimada' : 'estimadas'}</li>
             <li className="flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-amber-500" />{offTable} {offTable === 1 ? 'pulada ou adiada' : 'puladas ou adiadas'}</li>
-            <li className="flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-border" />{b.untouched} {b.untouched === 1 ? 'não abordada' : 'não abordadas'}</li>
+            {k.cancelled > 0 && <li className="flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-red-500" />{k.cancelled} {k.cancelled === 1 ? 'cancelada' : 'canceladas'}</li>}
+            <li className="flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-border" />{k.untouched} {k.untouched === 1 ? 'não abordada' : 'não abordadas'}</li>
           </ul>
         </div>
       </section>
@@ -171,9 +176,17 @@ export function PokerSessionReport({ roomId, roomTitle, roomTeam, deck, issues, 
           <span className="flex min-w-0 flex-1 basis-[260px] flex-col gap-0.5">
             <span className="text-[15px] font-semibold">
               {jira.pending > 0
-                ? `Jira: ${jira.sent} ${jira.sent === 1 ? 'enviada' : 'enviadas'} · ${jira.pending} ${jira.pending === 1 ? 'pronta' : 'prontas'} para enviar`
+                ? `Jira: ${jira.sent} ${jira.sent === 1 ? 'enviada' : 'enviadas'} · ${jira.pending} para enviar`
                 : `Jira: ${jira.sent === 1 ? 'a tarefa estimada foi enviada' : `todas as ${jira.sent} estimadas foram enviadas`}`}
             </span>
+            {!!(jira.failed || jira.outdated) && (
+              <span className="text-[13px] font-medium text-amber-800 dark:text-amber-300">
+                {[
+                  jira.failed ? `${jira.failed} com erro no último envio` : '',
+                  jira.outdated ? `${jira.outdated} ${jira.outdated === 1 ? 'mudou' : 'mudaram'} depois do envio` : '',
+                ].filter(Boolean).join(' · ')}
+              </span>
+            )}
             <span className="text-[13px] text-muted-foreground">Renomeia a pai com as horas e cria as sub-tarefas. Você revisa a prévia antes.</span>
           </span>
           {jira.pending > 0 && (
@@ -185,7 +198,7 @@ export function PokerSessionReport({ roomId, roomTitle, roomTeam, deck, issues, 
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <ModalButton onClick={onRefreshHistory} className="h-9 gap-2 text-[13px] max-sm:h-11"><RefreshCcw className="h-[15px] w-[15px]" strokeWidth={1.5} aria-hidden="true" /> Atualizar histórico</ModalButton>
+        {onRefreshHistory && <ModalButton onClick={onRefreshHistory} className="h-9 gap-2 text-[13px] max-sm:h-11"><RefreshCcw className="h-[15px] w-[15px]" strokeWidth={1.5} aria-hidden="true" /> Atualizar histórico</ModalButton>}
         <ModalButton onClick={onNewSession} className="h-9 gap-2 text-[13px] max-sm:h-11"><Plus className="h-[15px] w-[15px]" strokeWidth={1.5} aria-hidden="true" /> Nova sessão</ModalButton>
       </div>
 

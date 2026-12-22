@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react';
 import { DeckType, TSHIRT_UNIT_LABELS, type TshirtUnit, type TshirtEquivalent } from '@/lib/types';
 import { Search } from 'lucide-react';
 import { Switch } from '../ui/switch';
@@ -90,6 +90,38 @@ const UNIT_OPTIONS = (Object.keys(TSHIRT_UNIT_LABELS) as TshirtUnit[]).map((u) =
 
 const TSHIRT_SIZES: readonly TshirtSize[] = ['PP', 'P', 'M', 'G', 'GG'];
 
+/**
+ * Número com rascunho local: grava ao sair do campo, no Enter ou ao fechar a janela. Salvar a cada tecla gravava a
+ * sala inteira por dígito (conflito de versão) e reescrevia o que a pessoa ainda estava digitando.
+ */
+function DraftNumberField({ value, onCommit, ...rest }: { value: number | undefined; onCommit: (n: number) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+  const shown = value === undefined ? '' : String(value);
+  const [draft, setDraft] = useState<string | null>(null);
+  const latest = useRef({ draft, shown, onCommit });
+  useEffect(() => { latest.current = { draft, shown, onCommit }; });
+  const commit = () => {
+    const { draft: d, shown: s, onCommit: save } = latest.current;
+    if (d === null) return;
+    latest.current = { ...latest.current, draft: null };
+    setDraft(null);
+    if (d !== s && Number.isFinite(Number(d))) save(Number(d));
+  };
+  // Fechar com Esc desmonta o campo sem passar pelo "blur".
+  const commitRef = useRef(commit);
+  useEffect(() => { commitRef.current = commit; });
+  useEffect(() => () => commitRef.current(), []);
+  return (
+    <input
+      {...rest}
+      type="number"
+      value={draft ?? shown}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
+    />
+  );
+}
+
 /** Linha de ajuste: título, descrição curta e interruptor. */
 function SettingRow({ id, title, desc, checked, onChange }: {
   id: string; title: string; desc: string; checked: boolean; onChange: (v: boolean) => void;
@@ -174,27 +206,27 @@ export function FacilitatorPanel({
   // sem duplicar JSX. `visible: false` esconde (ex.: auto-reveal só no síncrono).
   type ToggleDef = { id: string; title: string; desc: string; tab: string; value: boolean; key: keyof FacilitatorSettings; visible?: boolean };
   const toggleDefs: ToggleDef[] = [
-    { id: 'confidence-vote', title: 'Voto de confiança', desc: 'Baixa, média ou alta', tab: 'votacao', value: !!confidenceVote, key: 'confidenceVote' },
-    { id: 'grooming-flag', title: 'Enviar para grooming', desc: 'Ação nos votos "?"', tab: 'votacao', value: !!groomingFlag, key: 'groomingFlag' },
-    { id: 'auto-consensus', title: 'Auto-consenso', desc: 'Salva e avança no consenso', tab: 'votacao', value: !!autoConsensus, key: 'autoConsensus' },
-    { id: 'reactions', title: 'Reações', desc: 'Barra de reações na mesa', tab: 'votacao', value: !!reactions, key: 'reactions' },
+    { id: 'confidence-vote', title: 'Voto de confiança', desc: 'Baixa, média ou alta', tab: 'votacao', value: !!confidenceVote, key: 'confidenceVote', visible: showRoundFeatures },
+    { id: 'grooming-flag', title: 'Enviar para grooming', desc: 'Ação nos votos "?"', tab: 'votacao', value: !!groomingFlag, key: 'groomingFlag', visible: showRoundFeatures },
+    { id: 'auto-consensus', title: 'Auto-consenso', desc: 'Salva e avança no consenso', tab: 'votacao', value: !!autoConsensus, key: 'autoConsensus', visible: showRoundFeatures },
+    { id: 'reactions', title: 'Reações', desc: 'Barra de reações na mesa', tab: 'votacao', value: !!reactions, key: 'reactions', visible: showRoundFeatures },
     { id: 'reference-story', title: 'História de referência', desc: 'Régua visível na votação', tab: 'votacao', value: !!referenceStory, key: 'referenceStory', visible: showRoundFeatures },
     { id: 'round-nudge', title: 'Aviso de rodadas', desc: 'Sugere quebrar ou adiar após N rodadas', tab: 'votacao', value: !!roundNudge, key: 'roundNudge', visible: showRoundFeatures },
-    { id: 'cancel-task', title: 'Cancelar tarefa', desc: 'Permite cancelar itens no refinamento', tab: 'votacao', value: !!cancelTask, key: 'cancelTask', visible: showRoundFeatures },
-    { id: 'park-task', title: 'Adiar tarefa', desc: 'Volta o item para o fim da fila', tab: 'votacao', value: !!parkTask, key: 'parkTask', visible: showRoundFeatures },
+    { id: 'cancel-task', title: 'Cancelar tarefa', desc: 'Permite cancelar itens no refinamento', tab: 'votacao', value: cancelTask ?? true, key: 'cancelTask', visible: showRoundFeatures },
+    { id: 'park-task', title: 'Adiar tarefa', desc: 'Volta o item para o fim da fila', tab: 'votacao', value: parkTask ?? true, key: 'parkTask', visible: showRoundFeatures },
     { id: 'auto-reveal', title: 'Revelar automaticamente', desc: 'Quando todos votarem', tab: 'revelacao', value: !!autoReveal, key: 'autoReveal', visible: showAutoReveal },
     { id: 'blind-votes', title: 'Votos às cegas', desc: 'O servidor só entrega os votos dos outros na revelação', tab: 'revelacao', value: !!blindVotes, key: 'blindVotes' },
     { id: 'anonymous-reveal', title: 'Revelação anônima', desc: 'Esconde quem votou o quê', tab: 'revelacao', value: !!anonymousReveal, key: 'anonymousReveal' },
     { id: 'outlier-prompt', title: 'Explicar votos extremos', desc: 'Destaca o maior e o menor', tab: 'revelacao', value: !!outlierPrompt, key: 'outlierPrompt' },
     { id: 'show-distribution', title: 'Histograma de votos', desc: 'Distribuição por valor', tab: 'revelacao', value: !!showDistribution, key: 'showDistribution' },
-    { id: 'suggest-revote', title: 'Sugerir revotação', desc: 'Na divergência crítica', tab: 'revelacao', value: !!suggestRevote, key: 'suggestRevote' },
-    { id: 'group-votes-by-role', title: 'Agrupar votos por papel', desc: 'Detalhamento em blocos por cargo', tab: 'revelacao', value: !!groupVotesByRole, key: 'groupVotesByRole' },
+    { id: 'suggest-revote', title: 'Sugerir revotação', desc: 'Na divergência crítica', tab: 'revelacao', value: !!suggestRevote, key: 'suggestRevote', visible: showRoundFeatures },
+    { id: 'group-votes-by-role', title: 'Agrupar votos por papel', desc: 'Detalhamento em blocos por cargo', tab: 'revelacao', value: !!groupVotesByRole, key: 'groupVotesByRole', visible: showRoundFeatures },
     { id: 'auto-timer', title: 'Timer automático', desc: 'Inicia ao abrir cada tarefa', tab: 'tempo', value: !!autoTimer, key: 'autoTimer', visible: showAutoReveal },
-    { id: 'turn-notification', title: 'Avisar "sua vez"', desc: 'Aviso e som ao abrir a rodada', tab: 'tempo', value: !!turnNotification, key: 'turnNotification' },
-    { id: 'decision-notes', title: 'Nota de decisão', desc: 'Por que estimamos assim', tab: 'relatorios', value: !!decisionNotes, key: 'decisionNotes' },
+    { id: 'turn-notification', title: 'Avisar "sua vez"', desc: 'Aviso e som ao abrir a rodada', tab: 'tempo', value: !!turnNotification, key: 'turnNotification', visible: showRoundFeatures },
+    { id: 'decision-notes', title: 'Nota de decisão', desc: 'Por que estimamos assim', tab: 'relatorios', value: !!decisionNotes, key: 'decisionNotes', visible: showRoundFeatures },
     { id: 'refinement-notes', title: 'Notas de refinamento', desc: 'Painel DEV e QA por item', tab: 'relatorios', value: !!refinementNotes, key: 'refinementNotes', visible: showRoundFeatures },
-    { id: 'per-topic-time', title: 'Tempo por tópico', desc: 'Tempo real de cada item', tab: 'relatorios', value: !!perTopicTime, key: 'perTopicTime' },
-    { id: 'show-velocity', title: 'Histórico do time', desc: 'Velocity das últimas sessões', tab: 'relatorios', value: !!showVelocity, key: 'showVelocity' },
+    { id: 'per-topic-time', title: 'Tempo por tópico', desc: 'Tempo real de cada item', tab: 'relatorios', value: !!perTopicTime, key: 'perTopicTime', visible: showRoundFeatures },
+    { id: 'show-velocity', title: 'Histórico do time', desc: 'Velocity das últimas sessões', tab: 'relatorios', value: !!showVelocity, key: 'showVelocity', visible: showRoundFeatures },
   ];
 
   const renderToggle = (d: ToggleDef) => (
@@ -216,6 +248,8 @@ export function FacilitatorPanel({
     />
   );
   const countOf = (v: string) => visibleDefs.filter((d) => d.tab === v).length;
+  // No assíncrono "Tempo" e "Relatórios" não têm nenhum ajuste que funcione: a seção some em vez de abrir vazia.
+  const tabs = TAB_DEFS.filter((t) => (t.v !== 'tempo' && t.v !== 'relatorios') || countOf(t.v) > 0);
 
   const setEquivalent = (size: TshirtSize, patch: Partial<TshirtEquivalent>) => {
     const current = tshirtEquivalents?.[size] ?? { value: 0, unit: 'hora' as TshirtUnit };
@@ -281,7 +315,7 @@ export function FacilitatorPanel({
       ) : (
         <div className="grid gap-4 sm:grid-cols-[148px_minmax(0,1fr)]">
           <nav aria-label="Seções" className="-mx-1 flex gap-1 overflow-x-auto px-1 sm:mx-0 sm:flex-col sm:overflow-visible sm:px-0">
-            {TAB_DEFS.map((t) => {
+            {tabs.map((t) => {
               const on = tab === t.v;
               const n = countOf(t.v);
               return (
@@ -310,19 +344,18 @@ export function FacilitatorPanel({
                 {visibleDefs.filter((d) => d.tab === 'votacao').map(renderToggle)}
                 {showRoundFeatures && roundNudge && (
                   <ControlRow htmlFor="max-rounds" title="Teto de rodadas" desc="Avisa ao passar disso sem consenso">
-                    <input
+                    <DraftNumberField
                       id="max-rounds"
-                      type="number"
                       min={1}
                       value={maxRounds ?? 3}
-                      onChange={(e) => onUpdateSettings({ maxRounds: Math.max(1, Number(e.target.value) || 3) })}
+                      onCommit={(n) => onUpdateSettings({ maxRounds: Math.max(1, Math.round(n) || 3) })}
                       className={cn(numberField, 'w-20')}
                     />
                   </ControlRow>
                 )}
                 {deck === 'hours' && (
                   <ControlRow htmlFor="max-hours" title="Horas máximas do baralho" desc={hasVotes ? 'Votos já dados não mudam' : 'Última carta de horas'}>
-                    <MaxHoursField id="max-hours" value={effectiveMaxHours(maxHours)} onChange={(n) => onUpdateSettings({ maxHours: n })} />
+                    <MaxHoursField commitOnBlur id="max-hours" value={effectiveMaxHours(maxHours)} onChange={(n) => onUpdateSettings({ maxHours: n })} />
                   </ControlRow>
                 )}
                 {deck === 'tshirt' && (
@@ -336,14 +369,13 @@ export function FacilitatorPanel({
                         return (
                           <div key={size} className="flex min-w-0 flex-col gap-1">
                             <span className="text-center text-[13px] font-bold tabular-nums">{size}</span>
-                            <input
-                              type="number"
+                            <DraftNumberField
                               min={0}
                               step="0.5"
-                              value={eq?.value ?? ''}
+                              value={eq?.value}
                               placeholder="0"
                               aria-label={`Quantidade para ${size}`}
-                              onChange={(e) => setEquivalent(size, { value: Number(e.target.value) || 0 })}
+                              onCommit={(n) => setEquivalent(size, { value: Math.max(0, n) })}
                               className={cn(FIELD, 'h-8 px-1 text-center text-[13px]')}
                             />
                             <SelectField
@@ -383,23 +415,21 @@ export function FacilitatorPanel({
                     <div className="grid grid-cols-2 gap-3">
                       <label className="flex flex-col gap-1 text-xs font-bold text-amber-700 dark:text-amber-300" htmlFor="div-warn">
                         Aviso acima de
-                        <input
+                        <DraftNumberField
                           id="div-warn"
-                          type="number"
                           min={0}
                           value={warn}
-                          onChange={(e) => { const w = Math.max(0, Number(e.target.value) || 0); onUpdateSettings({ divergenceThresholds: { warn: w, high: Math.max(w, high) } }); }}
+                          onCommit={(n) => { const w = Math.max(0, n); onUpdateSettings({ divergenceThresholds: { warn: w, high: Math.max(w, high) } }); }}
                           className={cn(FIELD, 'h-9 font-normal text-foreground')}
                         />
                       </label>
                       <label className="flex flex-col gap-1 text-xs font-bold text-red-700 dark:text-red-300" htmlFor="div-high">
                         Crítico acima de
-                        <input
+                        <DraftNumberField
                           id="div-high"
-                          type="number"
                           min={0}
                           value={high}
-                          onChange={(e) => { const h = Math.max(0, Number(e.target.value) || 0); onUpdateSettings({ divergenceThresholds: { warn: Math.min(warn, h), high: h } }); }}
+                          onCommit={(n) => { const h = Math.max(0, n); onUpdateSettings({ divergenceThresholds: { warn: Math.min(warn, h), high: h } }); }}
                           className={cn(FIELD, 'h-9 font-normal text-foreground')}
                         />
                       </label>

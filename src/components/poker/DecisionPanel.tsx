@@ -35,16 +35,18 @@ const BAR = 'border-t border-border bg-card px-3 pb-[max(0.625rem,env(safe-area-
 function Stepper({ role, value, suggested, onChange }: { role: string; value: string; suggested: string; onChange: (v: string) => void }) {
   const n = Number(value);
   const label = formatRoleForCopy(role);
+  // Papel que só votou "?" ou café: não há sugestão, mas o facilitador pode definir as horas.
+  const shown = isNaN(n) ? '–' : `${value}h`;
   const set = (next: number) => onChange(String(Math.max(0, next)));
   return (
     <div className="flex items-center gap-2.5">
       <RoleChip category={role} label={label} />
-      <span className="whitespace-nowrap text-xs text-muted-foreground">sugerido {suggested}h</span>
+      <span className="whitespace-nowrap text-xs text-muted-foreground">{isNaN(Number(suggested)) ? 'sem sugestão' : `sugerido ${suggested}h`}</span>
       <div className="flex h-9 items-center overflow-hidden rounded-[10px] border border-border">
         <button type="button" aria-label={`Diminuir horas do ${label}`} onClick={() => set((isNaN(n) ? 0 : n) - 1)} className={cn('flex h-9 w-8 items-center justify-center hover:bg-accent', FOCUS_RING)}>
           <Minus className="h-4 w-4" strokeWidth={1.5} />
         </button>
-        <span className="flex h-9 w-14 items-center justify-center border-x border-border bg-background text-[15px] font-bold tabular-nums" aria-live="polite" aria-label={`Horas finais do ${label}: ${value}`}>{value}h</span>
+        <span className="flex h-9 w-14 items-center justify-center border-x border-border bg-background text-[15px] font-bold tabular-nums" aria-live="polite" aria-label={`Horas finais do ${label}: ${isNaN(n) ? 'sem estimativa' : value}`}>{shown}</span>
         <button type="button" aria-label={`Aumentar horas do ${label}`} onClick={() => set((isNaN(n) ? 0 : n) + 1)} className={cn('flex h-9 w-8 items-center justify-center hover:bg-accent', FOCUS_RING)}>
           <Plus className="h-4 w-4" strokeWidth={1.5} />
         </button>

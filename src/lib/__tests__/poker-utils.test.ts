@@ -9,6 +9,8 @@ import {
   canParticipantVote,
   calculateRoleEfforts,
   checkConsensus,
+  isEstimateVote,
+  roundEstimate,
   isParticipantOnline,
   isParticipantPresent,
   formatBaselineDisplay,
@@ -136,6 +138,28 @@ describe('poker-utils - Regras de Negócio e Cálculos do Planning Poker', () =>
   });
 
   describe('Detecção de Consenso (checkConsensus)', () => {
+    it('"?" , café e voto mascarado não são consenso', () => {
+      const all = (value: string) => [{ participantId: 'a', value }, { participantId: 'b', value }] as Vote[];
+      for (const v of ['?', '☕', '*']) {
+        expect(isEstimateVote(v)).toBe(false);
+        expect(checkConsensus(all(v))).toBe(false);
+      }
+      expect(checkConsensus(all('0'))).toBe(true);
+    });
+
+    it('arredondar para a carta respeita as horas máximas da sala', () => {
+      expect(roundEstimate(20, 'deck', 'hours', 24)).toBeLessThanOrEqual(24);
+      expect(roundEstimate(23, 'deck', 'hours', 24)).toBe(24);
+    });
+
+    it('revotada soma as duas rodadas, sem o intervalo em que a tarefa ficou adiada', () => {
+      const round = (issueId: string, timestamp: string) => ({ id: timestamp, issueId, topic: issueId, timestamp, votes: [] }) as unknown as VotingRound;
+      const issues = [{ id: 'A', title: 'A', status: 'completed' }, { id: 'B', title: 'B', status: 'completed' }] as Issue[];
+      const t = computeTopicTiming([round('A', '2026-10-14T10:10:00Z'), round('B', '2026-10-14T10:15:00Z'), round('A', '2026-10-14T10:18:00Z')], issues, '2026-10-14T10:00:00Z');
+      const mins = Object.fromEntries(t.map((x) => [x.title, Math.round(x.mins)]));
+      expect(mins).toEqual({ A: 13, B: 5 });
+    });
+
     it('deve retornar falso se houver menos de 2 votos', () => {
       expect(checkConsensus([])).toBe(false);
       expect(checkConsensus([{ participantId: '1', value: '5' } as Vote])).toBe(false);

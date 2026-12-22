@@ -6,8 +6,9 @@ import React, { useMemo, useState } from 'react';
 import type { DeckType, Issue, Participant, Role, Vote, Room } from '@/lib/types';
 import { getDeckCards } from '@/lib/poker-deck';
 import { SEM_CARGO, canonicalCargo } from '@/lib/cargo';
-import { buildDefaultSettingsPatch, calculateRoleEfforts, canParticipantVote, formatRoleForCopy, observerHintOf, votingCargosOf } from '@/lib/poker-utils';
-import { summarizeRound } from '@/lib/poker-results';
+import { buildDefaultSettingsPatch, canParticipantVote, isEstimateVote, formatRoleForCopy, observerHintOf, resolveRoundingMode, votingCargosOf } from '@/lib/poker-utils';
+import { summarizeRound, type RoundSummary } from '@/lib/poker-results';
+import type { BulkAddResult } from '@/lib/poker-queue';
 import { VoteDistribution } from './VoteDistribution';
 import { OutlierPrompt } from './OutlierPrompt';
 import { CopyEstimateCard } from './Results';
@@ -41,7 +42,7 @@ interface AsyncPokerRoomProps {
   roomTeam?: string;
   issuesQueue: Issue[];
   onAddIssue: (title: string, jiraLink?: string) => void;
-  onBulkAddIssues: (items: Partial<Issue>[]) => number | void;
+  onBulkAddIssues: (items: Partial<Issue>[]) => BulkAddResult;
   onDeleteIssue: (id: string) => void;
   onCompleteIssue: (issueId: string, points: string, devPoints?: string, qaPoints?: string, rolePoints?: Record<string, string>) => void;
   onLeaveRoom: () => void;
@@ -187,7 +188,9 @@ const AsyncPokerRoomComponent = ({
                     const isRevealed = revealedIssues.includes(issue.id);
                     const issueVotes = votes.filter(v => v.issueId === issue.id);
                     const myVoteValue = issueVotes.find(v => v.participantId === currentUser.id)?.value || null;
-                    const summary = isRevealed ? summarizeRound(issueVotes, participants, deck, { votingCargos, tshirtEquivalents: settings?.tshirtEquivalents }) : null;
+                    // Mesma conta da sala ao vivo: arredondamento, equivalência e horas máximas da sala.
+                    const roundSummary = summarizeRound(issueVotes, participants, deck, { votingCargos, tshirtEquivalents: settings?.tshirtEquivalents, roundingMode: resolveRoundingMode(settings?.roundingMode), maxHours: settings?.maxHours });
+                    const summary = isRevealed ? roundSummary : null;
 
                     return (
                       <article key={issue.id} className={cn(CARD, 'overflow-hidden transition-[border-color,box-shadow] duration-slow', isExpanded && 'border-primary/40')}>
@@ -276,7 +279,7 @@ const AsyncPokerRoomComponent = ({
                             {isRevealed && summary && (
                               <div className="grid items-start gap-4 lg:grid-cols-2">
                                 <CopyEstimateCard summary={summary} deck={deck} />
-                                {settings?.outlierPrompt && (
+                                {settings?.outlierPrompt && !settings?.anonymousReveal && (
                                   <OutlierPrompt votes={issueVotes} participants={participants} deck={deck} tshirtEquivalents={settings?.tshirtEquivalents} votingCargos={votingCargos} />
                                 )}
                               </div>
@@ -293,7 +296,7 @@ const AsyncPokerRoomComponent = ({
                                   <ModalButton onClick={() => onAsyncClear(issue.id)} className="gap-2"><RefreshCcw className="h-4 w-4" strokeWidth={1.5} /> Reiniciar rodada</ModalButton>
                                 )}
                                 <span className="flex-1" />
-                                <CompleteAsyncIssueDialog issueId={issue.id} isRevealed={isRevealed} deck={deck} issueVotes={issueVotes} participants={participants} onCompleteIssue={onCompleteIssue} />
+                                <CompleteAsyncIssueDialog issueId={issue.id} isRevealed={isRevealed} deck={deck} summary={roundSummary} onCompleteIssue={onCompleteIssue} />
                               </div>
                             )}
                           </div>
@@ -404,7 +407,14 @@ const AsyncPokerRoomComponent = ({
 
 export const AsyncPokerRoom = React.memo(AsyncPokerRoomComponent);
 
-function CompleteAsyncIssueDialog({ issueId, isRevealed, deck, issueVotes, participants, onCompleteIssue }: { issueId: string, isRevealed: boolean, deck: DeckType, issueVotes: Vote[], participants: Participant[], onCompleteIssue: any }) {
+function CompleteAsyncIssueDialog({ issueId, isRevealed, deck, summary, onCompleteIssue }: {
+  issueId: string;
+  isRevealed: boolean;
+  deck: DeckType;
+  /** Resultado dos votos de quem vota na sala, com as configurações dela. */
+  summary: RoundSummary;
+  onCompleteIssue: AsyncPokerRoomProps['onCompleteIssue'];
+}) {
   const [open, setOpen] = useState(false);
   const [points, setPoints] = useState('');
   const [rolePoints, setRolePoints] = useState<Record<string, string>>({});
@@ -412,50 +422,28 @@ function CompleteAsyncIssueDialog({ issueId, isRevealed, deck, issueVotes, parti
 
   const handleOpenChange = (newOpen: boolean) => {
     setOpen(newOpen);
-    if (!newOpen) {
-      setPoints('');
-      setRolePoints({});
-      setIsSuggested(false);
-      return;
-    }
-
-    if (issueVotes.length === 0) return;
-
-    const values = issueVotes.map(v => v.value);
-    const uniqueValues = Array.from(new Set(values));
-    let suggestedValue = '';
-
-    if (uniqueValues.length === 1) {
-      suggestedValue = uniqueValues[0];
-    } else {
-      if (deck === 'tshirt') {
-        const counts = values.reduce((acc, val) => { acc[val] = (acc[val] || 0) + 1; return acc; }, {} as Record<string, number>);
-        suggestedValue = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
-      } else {
-        const numericValues = values.map(Number).filter(n => !isNaN(n));
-        if (numericValues.length > 0) {
-          suggestedValue = String(Math.ceil(numericValues.reduce((a, b) => a + b, 0) / numericValues.length));
-        }
-      }
-    }
-
-    setPoints(suggestedValue);
-    setIsSuggested(true);
-
-    if (deck === 'hours') {
-      const result = calculateRoleEfforts(issueVotes, participants, deck);
-      setRolePoints(result.rolePoints);
-      if (result.totalPoints !== '0') {
-        setPoints(result.totalPoints);
-      }
-    }
+    const hasRoles = deck === 'hours' && Object.keys(summary.rolePoints).length > 0;
+    // Só "?" ou café: nada a sugerir, o facilitador informa o valor.
+    const suggested = !newOpen ? '' : hasRoles ? summary.totalHours : deck !== 'hours' && summary.avg !== 'N/A' ? summary.avg : '';
+    setPoints(suggested);
+    setRolePoints(newOpen && hasRoles ? { ...summary.rolePoints } : {});
+    setIsSuggested(!!suggested);
   };
 
+  // O total acompanha as horas por papel: antes ficava o antigo e a soma não batia.
+  const setRole = (role: string, value: string) => {
+    const next = { ...rolePoints, [role]: value };
+    setRolePoints(next);
+    setPoints(String(Object.values(next).reduce((acc, v) => acc + (Number(v) || 0), 0)));
+  };
+
+  const final = points.trim();
+  const isValid = isEstimateVote(final) && (deck === 'tshirt' || (Number.isFinite(Number(final)) && Number(final) >= 0));
+
   const submit = () => {
-    onCompleteIssue(issueId, points, rolePoints['Developer'], rolePoints['QA'], rolePoints);
-    setOpen(false);
-    setPoints('');
-    setRolePoints({});
+    if (!isValid) return;
+    onCompleteIssue(issueId, final, rolePoints['Developer'], rolePoints['QA'], rolePoints);
+    handleOpenChange(false);
   };
 
   const fieldCls = cn(FIELD, 'h-11 text-sm font-semibold tabular-nums');
@@ -480,7 +468,7 @@ function CompleteAsyncIssueDialog({ issueId, isRevealed, deck, issueVotes, parti
         footer={
           <>
             <ModalButton onClick={() => handleOpenChange(false)}>Cancelar</ModalButton>
-            <ModalButton variant="primary" onClick={submit}>Salvar na fila</ModalButton>
+            <ModalButton variant="primary" onClick={submit} disabled={!isValid}>Salvar na fila</ModalButton>
           </>
         }
       >
@@ -488,7 +476,7 @@ function CompleteAsyncIssueDialog({ issueId, isRevealed, deck, issueVotes, parti
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="async-total" className="text-[13px] font-semibold">Estimativa total (horas)</label>
-              <input id="async-total" value={points} onChange={(e) => setPoints(e.target.value)} type="number" placeholder="Total de horas" className={fieldCls} />
+              <input id="async-total" value={points} onChange={(e) => setPoints(e.target.value)} type="number" min={0} placeholder="Total de horas" className={fieldCls} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               {Object.keys(rolePoints).length > 0 ? (
@@ -498,8 +486,9 @@ function CompleteAsyncIssueDialog({ issueId, isRevealed, deck, issueVotes, parti
                     <input
                       id={`async-role-${role}`}
                       value={rolePoints[role] || ''}
-                      onChange={(e) => setRolePoints((prev) => ({ ...prev, [role]: e.target.value }))}
+                      onChange={(e) => setRole(role, e.target.value)}
                       type="number"
+                      min={0}
                       placeholder={`${formatRoleForCopy(role)} em horas`}
                       className={fieldCls}
                     />

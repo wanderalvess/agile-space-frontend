@@ -68,9 +68,10 @@ const TH = 'border-b border-border px-2.5 py-2 text-xs font-bold text-muted-fore
 const TD = 'border-b border-border px-2.5 py-2.5 align-top';
 
 /** Situação do envio da tarefa ao Jira (o envio mais recente). */
-export type JiraTaskStatus = 'PENDING' | 'RUNNING' | 'DONE' | 'ERROR';
+export type JiraTaskStatus = 'PENDING' | 'RUNNING' | 'DONE' | 'ERROR' | 'OUTDATED';
 
 const JIRA_CHIP: Record<JiraTaskStatus | 'TODO', { label: string; cls: string }> = {
+  OUTDATED: { label: 'Desatualizada', cls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
   DONE: { label: 'Enviada', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' },
   RUNNING: { label: 'Enviando', cls: 'bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground' },
   PENDING: { label: 'Na fila', cls: 'bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground' },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { type Issue, type DeckType, type Participant, type VotingRound } from '@/lib/types';
 import { ConfirmDialog, FIELD, FOCUS_RING, IconTile, Modal, ModalButton, StatusChip } from '@/components/room-kit';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -18,7 +18,7 @@ import { cn, isValidJiraKey, toSafeExternalUrl } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { JiraIssue } from '@/services/jiraService';
 import {
-  filterQueue, importSummary, jiraIssueToQueueItem, nextQueueSort, queueStats, queueStatus,
+  filterQueue, importSummary, jiraIssueToQueueItem, nextQueueSort, queueStats, queueStatus, roundOfIssue, type BulkAddResult,
   type QueueFilter, type QueueSort, type QueueStatus,
 } from '@/lib/poker-queue';
 import { issueToDetail } from '@/lib/poker-issue-detail';
@@ -33,7 +33,7 @@ interface TopicQueueProps {
   activeIssueId: string | null;
   isFacilitator: boolean;
   onAddIssue: (title: string, jiraLink?: string, type?: Issue['type'], extraData?: Partial<Issue>) => void;
-  onBulkAddIssues: (items: Partial<Issue>[]) => number | void;
+  onBulkAddIssues: (items: Partial<Issue>[]) => BulkAddResult;
   onSelectIssue: (issueId: string, autoSavePoints?: { points: string; devPoints?: string; qaPoints?: string }) => void;
   onDeleteIssue: (id: string) => void;
   onUnskipIssue?: (id: string) => void;
@@ -50,6 +50,8 @@ interface TopicQueueProps {
   hideSelectButton?: boolean;
   rounds?: VotingRound[];
   participants?: Participant[];
+  /** Sala com "Revelação anônima": o relatório da tarefa não diz quem votou o quê. */
+  anonymousReveal?: boolean;
   // Atalho externo (ex: onboarding da sala vazia): incrementar esse número
   // abre o dialog de import do Jira direto, sem passar pelo dropdown Importar.
   autoOpenJiraImportSignal?: number;
@@ -86,6 +88,8 @@ export function TopicQueue({
   deck,
   rounds = [],
   participants = [],
+  anonymousReveal = false,
+  hideSelectButton = false,
   autoOpenJiraImportSignal,
   autoOpenAddFormSignal,
 }: TopicQueueProps) {
@@ -117,11 +121,23 @@ export function TopicQueue({
   const counted = stats.estimated + stats.pending;
   const counts: Record<QueueFilter, number> = { all: stats.total, pending: stats.pending, estimated: stats.estimated, out: stats.out };
 
-  const roundOf = (issue: Issue) => rounds.find((r) => r.issueId === issue.id || r.topic === issue.title) ?? null;
+  const roundOf = (issue: Issue) => roundOfIssue(rounds, issue);
+  const importingRef = useRef(false);
 
-  const handleJiraImport = (selectedIssues: JiraIssue[]) => {
+  // O aviso (e o fechar da janela) espera a sala gravar: se falhar, a seleção continua lá para tentar de novo.
+  const handleJiraImport = async (selectedIssues: JiraIssue[]) => {
+    if (importingRef.current) return;
+    importingRef.current = true;
     const items = selectedIssues.map(jiraIssueToQueueItem);
-    const { count, skipped } = importSummary(items.length, onBulkAddIssues(items), { one: 'issue', many: 'issues' });
+    let added: number | void;
+    try {
+      added = await onBulkAddIssues(items);
+    } catch {
+      return; // quem gravou já avisou do erro
+    } finally {
+      importingRef.current = false;
+    }
+    const { count, skipped } = importSummary(items.length, added, { one: 'issue', many: 'issues' });
     setIsJiraOpen(false);
     toast({
       title: count > 0 ? 'Importado com sucesso!' : 'Nada novo para importar',
@@ -168,7 +184,7 @@ export function TopicQueue({
     const round = isDone ? roundOf(issue) : null;
     const Icon = TYPE_ICONS[issue.type || 'dev'] || Code;
     const note = status === 'cancelled' || status === 'skipped' ? issue.note : status === 'parked' ? issue.parkedNote : null;
-    const canPutOnTable = isFacilitator && !isActive && !isDone;
+    const canPutOnTable = isFacilitator && !hideSelectButton && !isActive && !isDone;
     const jiraHref = toSafeExternalUrl(issue.jiraLink ?? undefined);
     const isReference = referenceIssueId === issue.id;
     const canReference = status === 'estimated' && !!issue.estimatedPoints && !!referenceEnabled && isFacilitator && !!onSetReference;
@@ -440,7 +456,7 @@ export function TopicQueue({
         </ul>
       </ScrollArea>
 
-      <RoundReportDialog round={selectedRound} onClose={() => setSelectedRound(null)} participants={participants} />
+      <RoundReportDialog round={selectedRound} onClose={() => setSelectedRound(null)} participants={participants} anonymous={anonymousReveal} />
 
       <IssueDetail
         issue={detailIssue ? issueToDetail(detailIssue) : null}
@@ -454,7 +470,7 @@ export function TopicQueue({
         open={isJiraOpen}
         onClose={() => setIsJiraOpen(false)}
         onImport={handleJiraImport}
-        existingKeys={new Set(issues.filter((i) => i.key && !i.cancelled).map((i) => String(i.key).toUpperCase()))}
+        existingKeys={new Set(issues.filter((i) => i.key).map((i) => String(i.key).toUpperCase()))}
       />
 
       <ConfirmDialog

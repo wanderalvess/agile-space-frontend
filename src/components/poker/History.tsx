@@ -40,7 +40,9 @@ interface HistoryProps {
   // Publicação no Jira (só para tarefas importadas, com chave): abre a prévia do envio.
   onPublishToJira?: (issue: Issue) => void;
   // Estado do envio de cada tarefa (por id da tarefa), para o botão mostrar "Enviado"/"Erro".
-  jiraPublishStatusByIssueId?: Record<string, 'PENDING' | 'RUNNING' | 'DONE' | 'ERROR'>;
+  jiraPublishStatusByIssueId?: Record<string, 'PENDING' | 'RUNNING' | 'DONE' | 'ERROR' | 'OUTDATED'>;
+  /** Sala com "Revelação anônima": os votos aparecem só na distribuição, sem dizer de quem são. */
+  anonymous?: boolean;
 }
 
 const CONFIDENCE_LABEL: Record<string, string> = { low: 'baixa', medium: 'média', high: 'alta' };
@@ -66,13 +68,13 @@ function formatDuration(ms: number) {
   return rest >= 30 ? `${mins}min ${rest}s` : `${mins}min`;
 }
 
-export function History({ roomId, rounds, participants, issues, onPublishToJira, jiraPublishStatusByIssueId }: HistoryProps) {
+export function History({ roomId, rounds, participants, issues, onPublishToJira, jiraPublishStatusByIssueId, anonymous = false }: HistoryProps) {
   const { toast } = useToast();
   const participantMap = new Map(participants.map(p => [p.id, p]));
   const [detailIssue, setDetailIssue] = useState<Issue | null>(null);
   // A tarefa da rodada na fila da sessão (pelo id; rodadas antigas só guardam o título).
   const issueOfRound = (round: VotingRound) =>
-    issues?.find(i => i.id === round.issueId) ?? issues?.find(i => i.title === round.topic);
+    issues?.find(i => i.id === round.issueId) ?? (round.issueId ? undefined : issues?.find(i => i.title === round.topic));
 
   /**
    * Métricas por rodada que já estavam gravadas e nunca apareciam: duração da
@@ -335,7 +337,7 @@ export function History({ roomId, rounds, participants, issues, onPublishToJira,
                           </div>
                         )}
 
-                        {m && m.distribution.length > 1 && (
+                        {m && (m.distribution.length > 1 || (anonymous && m.distribution.length > 0)) && (
                           <div className="flex flex-col gap-1.5">
                             <h4 className="m-0 text-xs font-bold text-muted-foreground">Distribuição</h4>
                             <div className="flex flex-wrap gap-1.5">
@@ -348,7 +350,7 @@ export function History({ roomId, rounds, participants, issues, onPublishToJira,
                           </div>
                         )}
 
-                        <div className="flex flex-col gap-1.5">
+                        {!anonymous && <div className="flex flex-col gap-1.5">
                           <h4 className="m-0 text-xs font-bold text-muted-foreground">Votos individuais</h4>
                           <div className="flex flex-wrap gap-1.5">
                             {round.votes.map(vote => {
@@ -370,7 +372,7 @@ export function History({ roomId, rounds, participants, issues, onPublishToJira,
                               );
                             })}
                           </div>
-                        </div>
+                        </div>}
 
                         <div className="flex flex-wrap gap-2">
                           <Button variant="outline" size="sm" onClick={() => handleCopyRound(round)} className="h-9 gap-2 rounded-lg text-[13px]">
@@ -384,7 +386,7 @@ export function History({ roomId, rounds, participants, issues, onPublishToJira,
                           {onPublishToJira && issueOfRound(round)?.key && (() => {
                             const issue = issueOfRound(round)!;
                             const status = jiraPublishStatusByIssueId?.[issue.id];
-                            const label = status === 'DONE' ? 'Enviado ao Jira' : status === 'ERROR' ? 'Erro no envio' : status === 'RUNNING' || status === 'PENDING' ? 'Enviando…' : 'Enviar para o Jira';
+                            const label = status === 'DONE' ? 'Enviado ao Jira' : status === 'ERROR' ? 'Erro no envio' : status === 'OUTDATED' ? 'Atualizar no Jira' : status === 'RUNNING' || status === 'PENDING' ? 'Enviando…' : 'Enviar para o Jira';
                             return (
                               <Button
                                 variant="outline"
@@ -392,7 +394,7 @@ export function History({ roomId, rounds, participants, issues, onPublishToJira,
                                 onClick={() => onPublishToJira(issue)}
                                 disabled={status === 'DONE' || status === 'RUNNING' || status === 'PENDING'}
                                 className={cn('h-9 gap-2 rounded-lg text-[13px]', status === 'ERROR' && 'border-destructive/50 text-destructive')}
-                                title={status === 'DONE' ? 'Esta tarefa já foi publicada no Jira' : status === 'ERROR' ? 'Veja a fila do Jira para tentar novamente' : undefined}
+                                title={status === 'DONE' ? 'Esta tarefa já foi publicada no Jira' : status === 'ERROR' ? 'O último envio falhou: abre a prévia para enviar de novo' : status === 'OUTDATED' ? 'A estimativa mudou depois do envio' : undefined}
                               >
                                 <Send className="h-3.5 w-3.5" strokeWidth={1.5} /> {label}
                               </Button>

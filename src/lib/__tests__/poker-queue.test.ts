@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import type { Issue } from '../types';
+import type { Issue, VotingRound } from '../types';
 import {
   queueStatus, queueStats, matchesQueueFilter, filterQueue, taskNumber, nextQueueSort, findQueueDuplicate,
-  detectBulkType, parseBulkLine, parseBulkText, parseBulkCsv, decorateBulkPreview, jiraIssueToQueueItem, importSummary,
+  detectBulkType, parseBulkLine, parseBulkText, parseBulkCsv, decorateBulkPreview, jiraIssueToQueueItem, importSummary, roundOfIssue,
 } from '../poker-queue';
 
 const mk = (p: Partial<Issue>): Issue => ({ id: 'x', title: 'T', status: 'pending', estimatedPoints: null, ...p } as Issue);
@@ -15,6 +15,15 @@ const queue: Issue[] = [
   mk({ id: 'e', key: 'PTV-41', title: 'PTV-41 Comissões', status: 'completed', cancelled: true }),
   mk({ id: 'f', key: 'PTV-7', title: 'PTV-7 Em votação' }),
 ];
+
+describe('roundOfIssue', () => {
+  it('tarefa de mesmo título não herda a rodada da outra; rodada antiga sem issueId ainda vale pelo título', () => {
+    const rounds = [{ id: 'r1', issueId: 'a', topic: 'Ajuste' }] as VotingRound[];
+    expect(roundOfIssue(rounds, { id: 'b', title: 'Ajuste' })).toBeNull();
+    expect(roundOfIssue(rounds, { id: 'a', title: 'Outro' })?.id).toBe('r1');
+    expect(roundOfIssue([{ id: 'r2', topic: 'Ajuste' }] as VotingRound[], { id: 'b', title: 'Ajuste' })?.id).toBe('r2');
+  });
+});
 
 describe('queueStatus', () => {
   it('classifica cada situação', () => {

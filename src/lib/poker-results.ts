@@ -2,6 +2,7 @@ import type { DeckType, Participant, TshirtEquivalent, Vote } from './types';
 import {
   TECHNICAL_CATEGORIES,
   calculateRoleEfforts,
+  checkConsensus,
   formatEstimateCopy,
   formatRoleForCopy,
   DEFAULT_VOTING_CARGOS,
@@ -47,20 +48,20 @@ export function summarizeRound(
   votes: Vote[],
   participants: Participant[],
   deck: DeckType,
-  options: { votingCargos?: readonly string[]; tshirtEquivalents?: Partial<Record<string, TshirtEquivalent>>; roundingMode?: RoundingMode } = {}
+  options: { votingCargos?: readonly string[]; tshirtEquivalents?: Partial<Record<string, TshirtEquivalent>>; roundingMode?: RoundingMode; maxHours?: unknown } = {}
 ): RoundSummary {
-  const { votingCargos = DEFAULT_VOTING_CARGOS, tshirtEquivalents, roundingMode = 'up' } = options;
+  const { votingCargos = DEFAULT_VOTING_CARGOS, tshirtEquivalents, roundingMode = 'up', maxHours } = options;
 
   // Consenso/média/piso/teto só sobre os votos de quem vota na sala — observador e espectador não entram.
   const eligibleVotes = getEligibleStatsVotes(votes, participants, votingCargos);
   const allVoteValues = eligibleVotes.map(v => v.value);
   const numericVotes = allVoteValues.filter((v): v is string => v !== null && !isNaN(Number(v))).map(Number);
-  const consensus = allVoteValues.length > 1 && new Set(allVoteValues).size === 1;
+  const consensus = checkConsensus(eligibleVotes);
 
   let avg = 'N/A', min = 'N/A', max = 'N/A';
   let tshirtNumeric = false;
 
-  const efforts = calculateRoleEfforts(eligibleVotes, participants, deck, tshirtEquivalents, roundingMode);
+  const efforts = calculateRoleEfforts(eligibleVotes, participants, deck, tshirtEquivalents, roundingMode, maxHours);
 
   if (allVoteValues.length > 0) {
     if (deck === 'tshirt') {
@@ -85,7 +86,7 @@ export function summarizeRound(
       }
     } else if (numericVotes.length > 0) {
       const sum = numericVotes.reduce((acc, val) => acc + val, 0);
-      avg = String(roundEstimate(sum / numericVotes.length, roundingMode, deck));
+      avg = String(roundEstimate(sum / numericVotes.length, roundingMode, deck, maxHours));
       min = String(Math.min(...numericVotes));
       max = String(Math.max(...numericVotes));
     }
@@ -129,7 +130,7 @@ export function summarizeRound(
       }
     } else {
       const nums = roleVotes.map(Number).filter(n => !isNaN(n));
-      if (nums.length > 0) resultValue = String(roundEstimate(nums.reduce((a, b) => a + b, 0) / nums.length, roundingMode, deck));
+      if (nums.length > 0) resultValue = String(roundEstimate(nums.reduce((a, b) => a + b, 0) / nums.length, roundingMode, deck, maxHours));
     }
     byRole[category] = { category, votes: roleVotes, resultValue, resultLabel };
   });

@@ -90,6 +90,7 @@ export function QueueTaskModal({ open, onOpenChange, issues, onAdd }: QueueTaskM
           <input
             ref={titleRef}
             id="queue-task-title"
+            maxLength={255}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Chave do Jira ou título"

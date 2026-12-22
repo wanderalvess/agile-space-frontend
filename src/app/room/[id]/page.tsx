@@ -19,7 +19,8 @@ import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { getAuthToken } from '@/lib/auth-client';
 import { FeedbackWidget } from '@/components/feedback-widget';
 import { isValidJiraKey } from '@/lib/utils';
-import { canParticipantVote, getEligibleStatsVotes, getParticipantCategory, resolveTshirtHours, formatBaselineDisplay, computeSessionBreakdown, computeTopicTiming, isParticipantPresent, roundEstimate, resolveRoundingMode, shouldAutoReveal, votingCargosOf } from '@/lib/poker-utils';
+import { summarizeRound } from '@/lib/poker-results';
+import { canParticipantVote, getParticipantCategory, formatBaselineDisplay, computeSessionBreakdown, computeTopicTiming, isParticipantPresent, resolveRoundingMode, shouldAutoReveal, votingCargosOf } from '@/lib/poker-utils';
 import { useStableCallback } from '@/hooks/use-stable-callback';
 import { useRoomPresence } from '@/hooks/useRoomPresence';
 import { createPresenceSession, withPresenceParam } from '@/lib/room-presence';
@@ -29,7 +30,7 @@ import { squadApi } from '@/app/squad/api';
 import { openOrCreateRetro } from '@/lib/sprintCycleNav';
 import { rememberOpenedRoom } from '@/hooks/useToolHistory';
 import { removeLocalRoomMeta } from '@/lib/health-check-lobby';
-import { ConfirmDialog } from '@/components/room-kit';
+import { ConfirmDialog, ModalButton } from '@/components/room-kit';
 import { Trash2 } from 'lucide-react';
 
 const generateId = () => {
@@ -64,6 +65,8 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   const [isSoundEnabled, setIsSoundEnabled] = useState(true);
   const [feedbackSignal, setFeedbackSignal] = useState<number | undefined>();
   const [hasJoined, setHasJoined] = useState(false);
+  // Entrada recusada (ex.: o facilitador tirou a pessoa) ou sem conexão: para de tentar e mostra o motivo.
+  const [joinError, setJoinError] = useState<string | null>(null);
 
   // States locais carregados via REST e sincronizados via WebSocket
   const [roomData, setRoomData] = useState<Room | null>(null);
@@ -241,7 +244,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
         pokerApi.getRoom(roomId),
         pokerApi.getParticipants(roomId),
         pokerApi.getVotes(roomId),
-        pokerApi.getRounds(roomId, 100)
+        pokerApi.getRounds(roomId, 0) // 0 = todas: com 100, sessão longa perdia as primeiras no relatório
       ]);
       // Uma recarga mais nova já saiu: esta resposta é velha.
       if (seq !== reloadSeqRef.current) return;
@@ -255,7 +258,8 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       }
       setParticipants(partsList);
       setVotes(votesList);
-      setVotingRounds(roundsList);
+      // Sem limite o servidor não garante a ordem, e a sala conta com a mais recente primeiro.
+      setVotingRounds([...roundsList].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
     } catch (e) {
       console.error("Erro ao carregar dados da sala de Poker:", e);
     } finally {
@@ -513,8 +517,12 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     };
   }, [roomId, session, reloadRoomData, applyRoom, presenceBindings]);
 
+  // Já esteve na lista desta sala: se sumiu dela, foi removido (ou saiu) e não pode entrar de novo sozinho.
+  const joinedOnceRef = useRef(false);
   useEffect(() => {
+    joinedOnceRef.current = false;
     setHasJoined(false);
+    setJoinError(null);
   }, [roomId]);
 
   // 3. IDENTIDADE GLOBAL E REGISTRO AUTOMÁTICO
@@ -544,7 +552,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   };
 
   useEffect(() => {
-    if (isLoading || !session || !userProfile || !roomData || hasJoined) {
+    if (isLoading || !session || !userProfile || !roomData || hasJoined || joinError || joinedOnceRef.current) {
       return;
     }
 
@@ -572,16 +580,13 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
         reloadRoomData();
       } catch (error) {
         console.error('Falha ao entrar na sala:', error);
-        toast({
-          title: 'Não foi possível entrar na sala',
-          description: 'Verifique sua conexão e tente novamente.',
-          variant: 'destructive',
-        });
+        const { status, detail } = error as { status?: number; detail?: string };
+        setJoinError(status === 403 && detail ? detail : 'Verifique sua conexão e tente novamente.');
       }
     };
 
     runJoin();
-  }, [session, userProfile, roomData, isLoading, roomId, hasJoined, toast, reloadRoomData]);
+  }, [session, userProfile, roomData, isLoading, roomId, hasJoined, joinError, reloadRoomData]);
 
   // 3.1 SINCRONIZAÇÃO DE PERFIL
   const lastSyncedProfileRef = useRef<{ name: string; role: string; email?: string } | null>(null);
@@ -627,6 +632,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   }, [session, userProfile, currentUser, roomId]);
 
   useEffect(() => {
+    if (currentUser) joinedOnceRef.current = true;
     setHasJoined(!!currentUser);
   }, [currentUser]);
 
@@ -921,34 +927,14 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       // Voto de outra tarefa que sobrou (limpeza que falhou) não entra na conta desta.
       const roundVotes = finalVotes.filter(v => !v.issueId || !roomData.activeIssueId || v.issueId === roomData.activeIssueId);
 
-      const rounding = resolveRoundingMode(roomData.settings?.roundingMode);
-      const statsVotes = getEligibleStatsVotes(roundVotes, participants, votingCargosOf(roomData.settings));
-      const allVoteValues = statsVotes.map(v => v.value);
-      const numericVotes = allVoteValues.filter((v): v is string => v !== null && !isNaN(Number(v))).map(Number);
-      const stats: VotingRound['stats'] = { avg: 'N/A', min: 'N/A', max: 'N/A', consensus: false };
-
-      if (allVoteValues.length > 0) {
-        stats.consensus = allVoteValues.length > 1 && new Set(allVoteValues).size === 1;
-        if (roomData.deckType === 'tshirt') {
-          const numericTshirtVotes = allVoteValues
-            .map(v => resolveTshirtHours(v, roomData.settings?.tshirtEquivalents))
-            .filter(n => !isNaN(n));
-          if (numericTshirtVotes.length > 0) {
-            const sum = numericTshirtVotes.reduce((acc, val) => acc + val, 0);
-            stats.avg = String(roundEstimate(sum / numericTshirtVotes.length, rounding, roomData.deckType));
-            stats.min = String(Math.min(...numericTshirtVotes));
-            stats.max = String(Math.max(...numericTshirtVotes));
-          } else {
-            const voteCounts = allVoteValues.reduce((acc, value) => { acc[value] = (acc[value] || 0) + 1; return acc; }, {} as Record<string, number>);
-            stats.avg = Object.keys(voteCounts).reduce((a, b) => voteCounts[a] > voteCounts[b] ? a : b);
-          }
-        } else if (numericVotes.length > 0) {
-          const sum = numericVotes.reduce((acc, val) => acc + val, 0);
-          stats.avg = String(roundEstimate(sum / numericVotes.length, rounding, roomData.deckType));
-          stats.min = String(Math.min(...numericVotes));
-          stats.max = String(Math.max(...numericVotes));
-        }
-      }
+      // A mesma conta da mesa: "?" e café não viram consenso, e o resultado respeita as configurações da sala.
+      const { avg, min, max, consensus } = summarizeRound(roundVotes, participants, roomData.deckType, {
+        votingCargos: votingCargosOf(roomData.settings),
+        tshirtEquivalents: roomData.settings?.tshirtEquivalents,
+        roundingMode: resolveRoundingMode(roomData.settings?.roundingMode),
+        maxHours: roomData.settings?.maxHours,
+      });
+      const stats: VotingRound['stats'] = { avg, min, max, consensus };
 
       const activeIssue = roomData.issuesQueue?.find(i => i.id === roomData.activeIssueId);
       const topicName = activeIssue?.title || roomData.currentTopic || 'Tópico não definido';
@@ -1071,8 +1057,9 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   }, [roomData, isCurrentUserFacilitator, toast]);
 
   // Devolve quantas tarefas realmente entraram (duplicadas — na fila ou no próprio lote — ficam de fora),
-  // para o aviso de importação não contar o que foi descartado.
-  const handleBulkAddIssues = useCallback((items: Partial<Issue>[]): number => {
+  // para o aviso de importação não contar o que foi descartado. Resolve só depois de gravar e rejeita se falhar
+  // (o erro já sai avisado daqui).
+  const handleBulkAddIssues = useCallback(async (items: Partial<Issue>[]): Promise<number> => {
     if (!roomData || !isCurrentUserFacilitator) return 0;
 
     const currentQueue = roomData.issuesQueue || [];
@@ -1118,7 +1105,12 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       }
     }
 
-    saveRoom(updates).catch(notifyError);
+    try {
+      await saveRoom(updates);
+    } catch (err) {
+      notifyError(err);
+      throw err;
+    }
     return newIssues.length;
   }, [roomData, isCurrentUserFacilitator, notifyError]);
 
@@ -1398,11 +1390,24 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     }).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator, buildSessionClosure, toast, recordEstimate, notifyError]);
 
-  const handleFinishSession = useCallback(() => {
+  // Com `estimate`, a tarefa revelada na mesa é salva na mesma gravação do encerramento.
+  const handleFinishSession = useCallback((estimate?: { points: string; devPoints?: string; qaPoints?: string; rolePoints?: Record<string, string> }) => {
     if (!roomData || !isCurrentUserFacilitator) return;
-    const newQueue = (roomData.issuesQueue || []).map(i =>
-      i.status === 'active' ? { ...i, status: 'pending' as const, startedAt: null } : i
-    );
+    const savedId = estimate ? roomData.activeIssueId : null;
+    const newQueue = (roomData.issuesQueue || []).map((i): Issue => {
+      if (estimate && i.id === savedId) {
+        return {
+          ...i,
+          status: 'completed',
+          estimatedPoints: estimate.points,
+          devPoints: estimate.devPoints || null,
+          qaPoints: estimate.qaPoints || null,
+          rolePoints: estimate.rolePoints || null,
+          parked: false,
+        };
+      }
+      return i.status === 'active' ? { ...i, status: 'pending', startedAt: null } : i;
+    });
     saveRoom({
       ...roomData,
       issuesQueue: newQueue,
@@ -1412,15 +1417,16 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       selectiveRevotingRole: null,
       ...buildSessionClosure(newQueue),
     }).then(() => {
-      const pendentes = newQueue.filter(i => !i.skipped && i.status !== 'completed').length;
+      if (estimate && savedId) recordEstimate(savedId, estimate);
+      const pendentes = newQueue.filter(i => !i.skipped && !i.cancelled && i.status !== 'completed').length;
       toast({
         title: 'Refinamento encerrado',
         description: pendentes > 0
-          ? `${plural(pendentes, 'tarefa ficou', 'tarefas ficaram')} como não abordada${pendentes === 1 ? '' : 's'} no relatório.`
+          ? `${plural(pendentes, 'tarefa ficou', 'tarefas ficaram')} sem estimativa no relatório.`
           : 'Relatório da sessão disponível.',
       });
     }).catch(notifyError);
-  }, [roomData, isCurrentUserFacilitator, roomId, buildSessionClosure, toast]);
+  }, [roomData, isCurrentUserFacilitator, buildSessionClosure, recordEstimate, notifyError, toast]);
 
   const handleParkIssue = useCallback((note: string) => {
     if (!roomData || !roomData.issuesQueue || !roomData.activeIssueId || !isCurrentUserFacilitator) return;
@@ -1906,10 +1912,11 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     if (!currentUser) return;
     pokerApi.leaveRoom(roomId, currentUser.id).then(() => {
       // sem o voto a pessoa não fica como "participante ausente" na rodada em andamento
-      pokerApi.removeVote(roomId, currentUser.id).catch(() => { /* já revelado: o voto fica como fato */ });
+      // (na assíncrona não: sem a tarefa, o servidor apagaria os votos da pessoa em todas elas)
+      if (roomData?.mode !== 'async') pokerApi.removeVote(roomId, currentUser.id).catch(() => { /* já revelado: o voto fica como fato */ });
       router.push('/');
     }).catch(notifyError);
-  }, [currentUser, roomId, router, notifyError]);
+  }, [currentUser, roomData?.mode, roomId, router, notifyError]);
 
   const handleSetTimerDuration = useCallback((duration: number) => {
     if (!roomData || !isCurrentUserFacilitator) return;
@@ -2033,6 +2040,18 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   }
 
   if (!roomData) return <NotFound resourceName="sala de poker" />;
+  if (!currentUser && joinError) {
+    return (
+      <div role="alert" className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
+        <h1 className="m-0 text-xl font-bold text-foreground">Não foi possível entrar na sala</h1>
+        <p className="m-0 text-sm text-muted-foreground">{joinError}</p>
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          <ModalButton onClick={() => router.push('/room')}>Ver as salas</ModalButton>
+          <ModalButton variant="primary" onClick={() => setJoinError(null)}>Tentar de novo</ModalButton>
+        </div>
+      </div>
+    );
+  }
   if (!currentUser) return <LoadingScreen message="Juntando-se à squad..." submessage="Validando sua identidade global" />;
 
   const mappedTimer = roomData.timer ? {
@@ -2078,6 +2097,11 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
         onOpenRetro={stableOpenRetro}
       />
       {deleteRoomDialog}
+      <FeedbackWidget
+        toolName="Scrum Poker"
+        triggerVariant="none"
+        externalTriggerSignal={feedbackSignal}
+      />
       </>
     );
   }

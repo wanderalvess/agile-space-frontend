@@ -106,8 +106,9 @@ export function buildMarkdown(r: SessionReportData): string {
   lines.push(`- **Estimadas:** ${b.estimated}`);
   lines.push(`- **Puladas:** ${b.skipped}`);
   lines.push(`- **Canceladas:** ${b.cancelled}`);
-  lines.push(`- **Adiadas durante a sessão:** ${b.parked}`);
-  lines.push(`- **Não abordadas:** ${b.untouched}`);
+  lines.push(`- **Adiadas, ainda sem estimativa:** ${k.parkedPending}`);
+  if (b.parked > 0) lines.push(`- **Adiadas em algum momento:** ${b.parked}`);
+  lines.push(`- **Não abordadas:** ${k.untouched}`);
   if (r.activeMins > 0) {
     lines.push(`- **Tempo ativo de discussão:** ${r.activeMins} min${h.idleMins > 0 ? ` (${h.idleMins} min de intervalo fora da discussão não contabilizados)` : ''}`);
   }
@@ -205,7 +206,7 @@ export function buildMarkdown(r: SessionReportData): string {
     parked.forEach((t) => lines.push(`| ${mdCell(taskName(t))} | ${t.parkCount || 1} | ${t.parkOutcome ?? '-'} | ${mdCell(t.parkedNote) || '-'} |`));
     lines.push('');
   }
-  const untouched = r.tasks.filter((t) => t.situation === 'nao_abordada' || t.situation === 'adiada');
+  const untouched = r.tasks.filter((t) => t.situation === 'nao_abordada');
   if (untouched.length > 0) {
     lines.push('## Tarefas não abordadas');
     lines.push('');
@@ -235,7 +236,7 @@ export function csvCell(v: string | number | null | undefined): string {
 }
 
 const legacySituation = (t: ReportTask) =>
-  t.situation === 'cancelada' ? 'Cancelada' : t.situation === 'pulada' ? 'Pulada' : t.estimated ? 'Estimada' : 'Não abordada';
+  t.situation === 'cancelada' ? 'Cancelada' : t.situation === 'pulada' ? 'Pulada' : t.estimated ? 'Estimada' : SITUATION_LABEL[t.situation];
 
 export function buildCsv(r: SessionReportData): string {
   const { header: h, kpis: k, breakdown: b } = r;
@@ -246,8 +247,8 @@ export function buildCsv(r: SessionReportData): string {
   rows.push(`Estimadas,${b.estimated}`);
   rows.push(`Puladas,${b.skipped}`);
   rows.push(`Canceladas,${b.cancelled}`);
-  rows.push(`Adiadas,${b.parked}`);
-  rows.push(`Não abordadas,${b.untouched}`);
+  rows.push(`Adiadas,${k.parkedPending}`);
+  rows.push(`Não abordadas,${k.untouched}`);
   if (r.activeMins > 0) {
     rows.push(`Tempo ativo (min),${r.activeMins}`);
     rows.push(`Intervalo descartado (min),${h.idleMins}`);
@@ -335,7 +336,7 @@ export function buildTdnText(r: SessionReportData): string {
   section('Tarefas puladas (não estimadas)', r.tasks.filter((t) => t.situation === 'pulada'), (t) => t.reason);
   section('Tarefas canceladas', r.tasks.filter((t) => t.situation === 'cancelada'), (t) => t.reason);
   section('Tarefas adiadas', r.tasks.filter((t) => t.parkCount > 0), (t) => `adiada ${t.parkCount}x, ${t.parkOutcome ?? ''}${t.parkedNote ? ` — ${t.parkedNote}` : ''}`);
-  section('Tarefas não abordadas', r.tasks.filter((t) => t.situation === 'nao_abordada' || t.situation === 'adiada'), () => null);
+  section('Tarefas não abordadas', r.tasks.filter((t) => t.situation === 'nao_abordada'), () => null);
   if (r.highlights.withNotes.length > 0) {
     lines.push('Notas de refinamento');
     r.highlights.withNotes.forEach((t) => {

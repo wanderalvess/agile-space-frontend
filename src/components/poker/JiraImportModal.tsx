@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle, Bookmark, ChevronDown, CloudDownload, ExternalLink, FileUp, Globe, Loader2, Monitor, Plug, RotateCcw, Search, Settings2, Tag, User, X,
+  AlertTriangle, Bookmark, ChevronDown, CloudDownload, ExternalLink, Eye, FileUp, Globe, Loader2, Monitor, Plug, RotateCcw, Search, Settings2, Tag, User, X,
   type LucideIcon,
 } from 'lucide-react';
 import { FIELD, FOCUS_RING, Modal, ModalButton, StatusChip, TabBar } from '@/components/room-kit';
@@ -42,6 +42,23 @@ const CHIP = 'inline-flex h-7 items-center gap-1.5 rounded-full border border-bo
 
 const NO_KEYS: ReadonlySet<string> = new Set();
 
+/** Colunas da lista a partir de 768 px: marcar, issue, título (a que cresce), status e pontos. */
+const ROW_GRID = 'md:grid md:grid-cols-[1rem_7.5rem_minmax(0,1fr)_7.5rem_2.75rem] md:items-start md:gap-x-3';
+
+/** Cabe a issue aberta ao lado da lista? Abaixo disso o detalhe abre dentro da própria linha. */
+function useSideBySide(): boolean {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(min-width: 1180px)');
+    if (!mq) return;
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  return wide;
+}
+
 /** Importar do Jira (Scrum Poker): conexão, consulta ou XML, revisão das issues e importação para a fila. */
 export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEYS }: JiraImportModalProps) {
   const inQueue = (key: string) => existingKeys.has(key.toUpperCase());
@@ -64,6 +81,8 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<JiraResultFilter>(EMPTY_FILTER);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const sideBySide = useSideBySide();
+  const [previewKey, setPreviewKey] = useState<string | null>(null);
 
   const [jql, setJql] = useState('');
 
@@ -84,6 +103,7 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
     setSelected(new Set());
     setFilter(EMPTY_FILTER);
     setExpanded(new Set());
+    setPreviewKey(null);
     setError(null);
     setSource('api');
     setJql('');
@@ -97,6 +117,7 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
     setSelected(new Set(issues.filter((i) => !inQueue(i.key)).map((i) => i.key)));
     setFilter(EMPTY_FILTER);
     setExpanded(new Set());
+    setPreviewKey(null);
   };
 
   const handleXml = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -162,6 +183,8 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
   const visible = useMemo(() => (results ? filterJiraResults(results, filter) : []), [results, filter]);
   const types = useMemo(() => (results ? countDistinct(results, (r) => r.type) : []), [results]);
   const statuses = useMemo(() => (results ? countDistinct(results, (r) => r.status) : []), [results]);
+  // Ao lado: a issue escolhida ou, sem escolha (ou se o filtro a tirou da lista), a primeira.
+  const previewed = visible.find((r) => r.key === previewKey) ?? visible[0] ?? null;
   const allVisibleSelected = visible.length > 0 && visible.every((r) => selected.has(r.key) || inQueue(r.key));
   const alreadyQueued = results ? results.filter((r) => inQueue(r.key)).length : 0;
   const truncated = results !== null && total !== null && total > results.length;
@@ -215,7 +238,8 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
       <Modal
         open={open}
         onOpenChange={(o) => { if (!o) close(); }}
-        size="lg"
+        size="xl"
+        className={cn('sm:max-w-[min(1400px,calc(100vw-3rem))]', results !== null && results.length > 0 && 'h-[min(92dvh,900px)]')}
         icon={CloudDownload}
         title="Importar do Jira"
         description="Escolha as tarefas que entram na fila. Importar não muda nada no Jira."
@@ -232,34 +256,32 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
             )}
 
             <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[220px] flex-1 max-sm:basis-full">
+                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
+                <input
+                  aria-label="Filtrar issues"
+                  value={filter.text}
+                  onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
+                  placeholder="Chave, título ou descrição"
+                  className={cn(FIELD, 'h-9 pl-9 pr-9 text-[13px]')}
+                />
+                {filter.text && (
+                  <button type="button" onClick={() => setFilter((f) => ({ ...f, text: '' }))} aria-label="Limpar filtro" className={cn('absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground', FOCUS_RING)}>
+                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </button>
+                )}
+              </div>
               <StatusChip tone="neutral">{visible.length === results!.length ? `${results!.length} issues` : `${visible.length} de ${results!.length}`}</StatusChip>
               <StatusChip tone="brand">{selected.size} {selected.size === 1 ? 'marcada' : 'marcadas'}</StatusChip>
               {alreadyQueued > 0 && <StatusChip tone="neutral">{alreadyQueued} já na fila</StatusChip>}
-              <span className="flex-1" />
               <button
                 type="button"
                 onClick={toggleAllVisible}
                 disabled={visible.length === 0}
-                className={cn('rounded text-xs font-semibold text-primary hover:underline disabled:opacity-50 [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
+                className={cn('ml-auto rounded px-1 text-[13px] font-semibold text-primary hover:underline disabled:opacity-50 [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
               >
                 {allVisibleSelected ? 'Desmarcar todas' : 'Marcar todas'}
               </button>
-            </div>
-
-            <div className="relative">
-              <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
-              <input
-                aria-label="Filtrar issues"
-                value={filter.text}
-                onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
-                placeholder="Chave, título ou descrição"
-                className={cn(FIELD, 'h-9 pl-9 pr-9 text-xs')}
-              />
-              {filter.text && (
-                <button type="button" onClick={() => setFilter((f) => ({ ...f, text: '' }))} aria-label="Limpar filtro" className={cn('absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground', FOCUS_RING)}>
-                  <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-                </button>
-              )}
             </div>
 
             {(types.length > 1 || statuses.length > 1) && (
@@ -309,12 +331,12 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
             ) : null}
           </>
         }
-        bodyClassName="pt-4"
+        bodyClassName={hasResults ? 'flex flex-col overflow-hidden p-0' : 'pt-4'}
       >
         <input ref={xmlRef} type="file" accept=".xml" multiple aria-label="Arquivo XML do Jira" className="hidden" onChange={handleXml} />
 
         {error && (
-          <div role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-700 dark:text-red-300">
+          <div role="alert" className={cn('mb-4 flex', hasResults && 'mx-6 mt-4', 'items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-700 dark:text-red-300')}>
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span className="min-w-0 flex-1 break-words">{error}</span>
             <button type="button" onClick={() => setError(null)} aria-label="Dispensar erro" className={cn('rounded p-0.5 hover:bg-red-500/10', FOCUS_RING)}>
@@ -415,67 +437,93 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
             <ModalButton onClick={() => setResults(null)}>Nova busca</ModalButton>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
-            {visible.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border py-10 text-center">
-                <p className="m-0 text-sm font-semibold text-foreground">Nenhuma issue com esse filtro</p>
-                <ModalButton variant="ghost" onClick={() => setFilter(EMPTY_FILTER)} className="h-8 text-xs">Limpar filtros</ModalButton>
-              </div>
-            ) : (
-              <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {visible.map((r) => {
-                  const queued = inQueue(r.key);
-                  const checked = !queued && selected.has(r.key);
-                  const open = expanded.has(r.key);
-                  const snippet = stripHtml(r.description);
-                  const hasDetail = !!(r.description || r.acceptanceCriteria);
-                  const href = toSafeExternalUrl(r.url);
-                  const inputId = `jira-issue-${r.key}`;
-                  return (
-                    <li key={r.key} className={cn('rounded-xl border transition-colors duration-fast', queued ? 'border-dashed border-border opacity-75' : checked ? 'border-primary/40 bg-primary/5' : 'border-border hover:bg-accent/40')}>
-                      <div className="flex items-start">
-                        <label htmlFor={inputId} className={cn('flex min-w-0 flex-1 items-start gap-3 p-3', queued ? 'cursor-default' : 'cursor-pointer')}>
-                          <Checkbox id={inputId} checked={checked} disabled={queued} onCheckedChange={() => toggle(r.key)} className="mt-0.5" />
-                          <span className="flex min-w-0 flex-1 flex-col gap-1">
-                            <span className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-xs font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{r.key}</span>
-                              {queued && <StatusChip tone="neutral">Já na fila</StatusChip>}
-                              {r.type && <StatusChip tone="neutral">{r.type}</StatusChip>}
-                              {r.status && <StatusChip tone={jiraStatusTone(r.status)}>{r.status}</StatusChip>}
-                              {r.priority && <span className="text-xs text-muted-foreground">{r.priority}</span>}
-                              {r.points > 0 && <span className="ml-auto shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">{r.points} pts</span>}
-                            </span>
-                            <span className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-foreground">{r.title}</span>
-                            {snippet && <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{snippet}</span>}
-                            {(r.assignee || (r.labels && r.labels.length > 0)) && (
-                              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                                {r.assignee && <span className="inline-flex items-center gap-1"><User className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />{r.assignee}</span>}
-                                {r.labels?.slice(0, 3).map((lb) => (
-                                  <span key={lb} className="inline-flex items-center gap-1"><Tag className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />{lb}</span>
-                                ))}
-                                {r.labels && r.labels.length > 3 && <span>+{r.labels.length - 3}</span>}
+          <div className="flex min-h-0 flex-1">
+            <div className="modal-scroll scrollbar-thin min-w-0 flex-1 overflow-y-auto px-6 pb-6">
+              {visible.length === 0 ? (
+                <div className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border py-10 text-center">
+                  <p className="m-0 text-sm font-semibold text-foreground">Nenhuma issue com esse filtro</p>
+                  <ModalButton variant="ghost" onClick={() => setFilter(EMPTY_FILTER)} className="h-8 text-xs">Limpar filtros</ModalButton>
+                </div>
+              ) : (
+                <>
+                  <div aria-hidden="true" className="sticky top-0 z-10 hidden border-b border-border bg-card py-2.5 pr-12 text-xs font-semibold text-muted-foreground md:block">
+                    <div className={cn(ROW_GRID, 'pl-3')}>
+                      <span /><span>Issue</span><span>Título</span><span>Status</span><span className="text-right">Pontos</span>
+                    </div>
+                  </div>
+                  <ul className="m-0 flex list-none flex-col p-0" aria-label="Issues encontradas">
+                    {visible.map((r) => {
+                      const queued = inQueue(r.key);
+                      const checked = !queued && selected.has(r.key);
+                      const shown = sideBySide ? previewed?.key === r.key : expanded.has(r.key);
+                      const snippet = stripHtml(r.description);
+                      const hasDetail = !!(r.description || r.acceptanceCriteria);
+                      const inputId = `jira-issue-${r.key}`;
+                      return (
+                        <li key={r.key} className={cn('border-b border-border transition-colors duration-fast', checked ? 'bg-primary/5' : 'hover:bg-accent/40', sideBySide && shown && 'shadow-[inset_3px_0_0_hsl(var(--primary))]')}>
+                          <div className="flex items-start">
+                            <label
+                              htmlFor={inputId}
+                              onClick={() => setPreviewKey(r.key)}
+                              className={cn('flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1.5 py-3 pl-3', ROW_GRID, queued ? 'cursor-default text-muted-foreground' : 'cursor-pointer')}
+                            >
+                              <Checkbox id={inputId} checked={checked} disabled={queued} onCheckedChange={() => toggle(r.key)} className="mt-0.5" />
+                              <span className="flex min-w-0 flex-col gap-1 max-md:flex-row max-md:flex-1 max-md:items-center max-md:gap-2">
+                                <span className="whitespace-nowrap text-[13px] font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{r.key}</span>
+                                <span className="truncate text-xs text-muted-foreground">{[r.type, r.priority].filter(Boolean).join(' · ')}</span>
                               </span>
-                            )}
-                          </span>
-                        </label>
-                        {hasDetail && (
-                          <button
-                            type="button"
-                            onClick={() => toggleExpand(r.key)}
-                            aria-expanded={open}
-                            aria-label={open ? `Recolher ${r.key}` : `Pré-visualizar ${r.key}`}
-                            title={open ? 'Recolher' : 'Pré-visualizar'}
-                            className={cn('m-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground', FOCUS_RING)}
-                          >
-                            <ChevronDown className={cn('h-4 w-4 transition-transform duration-base motion-reduce:transition-none', open && 'rotate-180')} strokeWidth={1.5} />
-                          </button>
-                        )}
-                      </div>
-                      {open && hasDetail && <IssuePreview issue={r} href={href} />}
-                    </li>
-                  );
-                })}
-              </ul>
+                              <span className="flex min-w-0 flex-col gap-1 max-md:basis-full max-md:pl-7">
+                                <span className="break-words text-sm font-semibold leading-snug text-foreground">{r.title}</span>
+                                {snippet && <span className="line-clamp-1 text-[13px] text-muted-foreground">{snippet}</span>}
+                                {(r.assignee || !!r.labels?.length) && (
+                                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                                    {r.assignee && <span className="inline-flex items-center gap-1"><User className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />{r.assignee}</span>}
+                                    {r.labels?.slice(0, 4).map((lb) => (
+                                      <span key={lb} className="inline-flex items-center gap-1"><Tag className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />{lb}</span>
+                                    ))}
+                                    {!!r.labels && r.labels.length > 4 && <span>+{r.labels.length - 4}</span>}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="flex min-w-0 flex-wrap gap-1 max-md:pl-7">
+                                {queued ? <StatusChip tone="neutral">Já na fila</StatusChip> : r.status && <StatusChip tone={jiraStatusTone(r.status)}>{r.status}</StatusChip>}
+                              </span>
+                              <span className="text-right text-[13px] font-semibold tabular-nums text-foreground">{r.points > 0 ? <>{r.points}<span className="font-normal text-muted-foreground md:hidden"> pts</span></> : null}</span>
+                            </label>
+                            <span className="flex w-12 shrink-0 justify-center pt-2">
+                              {(hasDetail || sideBySide) && (
+                                <button
+                                  type="button"
+                                  onClick={() => { setPreviewKey(r.key); if (!sideBySide) toggleExpand(r.key); }}
+                                  aria-expanded={sideBySide ? undefined : shown}
+                                  aria-pressed={sideBySide ? shown : undefined}
+                                  aria-label={!sideBySide && shown ? `Recolher ${r.key}` : `Pré-visualizar ${r.key}`}
+                                  title={!sideBySide && shown ? 'Recolher' : 'Pré-visualizar'}
+                                  className={cn('inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground', FOCUS_RING)}
+                                >
+                                  {sideBySide
+                                    ? <Eye className="h-4 w-4" strokeWidth={1.5} />
+                                    : <ChevronDown className={cn('h-4 w-4 transition-transform duration-base motion-reduce:transition-none', shown && 'rotate-180')} strokeWidth={1.5} />}
+                                </button>
+                              )}
+                            </span>
+                          </div>
+                          {!sideBySide && shown && hasDetail && (
+                            <div className="border-t border-border bg-muted/30 px-4 py-3.5"><IssuePreview issue={r} /></div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+            </div>
+            {sideBySide && previewed && (
+              <aside key={previewed.key} aria-label={`Detalhes de ${previewed.key}`} className="modal-scroll scrollbar-thin w-[36%] max-w-[480px] shrink-0 overflow-y-auto border-l border-border bg-muted/30 px-5 py-4">
+                <p className="m-0 text-xs text-muted-foreground"><span className="font-bold tabular-nums text-foreground">{previewed.key}</span>{previewed.type && ` · ${previewed.type}`}</p>
+                <h3 className="m-0 mb-4 mt-1 break-words text-base font-bold leading-snug text-foreground">{previewed.title}</h3>
+                <IssuePreview issue={previewed} />
+              </aside>
             )}
           </div>
         )}
@@ -560,28 +608,31 @@ function SavedChip({ label, title, icon: Icon, onUse, onDelete }: { label: strin
 }
 
 /** Pré-visualização da issue antes de importar: descrição, critérios e link. */
-function IssuePreview({ issue, href }: { issue: JiraIssue; href: string | null }) {
+function IssuePreview({ issue }: { issue: JiraIssue }) {
+  const href = toSafeExternalUrl(issue.url);
   const description = useMemo(() => renderIssueRichText(issue.description, issue.url), [issue.description, issue.url]);
   const criteria = useMemo(() => renderIssueRichText(issue.acceptanceCriteria, issue.url), [issue.acceptanceCriteria, issue.url]);
+  const prose = 'prose prose-sm max-w-none overflow-x-auto break-words text-[13px] leading-relaxed text-foreground dark:prose-invert prose-p:my-1.5';
   return (
-    <div className="flex flex-col gap-3 rounded-b-xl border-t border-border bg-muted/30 px-4 py-3.5">
-      {description && (
-        <section className="flex flex-col gap-1.5">
-          <h4 className="m-0 text-xs font-bold text-muted-foreground">Descrição</h4>
-          <div className="prose prose-sm max-h-60 max-w-none overflow-y-auto break-words text-[13px] leading-relaxed text-foreground dark:prose-invert prose-p:my-1.5" dangerouslySetInnerHTML={{ __html: description }} />
-        </section>
-      )}
-      {criteria && (
-        <section className="flex flex-col gap-1.5">
-          <h4 className="m-0 text-xs font-bold text-muted-foreground">Critérios de aceite</h4>
-          <div className="prose prose-sm max-h-48 max-w-none overflow-y-auto break-words text-[13px] leading-relaxed text-foreground dark:prose-invert prose-p:my-1.5" dangerouslySetInnerHTML={{ __html: criteria }} />
-        </section>
-      )}
+    <div className="flex flex-col gap-4">
       {href && (
         <a href={href} target="_blank" rel="noopener noreferrer" className={cn('inline-flex items-center gap-1.5 self-start rounded text-xs font-semibold text-muted-foreground hover:text-foreground', FOCUS_RING)}>
           <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Abrir no Jira
         </a>
       )}
+      {description && (
+        <section className="flex flex-col gap-1.5">
+          <h4 className="m-0 text-xs font-bold text-muted-foreground">Descrição</h4>
+          <div className={prose} dangerouslySetInnerHTML={{ __html: description }} />
+        </section>
+      )}
+      {criteria && (
+        <section className="flex flex-col gap-1.5">
+          <h4 className="m-0 text-xs font-bold text-muted-foreground">Critérios de aceite</h4>
+          <div className={prose} dangerouslySetInnerHTML={{ __html: criteria }} />
+        </section>
+      )}
+      {!description && !criteria && <p className="m-0 text-[13px] text-muted-foreground">Esta issue não tem descrição nem critérios de aceite no Jira.</p>}
     </div>
   );
 }

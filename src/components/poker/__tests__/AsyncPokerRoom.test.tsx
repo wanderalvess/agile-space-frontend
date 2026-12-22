@@ -97,6 +97,32 @@ describe('AsyncPokerRoom: barra do kit', () => {
     expect(screen.getByText('Escolha sua estimativa')).toBeTruthy();
   });
 
+  const finish = (over: Record<string, unknown>) => {
+    const qa = { id: 'u2', nickname: 'Bia', role: 'qa', globalRole: 'QA' } as unknown as Participant;
+    const props = renderRoom({ deck: 'hours', participants: [me, qa], revealedIssues: ['i1'], ...over });
+    fireEvent.click(screen.getByRole('button', { name: /Ver resultado|Votar agora|Alterar|Abrir/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Finalizar estimativa/ }));
+    return props;
+  };
+  const vote = (participantId: string, value: string) => ({ id: participantId, participantId, issueId: 'i1', roomId: 'ABC', value });
+
+  it('finalizar só com "?" exige um valor', () => {
+    const props = finish({ votes: [vote('u1', '?'), vote('u2', '?')] });
+    const save = screen.getByRole('button', { name: 'Salvar na fila' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.click(save);
+    expect(props.onCompleteIssue).not.toHaveBeenCalled();
+  });
+
+  it('o total acompanha as horas editadas por papel', () => {
+    const props = finish({ votes: [vote('u1', '10'), vote('u2', '4')] });
+    const dialog = screen.getByRole('dialog');
+    const inputs = [...dialog.querySelectorAll('input[type="number"]')] as HTMLInputElement[];
+    fireEvent.change(inputs.find((i) => i.value === '10')!, { target: { value: '12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar na fila' }));
+    expect(props.onCompleteIssue).toHaveBeenCalledWith('i1', '16', '12', '4', { Developer: '12', QA: '4' });
+  });
+
   it('quem não é facilitador não vê as configurações', () => {
     renderRoom({ isCurrentUserFacilitator: false });
     expect(screen.queryByRole('button', { name: /Configurações da cerimônia/ })).toBeNull();

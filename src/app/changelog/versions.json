@@ -1,5 +1,20 @@
 [
   {
+    "tag": "v4.52.0",
+    "date": "22 de Dezembro, 2026",
+    "title": "Importar do Jira em tela larga e Poker revisado",
+    "description": "A janela de importar mostra as issues com espaço, e o Poker recebeu a segunda parte da revisão geral.",
+    "changes": [
+      "Importar do Jira (Poker): a janela ocupa a tela, com título, status e pontos em colunas e a issue aberta ao lado da lista.",
+      "Revotou uma tarefa que já foi ao Jira? Ela aparece como desatualizada, e enviar de novo atualiza as sub-tarefas existentes em vez de criar outras. O título editado no Jira é mantido.",
+      "Encerrar com um resultado revelado e ainda não salvo agora oferece salvar junto. Tarefa adiada conta uma vez só no relatório, e tela, PDF, CSV e Markdown mostram os mesmos números.",
+      "\"?\" deixou de contar como consenso, e quem não vota não entra mais na contagem de votos. Na revelação anônima, os nomes saíram também do histórico e do relatório da rodada.",
+      "Quem o facilitador tira da sala não volta sozinho por 10 minutos, e só quem conduz a sala altera a fila e as configurações.",
+      "Sala assíncrona: segue as configurações da sala e só conclui com uma estimativa válida.",
+      "Modelos de sala guardam a chave do Jira das tarefas e avisam quando não carregam."
+    ]
+  },
+  {
     "tag": "v4.51.0",
     "date": "22 de Dezembro, 2026",
     "title": "Abrir chamado de qualquer tela, com aviso à equipe no Google Chat",

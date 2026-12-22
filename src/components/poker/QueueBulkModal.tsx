@@ -6,7 +6,7 @@ import { FIELD, Modal, ModalButton, StatusChip } from '@/components/room-kit';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { decorateBulkPreview, importSummary, parseBulkCsv, parseBulkText, type BulkPreviewItem, type BulkRow } from '@/lib/poker-queue';
+import { decorateBulkPreview, importSummary, parseBulkCsv, parseBulkText, type BulkAddResult, type BulkPreviewItem, type BulkRow } from '@/lib/poker-queue';
 import type { Issue } from '@/lib/types';
 
 const TYPE_ICON: Record<string, LucideIcon> = { dev: Code, qa: Bug, design: Palette, other: Layers };
@@ -16,7 +16,7 @@ interface QueueBulkModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   issues: Issue[];
-  onImport: (items: Partial<Issue>[]) => number | void;
+  onImport: (items: Partial<Issue>[]) => BulkAddResult;
 }
 
 /** Importar em lote: texto (uma tarefa por linha) ou CSV, com revisão antes de entrar na fila. */
@@ -52,13 +52,23 @@ export function QueueBulkModal({ open, onOpenChange, issues, onImport }: QueueBu
     reader.readAsText(file);
   };
 
-  const confirm = () => {
-    if (!preview) return;
+  const importingRef = useRef(false);
+  const confirm = async () => {
+    if (!preview || importingRef.current) return;
     const items = preview
       .filter((i) => selected.has(i.id))
       .map((i) => ({ title: i.title, jiraLink: i.link, key: i.key || undefined, type: i.type }));
     if (items.length === 0) return;
-    const { count } = importSummary(items.length, onImport(items), { one: 'tarefa', many: 'tarefas' });
+    importingRef.current = true;
+    let added: number | void;
+    try {
+      added = await onImport(items);
+    } catch {
+      return; // quem gravou já avisou do erro; a lista continua aberta para tentar de novo
+    } finally {
+      importingRef.current = false;
+    }
+    const { count } = importSummary(items.length, added, { one: 'tarefa', many: 'tarefas' });
     close();
     toast({
       title: count > 0 ? 'Importado!' : 'Nada novo para importar',

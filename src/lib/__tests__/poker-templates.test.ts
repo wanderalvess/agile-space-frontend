@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cleanTemplateName, deleteTemplate, listTemplates, renameTemplate, saveTemplate, templateFromRoom, TEMPLATE_NAME_MAX } from '../poker-templates';
+import { cleanTemplateName, deleteTemplate, listTemplates, renameTemplate, saveTemplate, templateFromRoom, templateItemKey, TEMPLATE_NAME_MAX } from '../poker-templates';
 
 beforeEach(() => localStorage.clear());
 
@@ -22,6 +22,14 @@ describe('templates do Scrum Poker (por navegador)', () => {
     expect(tpl.deckType).toBe('hours');
     expect(tpl.settings.maxHours).toBe(24);
     expect(tpl.backlog).toEqual([{ title: 'Tarefa 1', jiraLink: undefined, type: 'dev' }, { title: 'Tarefa 2', jiraLink: 'https://x/y', type: 'qa' }]);
+  });
+
+  it('a chave do Jira vai no template e volta pelo link ou pelo começo do título', () => {
+    const tpl = templateFromRoom({ name: 'x', deckType: 'hours', settings: {}, issues: [{ title: 'Login', key: 'DDW-9', type: 'dev' }] });
+    expect(tpl.backlog[0].key).toBe('DDW-9');
+    expect(templateItemKey({ title: 'Login', jiraLink: 'https://j.example/browse/DDW-12' })).toBe('DDW-12');
+    expect(templateItemKey({ title: 'DDW-7 - Login' })).toBe('DDW-7');
+    expect(templateItemKey({ title: 'Ajustar UTF-8 na nota' })).toBeNull();
   });
 
   it('salvar, listar, renomear e excluir', () => {

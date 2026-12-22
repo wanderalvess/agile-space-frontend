@@ -232,17 +232,20 @@ export function Controls({
     // isSessionNotStarted também bloqueia o atalho: sem isso dava pra votar
     // pelo teclado com o baralho escondido.
     if (!canVote || votesRevealed || isWaitingSelectiveRevote || isSessionNotStarted) return;
-    const dialogOpen = () => !!document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]');
+    const dialogOpen = () => !!document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"]');
     const values = deckValues;
     let buffer = '';
     let timer: ReturnType<typeof setTimeout> | undefined;
     const reset = () => { buffer = ''; if (timer) clearTimeout(timer); };
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || dialogOpen()) return;
+      // Tecla segurada repete o evento: votaria e desvotaria em sequência.
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || dialogOpen()) return;
       const el = e.target as HTMLElement | null;
+      // Num menu ou lista aberta as letras servem para navegar nele.
+      if (el?.closest?.('[role="menu"], [role="listbox"]')) return;
       const tag = el?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || el?.isContentEditable) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
 
       const k = e.key;
       if (k === 'Escape') { reset(); return; }
@@ -305,6 +308,9 @@ export function Controls({
           <Button onClick={onAllowMyCargoVote} className="h-11 rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-foreground room-glow hover:bg-primary/90 sm:h-10">
             Votar também ({cargo})
           </Button>
+        )}
+        {onAllowMyCargoVote && cargo && currentUser.role !== 'spectator' && getParticipantCategory(currentUser) === 'Management' && (
+          <span className="text-xs text-muted-foreground">Voto de gestão aparece na mesa, mas não entra na estimativa por papel.</span>
         )}
       </DeckNotice>
     );

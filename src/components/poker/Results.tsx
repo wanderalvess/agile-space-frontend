@@ -15,8 +15,14 @@ import type { TshirtEquivalent } from '@/lib/types';
 
 const CARD = 'rounded-[14px] border border-border bg-card shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]';
 
+const NO_ESTIMATE = 'Sem estimativa';
+
 /** Rótulo da métrica principal conforme o baralho. */
 function headlineOf(deck: DeckType, summary: RoundSummary): { label: string; value: string; unit: string } {
+  // Só "?" e café (ou, nas horas, só gestão): não há número para mostrar.
+  if (summary.avg === 'N/A' || (deck === 'hours' && Object.keys(summary.rolePoints).length === 0)) {
+    return { label: 'Resultado', value: NO_ESTIMATE, unit: '' };
+  }
   if (summary.consensus) {
     return { label: 'Consenso pleno', value: deck === 'hours' ? summary.totalHours : summary.avg, unit: deck === 'hours' || summary.tshirtNumeric ? 'h' : '' };
   }
@@ -53,19 +59,18 @@ export function RoundCenter({
           {summary.consensus && <Trophy className="h-3.5 w-3.5 text-amber-500" strokeWidth={1.5} aria-hidden="true" />}
           {h.label}
         </span>
-        <span className={cn('font-bold tabular-nums leading-none', large ? 'text-6xl' : 'text-4xl')}>
+        <span className={cn('font-bold tabular-nums leading-none', h.value === NO_ESTIMATE ? (large ? 'text-4xl' : 'text-2xl') : large ? 'text-6xl' : 'text-4xl')}>
           {h.value}{h.unit}
         </span>
         {eq && <span className="mt-1 text-xs text-muted-foreground">≈ {eq.value} {TSHIRT_UNIT_LABELS[eq.unit]}</span>}
       </div>
       {summary.activeRoles.length > 0 && (
         <>
-          <span aria-hidden="true" className="hidden h-12 w-px bg-border sm:block" />
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <div className="flex flex-wrap justify-center gap-1.5">
               {summary.activeRoles.map(role => (
                 <span key={role} className={cn('inline-flex h-[26px] items-center rounded-lg px-2.5 text-[13px] font-bold tabular-nums', ROLE_STYLES[roleToneOf(role)].chip)}>
-                  {formatRoleForCopy(role)} {summary.byRole[role]!.resultValue}{unit}
+                  {formatRoleForCopy(role)} {summary.byRole[role]!.resultValue === 'N/A' ? 'sem estimativa' : `${summary.byRole[role]!.resultValue}${unit}`}
                 </span>
               ))}
             </div>
@@ -118,7 +123,7 @@ export function RoleBreakdown({
                 {data.votes.length} {data.votes.length === 1 ? 'voto' : 'votos'}
                 {avg !== null && deck !== 'tshirt' ? ` · média ${Number.isInteger(avg) ? avg : avg.toFixed(1).replace('.', ',')}${suffix}` : ''}
               </span>
-              <span className="ml-auto text-[22px] font-bold tabular-nums" title={data.resultLabel.toLowerCase()}>{data.resultValue}{!isNaN(Number(data.resultValue)) ? suffix : ''}</span>
+              <span className={cn('ml-auto font-bold tabular-nums', data.resultValue === 'N/A' ? 'text-sm text-muted-foreground' : 'text-[22px]')} title={data.resultLabel.toLowerCase()}>{data.resultValue === 'N/A' ? 'sem estimativa' : data.resultValue}{!isNaN(Number(data.resultValue)) ? suffix : ''}</span>
             </div>
             {showBars && values.map((v, i) => {
               const n = counts.get(v) || 0;

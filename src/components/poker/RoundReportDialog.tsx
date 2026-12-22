@@ -4,19 +4,33 @@ import { Modal, ModalButton, PersonAvatar, ROLE_STYLES, roleToneOf } from '@/com
 import { CheckCircle2, ClipboardCopy, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import type { Participant, VotingRound } from '@/lib/types';
+import type { Participant, Vote, VotingRound } from '@/lib/types';
 import { TECHNICAL_CATEGORIES, getParticipantCategory, formatRoleForCopy, formatEstimateCopy } from '@/lib/poker-utils';
 import { SEM_CARGO, canonicalCargo } from '@/lib/cargo';
 
 /** Relatório consolidado de uma rodada (estimativa final, papéis ou faixa, votos). Abre pela fila. */
-export function RoundReportDialog({ round, onClose, participants }: { round: VotingRound | null; onClose: () => void; participants: Participant[] }) {
+export function RoundReportDialog({ round, onClose, participants, anonymous = false }: {
+  round: VotingRound | null;
+  onClose: () => void;
+  participants: Participant[];
+  /** Sala com "Revelação anônima": mostra e copia os valores sem dizer de quem são. */
+  anonymous?: boolean;
+}) {
   const { toast } = useToast();
   if (!round) return null;
 
   const participantMap = new Map((participants || []).map(p => [p.id, p]));
 
+  const hasEstimate = !!round.stats.avg && round.stats.avg !== 'N/A';
+  const totalLabel = hasEstimate ? `${round.stats.avg}${round.deckType === 'hours' ? 'h' : ''}` : 'Sem estimativa';
+  // Quem já saiu da sala continua identificado pelo que ficou gravado no próprio voto.
+  const nameOf = (v: Vote) => participantMap.get(v.participantId)?.nickname || v.participantNickname || 'Participante';
+  const cargoOf = (v: Vote) => canonicalCargo(participantMap.get(v.participantId)?.globalRole ?? v.participantGlobalRole) || SEM_CARGO;
+  // Em ordem de valor: a ordem de chegada também entregaria de quem é o voto.
+  const anonymousValues = (round.votes || []).map((v) => v.value).sort((a, b) => (Number(a) - Number(b)) || a.localeCompare(b));
+
   const handleCopyResults = () => {
-    let text = `Relatório: ${round.topic}\nEstimativa Final: ${round.stats.avg}${round.deckType === 'hours' ? 'h' : ''}\n`;
+    let text = `Relatório: ${round.topic}\nEstimativa Final: ${totalLabel}\n`;
 
     if (round.deckType === 'hours') {
       const rolePoints = round.rolePoints || {
@@ -35,14 +49,13 @@ export function RoundReportDialog({ round, onClose, participants }: { round: Vot
       }
     }
 
-    text += '\nVotos:\n';
-    (round.votes || []).forEach((v: any) => {
-      const p = participantMap.get(v.participantId);
-      if (p) {
-        // O cargo por extenso (o da administração); quem ainda não tem cargo aparece como "Sem cargo".
-        text += `${p.nickname} (${canonicalCargo(p.globalRole) || SEM_CARGO}): ${v.value}\n`;
-      }
-    });
+    if (anonymous) {
+      text += `\nVotos (anônimos): ${anonymousValues.join(', ')}\n`;
+    } else {
+      text += '\nVotos:\n';
+      // O cargo por extenso (o da administração); quem ainda não tem cargo aparece como "Sem cargo".
+      (round.votes || []).forEach((v) => { text += `${nameOf(v)} (${cargoOf(v)}): ${v.value}\n`; });
+    }
 
     navigator.clipboard.writeText(text);
     toast({ title: "Relatório Copiado!", description: "Dados completos da rodada copiados." });
@@ -97,7 +110,7 @@ export function RoundReportDialog({ round, onClose, participants }: { round: Vot
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="flex flex-col items-center justify-center rounded-xl bg-primary p-4 text-primary-foreground">
             <span className="text-xs font-semibold opacity-80">Total</span>
-            <span className="text-2xl font-bold tabular-nums">{round.stats.avg}{round.deckType === 'hours' ? 'h' : ''}</span>
+            <span className={cn('text-center font-bold tabular-nums', hasEstimate ? 'text-2xl' : 'text-sm')}>{totalLabel}</span>
           </div>
           {round.deckType === 'hours' ? (
             TECHNICAL_CATEGORIES.map(category => {
@@ -126,19 +139,26 @@ export function RoundReportDialog({ round, onClose, participants }: { round: Vot
         </div>
 
         <section aria-label="Votos da rodada" className="flex flex-col gap-3">
-          <h3 className="text-[13px] font-semibold text-foreground">Votos</h3>
+          <h3 className="text-[13px] font-semibold text-foreground">{anonymous ? 'Votos (revelação anônima)' : 'Votos'}</h3>
+          {anonymous ? (
+            <div className="flex flex-wrap gap-2">
+              {anonymousValues.map((value, i) => (
+                <span key={i} className="rounded-md border border-border bg-card px-2 py-0.5 text-sm font-bold tabular-nums">{value}</span>
+              ))}
+            </div>
+          ) : (
           <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
-            {(round.votes || []).map((vote: any) => {
+            {(round.votes || []).map((vote) => {
               const p = participantMap.get(vote.participantId);
-              const category = p ? getParticipantCategory(p) : null;
+              const category = p ? getParticipantCategory(p) : vote.participantRole ? getParticipantCategory({ role: vote.participantRole, globalRole: vote.participantGlobalRole }) : null;
               return (
                 <li key={vote.participantId} className="flex items-center justify-between gap-3 rounded-[10px] border border-border bg-muted/30 px-3 py-2">
                   <span className="flex min-w-0 items-center gap-2.5">
-                    <PersonAvatar name={p?.nickname || 'Participante'} userId={vote.participantId} size="md" />
+                    <PersonAvatar name={nameOf(vote)} userId={vote.participantId} size="md" />
                     <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-[13px] font-semibold">{p?.nickname || 'Participante'}</span>
+                    <span className="truncate text-[13px] font-semibold">{nameOf(vote)}</span>
                     <span className={cn('truncate text-xs font-bold', ROLE_STYLES[roleToneOf(category)].text)}>
-                      {p ? (canonicalCargo(p.globalRole) || SEM_CARGO) : (canonicalCargo(vote.participantGlobalRole) || SEM_CARGO)}
+                      {cargoOf(vote)}
                     </span>
                     </span>
                   </span>
@@ -147,6 +167,7 @@ export function RoundReportDialog({ round, onClose, participants }: { round: Vot
               );
             })}
           </ul>
+          )}
         </section>
       </div>
     </Modal>

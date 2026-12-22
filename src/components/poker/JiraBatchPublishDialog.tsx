@@ -107,7 +107,7 @@ export function JiraBatchPublishDialog({ roomId, issues, open, onOpenChange, job
       setSendingIndex(n);
       const id = ids[n];
       try {
-        const job = await jiraPublishApi.submit(roomId, id, buildSteps(entries[id]!.draft!));
+        const job = await jiraPublishApi.submit(roomId, id, buildSteps(entries[id]!.draft!), entries[id]!.draft!.preview.alreadySent);
         setJobByIssue(prev => ({ ...prev, [id]: job.id }));
         onPublished?.(job);
       } catch (e) {

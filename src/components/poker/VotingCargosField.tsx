@@ -58,6 +58,9 @@ export function VotingCargosField({
     onChange(next);
   };
 
+  // O voto de gestão vale na mesa, mas a estimativa salva é a soma dos papéis técnicos.
+  const management = VOTING_CARGO_OPTIONS.filter((c) => isVotingCargo(c, value) && getParticipantCategory({ role: 'organizador', globalRole: c }) === 'Management');
+
   return (
     <fieldset className="m-0 flex flex-col gap-2 border-0 p-0" aria-describedby={helpId}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -101,6 +104,11 @@ export function VotingCargosField({
       <p id={helpId} className="m-0 text-xs text-muted-foreground">
         Os demais cargos entram como observadores. Quem está sem cargo (sem papel em nenhuma squad) também entra como observador.
       </p>
+      {management.length > 0 && (
+        <p className="m-0 text-xs text-amber-800 dark:text-amber-200">
+          {management.join(', ')}: o voto aparece na mesa, mas não entra na estimativa por papel.
+        </p>
+      )}
       <p role="status" className={cn('m-0 text-xs text-amber-800 dark:text-amber-200', !blocked && 'sr-only')}>
         {blocked ? 'Deixe ao menos um cargo votando.' : ''}
       </p>

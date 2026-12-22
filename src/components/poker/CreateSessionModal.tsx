@@ -4,7 +4,7 @@ import { moduleIcon } from '@/lib/modules-registry';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Clock, Save, Settings2, Users } from 'lucide-react';
-import { cleanTemplateName, TEMPLATE_NAME_MAX, type PokerTemplate } from '@/lib/poker-templates';
+import { cleanTemplateName, templateItemKey, TEMPLATE_NAME_MAX, type PokerTemplate } from '@/lib/poker-templates';
 import { TSHIRT_UNIT_LABELS, type DeckType, type TshirtUnit } from '@/lib/types';
 import { HOURS_MAX_DEFAULT, effectiveMaxHours, getDeckCards } from '@/lib/poker-deck';
 import { DEFAULT_ROOM_SETTINGS, DEFAULT_VOTING_CARGOS, votingCargosOf } from '@/lib/poker-utils';
@@ -182,7 +182,18 @@ export function CreateSessionModal({
   };
 
   const applyTemplate = (id: string) => {
-    if (!id || id === BLANK_TEMPLATE) { setTemplateId(''); return; }
+    if (!id || id === BLANK_TEMPLATE) {
+      // "Sessão em branco" volta ao padrão: sem isto a sala nascia com o que o template anterior trouxe.
+      if (templateId) {
+        setDeckType('hours');
+        setMaxHours(HOURS_MAX_DEFAULT);
+        setVotingCargos([...DEFAULT_VOTING_CARGOS]);
+        setTshirtEquivalents({});
+        setSetupSettings(baseSetupSettings());
+      }
+      setTemplateId('');
+      return;
+    }
     setTemplateId(id);
     const t = templates.find((tp) => tp.id === id);
     if (!t) return;
@@ -193,6 +204,9 @@ export function CreateSessionModal({
     // senão o modal mostraria uma coisa e a sala nasceria com outra.
     // Template de sala antiga (sem votingCargos) vale pelo que a sala fazia: padrão + gestão se tinha a opção antiga.
     setVotingCargos([...votingCargosOf(t.settings)]);
+    setTshirtEquivalents(Object.fromEntries(
+      Object.entries(t.settings?.tshirtEquivalents ?? {}).flatMap(([size, eq]) => (eq?.value ? [[size, { value: String(eq.value), unit: eq.unit }]] : []))
+    ));
     setSetupSettings((prev) => {
       const next: Record<string, boolean> = {};
       Object.keys(prev).forEach((k) => { next[k] = !!(t.settings as Record<string, unknown> | undefined)?.[k]; });
@@ -233,7 +247,7 @@ export function CreateSessionModal({
       ? tpl.backlog.map((b, idx) => ({
           id: genId(),
           title: b.title,
-          key: null,
+          key: templateItemKey(b),
           jiraLink: b.jiraLink || '',
           status: idx === 0 ? 'active' : 'pending',
           estimatedPoints: null,
@@ -269,7 +283,8 @@ export function CreateSessionModal({
         ...setupSettings,
         votingCargos,
         maxHours,
-        ...(Object.keys(tshirtEquivalentsClean).length ? { tshirtEquivalents: tshirtEquivalentsClean } : {}),
+        // Com template, o que está na tela vale inclusive quando a pessoa apagou as equivalências dele.
+        ...(Object.keys(tshirtEquivalentsClean).length || tpl?.settings?.tshirtEquivalents ? { tshirtEquivalents: tshirtEquivalentsClean } : {}),
       },
     };
 
@@ -339,6 +354,7 @@ export function CreateSessionModal({
             <label htmlFor="ns-name" className="text-[13px] font-semibold">Nome da sala</label>
             <input
               id="ns-name"
+              maxLength={255}
               value={title}
               onChange={(e) => { setTitle(e.target.value); if (titleError) setTitleError(false); }}
               placeholder="Ex.: Refinamento Sprint 43"
@@ -362,6 +378,12 @@ export function CreateSessionModal({
               />
               {(templates.length > 0 || templateStore.localCount > 0) && <IconButton label="Gerenciar templates" icon={Settings2} onClick={() => setManagerOpen(true)} className="h-10 w-10" />}
             </div>
+            {templateStore.status === 'error' && (
+              <p role="alert" className="m-0 text-xs text-red-700 dark:text-red-300">
+                Não foi possível carregar os templates.{' '}
+                <button type="button" onClick={() => void templateStore.refresh()} className={cn('rounded font-semibold underline underline-offset-2', FOCUS_RING)}>Tentar de novo</button>
+              </p>
+            )}
           </div>
         </div>
 

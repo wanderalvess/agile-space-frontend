@@ -87,6 +87,26 @@ describe('formatação pt-BR', () => {
   });
 });
 
+describe('situações que contam uma vez só', () => {
+  it('adiada não entra em "Não abordadas" no Markdown nem no CSV', () => {
+    const md = buildMarkdown(build());
+    expect(md).toMatch(/Adiadas, ainda sem estimativa[^\n]*1/);
+    expect(md).toMatch(/Não abordadas[^\n]*1/);
+    const csv = buildCsv(build());
+    expect(csv).toContain('Não abordadas,1');
+    expect(csv).toContain('Adiadas,1');
+  });
+
+  it('adiada e depois cancelada termina como cancelada', () => {
+    const t = build({ issues: [I('9', { cancelled: true, parkCount: 1 })], rounds: [] }).tasks[0];
+    expect(t.parkOutcome).toBe('terminou cancelada');
+  });
+
+  it('"?" e café não viram divergência crítica', () => {
+    expect(build({ rounds: [R('1', '2026-10-14T13:40:00Z', [['d1', '8'], ['d2', '?'], ['q1', '3']])] }).tasks[0].divergence).toBeFalsy();
+  });
+});
+
 describe('buildSessionReport · números', () => {
   const r = build();
 
@@ -301,7 +321,7 @@ describe('exportações batem com a tela', () => {
     expect(header).toBe('"Tarefa","Situação","Estimativa Final","DEV (h)","QA (h)","UX (h)","Vezes adiada","Observação","Link Jira","Chave","Rodadas","Situação detalhada","Notas DEV","Notas QA"');
     expect(csv).toContain('"Pagamento","Estimada","16h","10","4","2","0","","","PTV-2","2","Revotada","Usar o gateway novo.","Cobrir estorno."');
     expect(csv).toContain('"Timer","Pulada","N/A","0","0","0","0","Falta definição de UX"');
-    expect(csv).toContain('"Modo anônimo","Não abordada","N/A","0","0","0","2","Aguardando o PO"');
+    expect(csv).toContain('"Modo anônimo","Adiada","N/A","0","0","0","2","Aguardando o PO"');
     // 8 tarefas depois do cabeçalho
     const start = lines.indexOf(header);
     expect(lines.slice(start + 1, start + 9).every((l) => l.startsWith('"'))).toBe(true);
