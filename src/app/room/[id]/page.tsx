@@ -105,6 +105,21 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     });
   });
 
+  // Nota de decisão digitada e ainda não gravada. O campo grava ao perder o foco, e o clique em "Salvar" tira o
+  // foco dele: as duas gravações partiam da mesma versão e a segunda dava 409. Por isso ela espera um instante e,
+  // se outra gravação da sala sair antes, vai junto nela.
+  const pendingNoteRef = useRef<{ issueId: string; note: string | null; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const saveRoom = useCallback((updates: Partial<Room>): Promise<Room> => {
+    const pending = pendingNoteRef.current;
+    if (!pending) return pokerApi.saveOrUpdateRoom(updates);
+    clearTimeout(pending.timer);
+    pendingNoteRef.current = null;
+    return pokerApi.saveOrUpdateRoom({
+      ...updates,
+      issuesQueue: (updates.issuesQueue || []).map(i => (i.id === pending.issueId ? { ...i, decisionNote: pending.note } : i)),
+    });
+  }, []);
+
   const hasActiveHost = useMemo(() => {
     if (!roomData) return false;
     return onlineParticipants.some(p => p.id === roomData.creatorId || p.role === 'organizador');
@@ -121,6 +136,15 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     }
     return false;
   }, [session, roomData, currentUser, hasActiveHost, onlineParticipants]);
+
+  // Vários participantes podem facilitar (PO, Tech Lead, Agile Master). O que a sala faz sozinha (iniciar por
+  // quórum, revelar, salvar no consenso) sai do navegador de um só, senão as gravações colidem.
+  const runsAutomations = useMemo(() => {
+    if (!isCurrentUserFacilitator || !session || !roomData) return false;
+    const hosts = onlineParticipants.filter(p => p.id === roomData.creatorId || p.role === 'organizador').map(p => p.id).sort();
+    if (hosts.length === 0) return true;
+    return (hosts.includes(roomData.creatorId || '') ? roomData.creatorId : hosts[0]) === session.id;
+  }, [isCurrentUserFacilitator, session, roomData, onlineParticipants]);
 
   const reactionsEnabled = !!roomData?.settings?.reactions;
 
@@ -660,7 +684,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     const newQueue = (roomData.issuesQueue || []).map(i =>
       i.id === roomData.activeIssueId ? { ...i, startedAt: now } : i
     );
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       sessionStartedAt: now,
       sessionEndedAt: undefined,
@@ -678,7 +702,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   // critério de `isParticipantPresent` usado no quórum de votação), inicia
   // sozinho, sem esperar o clique.
   useEffect(() => {
-    if (!isCurrentUserFacilitator || !roomData) return;
+    if (!runsAutomations || !roomData) return;
     if (roomData.sessionStartedAt || roomData.sessionEndedAt || !roomData.activeIssueId) return;
 
     const nowMs = Date.now();
@@ -687,7 +711,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     if (!hasDev || !hasQa) return;
 
     const now = new Date(nowMs).toISOString();
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       sessionStartedAt: now,
       sessionEndedAt: undefined,
@@ -700,23 +724,9 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
         description: 'Quórum atingido (1 dev + 1 QA online) — o cronômetro começou.',
       });
     }).catch(notifyError);
-  }, [isCurrentUserFacilitator, roomData, participants, socketOnline, toast]);
+  }, [runsAutomations, roomData, participants, socketOnline, toast]);
 
-  // Carimba startedAt da tarefa ativa de forma automática
-  useEffect(() => {
-    if (!isCurrentUserFacilitator || !roomData) return;
-    if (!roomData.sessionStartedAt || roomData.sessionEndedAt || !roomData.activeIssueId) return;
-    const active = (roomData.issuesQueue || []).find(i => i.id === roomData.activeIssueId);
-    if (!active || active.startedAt) return;
-    const now = new Date().toISOString();
-    
-    pokerApi.saveOrUpdateRoom({
-      ...roomData,
-      issuesQueue: (roomData.issuesQueue || []).map(i =>
-        i.id === roomData.activeIssueId ? { ...i, startedAt: now } : i
-      ),
-    }).catch(notifyError);
-  }, [isCurrentUserFacilitator, roomData]);
+  // O startedAt da tarefa ativa e o cronômetro automático são do servidor, na mesma gravação que troca a tarefa.
 
   // Título Dinâmico da Aba
   useEffect(() => {
@@ -755,7 +765,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
   const handleUpdateSettings = useCallback((newSettings: Partial<NonNullable<Room['settings']>>) => {
     if (!isCurrentUserFacilitator || !roomData || !newSettings) return;
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       settings: { ...roomData.settings, ...newSettings }
     }).catch(notifyError);
@@ -855,14 +865,23 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
   const handleSetDecisionNote = useCallback((note: string) => {
     if (!roomData?.issuesQueue || !roomData.activeIssueId || !isCurrentUserFacilitator) return;
-    const newQueue = roomData.issuesQueue.map(i =>
-      i.id === roomData.activeIssueId ? { ...i, decisionNote: note.trim() || null } : i
-    );
-    pokerApi.saveOrUpdateRoom({
-      ...roomData,
-      issuesQueue: newQueue
-    }).catch(notifyError);
+    const issueId = roomData.activeIssueId;
+    const next = note.trim() || null;
+    const pending = pendingNoteRef.current;
+    const saved = roomData.issuesQueue.find(i => i.id === issueId)?.decisionNote || null;
+    if (!pending && next === saved) return;
+    if (pending) clearTimeout(pending.timer);
+    pendingNoteRef.current = { issueId, note: next, timer: setTimeout(() => flushNoteRef.current(), 600) };
   }, [roomData, isCurrentUserFacilitator]);
+  const flushNoteRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    flushNoteRef.current = () => { if (pendingNoteRef.current && roomData) saveRoom(roomData).catch(notifyError); };
+  });
+  // Saiu da sala antes do instante de espera: grava já.
+  useEffect(() => () => {
+    if (pendingNoteRef.current) clearTimeout(pendingNoteRef.current.timer);
+    flushNoteRef.current();
+  }, []);
 
   // Qualquer participante presente pode escrever. Vai por endpoint próprio (merge no servidor),
   // não por saveOrUpdateRoom: salvar a sala inteira com uma cópia local desatualizada poderia
@@ -885,7 +904,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     revealingRef.current = revealKey;
 
     try {
-      const savedRoom = await pokerApi.saveOrUpdateRoom({
+      const savedRoom = await saveRoom({
         ...roomData,
         votesRevealed: true,
         selectiveRevotingRole: null
@@ -959,7 +978,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     if (!roomData || !participants || !votes) return;
     if (shouldAutoReveal({
       settings: roomData.settings,
-      isFacilitator: isCurrentUserFacilitator,
+      isFacilitator: runsAutomations,
       votesRevealed: roomData.votesRevealed,
       activeIssueId: roomData.activeIssueId,
       participants,
@@ -968,15 +987,21 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     })) {
       handleReveal();
     }
-  }, [roomData, participants, onlineParticipants, votes, isCurrentUserFacilitator, handleReveal]);
+  }, [roomData, participants, onlineParticipants, votes, runsAutomations, handleReveal]);
+
+  // Trocar a tarefa da mesa ou reabrir uma votação revelada já limpa os votos no servidor, na mesma gravação. Só
+  // resta limpar à parte quando a tarefa continua a mesma e os votos ainda estavam ocultos.
+  const clearHiddenVotes = useCallback(async (nextActiveId: string | null | undefined) => {
+    if (roomData && !roomData.votesRevealed && nextActiveId === roomData.activeIssueId) await pokerApi.clearVotes(roomId);
+  }, [roomData, roomId]);
 
   const handleClear = useCallback(() => {
     if (!roomData || !isCurrentUserFacilitator) return;
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       votesRevealed: false,
       selectiveRevotingRole: null
-    }).then(() => pokerApi.clearVotes(roomId)).catch(error => {
+    }).then(() => clearHiddenVotes(roomData.activeIssueId)).catch(error => {
       console.error('Erro ao limpar votos:', error);
       if (error instanceof RoomConflictError) return;
       toast({
@@ -985,7 +1010,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
         variant: 'destructive',
       });
     });
-  }, [roomData, isCurrentUserFacilitator, roomId, toast]);
+  }, [roomData, isCurrentUserFacilitator, clearHiddenVotes, toast]);
 
   const handleSelectiveRevote = useCallback((targetCategory: string) => {
     if (!votes || !participants || !roomData || !isCurrentUserFacilitator) return;
@@ -994,17 +1019,18 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       participants.filter(p => getParticipantCategory(p) === targetCategory).map(p => p.id)
     );
 
-    pokerApi.saveOrUpdateRoom({
-      ...roomData,
-      votesRevealed: false,
-      selectiveRevotingRole: targetCategory,
-    }).then(async () => {
-      const targets = votes.filter(vote => targetUserIds.has(vote.participantId));
-      const results = await Promise.allSettled(targets.map(vote => pokerApi.removeVote(roomId, vote.participantId)));
+    // Os votos do papel saem antes de reabrir: com eles ainda lá, a revelação automática disparava de novo.
+    const targets = votes.filter(vote => targetUserIds.has(vote.participantId));
+    Promise.allSettled(targets.map(vote => pokerApi.removeVote(roomId, vote.participantId))).then(results => {
       const failed = results.filter(r => r.status === 'rejected').length;
       if (failed > 0) {
         throw new Error(`${plural(failed, 'voto não pôde', 'votos não puderam')} ser removido${failed === 1 ? '' : 's'}. Use "Revotar todos" ou tente novamente.`);
       }
+      return saveRoom({
+        ...roomData,
+        votesRevealed: false,
+        selectiveRevotingRole: targetCategory,
+      });
     }).catch(error => {
       console.error('Erro ao revotar seletivamente:', error);
       if (error instanceof RoomConflictError) return;
@@ -1041,7 +1067,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       updates.activeIssueId = newIssue.id;
     }
 
-    pokerApi.saveOrUpdateRoom(updates).catch(notifyError);
+    saveRoom(updates).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator, toast]);
 
   // Devolve quantas tarefas realmente entraram (duplicadas — na fila ou no próprio lote — ficam de fora),
@@ -1092,11 +1118,56 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       }
     }
 
-    pokerApi.saveOrUpdateRoom(updates).catch(notifyError);
+    saveRoom(updates).catch(notifyError);
     return newIssues.length;
   }, [roomData, isCurrentUserFacilitator, notifyError]);
 
-  const handleSelectIssue = useCallback((issueId: string, autoSavePoints?: { points: string; devPoints?: string; qaPoints?: string }) => {
+  // Grava a estimativa final no item de trabalho (Jira/backlog). Só valores numéricos (camiseta "M" ou "?"
+  // viraria null), com a falha avisada — antes o toast dizia que salvou mesmo quando não gravou.
+  const syncEstimateToWorkItem = useCallback(async (issueKey: string, points: string) => {
+    const value = Number(points);
+    if (!roomData || points.trim() === '' || !Number.isFinite(value)) return;
+    const issueProjectKey = issueKey.includes('-') ? issueKey.split('-')[0].toUpperCase() : '';
+    const targetSquad = (roomData.team && roomData.team !== 'Squad Geral' && roomData.team !== 'Geral')
+      ? roomData.team
+      : (issueProjectKey || activeSquadId);
+    if (!targetSquad) return;
+    try {
+      const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api'}/work-items/${encodeURIComponent(targetSquad)}/${encodeURIComponent(issueKey)}/estimate`;
+      const res = await authFetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points_estimated: value })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      console.error('Erro ao salvar pontos no backend', err);
+      toast({
+        title: `Estimativa não gravada em ${issueKey}`,
+        description: 'A sala guardou o valor, mas o item de trabalho não foi atualizado. Ajuste manualmente.',
+        variant: 'destructive',
+      });
+    }
+  }, [roomData, activeSquadId, toast]);
+
+  // Depois de a sala guardar a estimativa de uma tarefa: item de trabalho e rodada do histórico. Vale para o "Salvar"
+  // e para a troca de tarefa pela fila com os votos já revelados.
+  const recordEstimate = useCallback((issueId: string, est: { points: string; devPoints?: string; qaPoints?: string; rolePoints?: Record<string, string> }) => {
+    const key = roomData?.issuesQueue?.find(i => i.id === issueId)?.key;
+    if (key) void syncEstimateToWorkItem(key, est.points);
+    // A rodada de votação mais recente desta tarefa (pulada/cancelada não é rodada de estimativa).
+    const lastRound = votingRounds.find(r => r.issueId === issueId && !r.skipped && !r.cancelled);
+    if (!lastRound) return;
+    pokerApi.saveRound(roomId, {
+      ...lastRound,
+      stats: { ...lastRound.stats, avg: est.points },
+      devPoints: est.devPoints || undefined,
+      qaPoints: est.qaPoints || undefined,
+      rolePoints: est.rolePoints,
+    }).catch(console.error);
+  }, [roomData, votingRounds, roomId, syncEstimateToWorkItem]);
+
+  const handleSelectIssue = useCallback((issueId: string, autoSavePoints?: { points: string; devPoints?: string; qaPoints?: string; rolePoints?: Record<string, string> }) => {
     if (!roomData || !roomData.issuesQueue || !isCurrentUserFacilitator) return;
     
     let newQueue = [...roomData.issuesQueue];
@@ -1109,7 +1180,9 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
             status: 'completed' as const,
             estimatedPoints: autoSavePoints.points,
             devPoints: autoSavePoints.devPoints || null,
-            qaPoints: autoSavePoints.qaPoints || null
+            qaPoints: autoSavePoints.qaPoints || null,
+            rolePoints: autoSavePoints.rolePoints || null,
+            parked: false,
           };
         }
         return i;
@@ -1124,7 +1197,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
     const targetIssue = newQueue.find(i => i.id === issueId);
 
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       activeIssueId: issueId,
       currentTopic: targetIssue?.title || roomData.currentTopic,
@@ -1133,9 +1206,10 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       selectiveRevotingRole: null,
       sessionEndedAt: undefined,
     }).then(() => {
-      pokerApi.clearVotes(roomId).catch(notifyError);
+      clearHiddenVotes(issueId).catch(notifyError);
+      if (autoSavePoints && roomData.activeIssueId) recordEstimate(roomData.activeIssueId, autoSavePoints);
     }).catch(notifyError);
-  }, [roomData, isCurrentUserFacilitator, roomId]);
+  }, [roomData, isCurrentUserFacilitator, clearHiddenVotes, recordEstimate, notifyError]);
 
   const handleRevoteIssue = useCallback((issueId: string) => {
     if (!roomData || !roomData.issuesQueue || !isCurrentUserFacilitator) return;
@@ -1162,7 +1236,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
     const targetIssue = newQueue.find(i => i.id === issueId);
 
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       issuesQueue: newQueue,
       activeIssueId: issueId,
@@ -1171,7 +1245,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       selectiveRevotingRole: null,
       sessionEndedAt: undefined,
     }).then(() => {
-      pokerApi.clearVotes(roomId).catch(notifyError);
+      clearHiddenVotes(issueId).catch(notifyError);
       toast({ title: "Tarefa reaberta para votação" });
     }).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator, roomId, toast]);
@@ -1197,17 +1271,13 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
     const nextActive = newQueue.find(i => i.id === nextActiveId);
 
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       issuesQueue: newQueue,
       activeIssueId: nextActiveId,
       currentTopic: nextActive?.title || roomData.currentTopic,
       votesRevealed: isDeletingActive ? false : roomData.votesRevealed,
       selectiveRevotingRole: isDeletingActive ? null : roomData.selectiveRevotingRole
-    }).then(() => {
-      // Votos saem depois da fila salvar: handleClear() aqui mandaria a sala
-      // inteira do roomData da closure e ressuscitaria a tarefa apagada.
-      if (isDeletingActive) pokerApi.clearVotes(roomId).catch(notifyError);
     }).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator, roomId]);
 
@@ -1279,34 +1349,6 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     };
   }, [roomData?.sessionStartedAt, votingRounds]);
 
-  // Grava a estimativa final no item de trabalho (Jira/backlog). Só valores numéricos (camiseta "M" ou "?"
-  // viraria null), com a falha avisada — antes o toast dizia que salvou mesmo quando não gravou.
-  const syncEstimateToWorkItem = useCallback(async (issueKey: string, points: string) => {
-    const value = Number(points);
-    if (!roomData || points.trim() === '' || !Number.isFinite(value)) return;
-    const issueProjectKey = issueKey.includes('-') ? issueKey.split('-')[0].toUpperCase() : '';
-    const targetSquad = (roomData.team && roomData.team !== 'Squad Geral' && roomData.team !== 'Geral')
-      ? roomData.team
-      : (issueProjectKey || activeSquadId);
-    if (!targetSquad) return;
-    try {
-      const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api'}/work-items/${encodeURIComponent(targetSquad)}/${encodeURIComponent(issueKey)}/estimate`;
-      const res = await authFetch(url, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ points_estimated: value })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    } catch (err) {
-      console.error('Erro ao salvar pontos no backend', err);
-      toast({
-        title: `Estimativa não gravada em ${issueKey}`,
-        description: 'A sala guardou o valor, mas o item de trabalho não foi atualizado. Ajuste manualmente.',
-        variant: 'destructive',
-      });
-    }
-  }, [roomData, activeSquadId, toast]);
-
   const handleCompleteIssue = useCallback((points: string, devPoints?: string, qaPoints?: string, rolePoints?: Record<string, string>) => {
     if (!roomData || !roomData.issuesQueue || !roomData.activeIssueId || !isCurrentUserFacilitator) return;
 
@@ -1350,37 +1392,18 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       updates = { ...updates, ...buildSessionClosure(newQueue) };
     }
 
-    pokerApi.saveOrUpdateRoom(updates).then(() => {
-      const activeIssue = roomData.issuesQueue![currentIndex];
-      if (activeIssue && activeIssue.key) {
-        syncEstimateToWorkItem(activeIssue.key, points);
-      }
-
-      // A rodada de votação mais recente desta tarefa (pulada/cancelada não é rodada de estimativa).
-      const lastRound = votingRounds.find(r => r.issueId === roomData.activeIssueId && !r.skipped && !r.cancelled);
-      if (lastRound) {
-        pokerApi.saveRound(roomId, {
-          ...lastRound,
-          stats: {
-            ...lastRound.stats,
-            avg: points
-          },
-          devPoints: devPoints || undefined,
-          qaPoints: qaPoints || undefined,
-          rolePoints: rolePoints as any
-        }).catch(console.error);
-      }
-      pokerApi.clearVotes(roomId).catch(notifyError);
+    saveRoom(updates).then(() => {
+      recordEstimate(roomData.activeIssueId!, { points, devPoints, qaPoints, rolePoints });
       toast({ title: "Estimativa Salva!" });
     }).catch(notifyError);
-  }, [roomData, isCurrentUserFacilitator, votingRounds, roomId, buildSessionClosure, toast, syncEstimateToWorkItem]);
+  }, [roomData, isCurrentUserFacilitator, buildSessionClosure, toast, recordEstimate, notifyError]);
 
   const handleFinishSession = useCallback(() => {
     if (!roomData || !isCurrentUserFacilitator) return;
     const newQueue = (roomData.issuesQueue || []).map(i =>
       i.status === 'active' ? { ...i, status: 'pending' as const, startedAt: null } : i
     );
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       issuesQueue: newQueue,
       activeIssueId: null,
@@ -1389,7 +1412,6 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       selectiveRevotingRole: null,
       ...buildSessionClosure(newQueue),
     }).then(() => {
-      pokerApi.clearVotes(roomId).catch(notifyError);
       const pendentes = newQueue.filter(i => !i.skipped && i.status !== 'completed').length;
       toast({
         title: 'Refinamento encerrado',
@@ -1447,11 +1469,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       updates = { ...updates, ...buildSessionClosure(newQueue) };
     }
 
-    pokerApi.saveOrUpdateRoom(updates).then(() => {
-      // Limpa os votos pela API de votos, nao por handleClear(): ele reenviaria
-      // a sala inteira a partir do roomData da closure (estado pre-adiamento) e
-      // desfaria o update que acabou de ser salvo.
-      pokerApi.clearVotes(roomId).catch(notifyError);
+    saveRoom(updates).then(() => {
       toast({ title: 'Tarefa adiada', description: 'Volta para o fim da fila para revisitar.' });
     }).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator, roomId, toast, buildSessionClosure]);
@@ -1512,8 +1530,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
     // A sala é gravada primeiro: se ela falhar (409) nada fica pela metade, e a rodada pulada leva id fixo
     // (tarefa + versão), então repetir a ação não duplica o histórico.
-    pokerApi.saveOrUpdateRoom(updates).then(async (savedRoom) => {
-      pokerApi.clearVotes(roomId).catch(notifyError);
+    saveRoom(updates).then(async (savedRoom) => {
       toast({ title: "Tópico Pulado", description: "O tópico foi removido da estimativa." });
       await pokerApi.saveRound(roomId, {
         ...skippedRound,
@@ -1542,7 +1559,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       return i;
     });
 
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       issuesQueue: newQueue,
       activeIssueId: issueId,
@@ -1550,7 +1567,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       selectiveRevotingRole: null,
       sessionEndedAt: undefined,
     }).then(() => {
-      pokerApi.clearVotes(roomId).catch(notifyError);
+      clearHiddenVotes(issueId).catch(notifyError);
       toast({ title: "Tópico Retornado", description: "O tópico voltou para a mesa de votação." });
     }).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator, roomId, toast]);
@@ -1621,8 +1638,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     }
 
     // Mesma ordem do pulo: sala primeiro, rodada com id fixo depois.
-    pokerApi.saveOrUpdateRoom(updates).then(async (savedRoom) => {
-      if (isTargetActive) pokerApi.clearVotes(roomId).catch(notifyError);
+    saveRoom(updates).then(async (savedRoom) => {
       toast({ title: "Tarefa Cancelada", description: "A tarefa foi marcada como cancelada no refinamento." });
       await pokerApi.saveRound(roomId, {
         ...cancelledRound,
@@ -1654,7 +1670,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     const nextActiveId = hasActive ? roomData.activeIssueId : issueId;
     const activeIssue = newQueue.find(i => i.id === nextActiveId);
 
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       issuesQueue: newQueue,
       activeIssueId: nextActiveId,
@@ -1663,7 +1679,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       selectiveRevotingRole: hasActive ? roomData.selectiveRevotingRole : null,
       sessionEndedAt: undefined,
     }).then(() => {
-      if (!hasActive) pokerApi.clearVotes(roomId).catch(notifyError);
+      if (!hasActive) clearHiddenVotes(nextActiveId).catch(notifyError);
       toast({ title: "Tarefa Reativada", description: "A tarefa voltou para o refinamento." });
     }).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator, roomId, toast]);
@@ -1708,36 +1724,38 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     if (!isCurrentUserFacilitator || !roomData) return;
     const currentRevealed = roomData.revealedIssues || [];
     if (!currentRevealed.includes(issueId)) {
-      pokerApi.saveOrUpdateRoom({
+      saveRoom({
         ...roomData,
         revealedIssues: [...currentRevealed, issueId]
       }).catch(console.error);
     }
   }, [isCurrentUserFacilitator, roomData]);
 
+  const removeAsyncVotes = useCallback(async (issueId: string) => {
+    const issueVotes = (votes || []).filter(v => v.issueId === issueId);
+    const results = await Promise.allSettled(issueVotes.map(vote => pokerApi.removeVote(roomId, vote.participantId, issueId)));
+    if (results.some(r => r.status === 'rejected')) {
+      throw new Error('Alguns votos não puderam ser removidos. Tente novamente.');
+    }
+  }, [votes, roomId]);
+
   const handleAsyncClear = useCallback((issueId: string) => {
     if (!isCurrentUserFacilitator || !roomData || !votes) return;
     const newRevealed = (roomData.revealedIssues || []).filter(id => id !== issueId);
     
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       revealedIssues: newRevealed
-    }).then(() => {
-      const issueVotes = votes.filter(v => v.issueId === issueId);
-      return Promise.allSettled(issueVotes.map(vote => pokerApi.removeVote(roomId, vote.participantId, issueId))).then(results => {
-        if (results.some(r => r.status === 'rejected')) {
-          throw new Error('Alguns votos não puderam ser removidos. Tente novamente.');
-        }
-      });
-    }).catch(error => {
+    }).then(() => removeAsyncVotes(issueId)).catch(error => {
       console.error('Erro ao limpar votos assíncronos:', error);
+      if (error instanceof RoomConflictError) return;
       toast({
         title: 'Erro ao limpar votos',
         description: 'Tente novamente.',
         variant: 'destructive',
       });
     });
-  }, [isCurrentUserFacilitator, roomData, votes, roomId, toast]);
+  }, [isCurrentUserFacilitator, roomData, votes, removeAsyncVotes, toast]);
 
   const handleAsyncCompleteIssue = useCallback((issueId: string, points: string, devPoints?: string, qaPoints?: string, rolePoints?: Record<string, string>) => {
     if (!roomData || !roomData.issuesQueue || !isCurrentUserFacilitator) return;
@@ -1755,19 +1773,21 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       rolePoints: rolePoints || null
     };
 
-    pokerApi.saveOrUpdateRoom({
+    // Estimativa e fim da revelação numa gravação só: a segunda, com a versão antiga da sala, dava sempre 409.
+    saveRoom({
       ...roomData,
-      issuesQueue: newQueue
+      issuesQueue: newQueue,
+      revealedIssues: (roomData.revealedIssues || []).filter(id => id !== issueId),
     }).then(() => {
       const activeIssue = roomData.issuesQueue![currentIndex];
       if (activeIssue && activeIssue.key) {
         syncEstimateToWorkItem(activeIssue.key, points);
       }
 
-      handleAsyncClear(issueId);
+      removeAsyncVotes(issueId).catch(notifyError);
       toast({ title: "Estimativa Consolidada!" });
     }).catch(notifyError);
-  }, [roomData, isCurrentUserFacilitator, handleAsyncClear, toast, syncEstimateToWorkItem]);
+  }, [roomData, isCurrentUserFacilitator, removeAsyncVotes, toast, syncEstimateToWorkItem, notifyError]);
 
   const handleSetTopic = useCallback((topic: string) => {
     if (!isCurrentUserFacilitator || !roomData) return;
@@ -1784,7 +1804,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
       updates.votesRevealed = false;
     }
 
-    pokerApi.saveOrUpdateRoom(updates).then(() => pokerApi.clearVotes(roomId)).catch(error => {
+    saveRoom(updates).then(() => clearHiddenVotes(roomData.activeIssueId)).catch(error => {
       console.error('Erro ao trocar de tópico:', error);
       toast({
         title: 'Erro ao trocar de tópico',
@@ -1792,30 +1812,28 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
         variant: 'destructive',
       });
     });
-  }, [isCurrentUserFacilitator, roomData, roomId, toast]);
+  }, [isCurrentUserFacilitator, roomData, clearHiddenVotes, toast]);
 
   const handleSetDeck = useCallback((newDeck: DeckType) => {
     if (!roomData || !isCurrentUserFacilitator) return;
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       deckType: newDeck,
       referenceBaseline: null,
       votesRevealed: false,
       selectiveRevotingRole: null
-    }).then(() => {
-      pokerApi.clearVotes(roomId).catch(notifyError);
     }).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator, roomId]);
 
   const handleSetReference = useCallback((issueId: string | null) => {
     if (!roomData || !isCurrentUserFacilitator) return;
     if (!issueId) {
-      pokerApi.saveOrUpdateRoom({ ...roomData, referenceBaseline: null }).catch(notifyError);
+      saveRoom({ ...roomData, referenceBaseline: null }).catch(notifyError);
       return;
     }
     const issue = roomData.issuesQueue?.find(i => i.id === issueId);
     if (!issue || issue.status !== 'completed' || issue.skipped || !issue.estimatedPoints) return;
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       referenceBaseline: {
         issueId: issue.id,
@@ -1832,7 +1850,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
     pokerApi.leaveRoom(roomId, participantId).then(() => {
       const currentParticipantIds = roomData.participantIds || [];
-      return pokerApi.saveOrUpdateRoom({
+      return saveRoom({
         ...roomData,
         participantIds: currentParticipantIds.filter(id => id !== participantId)
       });
@@ -1847,7 +1865,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     }
 
     try {
-      await pokerApi.saveOrUpdateRoom({
+      await saveRoom({
         ...roomData,
         creatorId: session.id
       });
@@ -1895,7 +1913,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
   const handleSetTimerDuration = useCallback((duration: number) => {
     if (!roomData || !isCurrentUserFacilitator) return;
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       timer: { status: 'stopped', initialDuration: duration, remainingOnPause: duration, endTime: null }
     }).catch(notifyError);
@@ -1904,7 +1922,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   const handleStartTimer = useCallback((duration: number) => {
     if (!roomData || !isCurrentUserFacilitator) return;
     const serverNow = Date.now() + clockOffset;
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       timer: { status: 'running', endTime: serverNow + duration * 1000, initialDuration: duration, remainingOnPause: duration }
     }).catch(notifyError);
@@ -1914,7 +1932,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
     if (!roomData?.timer?.endTime || !isCurrentUserFacilitator) return;
     const serverNow = Date.now() + clockOffset;
     const remaining = Math.max(0, Math.round((Number(roomData.timer.endTime) - serverNow) / 1000));
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       timer: { ...roomData.timer, status: 'paused', remainingOnPause: remaining }
     }).catch(notifyError);
@@ -1923,7 +1941,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
   const handleResumeTimer = useCallback(() => {
     if (!roomData?.timer || !isCurrentUserFacilitator) return;
     const serverNow = Date.now() + clockOffset;
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       timer: { ...roomData.timer, status: 'running', endTime: serverNow + roomData.timer.remainingOnPause * 1000 }
     }).catch(notifyError);
@@ -1931,30 +1949,11 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
 
   const handleResetTimer = useCallback(() => {
     if (!roomData?.timer || !isCurrentUserFacilitator) return;
-    pokerApi.saveOrUpdateRoom({
+    saveRoom({
       ...roomData,
       timer: { ...roomData.timer, status: 'stopped', endTime: null, remainingOnPause: roomData.timer.initialDuration }
     }).catch(notifyError);
   }, [roomData, isCurrentUserFacilitator]);
-
-  // Auto-timer
-  // O timer só reinicia quando a tarefa ativa MUDA durante esta sessão de tela. Na primeira leitura (abrir a
-  // sala, recarregar, reconectar, voltar a ser facilitador) apenas memoriza a tarefa atual: antes, todo F5 do
-  // facilitador zerava o cronômetro da tarefa em andamento.
-  const autoTimerRef = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    if (!roomData?.settings?.autoTimer || !isCurrentUserFacilitator || !roomData.activeIssueId) {
-      if (!roomData?.settings?.autoTimer) autoTimerRef.current = undefined;
-      return;
-    }
-    if (autoTimerRef.current === undefined) {
-      autoTimerRef.current = roomData.activeIssueId;
-      return;
-    }
-    if (autoTimerRef.current === roomData.activeIssueId) return;
-    autoTimerRef.current = roomData.activeIssueId;
-    handleStartTimer(roomData.timer?.initialDuration || 120);
-  }, [roomData?.settings?.autoTimer, roomData?.activeIssueId, isCurrentUserFacilitator, handleStartTimer, roomData?.timer?.initialDuration]);
 
   const handleSendMessage = useCallback((text: string, kind: string, channelId: string) => {
     if (!currentUser) return;
@@ -2111,6 +2110,7 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
         onUpdateParticipantRole={stableUpdateParticipantRole}
         currentUserVote={currentUserVote}
         isCurrentUserFacilitator={isCurrentUserFacilitator}
+        runsAutomations={runsAutomations}
         currentTopic={roomData.currentTopic}
         onSetTopic={stableSetTopic}
         votingRounds={votingRounds || []}

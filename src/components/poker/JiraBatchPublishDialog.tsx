@@ -44,21 +44,32 @@ export function JiraBatchPublishDialog({ roomId, issues, open, onOpenChange, job
   const [sendingIndex, setSendingIndex] = useState(-1);
   const [jobByIssue, setJobByIssue] = useState<Record<string, string>>({});
   const loadedFor = useRef<string>('');
+  /** Muda a cada abertura: resposta de uma abertura anterior é ignorada. */
+  const runRef = useRef(0);
 
-  // Abre na prévia: carrega a de cada tarefa em paralelo (uma falha não derruba as outras).
+  const loadPreview = (issueId: string) => {
+    const run = runRef.current;
+    const put = (entry: Entry) => { if (run === runRef.current) setEntries(prev => ({ ...prev, [issueId]: entry })); };
+    put({ loading: true, draft: null, error: null });
+    jiraPublishApi.preview(roomId, issueId)
+      .then(p => put({ loading: false, draft: draftFromPreview(p), error: null }))
+      .catch(e => put({ loading: false, draft: null, error: e instanceof Error ? e.message : 'Falha ao montar a prévia.' }));
+  };
+
+  // Abre na prévia: carrega a de cada tarefa em paralelo (uma falha não derruba as outras). Fechar descarta: na
+  // próxima abertura as horas e as notas da sala podem ter mudado.
   useEffect(() => {
-    if (!open || phase === 'sending') return;
+    if (phase === 'sending') return;
+    if (!open) { loadedFor.current = ''; runRef.current += 1; return; }
     const key = issues.map(i => i.id).join(',');
     if (loadedFor.current === key) return;
     loadedFor.current = key;
     setSelected(new Set(issues.map(i => i.id)));
     setCurrentId(issues[0]?.id ?? null);
-    setEntries(Object.fromEntries(issues.map(i => [i.id, { loading: true, draft: null, error: null }])));
-    issues.forEach(i => {
-      jiraPublishApi.preview(roomId, i.id)
-        .then(p => setEntries(prev => ({ ...prev, [i.id]: { loading: false, draft: draftFromPreview(p), error: null } })))
-        .catch(e => setEntries(prev => ({ ...prev, [i.id]: { loading: false, draft: null, error: e instanceof Error ? e.message : 'Falha ao montar a prévia.' } })));
-    });
+    runRef.current += 1;
+    setEntries({});
+    issues.forEach(i => loadPreview(i.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, issues, roomId, phase]);
 
   // Fechou depois de tudo enviado: a próxima abertura recomeça da prévia.
@@ -232,7 +243,14 @@ export function JiraBatchPublishDialog({ roomId, issues, open, onOpenChange, job
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Montando a prévia…
             </div>
           )}
-          {currentEntry?.error && <PreviewError message={currentEntry.error} />}
+          {current && currentEntry?.error && (
+            <div className="flex flex-col items-start gap-2.5">
+              <PreviewError message={currentEntry.error} />
+              <ModalButton onClick={() => loadPreview(current.id)} className="gap-2">
+                <RotateCw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Montar a prévia de novo
+              </ModalButton>
+            </div>
+          )}
           {current && currentEntry?.draft && (
             <JiraPublishEditor
               key={current.id}

@@ -299,7 +299,7 @@ export default function PokerHubPage() {
               <input
                 id="join-room-id"
                 value={joinId}
-                onChange={(e) => setJoinId(e.target.value.toUpperCase())}
+                onChange={(e) => setJoinId(e.target.value)}
                 placeholder="Entrar com o código ou link da sala"
                 autoComplete="off"
                 className="h-11 w-52 bg-transparent px-3.5 text-sm uppercase tracking-wider text-foreground outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground"

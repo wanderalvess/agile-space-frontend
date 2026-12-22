@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { JiraPublishPreview, JiraPublishStep } from '@/app/room/jira-publish-api';
 import { FIELD, RoleChip } from '@/components/room-kit';
@@ -105,11 +106,32 @@ export function draftAttention(d: JiraDraft): string[] {
   return out;
 }
 
-function parseHoursInput(raw: string): number | null {
+export function parseHoursInput(raw: string): number | null {
   const s = raw.trim().replace(',', '.').replace(/h$/i, '');
   if (!s) return null;
   const n = Number(s);
   return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+const hoursText = (h: number | null | undefined) => (h == null ? '' : String(h).replace('.', ','));
+
+/** Horas com vírgula: guarda o texto enquanto a pessoa digita ("1," ainda não é número; antes "1,5" virava 15). */
+function HoursInput({ value, onChange, ...rest }: { value: number | null | undefined; onChange: (h: number | null) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+  const [text, setText] = useState<string | null>(null);
+  return (
+    <input
+      {...rest}
+      value={text ?? hoursText(value)}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setText(raw);
+        const parsed = parseHoursInput(raw);
+        if (parsed !== null || !raw.trim()) onChange(parsed);
+      }}
+      onBlur={() => setText(null)}
+      inputMode="decimal"
+    />
+  );
 }
 
 const ROLE_CATEGORY: Record<string, string> = { DEV: 'Developer', QA: 'QA' };
@@ -226,12 +248,11 @@ export function JiraPublishEditor({ draft, onChange, idPrefix }: { draft: JiraDr
                   <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{s.create.issueType}</span>
                   <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     Horas
-                    <input
-                      value={s.create.estimateHours == null ? '' : String(s.create.estimateHours).replace('.', ',')}
-                      onChange={(e) => update(s.key, st => ({ ...st, create: { ...st.create, estimateHours: parseHoursInput(e.target.value) } }))}
+                    <HoursInput
+                      value={s.create.estimateHours}
+                      onChange={(h) => update(s.key, st => ({ ...st, create: { ...st.create, estimateHours: h } }))}
                       disabled={!s.include || !preview.hoursDeck}
                       placeholder={preview.hoursDeck ? 'h' : '—'}
-                      inputMode="decimal"
                       aria-label={`Horas da sub-tarefa ${s.create.summary || s.create.issueType || ''}`}
                       className={cn(FIELD, 'h-[30px] w-14 px-1.5 text-center text-[13px] font-bold')}
                     />

@@ -78,6 +78,8 @@ interface PokerRoomProps {
   onRemoveParticipant: (id: string) => void;
   onUpdateParticipantRole: (id: string, newRole: Role) => void;
   isCurrentUserFacilitator: boolean;
+  /** Só um facilitador por vez executa o que a sala faz sozinha. Ausente = qualquer facilitador. */
+  runsAutomations?: boolean;
   currentTopic?: string;
   onSetTopic: (topic: string) => void;
   votingRounds: VotingRound[] | null;
@@ -103,7 +105,7 @@ interface PokerRoomProps {
   sessionEndedAt?: string;
   onAddIssue: (title: string, jiraLink?: string, type?: Issue['type'], extraData?: Partial<Issue>) => void;
   onBulkAddIssues: (items: Partial<Issue>[]) => number | void;
-  onSelectIssue: (issueId: string, autoSavePoints?: { points: string; devPoints?: string; qaPoints?: string }) => void;
+  onSelectIssue: (issueId: string, autoSavePoints?: { points: string; devPoints?: string; qaPoints?: string; rolePoints?: Record<string, string> }) => void;
   onDeleteIssue: (issueId: string) => void;
   onCompleteIssue: (points: string, devPoints?: string, qaPoints?: string, rolePoints?: Record<string, string>) => void;
   onSkipIssue: (note: string) => void;
@@ -147,6 +149,7 @@ const PokerRoomComponent = ({
   onRemoveParticipant,
   onUpdateParticipantRole,
   isCurrentUserFacilitator,
+  runsAutomations = isCurrentUserFacilitator,
   currentTopic,
   onSetTopic,
   votingRounds,
@@ -614,11 +617,18 @@ const PokerRoomComponent = ({
     [issuesQueue, activeIssueId]
   );
 
-  const handleCalculateAndComplete = (): boolean => {
-    const result = getCalculatedPoints() as any;
+  /** Estimativa que pode ser salva, ou null quando ninguém estimou de fato. */
+  const getSavableEstimate = () => {
+    const result = getCalculatedPoints() as { points: string; devPoints?: string; qaPoints?: string; rolePoints?: Record<string, string> } | null;
     // Só "?" / café (ou só gestão) não é estimativa: salvar "0" apagaria a informação de que ninguém estimou.
     const hasNumericVote = votes.some(v => v.value !== '?' && v.value !== '☕');
-    if (!result || !hasNumericVote || (deck !== 'tshirt' && Number(result.points) === 0 && !votes.some(v => Number(v.value) === 0))) {
+    if (!result || !hasNumericVote || (deck !== 'tshirt' && Number(result.points) === 0 && !votes.some(v => Number(v.value) === 0))) return null;
+    return result;
+  };
+
+  const handleCalculateAndComplete = (): boolean => {
+    const result = getSavableEstimate();
+    if (!result) {
       toast({
         title: 'Sem estimativa para salvar',
         description: 'Os votos são "?" ou café, ou só de gestão. Reabra a votação, pule ou adie a tarefa.',
@@ -705,12 +715,12 @@ const PokerRoomComponent = ({
   // tópico). Ao completar, votesRevealed volta a false e o gate impede repetir.
   const autoConsensusRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!settings?.autoConsensus || !isCurrentUserFacilitator || !votesRevealed || !activeIssueId || !hasConsensus) return;
+    if (!settings?.autoConsensus || !runsAutomations || !votesRevealed || !activeIssueId || !hasConsensus) return;
     if (autoConsensusRef.current === activeIssueId) return;
     autoConsensusRef.current = activeIssueId;
     handleCalculateAndComplete();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings?.autoConsensus, isCurrentUserFacilitator, votesRevealed, activeIssueId, hasConsensus]);
+  }, [settings?.autoConsensus, runsAutomations, votesRevealed, activeIssueId, hasConsensus]);
 
   const handlePreSelectIssue = (id: string) => {
     if (id === activeIssueId) return;
@@ -719,22 +729,16 @@ const PokerRoomComponent = ({
     if (isCurrentUserFacilitator && votes.length > 0) {
       // Se já estiver REVELADO, salvamos e mudamos de forma ATÔMICA
       if (votesRevealed) {
-        const result = getCalculatedPoints();
+        const result = getSavableEstimate();
         if (result) {
           // Chamamos onSelectIssue passando os pontos para salvamento no MESMO update
-          onSelectIssue(id, {
-            points: result.points,
-            devPoints: result.devPoints,
-            qaPoints: result.qaPoints,
-            rolePoints: result.rolePoints
-          } as any);
+          onSelectIssue(id, result);
           return;
         }
-      } else {
-        // Se estiver OCULTO, perguntamos se quer descartar
-        setPendingIssueId(id);
-        return;
       }
+      // Votos ocultos, ou revelados sem estimativa ("?", café): perguntamos se quer descartar
+      setPendingIssueId(id);
+      return;
     }
 
     onSelectIssue(id);

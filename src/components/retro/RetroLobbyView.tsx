@@ -125,7 +125,7 @@ export function RetroLobbyView({
               <input
                 id="join-retro-id"
                 value={joinId}
-                onChange={(e) => setJoinId(e.target.value.toUpperCase())}
+                onChange={(e) => setJoinId(e.target.value)}
                 placeholder="Entrar com o código ou link da retro"
                 autoComplete="off"
                 className="w-44 bg-transparent text-sm uppercase tracking-wider text-foreground outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground"

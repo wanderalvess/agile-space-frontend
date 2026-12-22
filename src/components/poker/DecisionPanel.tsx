@@ -123,7 +123,7 @@ export function DecisionBar({ deck, summary, canDecide, showRevote = true, adjus
             id="decision-note"
             key={decisionNote.key}
             defaultValue={decisionNote.value}
-            onBlur={(e) => decisionNote.onSave(e.target.value)}
+            onBlur={(e) => { if (e.target.value.trim() !== decisionNote.value.trim()) decisionNote.onSave(e.target.value); }}
             placeholder="Por que essa estimativa? Ex.: depende de integração externa ainda instável"
             className={cn(FIELD, 'h-9 flex-1')}
           />

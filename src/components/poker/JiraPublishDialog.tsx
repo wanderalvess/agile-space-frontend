@@ -1,7 +1,7 @@
 'use client';
 import { plural } from '@/lib/plural';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, Send, XCircle } from 'lucide-react';
 import type { Issue } from '@/lib/types';
 import { Modal, ModalButton } from '@/components/room-kit';
@@ -33,29 +33,26 @@ export function JiraPublishDialog({ roomId, issue, open, onOpenChange, onPublish
 
   const issueId = issue?.id ?? null;
 
-  const load = useCallback(async () => {
-    if (!issueId) return;
-    setLoading(true);
+  // Cada tarefa começa do zero: sem isto a prévia da anterior ficava na tela, com o "Enviar" ligado, até a nova
+  // chegar; e uma resposta atrasada podia tomar o lugar da tarefa atual.
+  useEffect(() => {
+    if (!open || !issueId) return;
+    let alive = true;
+    setDraft(null);
     setLoadError(null);
     setResult(null);
-    try {
-      setDraft(draftFromPreview(await jiraPublishApi.preview(roomId, issueId)));
-    } catch (e) {
-      setDraft(null);
-      setLoadError(e instanceof Error ? e.message : 'Falha ao montar a prévia do envio.');
-    } finally {
-      setLoading(false);
-    }
-  }, [roomId, issueId]);
-
-  useEffect(() => {
-    if (open) void load();
-  }, [open, load]);
+    setLoading(true);
+    jiraPublishApi.preview(roomId, issueId)
+      .then(p => { if (alive) setDraft(draftFromPreview(p)); })
+      .catch(e => { if (alive) setLoadError(e instanceof Error ? e.message : 'Falha ao montar a prévia do envio.'); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [open, roomId, issueId]);
 
   const invalid = draft ? validateDraft(draft) : null;
 
   const send = async () => {
-    if (!issueId || !draft || invalid) return;
+    if (!issueId || !draft || invalid || loading) return;
     setSending(true);
     try {
       const job = await jiraPublishApi.submit(roomId, issueId, buildSteps(draft));
@@ -91,7 +88,7 @@ export function JiraPublishDialog({ roomId, issue, open, onOpenChange, onPublish
         ) : (
           <>
             <ModalButton onClick={() => onOpenChange(false)} disabled={sending}>Cancelar</ModalButton>
-            <ModalButton variant="primary" onClick={send} disabled={!draft || sending || !!invalid} title={invalid ?? undefined} className="gap-2">
+            <ModalButton variant="primary" onClick={send} disabled={!draft || loading || sending || !!invalid} title={invalid ?? undefined} className="gap-2">
               {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
               {sending ? 'Enviando…' : 'Enviar para o Jira'}
             </ModalButton>
