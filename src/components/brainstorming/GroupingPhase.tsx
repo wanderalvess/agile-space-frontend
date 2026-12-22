@@ -174,7 +174,11 @@ export function GroupingPhase({ ideas, groups, onAddGroup, onDeleteGroup, onMove
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveIdea(null);
-    if (over) onMoveIdeaToGroup(active.id as string, over.id === UNASSIGNED ? null : (over.id as string));
+    if (!over) return;
+    const target = over.id === UNASSIGNED ? null : (over.id as string);
+    // Soltou na mesma coluna: nada a gravar.
+    if ((ideas.find((i) => i.id === active.id)?.groupId ?? null) === target) return;
+    onMoveIdeaToGroup(active.id as string, target);
   };
 
   const options = useMemo<MoveToOption[]>(

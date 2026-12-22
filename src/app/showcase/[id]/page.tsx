@@ -339,14 +339,14 @@ export default function ShowcaseRoomPage({ params }: { params: Promise<{ id: str
     }
   };
 
-  const confirmFinish = () => {
+  const confirmFinish = async () => {
     setIsPresenting(false);
-    void persist({ status: FINISHED_STATUS });
-    setIsSummaryOpen(true);
+    // Só abre o resumo se encerrou mesmo (a falha a sala já avisa).
+    if (await persist({ status: FINISHED_STATUS })) setIsSummaryOpen(true);
   };
 
-  const confirmReopen = () => {
-    void persist({ status: REOPENED_STATUS });
+  const confirmReopen = async () => {
+    if (!(await persist({ status: REOPENED_STATUS }))) return;
     toast({ title: 'Review reaberta', description: 'Ela voltou para "Em preparação". As decisões já registradas ficaram como estão.' });
   };
 
@@ -485,7 +485,7 @@ export default function ShowcaseRoomPage({ params }: { params: Promise<{ id: str
           meId={authSession?.id}
           following={following}
           onFollowingChange={toggleFollowing}
-          onPublishPresenter={presenterCtl.publish}
+          onPublishPresenter={status === 'finished' ? undefined : presenterCtl.publish}
         />
       )}
 

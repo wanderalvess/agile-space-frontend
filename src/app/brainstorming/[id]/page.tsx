@@ -29,7 +29,7 @@ import { squadLabel as resolveSquadLabel, squadOptions } from '@/components/show
 import { BrainstormRoom } from '@/components/brainstorming/BrainstormRoom';
 import { BrainstormRoomState } from '@/components/brainstorming/BrainstormRoomState';
 import { SEM_CARGO } from '@/lib/cargo';
-import { effectiveFacilitatorId, isEndpointUnavailable, type CeremonyAction } from '@/components/brainstorming/brainstorm-ceremony';
+import { effectiveFacilitatorId, isBoardFinished, isEndpointUnavailable, type CeremonyAction } from '@/components/brainstorming/brainstorm-ceremony';
 import {
   INITIAL_CONNECTION,
   nextConnection,
@@ -44,6 +44,7 @@ import {
 
 /** Depois de apagada pelo facilitador, a sala mostra o aviso por este tempo e volta ao Brainstorming. */
 const DELETED_REDIRECT_MS = 4000;
+const REMOVED_TEXT = 'O facilitador tirou você desta sala. As ideias que você lançou continuam no mural.';
 
 export default function BrainstormingRoomPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -69,6 +70,8 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
   const [loadError, setLoadError] = useState<null | 'notfound' | 'failed'>(null);
   const [deleted, setDeleted] = useState(false);
   const [connection, setConnection] = useState<RoomConnectionState>(INITIAL_CONNECTION);
+  const myId = useRef<string | undefined>(undefined);
+  useEffect(() => { myId.current = userProfile?.id; }, [userProfile?.id]);
   // Quem está com a sala aberta agora (null = o servidor não informa; a sala mostra só o total, como antes).
   const presence = useRoomPresence({ module: 'brainstorming', roomId: boardId });
   const presenceBindings = presence.bindings;
@@ -85,6 +88,11 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
   const boardLoaded = useRef(false);
   // O facilitador que apaga o mural também recebe BOARD_DELETED: para ele não é "a sessão foi encerrada".
   const deletingSelf = useRef(false);
+  // Eventos que chegaram enquanto uma recarga estava no ar: reaplicados depois dela (a resposta pode ser anterior a eles).
+  const eventsWhileLoading = useRef<{ type?: string; payload?: unknown }[] | null>(null);
+  const applyEventRef = useRef<(message: { type?: string; payload?: unknown }) => void>(() => undefined);
+  // Texto da tela "você saiu da sala" (removido pelo facilitador, agora ou há pouco).
+  const [removed, setRemoved] = useState<string | null>(null);
   // Facilitador atual: `facilitatorId` (backend novo, muda ao assumir/passar), ou o criador (mural e servidor antigos).
   const isFacilitator = !!userProfile && !!boardData && effectiveFacilitatorId(boardData) === userProfile.id;
   const isAdmin = userProfile?.role?.toLowerCase() === 'admin';
@@ -99,6 +107,8 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
     setMergingSourceId(null);
     setLoadError(null);
     setDeleted(false);
+    setRemoved(null);
+    eventsWhileLoading.current = null;
     setConnection(INITIAL_CONNECTION);
     setCeremonyBusy(false);
     setCeremonyUnavailable(false);
@@ -115,6 +125,7 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
   const reloadBoardData = useCallback(async () => {
     if (!isAuthenticated) return;
     const seq = ++reloadSeq.current;
+    eventsWhileLoading.current ??= [];
     try {
       const [board, ideasList, groupsList, partsList] = await Promise.all([
         brainstormingApi.getBoard(boardId),
@@ -129,6 +140,9 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
       setGroups(groupsList);
       setParticipants(partsList);
       setLoadError(null);
+      const missed = eventsWhileLoading.current ?? [];
+      eventsWhileLoading.current = null;
+      missed.forEach((message) => applyEventRef.current(message));
     } catch (e) {
       if (seq !== reloadSeq.current) return;
       console.error('Erro ao recarregar dados do Brainstorming:', e);
@@ -136,6 +150,7 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
       if (!boardLoaded.current) setLoadError(e instanceof CeremonyApiError && e.status === 404 ? 'notfound' : 'failed');
     } finally {
       if (seq === reloadSeq.current) {
+        eventsWhileLoading.current = null;
         setIsBoardLoading(false);
         setAreIdeasLoading(false);
         setAreGroupsLoading(false);
@@ -146,34 +161,18 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
 
   // Conexão WebSocket (com reconexão e ressincronização) e carga inicial
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || removed) return;
 
     reloadBoardData();
 
     const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
     const wsBase = apiBase.replace(/^http/, 'ws').replace(/\/api$/, '/ws/brainstorming/') + boardId;
 
-    return connectRoomSocket({
-      buildUrl: () => wsBase + '?token=' + encodeURIComponent(getAuthToken() || ''),
-      ...presenceBindings,
-      onOpen: () => setConnection((c) => nextConnection(c, 'open')),
-      onClose: () => setConnection((c) => nextConnection(c, 'close')),
-      onReconnect: reloadBoardData,
-      onError: () => reloadBoardData(),
-      onMessage: (message) => {
+    const applyEvent = (message: { type?: string; payload?: unknown }) => {
         const payload = message.payload as any;
         switch (message.type) {
           case 'BOARD_UPDATED':
             if (payload) setBoardData(payload);
-            break;
-
-          case 'BOARD_DELETED':
-            if (deletingSelf.current) {
-              router.push('/brainstorming');
-              break;
-            }
-            toast({ title: 'Esta sessão foi encerrada', description: 'O facilitador apagou o mural.', variant: 'destructive' });
-            setDeleted(true);
             break;
 
           case 'PARTICIPANT_JOINED':
@@ -183,6 +182,7 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
           case 'PARTICIPANT_LEFT':
             if (payload?.userId) {
               setParticipants(prev => prev.filter(p => p.id !== payload.userId));
+              if (payload.userId === myId.current) setRemoved(REMOVED_TEXT);
             }
             break;
 
@@ -208,6 +208,42 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
               setIdeas(prev => prev.map(i => (i.groupId === payload.groupId ? { ...i, groupId: null } : i)));
             }
             break;
+        }
+    };
+    applyEventRef.current = applyEvent;
+
+    return connectRoomSocket({
+      buildUrl: () => wsBase + '?token=' + encodeURIComponent(getAuthToken() || ''),
+      ...presenceBindings,
+      onOpen: () => setConnection((c) => nextConnection(c, 'open')),
+      onClose: () => setConnection((c) => nextConnection(c, 'close')),
+      onReconnect: () => {
+        // entrada que falhou por queda de rede: tenta de novo quando a conexão volta
+        joinAttempted.current = false;
+        void reloadBoardData();
+      },
+      onError: () => reloadBoardData(),
+      onMessage: (message) => {
+        switch (message.type) {
+          case 'BOARD_DELETED':
+            if (deletingSelf.current) {
+              router.push('/brainstorming');
+              break;
+            }
+            toast({ title: 'Esta sessão foi encerrada', description: 'O facilitador apagou o mural.', variant: 'destructive' });
+            setDeleted(true);
+            break;
+
+          case 'BOARD_UPDATED':
+          case 'PARTICIPANT_JOINED':
+          case 'PARTICIPANT_LEFT':
+          case 'IDEA_SAVED':
+          case 'IDEA_DELETED':
+          case 'GROUP_SAVED':
+          case 'GROUP_DELETED':
+            eventsWhileLoading.current?.push(message);
+            applyEvent(message);
+            break;
 
           case 'REFRESH_BOARD':
           default:
@@ -216,7 +252,7 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
         }
       },
     });
-  }, [boardId, reloadBoardData, isAuthenticated, router, toast, presenceBindings]);
+  }, [boardId, reloadBoardData, isAuthenticated, router, toast, presenceBindings, removed]);
 
   // Sessão apagada pelo facilitador: mostra o aviso e volta ao Brainstorming sozinho.
   useEffect(() => {
@@ -227,9 +263,12 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
 
   // Entra na sala uma vez por sala (o servidor usa a identidade do login; o corpo só dá apelido e papel)
   useEffect(() => {
-    if (!isAuthenticated || !boardData || !userProfile || areParticipantsLoading) return;
-    if (joinAttempted.current || participants.some(p => p.id === userProfile.id)) return;
+    // Mural encerrado é só leitura: abrir para consultar não põe ninguém na lista de quem participou.
+    if (!isAuthenticated || !boardData || !userProfile || areParticipantsLoading || removed || isBoardFinished(boardData)) return;
+    if (joinAttempted.current) return;
     joinAttempted.current = true;
+    // Já está na lista: marca como feito, senão ser removido fazia a tela entrar de novo na mesma hora.
+    if (participants.some(p => p.id === userProfile.id)) return;
 
     brainstormingApi.joinBoard(boardId, {
       nickname: userProfile.name,
@@ -238,11 +277,14 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
     } as any).then(joined => {
       setParticipants(prev => upsertById(prev, joined as any));
     }).catch(e => {
-      joinAttempted.current = false;
       console.error("Erro ao entrar no mural:", e);
+      if (e instanceof CeremonyApiError && e.status === 403) {
+        setRemoved(errorMessage(e, REMOVED_TEXT));
+        return;
+      }
       toast({ title: 'Não foi possível entrar na lista de participantes', description: errorMessage(e, 'Recarregue a página para tentar de novo.'), variant: 'destructive' });
     });
-  }, [isAuthenticated, boardData, userProfile, participants, areParticipantsLoading, boardId, toast]);
+  }, [isAuthenticated, boardData, userProfile, participants, areParticipantsLoading, boardId, toast, removed]);
 
   // Revelar/ocultar ideias, autores anônimos ou trocar o facilitador muda o que o servidor envia a cada pessoa (o texto
   // das ideias ocultas vai para o facilitador): recarrega só as ideias, trocando a lista inteira de uma vez (sem piscar).
@@ -254,7 +296,9 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
     const previous = lastVisibilityKey.current;
     lastVisibilityKey.current = visibilityKey;
     if (previous === null || previous === visibilityKey) return;
-    brainstormingApi.getIdeas(boardId).then(setIdeas).catch(e => console.error("Erro ao recarregar as ideias:", e));
+    const seq = reloadSeq.current;
+    // Uma recarga completa no meio (ou a troca de sala) vale mais que esta lista.
+    brainstormingApi.getIdeas(boardId).then((list) => { if (seq === reloadSeq.current) setIdeas(list); }).catch(e => console.error("Erro ao recarregar as ideias:", e));
   }, [visibilityKey, isAuthenticated, boardId]);
 
   // Título Dinâmico da Aba
@@ -327,7 +371,10 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
     }
   });
 
+  const mergingNow = useRef(false);
   const handleMergeIdeas = useStableCallback(async (sourceId: string, targetId: string) => {
+    if (mergingNow.current) return;
+    mergingNow.current = true;
     try {
       const merged = await brainstormingApi.mergeIdeas(boardId, targetId, sourceId);
       setIdeas(prev => applyIdeaDeleted(prev, sourceId).map(i => (i.id === merged.id ? merged : i)));
@@ -338,6 +385,8 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
       });
     } catch (e) {
       fail('Erro na fusão', e, 'Não foi possível combinar as ideias.');
+    } finally {
+      mergingNow.current = false;
     }
   });
 
@@ -507,6 +556,20 @@ export default function BrainstormingRoomPage({ params }: { params: Promise<{ id
   const goBack = () => router.push('/brainstorming');
 
   if (deleted) return <BrainstormRoomState kind="deleted" onBack={goBack} />;
+
+  if (removed) {
+    return (
+      <BrainstormRoomState
+        kind="removed"
+        text={removed}
+        onBack={goBack}
+        onRetry={() => {
+          joinAttempted.current = false;
+          setRemoved(null);
+        }}
+      />
+    );
+  }
 
   if (loadError === 'failed' && !boardData) return <BrainstormRoomState kind="error" onRetry={retryLoad} onBack={goBack} />;
 

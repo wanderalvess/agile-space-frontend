@@ -27,7 +27,7 @@ export interface ShowcasePresenterControls {
 
 /**
  * Publicar o card atual do Teatro para os outros acompanharem. O recurso é opcional: backend sem a rota (404/405) ou
- * pessoa que não conduz a Review (403) fazem a sala parar de tentar, em silêncio. Só publica quem apresenta ou quando
+ * pessoa que não conduz a Review (403) fazem a sala parar de tentar, em silêncio. Review encerrada (409) só ignora: reaberta, volta a publicar. Só publica quem apresenta ou quando
  * ninguém apresenta, e só depois do último envio terminar de valer (respostas atrasadas são descartadas).
  */
 export function useShowcasePresenter({ sessionId, meId, presenter, setPresenter, throttleMs }: UseShowcasePresenterOptions): ShowcasePresenterControls {
@@ -62,8 +62,8 @@ export function useShowcasePresenter({ sessionId, meId, presenter, setPresenter,
       if (seq === seqRef.current) setPresenterRef.current(res);
     } catch (err) {
       const status = (err as { status?: number })?.status;
-      // Sem a rota (backend antigo), sem permissão ou Review já finalizada: não insiste.
-      if (isUnavailableError(err) || status === 403 || status === 409 || status === 401) disabledRef.current = true;
+      // Sem a rota (backend antigo) ou sem permissão: não insiste.
+      if (isUnavailableError(err) || status === 403 || status === 401) disabledRef.current = true;
     }
   }, [sessionId]);
 

@@ -141,7 +141,7 @@ export async function exportReviewPdf(session: ShowcaseSession, tasks: readonly 
   const titleBottom = 62 + (titleLines.length - 1) * 13;
 
   setFont(12, 'normal', C.onNavyMuted);
-  doc.text(session.period || 'Ciclo de entrega atual', M, titleBottom + 12);
+  doc.text(forPdf(session.period || 'Ciclo de entrega atual'), M, titleBottom + 12);
 
   // Quem estava na sala ao finalizar (no máximo duas linhas; sem a lista do servidor, a linha não aparece).
   const participants = participantNames(session);

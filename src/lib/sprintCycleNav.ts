@@ -12,7 +12,9 @@ type Router = ReturnType<typeof useRouter>;
 export async function openOrCreateRetro(router: Router, sprintId: string, squadId?: string) {
   try {
     const boards = await retroApi.listBoards({ sprintId });
-    const match = squadId ? boards.find(b => b.team === squadId) || boards[0] : boards[0];
+    // Sprint compartilhada no Jira traz retros de outras squads: com a squad conhecida, só vale a dela.
+    const key = squadId?.trim().toLowerCase();
+    const match = key ? boards.find(b => [b.squadId, b.team].some(v => v?.trim().toLowerCase() === key)) : boards[0];
     if (match) {
       router.push(`/retro/${match.id}`);
       return;

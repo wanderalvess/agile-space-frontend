@@ -1,5 +1,23 @@
 [
   {
+    "tag": "v4.54.0",
+    "date": "22 de Dezembro, 2026",
+    "title": "Review, Brainstorming e Radar de clima revisados",
+    "description": "As três salas ficaram mais firmes com várias pessoas ao mesmo tempo, e o anonimato mais bem guardado.",
+    "changes": [
+      "Review: duas pessoas editando ao mesmo tempo não apagam mais o card uma da outra.",
+      "Review: o feedback que você está escrevendo não some quando a ordem dos cards muda, e encerrar ou reabrir só vale depois de salvo.",
+      "Review: criar a retro a partir da Review não abre mais a retro de outra squad.",
+      "Brainstorming: ideia oculta de outra pessoa não pode ser juntada nem editada, porque isso revelava o texto.",
+      "Brainstorming: quem o facilitador tira sai da sala na hora e não volta sozinho por 10 minutos.",
+      "Brainstorming: encerrar para o relógio, e abrir um mural encerrado para consulta não coloca você na lista de participantes.",
+      "Radar de clima: no resultado, não dá mais para ligar as respostas de uma mesma pessoa pela ordem ou pelo horário.",
+      "Radar de clima: o comentário não volta para a resposta antiga quando você troca de opção logo em seguida, e encerrar avisa se algum comentário seu ainda não foi salvo.",
+      "Radar de clima: abrir um resultado antigo não muda mais o \"quantos responderam\", e uma entrada que falha mostra o motivo com \"Tentar de novo\".",
+      "Brainstorming e Radar: o que chega enquanto a sala recarrega não se perde mais."
+    ]
+  },
+  {
     "tag": "v4.53.0",
     "date": "22 de Dezembro, 2026",
     "title": "Retrospectiva revisada",

@@ -72,6 +72,38 @@ afterEach(() => {
   h.toast.mockReset();
 });
 
+describe('duas pessoas na mesma Review', () => {
+  it('outra pessoa gravou no meio: relê, reaplica e não apaga o card dela', async () => {
+    const { result } = await openRoom(room([card('c1')]));
+    h.api.getSession.mockReset();
+    h.api.getSession
+      .mockResolvedValueOnce(room([card('c1')], { updatedAt: '2026-10-17T10:00:00' }))
+      .mockResolvedValue(room([card('c1'), card('dela')], { updatedAt: '2026-10-17T10:00:05' }));
+    h.api.saveSession
+      .mockRejectedValueOnce(apiError(409, 'SESSION_CHANGED'))
+      .mockImplementation(async ({ baseUpdatedAt: _b, ...s }: any) => ({ ...s, updatedAt: '2026-10-17T10:00:06' }));
+
+    await act(async () => { await result.current.addManualTask('story'); });
+
+    expect(h.api.saveSession.mock.calls.map((c: any[]) => c[0].baseUpdatedAt)).toEqual(['2026-10-17T10:00:00', '2026-10-17T10:00:05']);
+    expect(h.api.saveSession.mock.calls[1][0].tasks.map((t: ShowcaseTask) => t.id)).toEqual(['c1', 'dela', expect.stringMatching(/^manual_/)]);
+    expect(result.current.session?.tasks).toHaveLength(3);
+  });
+
+  it('card que chegou enquanto eu salvava aparece logo depois, sem recarregar a página', async () => {
+    const { result } = await openRoom(room([card('c1')]));
+    let release: (c: ShowcaseTask) => void = () => {};
+    h.api.patchCard.mockImplementation(() => new Promise((r) => { release = r; }));
+    let saving: Promise<unknown> = Promise.resolve();
+    act(() => { saving = result.current.updateTask('c1', { title: 'Meu' }); });
+    const newer = room([card('c1'), card('dela')], { updatedAt: '2026-10-17T10:00:09' });
+    act(() => { FakeSocket.instances.at(-1)!.emit({ type: 'SESSION_UPDATED', payload: newer }); });
+    h.api.getSession.mockResolvedValue(room([card('c1', { title: 'Meu', version: 2 }), card('dela')], { updatedAt: '2026-10-17T10:00:10' }));
+    await act(async () => { release(card('c1', { title: 'Meu', version: 2 })); await saving; });
+    await waitFor(() => expect(result.current.session?.tasks.map((t) => t.id)).toEqual(['c1', 'dela']));
+  });
+});
+
 describe('edição por card (PATCH com versão)', () => {
   it('card com version grava só os campos mudados por PATCH, sem POST da sessão', async () => {
     const { result } = await openRoom(room([card('c1', { version: 3 }), card('c2')]));

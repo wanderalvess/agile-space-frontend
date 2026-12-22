@@ -91,7 +91,7 @@ export function IdeaCard({
     CARD_SHADOW,
     hot ? 'border-amber-500/50' : 'border-border',
     isMergingSource && 'border-primary ring-2 ring-primary/60',
-    canMerge && 'cursor-pointer border-dashed border-primary/60 hover:bg-accent/40',
+    canMerge && !masked && 'cursor-pointer border-dashed border-primary/60 hover:bg-accent/40',
     className
   );
 
@@ -121,7 +121,7 @@ export function IdeaCard({
 
   if (masked) {
     return (
-      <article className={surface} aria-label="Ideia oculta" onClick={() => { if (canMerge) onMerge?.(idea.id); }}>
+      <article className={surface} aria-label="Ideia oculta">
         <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground">
           <Lock className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Ideia oculta
         </div>

@@ -76,6 +76,10 @@ export type RoomConnection = { state: 'connecting' | 'live' } | { state: 'reconn
 /** Gravação: parado, salvando, salvo agora ou falhou (a tela já voltou ao que está gravado). */
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
+/** Quantas vezes relê e reaplica quando outra pessoa grava a Review entre a leitura e o salvamento. */
+const MAX_SESSION_RETRIES = 10;
+const isSessionChanged = (err: unknown) => (err as { code?: string } | null)?.code === 'SESSION_CHANGED';
+
 /** Depois de quantas tentativas seguidas sem abrir o socket a sala se diz "sem conexão". */
 const OFFLINE_AFTER_ATTEMPTS = 3;
 
@@ -120,6 +124,8 @@ export function useShowcaseRoom(id: string) {
   const inflightRef = useRef<CardOp | null>(null);
   const lastFailureRef = useRef<SaveFailure | null>(null);
   const flushingRef = useRef(false);
+  // O que chegou do servidor durante um salvamento meu e não foi aplicado: `true` = reler; texto = data da versão perdida.
+  const missedRef = useRef<true | string | null>(null);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -148,7 +154,10 @@ export function useShowcaseRoom(id: string) {
       // Resposta velha, troca de sala ou salvamento local em andamento (o resultado do POST reconcilia).
       if (!isMounted.current || seq !== reloadSeqRef.current) return;
       if (data) setPresenter(data.presenter ?? null);
-      if (flushingRef.current || pendingRef.current.length > 0 || cardOpsRef.current.length > 0) return;
+      if (flushingRef.current || pendingRef.current.length > 0 || cardOpsRef.current.length > 0) {
+        missedRef.current = true;
+        return;
+      }
       if (!data) {
         if (!sessionRef.current) setLoadError('notfound');
         return;
@@ -341,20 +350,33 @@ export function useShowcaseRoom(id: string) {
         const batch = pendingRef.current.splice(0);
         let restrictedHit = false;
         try {
-          const latest = await showcaseApi.getSession(id);
-          if (!latest) throw new Error('Review não encontrada');
-          const latestSession = normalizeSession(latest);
-          const next = batch.reduce((acc, change) => change.apply(acc), latestSession);
+          const saveOverLatest = async (): Promise<ShowcaseSession> => {
+            const latest = await showcaseApi.getSession(id);
+            if (!latest) throw new Error('Review não encontrada');
+            const latestSession = normalizeSession(latest);
+            const next = batch.reduce((acc, change) => change.apply(acc), latestSession);
+            const send = (s: ShowcaseSession) => showcaseApi.saveSession({ ...forSave(s), baseUpdatedAt: latest.updatedAt ?? undefined });
+            try {
+              return await send(next);
+            } catch (err) {
+              // Trava de decisão: o servidor recusa a requisição inteira. Regrava sem a decisão que não podia mudar.
+              const restricted = parseDecisionRestricted(err);
+              if (!restricted) throw err;
+              restrictedHit = true;
+              const ids = restricted.cardIds.length > 0 ? restricted.cardIds : next.tasks.map((t) => t.id);
+              return send(revertDecisions(next, latestSession, ids));
+            }
+          };
           let saved: ShowcaseSession;
-          try {
-            saved = await showcaseApi.saveSession(forSave(next));
-          } catch (err) {
-            // Trava de decisão: o servidor recusa a requisição inteira. Regrava sem a decisão que não podia mudar.
-            const restricted = parseDecisionRestricted(err);
-            if (!restricted) throw err;
-            restrictedHit = true;
-            const ids = restricted.cardIds.length > 0 ? restricted.cardIds : next.tasks.map((t) => t.id);
-            saved = await showcaseApi.saveSession(forSave(revertDecisions(next, latestSession, ids)));
+          for (let attempt = 1; ; attempt++) {
+            try {
+              saved = await saveOverLatest();
+              break;
+            } catch (err) {
+              // Outra pessoa gravou entre a minha leitura e o meu salvamento: gravar assim mesmo apagaria o card dela.
+              if (!isSessionChanged(err) || attempt >= MAX_SESSION_RETRIES) throw err;
+              await sleep(60 * attempt + Math.random() * 80);
+            }
           }
           const staleIds = saved.staleCardIds ?? [];
           batch.forEach((change) => change.resolve(!restrictedHit));
@@ -393,8 +415,13 @@ export function useShowcaseRoom(id: string) {
       }
     } finally {
       flushingRef.current = false;
+      const missed = missedRef.current;
+      missedRef.current = null;
+      // O eco do meu próprio salvamento tem a data que a tela já mostra: só relê se faltou algo de outra pessoa.
+      const shown = sessionRef.current?.updatedAt;
+      if (missed && isMounted.current && (missed === true || !shown || missed > shown)) void reloadSession();
     }
-  }, [id, setSession, toast, markSaved, runCardOp, notifyRestricted]);
+  }, [id, setSession, toast, markSaved, runCardOp, notifyRestricted, reloadSession]);
 
   /** Aplica na tela na hora e enfileira o salvamento. Resolve `true` quando gravou, `false` se falhou. */
   const mutate = useCallback((apply: Mutator): Promise<boolean> => {
@@ -442,6 +469,7 @@ export function useShowcaseRoom(id: string) {
     pendingRef.current = [];
     cardOpsRef.current = [];
     inflightRef.current = null;
+    missedRef.current = null;
 
     let disposed = false;
     let socket: WebSocket | null = null;
@@ -480,7 +508,12 @@ export function useShowcaseRoom(id: string) {
         }
         if (data.type === 'SESSION_UPDATED' && data.payload) {
           // Enquanto há salvamento local em andamento o resultado do POST é a verdade mais recente.
-          if (flushingRef.current || pendingRef.current.length > 0 || cardOpsRef.current.length > 0) return;
+          if (flushingRef.current || pendingRef.current.length > 0 || cardOpsRef.current.length > 0) {
+            const at = typeof data.payload.updatedAt === 'string' ? data.payload.updatedAt : true;
+            const had = missedRef.current;
+            missedRef.current = at === true || had === true ? true : had && had > at ? had : at;
+            return;
+          }
           const current = sessionRef.current as (ShowcaseSession & { updatedAt?: string }) | null;
           const incoming = data.payload;
           if (current?.updatedAt && incoming.updatedAt && incoming.updatedAt < current.updatedAt) return;

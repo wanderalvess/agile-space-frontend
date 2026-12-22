@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { AlertTriangle, Loader2, RefreshCw, Trash2, UserPlus } from 'lucide-react';
 import { IconTile, ModalButton } from '@/components/room-kit';
 
-export type HealthRoomStateKind = 'loading' | 'entering' | 'notfound' | 'error' | 'deleted';
+export type HealthRoomStateKind = 'loading' | 'entering' | 'notfound' | 'error' | 'deleted' | 'joinfailed';
 
 const BACK_HREF = '/health-check';
 
@@ -17,7 +17,7 @@ function Centered({ children }: { children: React.ReactNode }) {
  * na sala, não encontrado, erro ao carregar (com "Tentar de novo": falha de rede não pode parecer "não existe") e
  * radar apagado pelo organizador.
  */
-export function HealthRoomState({ kind, onRetry }: { kind: HealthRoomStateKind; onRetry?: () => void }) {
+export function HealthRoomState({ kind, text, onRetry }: { kind: HealthRoomStateKind; text?: string; onRetry?: () => void }) {
   if (kind === 'loading') {
     return (
       <Centered>
@@ -48,17 +48,17 @@ export function HealthRoomState({ kind, onRetry }: { kind: HealthRoomStateKind; 
       <div role={deleted || notFound ? 'status' : 'alert'} className="flex max-w-md flex-col items-center gap-3 text-center">
         <IconTile icon={deleted ? Trash2 : AlertTriangle} tone="warn" size="lg" className="h-14 w-14 rounded-2xl" />
         <h2 className="m-0 text-[22px] font-bold">
-          {deleted ? 'Este radar foi apagado' : notFound ? 'Radar não encontrado' : 'Não foi possível carregar o radar'}
+          {deleted ? 'Este radar foi apagado' : notFound ? 'Radar não encontrado' : kind === 'joinfailed' ? 'Não foi possível entrar na sala' : 'Não foi possível carregar o radar'}
         </h2>
         <p className="m-0 text-sm leading-relaxed text-muted-foreground">
           {deleted
             ? 'Quem criou o radar removeu a pesquisa, com as respostas e os comentários.'
             : notFound
               ? 'O link pode estar incompleto ou o radar foi apagado. Confira o endereço ou volte para a lista.'
-              : 'Houve um problema de conexão com o servidor. Tente de novo em instantes.'}
+              : text ?? 'Houve um problema de conexão com o servidor. Tente de novo em instantes.'}
         </p>
         <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-          {kind === 'error' && onRetry && (
+          {(kind === 'error' || kind === 'joinfailed') && onRetry && (
             <ModalButton variant="primary" className="gap-2" onClick={onRetry}>
               <RefreshCw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Tentar de novo
             </ModalButton>

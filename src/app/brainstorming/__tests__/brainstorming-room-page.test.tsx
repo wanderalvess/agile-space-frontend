@@ -126,6 +126,42 @@ describe('carga e entrada na sala', () => {
   });
 });
 
+describe('removido, encerrado e eventos durante a carga', () => {
+  it('removido pelo facilitador: sai da sala, fecha o tempo real e não entra de novo sozinho', async () => {
+    board.creatorId = 'outra';
+    await mount();
+    await emit('PARTICIPANT_LEFT', { userId: 'me' });
+    expect(screen.getByText('Você saiu desta sala')).toBeTruthy();
+    expect(h.stopSocket).toHaveBeenCalled();
+    expect(api.joinBoard).not.toHaveBeenCalled();
+  });
+
+  it('entrada recusada (403) mostra o motivo do servidor', async () => {
+    participants = [];
+    api.joinBoard.mockRejectedValue(new CeremonyApiError('O facilitador tirou você desta sala.', 403));
+    await act(async () => { render(<Suspense fallback={null}><BrainstormingRoomPage params={Promise.resolve({ id: 'b1' })} /></Suspense>); });
+    await waitFor(() => expect(screen.getByText('O facilitador tirou você desta sala.')).toBeTruthy());
+    expect(api.joinBoard).toHaveBeenCalledTimes(1);
+  });
+
+  it('abrir um mural encerrado não põe a pessoa na lista de participantes', async () => {
+    participants = [];
+    board.status = 'FINISHED';
+    await mount();
+    expect(api.joinBoard).not.toHaveBeenCalled();
+  });
+
+  it('ideia que chega durante uma recarga não some quando a resposta antiga volta', async () => {
+    await mount();
+    let answer: (v: BrainstormingIdea[]) => void = () => {};
+    api.getIdeas.mockImplementationOnce(() => new Promise((r) => { answer = r; }));
+    await act(async () => { state.socket.onReconnect(); });
+    await emit('IDEA_SAVED', { ...ideas[0], id: 'i2', content: 'nova' });
+    await act(async () => { answer(ideas); });
+    expect(latest().ideas.map((i: BrainstormingIdea) => i.id)).toEqual(['i1', 'i2']);
+  });
+});
+
 describe('presença em tempo real', () => {
   it('pede a presença ao conectar; sem snapshot a sala fica sem dado (null) e com snapshot vira a lista', async () => {
     await mount();

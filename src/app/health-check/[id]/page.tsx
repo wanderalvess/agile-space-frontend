@@ -93,6 +93,8 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
   const [areParticipantsLoading, setAreParticipantsLoading] = useState(true);
   const [loadError, setLoadError] = useState<'notfound' | 'error' | null>(null);
   const [deleted, setDeleted] = useState(false);
+  // Mensagem de quando a entrada na sala falhou: antes a tela ficava em "Entrando na sala…" para sempre.
+  const [joinError, setJoinError] = useState<string | null>(null);
   const [connection, setConnection] = useState<HealthConnection>({ state: 'connecting' });
   const [isFinishing, setIsFinishing] = useState(false);
   const [feedbackSignal, setFeedbackSignal] = useState<number | undefined>();
@@ -107,6 +109,8 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
   // Só a recarga mais recente vale: uma resposta lenta de uma recarga antiga não pode sobrescrever a nova.
   const reloadSeq = useRef(0);
   const joinAttempted = useRef(false);
+  // Eventos que chegaram enquanto uma recarga estava no ar: reaplicados depois dela (a resposta pode ser anterior a eles).
+  const eventsWhileLoading = useRef<{ type?: string; payload?: unknown }[] | null>(null);
   const lastFinishedLoad = useRef<string | null>(null);
   // Quem apaga o radar também recebe BOARD_DELETED: a tela dele segue para a lista, não para o aviso de "apagado".
   const deletingRef = useRef(false);
@@ -152,15 +156,49 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
     setAreParticipantsLoading(true);
     setLoadError(null);
     setDeleted(false);
+    setJoinError(null);
+    eventsWhileLoading.current = null;
     setConnection({ state: 'connecting' });
     joinAttempted.current = false;
     lastFinishedLoad.current = null;
     deletingRef.current = false;
   }, [boardId]);
 
+  const applyEvent = useCallback((message: { type?: string; payload?: unknown }) => {
+    const payload = message.payload as any;
+    switch (message.type) {
+      case 'BOARD_UPDATED':
+        if (payload) {
+          setBoardData(payload);
+          const published = publishedStageOf(payload);
+          if (published !== undefined) setPresentationStage(published);
+        }
+        break;
+
+      case 'PRESENTATION_STAGE':
+        // Estado completo: a etapa atual (ou null quando o facilitador encerrou a apresentação).
+        if (payload && typeof payload === 'object') setPresentationStage(typeof payload.stage === 'string' ? payload.stage : null);
+        break;
+
+      case 'PARTICIPANT_JOINED':
+        if (payload) setParticipants(prev => upsertById(prev, payload));
+        break;
+
+      case 'PARTICIPANT_LEFT':
+        if (payload?.userId) setParticipants(prev => prev.filter(p => p.id !== payload.userId));
+        break;
+
+      case 'VOTE_SAVED':
+        // chega só ao próprio votante (outras abas dele); os votos dos outros nunca trafegam
+        if (payload) setVotes(prev => upsertById(prev, payload));
+        break;
+    }
+  }, []);
+
   const reloadBoardData = useCallback(async () => {
     if (!isAuthenticated) return;
     const seq = ++reloadSeq.current;
+    eventsWhileLoading.current ??= [];
     try {
       const [board, partsList, votesList] = await Promise.all([
         healthCheckApi.getBoard(boardId),
@@ -174,6 +212,9 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
       setVotes(votesList);
       setLoadError(null);
       lastFinishedLoad.current = isBoardFinished(board) ? board.id : null;
+      const missed = eventsWhileLoading.current ?? [];
+      eventsWhileLoading.current = null;
+      missed.forEach(applyEvent);
     } catch (e) {
       if (seq !== reloadSeq.current) return;
       console.error("Erro ao carregar dados do Radar de clima:", e);
@@ -181,11 +222,12 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
       setLoadError(e instanceof CeremonyApiError && (e.status === 404 || e.status === 403) ? 'notfound' : 'error');
     } finally {
       if (seq === reloadSeq.current) {
+        eventsWhileLoading.current = null;
         setIsBoardLoading(false);
         setAreParticipantsLoading(false);
       }
     }
-  }, [boardId, isAuthenticated]);
+  }, [boardId, isAuthenticated, applyEvent]);
 
   const retryLoad = useCallback(() => {
     setLoadError(null);
@@ -214,39 +256,19 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
       onReconnect: reloadBoardData,
       onError: () => reloadBoardData(),
       onMessage: (message) => {
-        const payload = message.payload as any;
         switch (message.type) {
-          case 'BOARD_UPDATED':
-            if (payload) {
-              setBoardData(payload);
-              const published = publishedStageOf(payload);
-              if (published !== undefined) setPresentationStage(published);
-            }
-            break;
-
-          case 'PRESENTATION_STAGE':
-            // Estado completo: a etapa atual (ou null quando o facilitador encerrou a apresentação).
-            if (payload && typeof payload === 'object') setPresentationStage(typeof payload.stage === 'string' ? payload.stage : null);
-            break;
-
           case 'BOARD_DELETED':
             if (deletingRef.current) break;
             setDeleted(true);
             break;
 
+          case 'BOARD_UPDATED':
+          case 'PRESENTATION_STAGE':
           case 'PARTICIPANT_JOINED':
-            if (payload) setParticipants(prev => upsertById(prev, payload));
-            break;
-
           case 'PARTICIPANT_LEFT':
-            if (payload?.userId) {
-              setParticipants(prev => prev.filter(p => p.id !== payload.userId));
-            }
-            break;
-
           case 'VOTE_SAVED':
-            // chega só ao próprio votante (outras abas dele); os votos dos outros nunca trafegam
-            if (payload) setVotes(prev => upsertById(prev, payload));
+            eventsWhileLoading.current?.push(message);
+            applyEvent(message);
             break;
 
           case 'REFRESH_BOARD':
@@ -256,7 +278,7 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
         }
       },
     });
-  }, [boardId, reloadBoardData, isAuthenticated, presenceBindings]);
+  }, [boardId, reloadBoardData, isAuthenticated, presenceBindings, applyEvent]);
 
   // Ao encerrar, a lista de votos muda de "só os meus" para "todos, sem identificação": recarrega uma vez.
   useEffect(() => {
@@ -305,6 +327,8 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
     if (isLoading || areParticipantsLoading || !isAuthenticated || !userProfile || !boardData) {
       return;
     }
+    // Radar encerrado é só consulta: abrir o resultado não pode aumentar o "de quantos responderam".
+    if (isBoardFinished(boardData) || joinError) return;
     if (joinAttempted.current || participants.some(p => p.id === userProfile.id)) return;
     joinAttempted.current = true;
 
@@ -316,10 +340,10 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
     }).catch(e => {
       joinAttempted.current = false;
       console.error("Erro ao entrar no radar:", e);
-      toast({ title: 'Não foi possível entrar na sala', description: errorMessage(e, 'Recarregue a página para tentar de novo.'), variant: 'destructive' });
+      setJoinError(errorMessage(e, 'Houve um problema de conexão com o servidor. Tente de novo em instantes.'));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading, areParticipantsLoading, isAuthenticated, userProfile, boardData, participants, boardId]);
+  }, [isLoading, areParticipantsLoading, isAuthenticated, userProfile, boardData, participants, boardId, joinError]);
 
   // Título Dinâmico da Aba
   useEffect(() => {
@@ -352,7 +376,7 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
   /** Encerra a votação. Os erros voltam para a própria janela de confirmação (sem toast). */
   const handleFinish = async (): Promise<FinishResult> => {
     if (!boardData) return { ok: false, message: 'Sincronizando com o servidor. Aguarde um instante e tente de novo.' };
-    if (!isCurrentUserCreator) return { ok: false, message: 'Apenas o organizador pode encerrar a votação.' };
+    if (!canFacilitate) return { ok: false, message: 'Apenas o organizador pode encerrar a votação.' };
     if (isFinishing) return { ok: false };
     setIsFinishing(true);
     try {
@@ -394,7 +418,9 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
 
   if (isLoading || isInitializing || areParticipantsLoading || !isAuthenticated || !userProfile) return <HealthRoomState kind="loading" />;
 
-  if (!currentUser) return <HealthRoomState kind="entering" />;
+  if (!currentUser && !isBoardFinished(boardData)) {
+    return joinError ? <HealthRoomState kind="joinfailed" text={joinError} onRetry={() => setJoinError(null)} /> : <HealthRoomState kind="entering" />;
+  }
 
   const shared = {
     board: boardData,
@@ -414,7 +440,7 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
         <HealthCheckResults
           {...shared}
           boardId={boardId}
-          isCreator={isCurrentUserCreator}
+          isCreator={canFacilitate}
           creatorName={creatorName}
           dimensions={boardDimensions}
           votes={votes}
@@ -426,7 +452,7 @@ export default function HealthCheckPage({ params }: { params: Promise<{ id: stri
           {...shared}
           userVotes={userVotes}
           onVote={handleVote}
-          isCreator={isCurrentUserCreator}
+          isCreator={canFacilitate}
           onFinish={handleFinish}
           isFinishing={isFinishing}
           dimensions={boardDimensions}

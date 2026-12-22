@@ -198,6 +198,8 @@ export function SessionSettingsDialog({ open, onClose, session: initialSession, 
 
   const handleSave = () => {
     const changed = getChanged();
+    // Título em branco o servidor recusa, e levaria junto as outras mudanças: fica o título que já existia.
+    if (changed.name !== undefined && !changed.name.trim()) delete changed.name;
     if (Object.keys(changed).length > 0) onCommit(changed);
     onClose();
   };

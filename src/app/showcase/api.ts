@@ -71,7 +71,11 @@ export const showcaseApi = {
     }
   },
 
-  async saveSession(session: Partial<ShowcaseSession>): Promise<ShowcaseSession> {
+  /**
+   * Grava a sessão inteira. `baseUpdatedAt` = o `updatedAt` da leitura em que ela se baseou: se mudou desde então, o
+   * servidor responde 409 `SESSION_CHANGED` (é reler, reaplicar e tentar de novo).
+   */
+  async saveSession(session: Partial<ShowcaseSession> & { baseUpdatedAt?: string }): Promise<ShowcaseSession> {
     return req<ShowcaseSession>('/showcase-sessions', {
       method: 'POST',
       body: JSON.stringify(session),

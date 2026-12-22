@@ -152,10 +152,11 @@ export function TeatroMode({ session, currentIndex, sortBy, onIndexChange, onDec
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
+  // Pelo card, não pela posição: um card importado por outra pessoa muda o índice e fechava o texto que se escrevia.
   useEffect(() => {
     setShowFeedback(false);
     setFeedbackText('');
-  }, [currentIndex]);
+  }, [shownCardId]);
 
   // O card do feedback saiu da Review enquanto o modal estava aberto: fecha em vez de decidir no card errado.
   useEffect(() => {
@@ -211,7 +212,7 @@ export function TeatroMode({ session, currentIndex, sortBy, onIndexChange, onDec
         onClose={onClose}
         onFinish={onFinish}
         onApprove={(taskId) => onDecision(taskId, 'approved')}
-        onRequestFeedback={(d) => { setPendingDecision(d); setFeedbackText(''); setFeedbackTaskId(task?.id ?? null); setShowFeedback(true); }}
+        onRequestFeedback={(d) => { setPendingDecision(d); setFeedbackText(task?.feedback ?? ''); setFeedbackTaskId(task?.id ?? null); setShowFeedback(true); }}
         presenterChip={otherPresenter && onFollowingChange ? (
           <PresenterChip presenter={otherPresenter} following={following} onToggle={() => onFollowingChange(!following)} surface={isLight ? 'stage-light' : 'stage-dark'} />
         ) : undefined}

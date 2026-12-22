@@ -152,17 +152,23 @@ export function HealthCheckVotingBoard({
   const pendingComments = useRef<Record<string, string>>({});
   const savedTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const mounted = useRef(true);
+  const queues = useRef<Record<string, Promise<unknown>>>({});
 
   /** Envia e mostra Salvando… / Salvo (ou o erro). O texto continua na tela se falhar. */
   const send = useCallback(async (key: string, value: HealthCheckVoteValue, comment?: string): Promise<boolean> => {
     if (mounted.current) setSaveStates((s) => ({ ...s, [key]: 'saving' }));
-    let ok = false;
-    try {
-      const result = await latest.current.onVote(key, value, comment);
-      ok = result !== false;
-    } catch {
-      ok = false;
-    }
+    // Um envio por vez em cada dimensão: o comentário (com a resposta antiga) não pode chegar depois da resposta nova.
+    const attempt = (queues.current[key] ?? Promise.resolve()).then(async () => {
+      try {
+        return (await latest.current.onVote(key, value, comment)) !== false;
+      } catch {
+        return false;
+      }
+    });
+    queues.current[key] = attempt;
+    const ok = await attempt;
+    // Falhou: o texto volta para a fila (saída do campo, encerrar e sair da tela tentam de novo), sem pisar no que foi digitado depois.
+    if (!ok && comment && pendingComments.current[key] === undefined) pendingComments.current[key] = comment;
     if (!mounted.current) return ok;
     setSaveStates((s) => ({ ...s, [key]: ok ? 'saved' : 'error' }));
     if (ok) {
@@ -182,15 +188,17 @@ export function HealthCheckVotingBoard({
   };
 
   /** Envia o comentário pendente de uma dimensão (ou de todas). Sem voto na dimensão não há onde guardar o comentário. */
-  const flushComments = useCallback(async (onlyDimension?: string) => {
+  const flushComments = useCallback(async (onlyDimension?: string): Promise<boolean> => {
+    let allSaved = true;
     const keys = onlyDimension ? [onlyDimension] : Object.keys(pendingComments.current);
     for (const key of keys) {
       clearTimeout(commentTimers.current[key]);
       const comment = pendingComments.current[key];
       const value = latest.current.userVotesMap.get(key);
       delete pendingComments.current[key];
-      if (comment !== undefined && value) await send(key, value, comment);
+      if (comment !== undefined && value && !(await send(key, value, comment))) allSaved = false;
     }
+    return allSaved;
   }, [send]);
 
   const handleCommentChange = (dimensionKey: string, comment: string) => {
@@ -224,7 +232,10 @@ export function HealthCheckVotingBoard({
 
   const confirmFinish = async () => {
     setFinishError(null);
-    await flushComments();
+    if (!(await flushComments())) {
+      setFinishError('Um comentário seu ainda não foi salvo. Confira a conexão e tente de novo: depois de encerrar não dá mais para enviar.');
+      return;
+    }
     const result = await onFinish();
     if (!result.ok) setFinishError(result.message || 'Não foi possível encerrar a votação.');
   };
