@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, MessageSquareHeart, MoreHorizontal, Palette, Pencil, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Check, LifeBuoy, MessageSquareHeart, MoreHorizontal, Palette, Pencil, type LucideIcon } from 'lucide-react';
+import { abrirChamado, usePodeAbrirChamado } from '@/components/support/novo-chamado';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/context/ThemeContext';
 import { THEME_MODES, THEME_VARIANTS } from '@/lib/theme-options';
@@ -324,7 +325,8 @@ export function RoomTopBar({
   // Centro largo (ações extras compridas): a linha única só cabe a partir de 1480 px.
   const wideCenter = !!secondaryActions && !compactSecondary;
   const hasCenter = !!phases || !!timer || !!primaryAction || !!secondaryActions;
-  const feedbackInMenu = !!onOpenFeedback;
+  const podeAbrirChamado = usePodeAbrirChamado();
+  const feedbackInMenu = !!onOpenFeedback || podeAbrirChamado;
 
   return (
     <header
@@ -446,6 +448,11 @@ export function RoomTopBar({
                 {onOpenFeedback && (
                   <DropdownMenuItem onClick={onOpenFeedback} className="gap-2">
                     <MessageSquareHeart className="h-4 w-4" strokeWidth={1.5} /> Sugerir melhoria
+                  </DropdownMenuItem>
+                )}
+                {podeAbrirChamado && (
+                  <DropdownMenuItem onClick={() => abrirChamado()} className="gap-2">
+                    <LifeBuoy className="h-4 w-4" strokeWidth={1.5} /> Abrir chamado
                   </DropdownMenuItem>
                 )}
                 {(actions.length > 0 || feedbackInMenu) && menuItems.length > 0 && <DropdownMenuSeparator />}

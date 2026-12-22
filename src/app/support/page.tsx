@@ -9,6 +9,7 @@ import { protocolOf } from '@/components/admin/tickets/ticket-utils';
 import { ModalButton } from '@/components/room-kit';
 import { FOCUS_RING } from '@/components/room-kit/tokens';
 import { NewTicketModal } from '@/components/support/NewTicketModal';
+import { CHAMADO_CRIADO_EVENT } from '@/components/support/novo-chamado';
 import { SupportGuide } from '@/components/support/SupportGuide';
 import { TicketConversation } from '@/components/support/TicketConversation';
 import { TicketList } from '@/components/support/TicketList';
@@ -33,7 +34,13 @@ function SupportScreen() {
   const conversationRef = useRef<HTMLDivElement>(null);
 
   // Link do sino (/support?ticket=ID): abre aquele chamado, mesmo já estando na tela.
-  const { select } = data;
+  const { select, refresh } = data;
+  // Chamado aberto pelo menu da conta ou pelo rodapé com esta tela aberta: relê a lista.
+  useEffect(() => {
+    const reler = () => void refresh();
+    window.addEventListener(CHAMADO_CRIADO_EVENT, reler);
+    return () => window.removeEventListener(CHAMADO_CRIADO_EVENT, reler);
+  }, [refresh]);
   useEffect(() => {
     if (linkedId) select(linkedId);
   }, [linkedId, select]);

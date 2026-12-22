@@ -3,6 +3,7 @@ import Script from 'next/script';
 import './globals.css';
 import { Toaster } from 'sonner'
 import { Calmaria } from '@/components/workspace/Calmaria';
+import { NovoChamadoHost } from '@/components/support/NovoChamadoHost';
 import { UserProvider } from '@/context/UserContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { AuthGuard } from '@/components/auth/AuthGuard';
@@ -106,6 +107,7 @@ export default function RootLayout({
                       <div className="relative flex min-h-dvh flex-col overflow-x-clip">
                         <main className="flex flex-col flex-1 w-full overflow-x-clip">{children}</main>
                         <Calmaria />
+                        <NovoChamadoHost />
                       </div>
                     </IdentityGatekeeper>
                   </BackendHealthGatekeeper>

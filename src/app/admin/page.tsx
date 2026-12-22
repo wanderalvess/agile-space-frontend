@@ -43,14 +43,14 @@ function RestrictedAccess({ email, onBack }: { email?: string; onBack: () => voi
   );
 }
 
-function TabContent({ tab, pendingResets, onTicketsOpen }: { tab: AdminTabId; pendingResets: number | null; onTicketsOpen: (n: number) => void }) {
+function TabContent({ tab, ticketId, pendingResets, onTicketsOpen }: { tab: AdminTabId; ticketId: string | null; pendingResets: number | null; onTicketsOpen: (n: number) => void }) {
   switch (tab) {
     case 'usuarios':
       return <UserExplorer pendingResets={pendingResets} />;
     case 'aprovacoes':
       return <ApprovalsHub />;
     case 'chamados':
-      return <TicketsManager onOpenCount={onTicketsOpen} />;
+      return <TicketsManager initialTicketId={ticketId} onOpenCount={onTicketsOpen} />;
     case 'feedbacks':
       return <FeedbackManager />;
     case 'crescimento':
@@ -109,7 +109,7 @@ function AdminContent() {
 
   return (
     <AdminShell active={tab} counts={counts}>
-      <TabContent key={tab.id} tab={tab.id} pendingResets={counts.resets} onTicketsOpen={setTicketsOpen} />
+      <TabContent key={tab.id} tab={tab.id} ticketId={searchParams.get('chamado')} pendingResets={counts.resets} onTicketsOpen={setTicketsOpen} />
     </AdminShell>
   );
 }

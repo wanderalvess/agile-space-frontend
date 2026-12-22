@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronRight, MessageSquare, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { supportApi, type SupportTicket } from '@/app/support/api';
 import { DataTable, DataToolbar, EmptyState, ErrorState, LoadingSkeleton, type DataColumn } from '@/components/page';
 import { IconButton, ModalButton, StatusChip } from '@/components/room-kit';
+import { ChatWebhookCard } from '@/components/workspace/ChatWebhookCard';
+import { supportChatApi } from '@/components/workspace/notification-preferences-api';
 import { FOCUS_RING } from '@/components/room-kit/tokens';
 import { cn } from '@/lib/utils';
 import { Segmented } from '../Segmented';
@@ -22,14 +24,16 @@ const DOT: Record<string, string> = {
 };
 
 /** Aba Chamados: pedidos enviados pela Central de Suporte (listar, responder, mudar status e excluir). */
-export function TicketsManager({ onOpenCount }: { onOpenCount?: (n: number) => void }) {
+export function TicketsManager({ initialTicketId = null, onOpenCount }: { /** Chamado aberto pelo link do Google Chat (`?chamado=`). */ initialTicketId?: string | null; onOpenCount?: (n: number) => void }) {
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [phase, setPhase] = useState<Phase>('loading');
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<TicketFilter>('all');
   const [query, setQuery] = useState('');
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(initialTicketId);
+  const [drawerOpen, setDrawerOpen] = useState(!!initialTicketId);
+
+  const [chatOpen, setChatOpen] = useState(false);
 
   const load = useCallback(
     async (silent = false) => {
@@ -168,11 +172,27 @@ export function TicketsManager({ onOpenCount }: { onOpenCount?: (n: number) => v
           </span>
           <p className="text-sm text-muted-foreground">Pedidos enviados pela Central de Suporte</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <ModalButton className="h-[34px] gap-2 px-3 text-[13px]" aria-expanded={chatOpen} onClick={() => setChatOpen((o) => !o)}>
+          <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+          Google Chat
+        </ModalButton>
         <ModalButton className="h-[34px] gap-2 px-3 text-[13px]" disabled={refreshing || phase === 'loading'} onClick={() => void load(true)}>
           <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin motion-reduce:animate-none')} strokeWidth={1.5} aria-hidden="true" />
           Atualizar
         </ModalButton>
+        </div>
       </section>
+
+      {chatOpen && (
+        <ChatWebhookCard
+          api={supportChatApi}
+          title="Chamados no Google Chat"
+          description="Chamado novo, resposta de quem abriu e chamado reaberto chegam também num espaço da equipe, com o link para abrir aqui. A resposta continua sendo dada pelo portal."
+          note="Quem estiver no espaço vê o protocolo, o tipo, o assunto e o nome de quem abriu. O texto do chamado não vai."
+          removedText="Webhook removido. Os chamados continuam nesta lista."
+        />
+      )}
 
       <DataToolbar
         filters={

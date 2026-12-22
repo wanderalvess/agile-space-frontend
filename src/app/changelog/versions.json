@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.51.0",
+    "date": "22 de Dezembro, 2026",
+    "title": "Abrir chamado de qualquer tela, com aviso à equipe no Google Chat",
+    "description": "Pedir ajuda ficou mais perto: dá para abrir um chamado sem sair da página nem da sala.",
+    "changes": [
+      "\"Abrir chamado\" está no menu da sua conta, no rodapé das páginas e no menu \"Mais opções\" das salas de Poker, Retro, Brainstorming, Health Check e Review. A janela abre por cima, sem tirar você de onde está.",
+      "O chamado leva junto a tela em que você estava e a versão do portal, e a janela mostra isso antes de enviar.",
+      "Administração: em Chamados, dá para ligar um espaço do Google Chat da equipe. Chamado novo, resposta de quem abriu e chamado reaberto chegam lá com o link. O texto do chamado fica só no portal."
+    ]
+  },
+  {
     "tag": "v4.50.0",
     "date": "22 de Dezembro, 2026",
     "title": "Temas de época e uma revisão geral no Poker",

@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
-import { MessageSquareHeart } from 'lucide-react';
+import { LifeBuoy, MessageSquareHeart } from 'lucide-react';
 import { FeedbackWidget } from '@/components/feedback-widget';
 import { FOCUS_RING } from '@/components/home/home-ui';
+import { abrirChamado, usePodeAbrirChamado } from '@/components/support/novo-chamado';
 import { cn } from '@/lib/utils';
 import { getModule, type ModuleKey } from '@/lib/modules-registry';
 import { useNewVersion } from '@/lib/new-version';
@@ -27,7 +28,7 @@ interface AppFooterProps {
 
 /**
  * Rodapé padrão de toda página que não é sala: nome do portal, versão e os atalhos de sempre
- * (Feedback, Versões, Manual, Segurança e dados, Suporte). Sem logo.
+ * (Feedback, Abrir chamado para quem está logado, Versões, Manual, Segurança e dados, Suporte). Sem logo.
  */
 export function AppFooter({ toolName, onOpenFeedback, className }: AppFooterProps) {
   const [signal, setSignal] = useState<number | undefined>();
@@ -35,6 +36,7 @@ export function AppFooter({ toolName, onOpenFeedback, className }: AppFooterProp
   const handleFeedback = onOpenFeedback ?? openOwnFeedback;
 
   const { unread } = useNewVersion();
+  const podeAbrirChamado = usePodeAbrirChamado();
 
   const linkClass = cn(
     'inline-flex h-8 items-center rounded-lg px-3 text-xs max-sm:h-11 font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground',
@@ -55,6 +57,12 @@ export function AppFooter({ toolName, onOpenFeedback, className }: AppFooterProp
             <MessageSquareHeart aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.5} />
             Feedback
           </button>
+          {podeAbrirChamado && (
+            <button type="button" onClick={() => abrirChamado()} className={cn(linkClass, 'gap-1.5')}>
+              <LifeBuoy aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.5} />
+              Abrir chamado
+            </button>
+          )}
           {FOOTER_LINKS.map((key) => {
             const m = getModule(key);
             const hasDot = key === 'changelog' && unread;

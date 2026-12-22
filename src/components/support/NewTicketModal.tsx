@@ -11,14 +11,16 @@ import { MAX_MESSAGE, MAX_SUBJECT, SUPPORT_TYPES, canSendNew, formHint, type New
 interface NewTicketModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Devolve true quando o chamado foi criado (a janela fecha e o rascunho some); false mantém o texto. */
   /** Tipo e assunto já preenchidos (link com ?novo=1). Troque o `key` do componente para aplicar outro. */
   prefill?: NewTicketPrefill | null;
+  /** Linha sob a descrição (ex.: o que vai junto com o chamado). */
+  note?: string;
+  /** Devolve true quando o chamado foi criado (a janela fecha e o rascunho some); false mantém o texto. */
   onSubmit: (input: { type: SupportTicketType; subject: string; message: string }) => Promise<boolean>;
 }
 
 /** Formulário "Nova solicitação": tipo em 4 cartões, assunto e descrição com contagem. */
-export function NewTicketModal({ open, onOpenChange, prefill, onSubmit }: NewTicketModalProps) {
+export function NewTicketModal({ open, onOpenChange, prefill, note, onSubmit }: NewTicketModalProps) {
   const [type, setType] = useState<SupportTicketType>(prefill?.type ?? 'support');
   const [subject, setSubject] = useState(prefill?.subject ?? '');
   const [message, setMessage] = useState('');
@@ -124,6 +126,7 @@ export function NewTicketModal({ open, onOpenChange, prefill, onSubmit }: NewTic
             placeholder={current.hint}
             className={cn(FIELD, 'resize-y py-2.5 leading-relaxed')}
           />
+          {note && <p className="break-words text-xs text-muted-foreground">{note}</p>}
         </div>
       </div>
     </Modal>

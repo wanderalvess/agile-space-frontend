@@ -19,8 +19,6 @@ async function parse(res: Response, fallback: string): Promise<NotificationPrefe
   return res.json();
 }
 
-const CHAT = `${API_BASE_URL}/me/notificacoes/chat`;
-
 async function parseChat(res: Response, fallback: string): Promise<MyChatStatus> {
   if (!res.ok) {
     let message = fallback;
@@ -35,17 +33,23 @@ async function parseChat(res: Response, fallback: string): Promise<MyChatStatus>
   return res.json();
 }
 
-/** "Meu Google Chat": o webhook da própria pessoa. A URL é segredo e nunca volta do servidor. */
-export const myChatApi = {
-  status: async () => parseChat(await authFetch(CHAT), 'Não foi possível ler o seu Google Chat.'),
+/** Webhook do Google Chat num endereço da API. A URL do webhook é segredo e nunca volta do servidor. */
+const chatWebhookApi = (path: string) => ({
+  status: async () => parseChat(await authFetch(path), 'Não foi possível ler a configuração do Google Chat.'),
   save: async (url: string) =>
-    parseChat(await authFetch(CHAT, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) }), 'Não foi possível ligar o Google Chat.'),
+    parseChat(await authFetch(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) }), 'Não foi possível ligar o Google Chat.'),
   remove: async () => {
-    const res = await authFetch(CHAT, { method: 'DELETE' });
+    const res = await authFetch(path, { method: 'DELETE' });
     if (!res.ok) throw new Error('Não foi possível remover o webhook.');
   },
-  test: async () => parseChat(await authFetch(`${CHAT}/teste`, { method: 'POST' }), 'Não foi possível enviar o teste.'),
-};
+  test: async () => parseChat(await authFetch(`${path}/teste`, { method: 'POST' }), 'Não foi possível enviar o teste.'),
+});
+
+/** "Meu Google Chat": o webhook da própria pessoa. */
+export const myChatApi = chatWebhookApi(`${API_BASE_URL}/me/notificacoes/chat`);
+
+/** Google Chat da equipe de suporte: só administrador lê e muda. */
+export const supportChatApi = chatWebhookApi(`${API_BASE_URL}/admin/chamados/chat`);
 
 export const notificationPreferencesApi = {
   list: async () => parse(await authFetch(BASE), 'Não foi possível carregar as suas notificações.'),
