@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { uiPreferencesApi } from '@/app/squad/jira-reports-api';
 import { FOCUS_RING, PRIMARY_BUTTON } from '@/components/room-kit/tokens';
 import { Modal } from '@/components/room-kit/Modal';
 import { Button } from '@/components/ui/button';
 import { meuTrabalhoApi } from '@/components/workspace/meu-trabalho-api';
-import { useEnfeitesLigados } from '@/hooks/useEpoca';
+import { useAnoDaRetrospectiva, useEnfeitesLigados } from '@/hooks/useEpoca';
 import { destaquesDoPortal, destaquesDoTrabalho, type Destaque } from '@/lib/retrospectiva-ano';
 import { cn } from '@/lib/utils';
 import { buscarNumerosDoAno } from './retrospectiva-api';
@@ -19,17 +20,47 @@ type Leitura = Destaque[] | string | undefined;
 
 const motivo = (e: unknown) => (e instanceof Error && e.message ? e.message : 'Não foi possível ler agora.');
 
-/** Botão "Seu 2026" na saudação e a janela "Obrigado por 2026", que abre sozinha uma única vez por pessoa. */
-export function RetrospectivaDoAno({ ano, nome }: { ano: number; nome: string }) {
+/**
+ * Botão "Seu 2026" na saudação e a janela "Obrigado por 2026". O aviso do sino e do Google Chat chega por
+ * `/?retrospectiva=2026`, que abre a janela mesmo depois de 5/1.
+ */
+export function RetrospectivaDoAno({ nome }: { nome: string }) {
+  const emPauta = useAnoDaRetrospectiva();
+  const router = useRouter();
+  const pedido = Number(useSearchParams()?.get('retrospectiva'));
+  const peloLink = Number.isInteger(pedido) && pedido >= 2025 && pedido <= new Date().getFullYear();
+  const ano = peloLink ? pedido : emPauta;
+  if (!ano) return null;
+  return (
+    <JanelaDoAno key={ano} ano={ano} nome={nome} emPauta={ano === emPauta} peloLink={peloLink} onFecharLink={() => router.replace('/', { scroll: false })} />
+  );
+}
+
+interface JanelaProps {
+  ano: number;
+  nome: string;
+  emPauta: boolean;
+  peloLink: boolean;
+  onFecharLink: () => void;
+}
+
+/** Em pauta, abre sozinha uma única vez por pessoa. */
+function JanelaDoAno({ ano, nome, emPauta, peloLink, onFecharLink }: JanelaProps) {
   const [enfeites] = useEnfeitesLigados();
-  const [aberta, setAberta] = useState(false);
+  const [porClique, setPorClique] = useState(false);
+  const marcada = useRef(false);
+  const aberta = porClique || peloLink;
+  const setAberta = (abrir: boolean) => {
+    setPorClique(abrir);
+    if (!abrir && peloLink) onFecharLink();
+  };
   const [portal, setPortal] = useState<Leitura>();
   const [trabalho, setTrabalho] = useState<Leitura>();
 
   // Abre sozinha só para quem tem número para ver, deixou os enfeites ligados e ainda não viu este ano.
   // Sem resposta do servidor não abre: melhor não mostrar do que repetir a cada visita.
   useEffect(() => {
-    if (!enfeites) return;
+    if (!enfeites || !emPauta || aberta || marcada.current) return;
     let vivo = true;
     (async () => {
       const visto = await uiPreferencesApi.get(VISTA);
@@ -37,17 +68,23 @@ export function RetrospectivaDoAno({ ano, nome }: { ano: number; nome: string })
       const destaques = destaquesDoPortal(await buscarNumerosDoAno(ano));
       if (!vivo || destaques.length === 0) return;
       await uiPreferencesApi.put(VISTA, ano);
+      marcada.current = true;
       if (!vivo) return;
       setPortal(destaques);
-      setAberta(true);
+      setPorClique(true);
     })().catch(() => {});
     return () => { vivo = false; };
-  }, [ano, enfeites]);
+  }, [ano, enfeites, emPauta, aberta]);
 
   // As horas passam pelo Jira e podem demorar: só são lidas com a janela aberta, sem segurar o resto.
   useEffect(() => {
     if (!aberta) return;
     let vivo = true;
+    // Quem já viu pelo botão ou pelo aviso não a recebe de novo sozinha.
+    if (emPauta && !marcada.current) {
+      marcada.current = true;
+      uiPreferencesApi.put(VISTA, ano).catch(() => {});
+    }
     if (!Array.isArray(portal)) {
       buscarNumerosDoAno(ano).then((n) => vivo && setPortal(destaquesDoPortal(n)), (e) => vivo && setPortal(motivo(e)));
     }

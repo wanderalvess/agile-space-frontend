@@ -3,11 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkResult } from '@/lib/meu-trabalho';
 import { destaquesDoPortal, destaquesDoTrabalho, type NumerosDoAno } from '@/lib/retrospectiva-ano';
 import { anoDaRetrospectiva } from '@/lib/temporadas';
+import { safeHref } from '@/lib/safe-url';
 import { RetrospectivaDoAno } from '../RetrospectivaDoAno';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), list: vi.fn(), numeros: vi.fn() }));
 vi.mock('@/app/squad/jira-reports-api', () => ({ uiPreferencesApi: { get: api.get, put: api.put } }));
 vi.mock('@/components/workspace/meu-trabalho-api', () => ({ meuTrabalhoApi: { list: api.list } }));
+const rota = vi.hoisted(() => ({ busca: '', replace: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: rota.replace }), useSearchParams: () => new URLSearchParams(rota.busca) }));
 vi.mock('../retrospectiva-api', () => ({ buscarNumerosDoAno: api.numeros }));
 
 const NUMEROS: NumerosDoAno = { ano: 2026, pokerSalas: 6, pokerTarefas: 48, pokerConsensos: 12, retros: 9, retroCartoes: 1, retroVotosRecebidos: 1, ideias: 0 };
@@ -16,15 +19,18 @@ const item = (chave: string, tipo: string, horas: number) => ({ chave, titulo: c
 const TRABALHO = { de: '', ate: '', horasTotais: 1234.5, truncado: false, jiraUrl: '', itens: [item('VD-1', 'Bug', 4), item('VD-2', 'História', 30.5), item('VD-3', 'Bug', 2)] } as unknown as WorkResult;
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T12:00:00-03:00') });
+  rota.busca = '';
+  rota.replace.mockReset();
   localStorage.clear();
   api.get.mockReset().mockResolvedValue(null);
   api.put.mockReset().mockResolvedValue(2026);
   api.list.mockReset().mockResolvedValue(TRABALHO);
   api.numeros.mockReset().mockResolvedValue(NUMEROS);
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-const abrir = () => render(<ul><RetrospectivaDoAno ano={2026} nome="Ana" /></ul>);
+const abrir = () => render(<ul><RetrospectivaDoAno nome="Ana" /></ul>);
 const respira = () => new Promise((r) => setTimeout(r, 20));
 
 describe('período', () => {
@@ -89,6 +95,36 @@ describe('janela', () => {
     expect(screen.getByText('tarefas votadas no Poker')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /2027/ }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('pelo link do aviso: abre na hora, conta como vista e ao fechar limpa o endereço', async () => {
+    rota.busca = 'retrospectiva=2026';
+    abrir();
+    expect(await screen.findByText('Obrigado por 2026, Ana')).toBeTruthy();
+    expect(api.put).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Que venha 2027' }));
+    expect(rota.replace).toHaveBeenCalledWith('/', { scroll: false });
+    expect(safeHref('/?retrospectiva=2026')).toBe('/?retrospectiva=2026');
+  });
+
+  it('fora do período só o link abre, e ano inválido não abre nada', async () => {
+    vi.setSystemTime(new Date('2027-02-10T12:00:00-03:00'));
+    abrir();
+    await respira();
+    expect(screen.queryByText('Seu 2026')).toBeNull();
+    cleanup();
+    rota.busca = 'retrospectiva=2026';
+    abrir();
+    expect(await screen.findByText('Obrigado por 2026, Ana')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Feliz 2027' })).toBeTruthy();
+    expect(api.put).not.toHaveBeenCalled();
+    cleanup();
+    for (const ruim of ['retrospectiva=2031', 'retrospectiva=abc', 'retrospectiva=1']) {
+      rota.busca = ruim;
+      abrir();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      cleanup();
+    }
   });
 
   it('sem número nenhum diz isso, em vez de mostrar zeros', async () => {

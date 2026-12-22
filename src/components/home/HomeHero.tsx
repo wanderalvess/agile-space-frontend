@@ -1,12 +1,11 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { Suspense, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { greetingFor, type HeroChip } from '@/hooks/home/derive';
 import { FraseDaEpoca } from '@/components/epoca/Enfeite';
 import { RetrospectivaDoAno } from '@/components/epoca/RetrospectivaDoAno';
-import { useAnoDaRetrospectiva, useEpoca } from '@/hooks/useEpoca';
 import { cn } from '@/lib/utils';
 import { FOCUS_RING, LIFT, TINT_BG, TINT_TEXT } from './home-ui';
 
@@ -22,9 +21,6 @@ export function HomeHero({ firstName, chips }: Props) {
   // A hora vem do navegador; no servidor (e na hidratação) fica o "Olá" neutro, sem divergir do HTML.
   const greeting = useSyncExternalStore(subscribeNever, () => greetingFor(new Date().getHours()), () => 'Olá');
 
-  const epoca = useEpoca();
-  const anoDaRetro = useAnoDaRetrospectiva();
-
   return (
     <section aria-label="Saudação" className="flex flex-wrap items-end justify-between gap-5">
       <div className="flex flex-col gap-2.5">
@@ -32,23 +28,22 @@ export function HomeHero({ firstName, chips }: Props) {
           {greeting}
           {firstName ? `, ${firstName}` : ''}
         </h1>
-        {(chips.length > 0 || epoca || anoDaRetro) && (
-          <ul className="flex flex-wrap gap-2 text-[13px]">
-            <FraseDaEpoca />
-            {anoDaRetro && <RetrospectivaDoAno key={anoDaRetro} ano={anoDaRetro} nome={firstName} />}
-            {chips.map((c) => (
-              <li
-                key={c.text}
-                className={cn(
-                  'inline-flex h-7 items-center rounded-full px-3',
-                  c.brand ? cn(TINT_BG, TINT_TEXT, 'font-semibold') : 'border border-border bg-muted/40 text-muted-foreground',
-                )}
-              >
-                {c.text}
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* Sem chip nenhum a lista some, junto com o espaço dela. */}
+        <ul className="flex flex-wrap gap-2 text-[13px] empty:hidden">
+          <FraseDaEpoca />
+          <Suspense fallback={null}><RetrospectivaDoAno nome={firstName} /></Suspense>
+          {chips.map((c) => (
+            <li
+              key={c.text}
+              className={cn(
+                'inline-flex h-7 items-center rounded-full px-3',
+                c.brand ? cn(TINT_BG, TINT_TEXT, 'font-semibold') : 'border border-border bg-muted/40 text-muted-foreground',
+              )}
+            >
+              {c.text}
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="flex flex-wrap gap-2">
         <Link

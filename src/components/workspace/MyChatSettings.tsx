@@ -83,7 +83,7 @@ export function MyChatSettings() {
         )}
       </div>
       <p className="text-[13px] text-muted-foreground">
-        Receba também no Google Chat os avisos que são só seus (lembretes pessoais e discrepâncias da sprint). O sino continua. Cada pessoa liga o seu espaço.
+        Receba também no Google Chat os avisos que são só seus (lembretes pessoais, discrepâncias da sprint e o seu resumo do ano). O sino continua. Cada pessoa liga o seu espaço.
       </p>
 
       {loadError && !status ? (
