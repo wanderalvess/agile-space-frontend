@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { greetingFor, type HeroChip } from '@/hooks/home/derive';
 import { FraseDaEpoca } from '@/components/epoca/Enfeite';
-import { useEpoca } from '@/hooks/useEpoca';
+import { RetrospectivaDoAno } from '@/components/epoca/RetrospectivaDoAno';
+import { useAnoDaRetrospectiva, useEpoca } from '@/hooks/useEpoca';
 import { cn } from '@/lib/utils';
 import { FOCUS_RING, LIFT, TINT_BG, TINT_TEXT } from './home-ui';
 
@@ -22,6 +23,7 @@ export function HomeHero({ firstName, chips }: Props) {
   const greeting = useSyncExternalStore(subscribeNever, () => greetingFor(new Date().getHours()), () => 'Olá');
 
   const epoca = useEpoca();
+  const anoDaRetro = useAnoDaRetrospectiva();
 
   return (
     <section aria-label="Saudação" className="flex flex-wrap items-end justify-between gap-5">
@@ -30,9 +32,10 @@ export function HomeHero({ firstName, chips }: Props) {
           {greeting}
           {firstName ? `, ${firstName}` : ''}
         </h1>
-        {(chips.length > 0 || epoca) && (
+        {(chips.length > 0 || epoca || anoDaRetro) && (
           <ul className="flex flex-wrap gap-2 text-[13px]">
             <FraseDaEpoca />
+            {anoDaRetro && <RetrospectivaDoAno key={anoDaRetro} ano={anoDaRetro} nome={firstName} />}
             {chips.map((c) => (
               <li
                 key={c.text}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
-import { epocaDaData, type EpocaAtiva } from '@/lib/temporadas';
+import { anoDaRetrospectiva, epocaDaData, type EpocaAtiva } from '@/lib/temporadas';
 
 const CHAVE = 'enfeites-epoca';
 const MUDOU = 'enfeites-epoca-mudou';
@@ -37,6 +37,11 @@ export function useEpoca(): EpocaAtiva | null {
     const [id, frase] = valor.split('|');
     return { id, frase } as EpocaAtiva;
   }, [valor]);
+}
+
+/** Ano da janela "Obrigado por …", ou null fora do período. */
+export function useAnoDaRetrospectiva(): number | null {
+  return useSyncExternalStore(assinar, () => anoDaRetrospectiva(new Date()), () => null);
 }
 
 /** Preferência da pessoa neste navegador, como a do tema de cor. */

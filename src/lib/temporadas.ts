@@ -62,3 +62,10 @@ export function epocaDaData(agora: Date): EpocaAtiva | null {
   const j = JANELAS.find((x) => [ano - 1, ano].some((a) => ms >= x.de(a) && ms <= x.ate(a)));
   return j ? { id: j.id, frase: j.frase(ano, mes) } : null;
 }
+
+/** Ano da janela "Obrigado por …": de 15/12 a 5/1. Em janeiro ela ainda fala do ano que acabou. */
+export function anoDaRetrospectiva(agora: Date): number | null {
+  const { ano, ms } = hojeEmBrasilia(agora);
+  if (ms >= dia(ano, 12, 15)) return ano;
+  return ms <= dia(ano, 1, 5) ? ano - 1 : null;
+}
