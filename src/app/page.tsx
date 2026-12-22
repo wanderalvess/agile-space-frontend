@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { FeedbackWidget } from '@/components/feedback-widget';
 import { AnnouncementBanner } from '@/components/home/AnnouncementBanner';
+import { VaralDaEpoca } from '@/components/epoca/Enfeite';
 import { HomeHero } from '@/components/home/HomeHero';
 import { HALO } from '@/components/home/home-ui';
 import { LinkedTeamWelcome } from '@/components/home/LinkedTeamWelcome';
@@ -93,6 +94,7 @@ export default function Home() {
       contentClassName="gap-7 pb-12 pt-7"
       footer={<AppFooter onOpenFeedback={handleOpenFeedback} />}
     >
+      <VaralDaEpoca />
       <AnnouncementBanner />
       <LinkedTeamWelcome />
       <NewSquadWelcome />

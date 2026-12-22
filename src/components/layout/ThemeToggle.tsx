@@ -1,14 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Sun, Moon, SunMoon, Palette, Check } from 'lucide-react';
+import { Sun, Moon, SunMoon, Palette, Check, PartyPopper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useEnfeitesLigados } from '@/hooks/useEpoca';
 import { useTheme } from '@/context/ThemeContext';
 import { THEME_MODES, THEME_VARIANTS } from '@/lib/theme-options';
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -22,6 +24,7 @@ interface ThemeToggleProps {
 
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const { mode, resolvedMode, variant, setMode, setVariant } = useTheme();
+  const [enfeites, setEnfeites] = useEnfeitesLigados();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -129,6 +132,17 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
             </DropdownMenuItem>
           );
         })}
+
+        <DropdownMenuSeparator className="my-1.5 opacity-40" />
+        <DropdownMenuCheckboxItem
+          checked={enfeites}
+          onCheckedChange={(v) => setEnfeites(v === true)}
+          onSelect={(e) => e.preventDefault()}
+          className="cursor-pointer gap-2.5 rounded-xl py-2.5 text-xs font-bold text-muted-foreground"
+        >
+          <PartyPopper className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Enfeites de época
+        </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

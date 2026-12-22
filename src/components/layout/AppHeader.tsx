@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { CalendarClock, ChevronDown, Menu } from 'lucide-react';
+import { SimboloDaEpoca } from '@/components/epoca/Enfeite';
 import { BrandWordmark } from '@/components/layout/BrandWordmark';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { ModuleSearch, ModuleSearchButton } from '@/components/layout/ModuleSearch';
@@ -207,6 +208,7 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
       <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:px-8 2xl:px-12">
         <Link href="/" aria-label="Portal Tech V&D, página inicial" className={cn('order-1 -my-2 inline-flex items-center rounded-md py-2', FOCUS_RING)}>
           <BrandWordmark className="max-[1359px]:[&>span:last-child]:hidden" />
+          <SimboloDaEpoca className="ml-2 max-sm:hidden" />
         </Link>
 
         <nav aria-label="Principal" className="order-2 hidden items-center gap-0.5 lg:flex">

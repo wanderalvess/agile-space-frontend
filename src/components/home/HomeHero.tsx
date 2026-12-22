@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { greetingFor, type HeroChip } from '@/hooks/home/derive';
+import { FraseDaEpoca } from '@/components/epoca/Enfeite';
+import { useEpoca } from '@/hooks/useEpoca';
 import { cn } from '@/lib/utils';
 import { FOCUS_RING, LIFT, TINT_BG, TINT_TEXT } from './home-ui';
 
@@ -19,6 +21,8 @@ export function HomeHero({ firstName, chips }: Props) {
   // A hora vem do navegador; no servidor (e na hidratação) fica o "Olá" neutro, sem divergir do HTML.
   const greeting = useSyncExternalStore(subscribeNever, () => greetingFor(new Date().getHours()), () => 'Olá');
 
+  const epoca = useEpoca();
+
   return (
     <section aria-label="Saudação" className="flex flex-wrap items-end justify-between gap-5">
       <div className="flex flex-col gap-2.5">
@@ -26,8 +30,9 @@ export function HomeHero({ firstName, chips }: Props) {
           {greeting}
           {firstName ? `, ${firstName}` : ''}
         </h1>
-        {chips.length > 0 && (
+        {(chips.length > 0 || epoca) && (
           <ul className="flex flex-wrap gap-2 text-[13px]">
+            <FraseDaEpoca />
             {chips.map((c) => (
               <li
                 key={c.text}

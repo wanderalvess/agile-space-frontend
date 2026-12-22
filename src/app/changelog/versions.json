@@ -1,5 +1,20 @@
 [
   {
+    "tag": "v4.50.0",
+    "date": "22 de Dezembro, 2026",
+    "title": "Temas de época e uma revisão geral no Poker",
+    "description": "O portal ganha enfeites nas datas do ano, e o Poker fica mais firme ao trocar de tarefa, revotar e enviar ao Jira.",
+    "changes": [
+      "Temas de época: Natal, Ano Novo, Carnaval, Páscoa, festas juninas, Dia das Crianças e Black Friday aparecem na Home e ao lado do nome do portal, e trocam sozinhos pela data. Para desligar, abra o menu de tema e desmarque \"Enfeites de época\".",
+      "Poker: trocar de tarefa ou revotar limpa os votos na hora. A revelação automática não dispara mais com votos da rodada anterior, e o aviso \"A sala mudou\" não aparece mais a cada troca.",
+      "Poker: se quem organiza cair, outra pessoa consegue mesmo revelar e seguir com a votação até a volta.",
+      "Poker: trocar de tarefa pela fila com os votos revelados guarda as horas de todos os papéis; quando só houve \"?\" ou café, a sala pergunta antes de descartar.",
+      "Poker assíncrono: consolidar uma estimativa limpa os votos daquela tarefa sem erro.",
+      "Envio ao Jira: a prévia de uma tarefa não se mistura mais com a da anterior, horas como 1,5 podem ser digitadas, e a prévia de várias tarefas sempre abre com os valores atuais e pode ser montada de novo se falhar.",
+      "Colar o link ou o código de uma sala de Poker ou de uma retro abre a sala certa."
+    ]
+  },
+  {
     "tag": "v4.49.0",
     "date": "22 de Dezembro, 2026",
     "title": "Métricas: o escopo muda depois que a sprint começa?",
