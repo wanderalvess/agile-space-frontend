@@ -9,19 +9,11 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock('@/app/showcase/api', () => ({ showcaseApi: { getSession: vi.fn(), saveSession: vi.fn() } }));
-vi.mock('@/components/page', async () => {
-  const React = await import('react');
-  return {
-    EmptyState: ({ title, actions }: { title: string; actions?: React.ReactNode }) => React.createElement('div', { role: 'status' }, title, actions),
-    ErrorState: ({ title, onRetry }: { title?: string; onRetry?: () => void }) =>
-      React.createElement('div', { role: 'alert' }, title, onRetry ? React.createElement('button', { onClick: onRetry }, 'Tentar de novo') : null),
-    DataToolbar: ({ search, filters, count }: { search?: { value: string; onChange: (v: string) => void; placeholder?: string }; filters?: React.ReactNode; count?: { shown: number; total: number; noun: string } }) =>
-      React.createElement('div', null,
-        search ? React.createElement('input', { 'aria-label': 'Buscar', value: search.value, onChange: (e: { target: { value: string } }) => search.onChange(e.target.value) }) : null,
-        filters,
-        count ? React.createElement('span', null, `${count.shown} de ${count.total} ${count.noun}`) : null),
-  };
-});
+vi.mock('@/components/page', async (orig) => ({
+  ...(await orig<typeof import('@/components/page')>()),
+  PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock('@/components/rituals/RitualTabs', () => ({ RitualTabs: () => null }));
 
 import { ReviewHub } from '../ReviewHub';
 import { ReviewCardsView } from '../ReviewCardsView';
@@ -55,7 +47,7 @@ const session = (over: Partial<ShowcaseSession> = {}): ShowcaseSession => ({
 describe('hub da Review', () => {
   it('estado de carregamento é um status com texto para leitor de tela', () => {
     render(<ReviewHub sessions={[]} state="loading" onRetry={() => {}} onNewSession={() => {}} isCreating={false} />);
-    expect(screen.getByRole('status', { name: 'Carregando as Reviews' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('Carregando as Reviews');
   });
 
   it('erro mostra o estado de erro com "Tentar de novo" e mantém Nova Review e entrar por ID', () => {
@@ -65,7 +57,7 @@ describe('hub da Review', () => {
     fireEvent.click(screen.getByText('Tentar de novo'));
     expect(onRetry).toHaveBeenCalled();
     expect(screen.getByText('Nova Review')).toBeTruthy();
-    expect(screen.getByLabelText('ID ou link da sala')).toBeTruthy();
+    expect(screen.getByLabelText('Entrar com o código ou link')).toBeTruthy();
   });
 
   it('sem squad explica o que fazer, em vez de um hub vazio', () => {
@@ -74,12 +66,12 @@ describe('hub da Review', () => {
     expect(screen.getByText('Ver minhas squads')).toBeTruthy();
   });
 
-  it('sem nenhuma Review: "Nenhuma Review ainda", passos desativados e histórico vazio', () => {
+  it('sem nenhuma Review: "Nenhuma Review ainda", passos desativados e o guia sugerido', () => {
     render(<ReviewHub sessions={[]} state="ready" onRetry={() => {}} onNewSession={() => {}} isCreating={false} />);
     expect(screen.getByText('Nenhuma Review ainda')).toBeTruthy();
     expect(screen.getByText('Crie a primeira Review para marcar as etapas.')).toBeTruthy();
     for (const box of screen.getAllByRole('checkbox')) expect((box as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/Sem registros de histórico/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ver o guia' })).toBeTruthy();
   });
 
   it('com Reviews: números, status do histórico e botão por estado (Retomar e Ver resumo)', () => {
@@ -90,10 +82,10 @@ describe('hub da Review', () => {
     render(<ReviewHub sessions={sessions} state="ready" onRetry={() => {}} onNewSession={() => {}} isCreating={false} />);
     expect(screen.getByText('100%')).toBeTruthy(); // 2 aprovadas ÷ 2 avaliadas
     expect(screen.getByText('3 cards, 2 avaliados pelo PO.')).toBeTruthy();
-    expect(screen.getAllByText('Retomar').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Retomar/ }).length).toBeGreaterThan(0);
     expect(screen.getByText('Ver resumo')).toBeTruthy();
     expect(screen.getByText('Sem sprint informada')).toBeTruthy();
-    expect(screen.getByText('2 registros')).toBeTruthy();
+    expect(screen.getByText('2 de 2 na lista.')).toBeTruthy();
   });
 
   it('o filtro do histórico mostra só as encerradas e a busca acha por nome', () => {
@@ -102,11 +94,11 @@ describe('hub da Review', () => {
       session({ id: 'b', name: 'Beta', status: 'finished' }),
     ];
     render(<ReviewHub sessions={sessions} state="ready" onRetry={() => {}} onNewSession={() => {}} isCreating={false} />);
-    const table = () => screen.getByRole('table', { name: 'Histórico de Reviews' });
-    fireEvent.click(screen.getByRole('button', { name: 'Encerradas' }));
+    const table = () => screen.getByRole('table', { name: 'Reviews da squad' });
+    fireEvent.click(screen.getByRole('button', { name: 'Encerradas 1' }));
     expect(within(table()).queryByText('Alfa')).toBeNull();
     expect(within(table()).getByText('Beta')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Todas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Todas 2' }));
     fireEvent.change(screen.getByLabelText('Buscar por nome ou sprint'), { target: { value: 'alf' } });
     expect(within(table()).getByText('Alfa')).toBeTruthy();
     expect(within(table()).queryByText('Beta')).toBeNull();
@@ -114,7 +106,7 @@ describe('hub da Review', () => {
 
   it('colar o link reconhece o ID', () => {
     render(<ReviewHub sessions={[]} state="ready" onRetry={() => {}} onNewSession={() => {}} isCreating={false} />);
-    fireEvent.change(screen.getByLabelText('ID ou link da sala'), { target: { value: 'https://x.com/showcase/AbC123?setup=1' } });
+    fireEvent.change(screen.getByLabelText('Entrar com o código ou link'), { target: { value: 'https://x.com/showcase/AbC123?setup=1' } });
     expect(screen.getByText('AbC123')).toBeTruthy();
   });
 });

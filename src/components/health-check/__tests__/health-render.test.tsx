@@ -39,19 +39,11 @@ vi.mock('../../ui/dropdown-menu', () => {
     DropdownMenuItem: ({ children, onClick }: { children?: React.ReactNode; onClick?: () => void }) => <button role="menuitem" onClick={onClick}>{children}</button>,
   };
 });
-vi.mock('../../page', async () => {
-  const R = await import('react');
-  return {
-    PAGE_CARD: 'card',
-    PageShell: ({ children }: { children: React.ReactNode }) => R.createElement('div', null, children),
-    PageHeader: ({ title }: { title: string }) => R.createElement('h1', null, title),
-    DataToolbar: ({ search }: { search?: { value: string; onChange: (v: string) => void; ariaLabel?: string } }) =>
-      R.createElement('input', { 'aria-label': search?.ariaLabel ?? 'Buscar', value: search?.value ?? '', onChange: (e: { target: { value: string } }) => search?.onChange(e.target.value) }),
-    EmptyState: ({ title }: { title: string }) => R.createElement('div', { role: 'status' }, title),
-    ErrorState: ({ title, onRetry }: { title?: string; onRetry?: () => void }) =>
-      R.createElement('div', { role: 'alert' }, title, onRetry ? R.createElement('button', { onClick: onRetry }, 'Tentar de novo') : null),
-  };
-});
+vi.mock('../../page', async (orig) => ({
+  ...(await orig<typeof import('../../page')>()),
+  PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock('../../rituals/RitualTabs', () => ({ RitualTabs: () => null }));
 vi.mock('recharts', async () => {
   const R = await import('react');
   const Box = ({ children }: { children?: React.ReactNode }) => R.createElement('div', { 'data-chart': true }, children);
@@ -346,11 +338,11 @@ describe('lobby', () => {
     <HealthLobbyView rows={[rowFromBoard(open, 9), rowFromBoard(finished)]} state="ready" onRetry={() => {}} onNew={() => {}} isCreating={false} onJoin={() => {}} onOpen={() => {}} currentUserId="fac" onDelete={async () => {}} {...over} />
   );
 
-  it('começar, última pesquisa, lista da squad e o nome "Radar de clima"', () => {
+  it('começar, a que está coletando, lista da squad e o nome "Radar de clima"', () => {
     const { container } = render(view());
     expect(screen.getByText('Radar de clima')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Nova pesquisa/ })).toBeTruthy();
-    expect(container.textContent).toContain('Última pesquisa');
+    expect(container.textContent).toContain('Coletando respostas');
     expect(container.textContent).toContain('Respostas até agora');
     expect(screen.getByRole('table', { name: 'Pesquisas da squad' })).toBeTruthy();
     expect(container.textContent).not.toMatch(/Radar de Saúde|Health Check|Sessões recentes/);
@@ -361,23 +353,26 @@ describe('lobby', () => {
     const onJoin = vi.fn();
     render(view({ onJoin }));
     const id = '7c1e5f0a-93b4-4b52-a1d2-0f6e3a9c8d41';
-    fireEvent.change(screen.getByLabelText('ID ou link da pesquisa'), { target: { value: `https://portal.x/health-check/${id.toUpperCase()}` } });
+    fireEvent.change(screen.getByLabelText('Entrar com o código ou link'), { target: { value: `https://portal.x/health-check/${id.toUpperCase()}` } });
     expect(screen.getByText(id)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Entrar na pesquisa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(onJoin).toHaveBeenCalledWith(id);
   });
 
-  it('texto que não é do radar não vira rota quebrada', () => {
+  it('link de outro ritual abre lá, e texto solto não vira rota quebrada', () => {
     const onJoin = vi.fn();
     render(view({ onJoin }));
-    fireEvent.change(screen.getByLabelText('ID ou link da pesquisa'), { target: { value: 'https://x/retro/abc' } });
-    expect((screen.getByRole('button', { name: 'Entrar na pesquisa' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/não parece um ID nem um link/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Entrar com o código ou link'), { target: { value: 'https://x/retro/abc' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(pushMock).toHaveBeenCalledWith('/retro/ABC');
+    expect(onJoin).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Entrar com o código ou link'), { target: { value: 'duas palavras' } });
+    expect((screen.getByRole('button', { name: 'Entrar' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('filtra por situação', () => {
     render(view());
-    fireEvent.click(screen.getByRole('button', { name: 'Encerradas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Encerradas 1' }));
     const table = screen.getByRole('table', { name: 'Pesquisas da squad' });
     expect(within(table).queryByText('Radar Sprint 42')).toBeNull();
     expect(within(table).getByText('Radar Sprint 38')).toBeTruthy();
@@ -410,13 +405,35 @@ describe('lobby', () => {
     expect(screen.getByText('Escolha uma squad para ver as pesquisas')).toBeTruthy();
     unmount();
     render(view({ rows: [], state: 'loading' }));
-    expect(screen.getByRole('status', { name: 'Carregando as pesquisas' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('Carregando as pesquisas');
   });
 
   it('primeira pesquisa: textos de vazio que dizem o que vai aparecer', () => {
     render(view({ rows: [] }));
     expect(screen.getByText('Nenhuma pesquisa ainda')).toBeTruthy();
     expect(screen.getByText(/A evolução aparece depois do primeiro radar encerrado/)).toBeTruthy();
+  });
+
+  it('pesquisas livres viram uma aba com filtro e "Ver relatório"', () => {
+    const onOpenFree = vi.fn();
+    const survey = { id: 's1', title: 'O que acharam da ferramenta', status: 'open', identification: 'anonymous', questions: [{}, {}], responseCount: 12, createdAt: '2026-10-01T10:00:00' };
+    render(view({ onOpenFree, onNewFree: () => {}, freeSurveys: [survey] }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pesquisas livres 1' }));
+    const table = screen.getByRole('table', { name: 'Pesquisas livres' });
+    expect(within(table).getByText('12')).toBeTruthy();
+    fireEvent.click(within(table).getByRole('button', { name: /Ver relatório/ }));
+    expect(onOpenFree).toHaveBeenCalledWith('s1');
+    fireEvent.click(screen.getByRole('button', { name: 'Encerradas 0' }));
+    expect(screen.queryByText('O que acharam da ferramenta')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Nova pesquisa livre' })).toBeTruthy();
+  });
+
+  it('como funciona e dicas moram no Guia', () => {
+    render(view());
+    expect(screen.queryByText('Como ler o gráfico radar')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Guia' }));
+    expect(screen.getByText('Como ler o gráfico radar')).toBeTruthy();
+    expect(screen.getByText('Plano de melhoria')).toBeTruthy();
   });
 });
 

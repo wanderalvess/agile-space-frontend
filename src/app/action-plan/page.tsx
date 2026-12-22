@@ -175,7 +175,6 @@ export default function ActionPlanHubPage() {
       isCreating={isCreating}
       onNew={handleNew}
       onOpen={(id) => router.push(planPath(id))}
-      onSquads={() => router.push('/workspace')}
     >
       {isSetupOpen && (
         <NewPlanDialog

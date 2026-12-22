@@ -316,9 +316,10 @@ describe('histórico do hub', () => {
     session({ id: '4', name: 'Review antiga', sprintName: 'Sprint 39', status: 'active', updatedAt: '2026-10-01T11:00:00Z' }),
   ];
 
-  it('filtra por status: Em preparação inclui ao vivo e abandonadas; Encerradas só as encerradas', () => {
+  it('filtra por status: Em preparação inclui a ao vivo abandonada; Ao vivo só a recente', () => {
     expect(filterHistory(list, 'all', '', now)).toHaveLength(4);
-    expect(filterHistory(list, 'planning', '', now).map((s) => s.id)).toEqual(['1', '3', '4']);
+    expect(filterHistory(list, 'planning', '', now).map((s) => s.id)).toEqual(['1', '4']);
+    expect(filterHistory(list, 'active', '', now).map((s) => s.id)).toEqual(['3']);
     expect(filterHistory(list, 'finished', '', now).map((s) => s.id)).toEqual(['2']);
   });
 

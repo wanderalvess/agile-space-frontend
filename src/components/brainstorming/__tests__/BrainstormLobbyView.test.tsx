@@ -7,6 +7,8 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/brainstorming', useRout
 // A casca do portal (cabeçalho, busca, conta) tem contexto próprio: aqui vale o miolo do hub.
 vi.mock('../../page/PageShell', () => ({ PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 
+vi.mock('../../rituals/RitualTabs', () => ({ RitualTabs: () => null }));
+
 import { BrainstormLobbyView, type BrainstormLobbyViewProps } from '../BrainstormLobbyView';
 
 beforeAll(() => {
@@ -31,22 +33,23 @@ function setup(props: Partial<BrainstormLobbyViewProps> = {}) {
 }
 
 describe('hub do Brainstorming', () => {
-  it('lista as cinco etapas reais e o jeito de votar, todas (nada de cortar a lista)', () => {
+  it('o Guia lista as cinco etapas reais e o jeito de votar, todas (nada de cortar a lista)', () => {
     setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Guia' }));
     const how = screen.getByRole('region', { name: 'Como funciona' });
     for (const title of ['1. Mural', '2. Teia', '3. Grupos', '4. Matriz', '5. Plano', 'Votos o tempo todo']) {
       expect(within(how).getByText(title)).toBeTruthy();
     }
     expect(within(how).queryByText(/Votação/)).toBeNull();
+    expect(within(screen.getByRole('region', { name: 'Dicas' })).getByText('Zero julgamento')).toBeTruthy();
   });
 
   it('última sessão com etapa, contagens e Retomar', () => {
     const { handlers } = setup({ lastDetail: { ideas: 23, people: 9, groups: 5 } });
-    const last = screen.getByRole('region', { name: 'Última sessão' });
+    const last = screen.getByRole('region', { name: 'Em andamento' });
     expect(within(last).getByText('Redesenho do onboarding')).toBeTruthy();
-    expect(within(last).getByText('Em andamento')).toBeTruthy();
-    expect(within(last).getByText('Matriz').closest('li')?.getAttribute('aria-current')).toBe('step');
-    expect(within(last).getByText('5')).toBeTruthy();
+    expect(last.textContent).toContain('23 ideias · 9 pessoas · 5 grupos');
+    expect(within(screen.getByRole('list', { name: 'Etapas' })).getByText('Matriz').closest('li')?.getAttribute('aria-current')).toBe('step');
     fireEvent.click(within(last).getByRole('button', { name: /Retomar/ }));
     expect(handlers.onOpen).toHaveBeenCalledWith('a');
   });
@@ -57,13 +60,13 @@ describe('hub do Brainstorming', () => {
       { ...rows[1], boardStatus: 'FINISHED', status: 'FINISHED' },
     ];
     setup({ rows: withStatus });
-    const table = screen.getByRole('table', { name: 'Brainstormings da squad' });
+    const table = screen.getByRole('table', { name: 'Brainstormings' });
     expect(within(table).getAllByText('Encerrado').length).toBeGreaterThan(0);
     expect(within(table).getAllByText('Aberto').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Encerrados' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Encerrados 1' }));
     expect(within(table).queryByText('Redesenho do onboarding')).toBeNull();
     expect(within(table).getByText('Ideias para o Dia do Cliente')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Abertos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abertos 1' }));
     expect(within(table).getByText('Redesenho do onboarding')).toBeTruthy();
     expect(within(table).queryByText('Ideias para o Dia do Cliente')).toBeNull();
   });
@@ -76,19 +79,19 @@ describe('hub do Brainstorming', () => {
 
   it('entrar por link colado extrai o ID em minúsculas', () => {
     const { handlers } = setup();
-    const input = screen.getByLabelText('Entrar com o código ou link do brainstorming');
+    const input = screen.getByLabelText('Entrar com o código ou link');
     fireEvent.change(input, { target: { value: `https://portal.espacoagil.com.br/brainstorming/${ID.toUpperCase()}?x=1` } });
-    expect(screen.getByText(new RegExp(`ID reconhecido no link: ${ID}`))).toBeTruthy();
+    expect(screen.getByText(ID)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(handlers.onJoin).toHaveBeenCalledWith(ID);
   });
 
   it('texto que não é ID nem link não abre sala e avisa', () => {
     const { handlers } = setup();
-    fireEvent.change(screen.getByLabelText('Entrar com o código ou link do brainstorming'), { target: { value: 'duas palavras' } });
+    fireEvent.change(screen.getByLabelText('Entrar com o código ou link'), { target: { value: 'duas palavras' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(handlers.onJoin).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toMatch(/não parece um ID/);
+    expect(screen.getByText(/não parece um código nem um link/)).toBeTruthy();
   });
 
   it('o botão de entrar fica desabilitado com o campo vazio', () => {
@@ -98,14 +101,14 @@ describe('hub do Brainstorming', () => {
 
   it('tabela da squad: filtro, busca e contador', () => {
     setup();
-    const table = screen.getByRole('table', { name: 'Brainstormings da squad' });
+    const table = screen.getByRole('table', { name: 'Brainstormings' });
     expect(within(table).getAllByRole('row')).toHaveLength(3);
-    fireEvent.click(screen.getByRole('button', { name: 'No plano' }));
-    expect(within(screen.getByRole('table', { name: 'Brainstormings da squad' })).getAllByRole('row')).toHaveLength(2);
-    expect(screen.getByText('1 de 2 registros')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Todos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'No plano 1' }));
+    expect(within(screen.getByRole('table', { name: 'Brainstormings' })).getAllByRole('row')).toHaveLength(2);
+    expect(screen.getByText(/^1 de 2 na lista/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Todos 2' }));
     fireEvent.change(screen.getByLabelText('Buscar brainstorming por nome'), { target: { value: 'onboarding' } });
-    expect(screen.getByText('1 de 2 registros')).toBeTruthy();
+    expect(screen.getByText(/^1 de 2 na lista/)).toBeTruthy();
   });
 
   it('só o facilitador vê "Apagar", e a exclusão pede confirmação', async () => {
@@ -129,7 +132,7 @@ describe('hub do Brainstorming', () => {
   it('primeira sessão: diz o que vai aparecer', () => {
     setup({ rows: [] });
     expect(screen.getByText('Nenhum brainstorming ainda')).toBeTruthy();
-    expect(screen.getByText('Sem registros ainda')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ver o guia' })).toBeTruthy();
   });
 
   it('erro: só a lista mostra o erro, com tentar de novo; criar e entrar seguem', () => {
@@ -148,7 +151,7 @@ describe('hub do Brainstorming', () => {
 
   it('salas abertas só neste navegador continuam acessíveis quando o servidor falha', () => {
     setup({ state: 'error', rows: [{ id: 'z', title: 'Só aqui', team: '', createdAt: '2026-10-16T10:00:00Z', localOnly: true }] });
-    expect(screen.getByText('Abertos neste navegador')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Abertos neste navegador 1' }));
     expect(screen.getByText('aberta neste navegador')).toBeTruthy();
   });
 });

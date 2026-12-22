@@ -23,6 +23,7 @@ vi.mock('../../page', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../page')>();
   return { ...real, PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div> };
 });
+vi.mock('../../rituals/RitualTabs', () => ({ RitualTabs: () => null }));
 // O Select do Radix não abre no jsdom: um <select> nativo exercita a mesma lógica de opções.
 vi.mock('../../room-kit/SelectField', () => ({
   SelectField: ({ value, onChange, options, ...rest }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; 'aria-label'?: string }) => (
@@ -60,9 +61,10 @@ const act = (id: string, status: ActionPlanTask['status']): ActionPlanTask => ({
 });
 
 describe('hub do Plano de ação', () => {
-  it('mostra as sete perguntas do 5W2H, inclusive Who, How e How Much', async () => {
+  it('o Guia mostra as sete perguntas do 5W2H, inclusive Who, How e How Much', async () => {
     h.api.listBoardsBySquad.mockResolvedValue([]);
     render(<ActionPlanHubPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Guia' }));
     const section = screen.getByRole('region', { name: 'Como funciona' });
     for (const name of ['O quê (What)', 'Por quê (Why)', 'Onde (Where)', 'Quando (When)', 'Quem (Who)', 'Como (How)', 'Quanto (How Much)']) {
       expect(within(section).getByText(name)).toBeTruthy();
@@ -86,8 +88,9 @@ describe('hub do Plano de ação', () => {
     expect(within(rows[0]).getByText('Redesenho do onboarding')).toBeTruthy();
     expect(within(rows[1]).getByText('Só convidados')).toBeTruthy();
 
-    const latest = screen.getByRole('region', { name: 'Último plano' });
-    await within(latest).findByText('1 de 3');
+    const latest = await screen.findByRole('region', { name: 'Andamento do último plano' });
+    expect(within(latest).getByText('1 de 3')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Último plano' }).textContent).toContain('1 de 3 concluídas');
     expect(within(latest).getByRole('progressbar', { name: 'Ações concluídas' }).getAttribute('aria-valuenow')).toBe('33');
     expect(h.api.listTasks).toHaveBeenCalledWith('new');
 
@@ -108,11 +111,11 @@ describe('hub do Plano de ação', () => {
   it('entrar por link extrai o ID e avisa que reconheceu', async () => {
     h.api.listBoardsBySquad.mockResolvedValue([]);
     render(<ActionPlanHubPage />);
-    const input = screen.getByRole('textbox', { name: 'Entrar com o código ou link do plano' });
-    expect((screen.getByRole('button', { name: 'Entrar no plano' }) as HTMLButtonElement).disabled).toBe(true);
+    const input = screen.getByRole('textbox', { name: 'Entrar com o código ou link' });
+    expect((screen.getByRole('button', { name: 'Entrar' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(input, { target: { value: 'https://portal.espacoagil.com.br/action-plan/9B2E41D8-6C37-4F5A-8D10-2A7C5E93B0F4' } });
-    expect(screen.getByText(/ID reconhecido no link/).textContent).toContain('9b2e41d8-6c37-4f5a-8d10-2a7c5e93b0f4');
-    fireEvent.click(screen.getByRole('button', { name: 'Entrar no plano' }));
+    expect(screen.getByText(/Código reconhecido no link/).textContent).toContain('9b2e41d8-6c37-4f5a-8d10-2a7c5e93b0f4');
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(h.push).toHaveBeenCalledWith('/action-plan/9b2e41d8-6c37-4f5a-8d10-2a7c5e93b0f4');
   });
 
@@ -133,11 +136,11 @@ describe('hub do Plano de ação', () => {
     window.localStorage.setItem('agileSpace_rooms_meta', JSON.stringify([{ roomId: 'local-1', type: 'action_plan', title: 'Plano aberto aqui', team: 'X', createdAt: '2026-10-01T10:00:00Z' }]));
     h.api.listBoardsBySquad.mockRejectedValue(new Error('queda'));
     render(<ActionPlanHubPage />);
-    const table = await screen.findByRole('table', { name: 'Planos da squad' });
+    expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível carregar os planos');
+    fireEvent.click(screen.getByRole('tab', { name: 'Abertos neste navegador 1' }));
+    const table = screen.getByRole('table', { name: 'Planos da squad' });
     expect(within(table).getByText('Plano aberto aqui')).toBeTruthy();
     expect(within(table).getByText('Neste navegador')).toBeTruthy();
-    // A tabela já aparece com o histórico local enquanto a lista carrega; o aviso só vem depois da falha.
-    expect((await screen.findByRole('alert')).textContent).toContain('abertos neste navegador');
   });
 
   it('sem squad ativa não há lista, mas criar e entrar por ID seguem', async () => {
@@ -146,15 +149,15 @@ describe('hub do Plano de ação', () => {
     expect(await screen.findByText('Escolha uma squad para ver os planos')).toBeTruthy();
     expect(h.api.listBoardsBySquad).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Novo plano/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Ver minhas squads' }));
-    expect(h.push).toHaveBeenCalledWith('/workspace');
+    expect(screen.getByRole('link', { name: 'Ver minhas squads' }).getAttribute('href')).toBe('/squad');
   });
 
   it('plano vazio explica o que vai aparecer', async () => {
     h.api.listBoardsBySquad.mockResolvedValue([]);
     render(<ActionPlanHubPage />);
-    expect(await screen.findByText('Sem registros ainda. Use o botão de criar para começar; os planos da squad aparecem aqui.')).toBeTruthy();
-    expect(within(screen.getByRole('region', { name: 'Último plano' })).getByText('Nenhum plano ainda')).toBeTruthy();
+    expect(await screen.findByText('Nenhum plano ainda')).toBeTruthy();
+    expect(screen.getByText(/Os planos da squad aparecem aqui/)).toBeTruthy();
+    expect(screen.getByText('Nada ao vivo agora')).toBeTruthy();
   });
 });
 
@@ -291,8 +294,8 @@ describe('hub: origem e contagens do servidor (V78)', () => {
   it('o último plano usa as contagens da lista e não lê as ações', async () => {
     h.api.listBoardsBySquad.mockResolvedValue(LIST);
     render(<ActionPlanHubPage />);
-    const latest = await screen.findByRole('region', { name: 'Último plano' });
-    await within(latest).findByText('2 de 5');
+    const latest = await screen.findByRole('region', { name: 'Andamento do último plano' });
+    expect(within(latest).getByText('2 de 5')).toBeTruthy();
     expect(within(latest).getByRole('progressbar', { name: 'Ações concluídas' }).getAttribute('aria-valuenow')).toBe('40');
     expect(within(latest).getByText('Abertas')).toBeTruthy();
     expect(h.api.listTasks).not.toHaveBeenCalled();
@@ -313,10 +316,9 @@ describe('hub: origem e contagens do servidor (V78)', () => {
     h.api.listBoardsBySquad.mockResolvedValue(LIST);
     render(<ActionPlanHubPage />);
     const table = await screen.findByRole('table', { name: 'Planos da squad' });
-    const select = screen.getByRole('combobox', { name: 'Filtrar por andamento' });
-    fireEvent.change(select, { target: { value: 'open' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Com ações abertas 1' }));
     expect(rowsOf(table).map((r) => r.textContent)).toEqual([expect.stringContaining('Plano do radar')]);
-    fireEvent.change(select, { target: { value: 'done' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Concluídos 1' }));
     expect(rowsOf(table).map((r) => r.textContent)).toEqual([expect.stringContaining('Plano da retro')]);
   });
 
@@ -338,18 +340,19 @@ describe('hub: origem e contagens do servidor (V78)', () => {
     expect(within(table).queryByRole('columnheader', { name: 'Origem' })).toBeNull();
     expect(within(table).queryByRole('columnheader', { name: 'Ações concluídas' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Filtrar por origem' })).toBeNull();
-    expect(screen.queryByRole('combobox', { name: 'Filtrar por andamento' })).toBeNull();
-    const latest = screen.getByRole('region', { name: 'Último plano' });
-    await within(latest).findByText('1 de 2');
+    expect(screen.queryByRole('group', { name: 'Filtrar por andamento' })).toBeNull();
+    const latest = await screen.findByRole('region', { name: 'Andamento do último plano' });
+    expect(within(latest).getByText('1 de 2')).toBeTruthy();
     expect(h.api.listTasks).toHaveBeenCalledWith('old');
   });
 
-  it('histórico local ao lado de planos do servidor novo mostra "—" na origem e nas contagens', async () => {
+  it('plano só deste navegador fica na aba dele, com "—" na origem e nas contagens', async () => {
     window.localStorage.setItem('agileSpace_rooms_meta', JSON.stringify([{ roomId: 'local-1', type: 'action_plan', title: 'Plano aberto aqui', team: 'X', createdAt: '2026-09-01T10:00:00Z' }]));
     h.api.listBoardsBySquad.mockResolvedValue(LIST);
     render(<ActionPlanHubPage />);
-    const table = await screen.findByRole('table', { name: 'Planos da squad' });
-    const local = rowsOf(table).find((r) => r.textContent?.includes('Plano aberto aqui'))!;
+    expect(rowsOf(await screen.findByRole('table', { name: 'Planos da squad' }))).toHaveLength(3);
+    fireEvent.click(screen.getByRole('tab', { name: 'Abertos neste navegador 1' }));
+    const local = rowsOf(screen.getByRole('table', { name: 'Planos da squad' })).find((r) => r.textContent?.includes('Plano aberto aqui'))!;
     expect(within(local).getAllByText('—').length).toBeGreaterThanOrEqual(2);
   });
 });

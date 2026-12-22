@@ -18,7 +18,7 @@ const DETAIL_LIMIT = 8;
 export default function RetroHubPage() {
   const router = useRouter();
   const { userProfile, requestIdentity } = useUserContext();
-  const { squadId: activeSquadId, squadName } = useActiveSquad();
+  const { squadId: activeSquadId } = useActiveSquad();
   const { history: localHistory, removeRoom: removeLocalRoom } = useToolHistory('retro');
 
   const [isSetupOpen, setIsSetupOpen] = useState(false);
@@ -53,7 +53,8 @@ export default function RetroHubPage() {
     }
   }, [activeSquadId]);
 
-  useEffect(() => { void loadBoards(); }, [loadBoards]);
+  // Trocou de squad: as retros da anterior não podem ficar na tela, nem se a busca falhar.
+  useEffect(() => { setBoards([]); void loadBoards(); }, [loadBoards]);
 
   const rows = useMemo(
     () => mergeLobbyRows(boards, localHistory.map((h) => ({ roomId: h.roomId, title: h.title, team: h.team, createdAt: h.createdAt }))),
@@ -111,7 +112,7 @@ export default function RetroHubPage() {
 
   return (
     <RetroLobbyView
-      squadName={squadName}
+      hasSquad={!!activeSquadId}
       rows={rows}
       loading={loadingBoards}
       failed={boardsFailed}

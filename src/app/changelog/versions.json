@@ -1,5 +1,21 @@
 [
   {
+    "tag": "v4.55.0",
+    "date": "22 de Dezembro, 2026",
+    "title": "Uma entrada só para as salas",
+    "description": "Scrum Poker, Retrospectiva, Review, Brainstorming, Radar e Plano de ação ganham a mesma tela de entrada.",
+    "changes": [
+      "Abas no topo trocam de ritual sem voltar à Home; o ponto verde mostra qual tem sala ao vivo na squad.",
+      "A sala ao vivo, ou a última sessão, fica em destaque com um botão para entrar.",
+      "Um campo só para código ou link: colar o link de outro ritual, ou de uma pesquisa livre, abre a sala certa. Antes abria uma sala que não existia.",
+      "Lista igual nos seis: abas da squad e abertas neste navegador, busca por nome e filtros com contagem.",
+      "No Poker, a aba Que participei; no Radar, a aba Pesquisas livres.",
+      "Na Review, o filtro Ao vivo separa as que estão acontecendo das que estão em preparação.",
+      "Como funciona e as dicas de Brainstorming, Radar e Plano de ação foram para o botão Guia.",
+      "No celular, criar e Guia ficam presos embaixo da tela."
+    ]
+  },
+  {
     "tag": "v4.54.0",
     "date": "22 de Dezembro, 2026",
     "title": "Review, Brainstorming e Radar de clima revisados",

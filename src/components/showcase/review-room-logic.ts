@@ -334,24 +334,24 @@ export function sprintCaption(session: Pick<ShowcaseSession, 'sprintName'>): str
 
 // ───────────────────────── Histórico do hub ─────────────────────────
 
-export type HistoryStatusFilter = 'all' | 'planning' | 'finished';
+export type HistoryStatusFilter = 'all' | 'planning' | 'active' | 'finished';
 
 export const HISTORY_FILTERS: readonly { id: HistoryStatusFilter; label: string }[] = [
   { id: 'all', label: 'Todas' },
   { id: 'planning', label: 'Em preparação' },
+  { id: 'active', label: 'Ao vivo' },
   { id: 'finished', label: 'Encerradas' },
 ];
 
 /**
- * Busca por nome ou sprint e filtro por status. "Em preparação" inclui as que estão ao vivo (ainda não
- * foram encerradas); "Encerradas" só as encerradas.
+ * Busca por nome ou sprint e filtro por status. A "ao vivo" parada há dias volta a contar como em preparação
+ * (regra de `normalizeReviewStatus`).
  */
 export function filterHistory(sessions: readonly ShowcaseSession[], filter: HistoryStatusFilter, query: string, now: number = Date.now()): ShowcaseSession[] {
   const q = query.trim().toLowerCase();
   return sessions.filter((s) => {
     const status = normalizeReviewStatus(s.status, s.updatedAt, now);
-    if (filter === 'finished' && status !== 'finished') return false;
-    if (filter === 'planning' && status === 'finished') return false;
+    if (filter !== 'all' && status !== filter) return false;
     if (!q) return true;
     return (s.name || '').toLowerCase().includes(q) || (s.sprintName || '').toLowerCase().includes(q);
   });

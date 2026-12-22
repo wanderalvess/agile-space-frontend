@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { PageHeader, PageShell } from '@/components/page';
 import { CreateReviewDialog } from '@/components/showcase/CreateReviewDialog';
 import { ReviewHub, type HubState } from '@/components/showcase/ReviewHub';
 import type { ShowcaseSession } from '@/components/showcase/types';
@@ -11,7 +10,7 @@ import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { showcaseApi } from '@/app/showcase/api';
 
-/** Hub da Review (/showcase): começar, métricas de aceite, última Review, passo a passo e histórico. */
+/** Entrada da Review (/showcase): busca as Reviews da squad e liga os callbacks da tela. */
 export default function ShowcaseHubPage() {
   const router = useRouter();
   const { session } = useAuth();
@@ -57,26 +56,19 @@ export default function ShowcaseHubPage() {
   const state: HubState = !activeSquadId ? 'no-squad' : loading ? 'loading' : failed ? 'error' : 'ready';
 
   return (
-    <PageShell documentTitle="Review">
-      <PageHeader
-        title="Review"
-        module="showcase"
-        breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Review' }]}
-        subtitle="Apresente entregas sem slides. Evidências integradas e aceites do PO registrados em tempo real durante a cerimônia."
-      />
-      <ReviewHub
-        sessions={sessions}
-        state={state}
-        onRetry={() => activeSquadId && void loadSessions(activeSquadId)}
-        onNewSession={openNew}
-        isCreating={isCreating}
-      />
+    <ReviewHub
+      sessions={sessions}
+      state={state}
+      onRetry={() => activeSquadId && void loadSessions(activeSquadId)}
+      onNewSession={openNew}
+      isCreating={isCreating}
+    >
       <CreateReviewDialog
         open={isSetupOpen}
         onOpenChange={setIsSetupOpen}
         onCreatingChange={setIsCreating}
         onCreated={(created) => router.push(`/showcase/${created.id}?setup=1`)}
       />
-    </PageShell>
+    </ReviewHub>
   );
 }

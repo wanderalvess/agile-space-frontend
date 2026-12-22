@@ -39,7 +39,7 @@ const KEYS: { label: string; items: { keys: string[]; desc: string }[] }[] = [
 ];
 
 /** Guia lateral da Review (kit): como funciona, regras da Review e atalhos. */
-export function ReviewGuide({ open, onOpenChange, onRedoTour }: { open: boolean; onOpenChange: (open: boolean) => void; onRedoTour: () => void }) {
+export function ReviewGuide({ open, onOpenChange, onRedoTour }: { open: boolean; onOpenChange: (open: boolean) => void; /** Só na sala: na entrada não há tela para percorrer. */ onRedoTour?: () => void }) {
   const tabs: GuideTab[] = [
     {
       id: 'flow',
@@ -60,7 +60,7 @@ export function ReviewGuide({ open, onOpenChange, onRedoTour }: { open: boolean;
               </li>
             ))}
           </ol>
-          <div>
+          {onRedoTour && <div>
             <ModalButton
               className="gap-2 max-sm:h-11"
               onClick={() => {
@@ -70,7 +70,7 @@ export function ReviewGuide({ open, onOpenChange, onRedoTour }: { open: boolean;
             >
               <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Refazer o tour pela tela
             </ModalButton>
-          </div>
+          </div>}
         </div>
       ),
     },

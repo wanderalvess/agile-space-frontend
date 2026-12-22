@@ -20,12 +20,11 @@ vi.mock('../../../hooks/useMyMemberships', () => ({ useMyMemberships: () => ({ m
 vi.mock('../../../app/retro/api', () => ({ retroApi: h.api }));
 vi.mock('../../../app/work-items-api', () => ({ workItemsApi: { getSprintStats: h.stats } }));
 vi.mock('../../ui/DashboardFilters', () => ({ useProjectEstimationUnit: () => ({ unit: 'HOURS', isConfigured: true }) }));
-vi.mock('../../page', () => ({
+vi.mock('../../page', async (orig) => ({
+  ...(await orig<typeof import('../../page')>()),
   PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  PageHeader: ({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) => (
-    <header><h1>{title}</h1><p>{subtitle}</p>{actions}</header>
-  ),
 }));
+vi.mock('../../rituals/RitualTabs', () => ({ RitualTabs: () => null }));
 // O Select do Radix não abre no jsdom: um <select> nativo exercita a mesma lógica de opções.
 vi.mock('../../room-kit/SelectField', () => ({
   SelectField: ({ value, onChange, options, ...rest }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; 'aria-label'?: string }) => (
@@ -286,17 +285,19 @@ describe('lobby da Retro', () => {
     B41: { summary: { cards: 18, actions: 4, actionsDone: 3 }, open: [card({ id: 'a1', boardId: 'B41', assignee: 'Carla', dueDate: '2025-10-25' })] },
     B40: { summary: { cards: 22, actions: 5, actionsDone: 5 }, open: [] },
   };
-  const base = { squadName: 'Phoenix', rows, loading: false, failed: false, onRetry: vi.fn(), details, savedFormats: [], isCreating: false, onNew: vi.fn(), onJoin: vi.fn(), onOpenBoard: vi.fn(), now: NOW };
+  const base = { hasSquad: true, rows, loading: false, failed: false, onRetry: vi.fn(), details, savedFormats: [], isCreating: false, onNew: vi.fn(), onJoin: vi.fn(), onOpenBoard: vi.fn(), now: NOW };
 
-  it('separa o que está em andamento das retros anteriores e mostra contagens', () => {
+  const table = () => screen.getByRole('table', { name: 'Retros' });
+  it('destaca a que está em andamento e lista todas com as contagens', () => {
     render(<RetroLobbyView {...base} />);
     const andamento = screen.getByRole('region', { name: 'Em andamento' });
     expect(within(andamento).getByText('Retro Sprint 42')).toBeTruthy();
     expect(within(andamento).getByText(/Fase: Votação/)).toBeTruthy();
-    const anteriores = screen.getByRole('region', { name: 'Retros anteriores' });
-    expect(within(anteriores).queryByText('Retro Sprint 42')).toBeNull();
-    expect(within(anteriores).getByText(/18 cartões · 4 ações · 3 feitas/)).toBeTruthy();
-    expect(screen.getByText('2 retros anteriores')).toBeTruthy();
+    const row = within(table()).getByText('Retro Sprint 41').closest('[role=row]')!;
+    expect(row.textContent).toContain('18 cartões');
+    expect(row.textContent).toContain('4 ações · 3 feitas');
+    expect(row.textContent).toContain('1 ação aberta');
+    expect(screen.getByText('3 de 3 na lista.')).toBeTruthy();
   });
 
   it('abrir uma retro e entrar na que está em andamento', () => {
@@ -304,26 +305,25 @@ describe('lobby da Retro', () => {
     render(<RetroLobbyView {...base} onOpenBoard={onOpenBoard} />);
     fireEvent.click(screen.getByRole('button', { name: 'Entrar na sala' }));
     expect(onOpenBoard).toHaveBeenCalledWith('L1');
-    fireEvent.click(within(screen.getByRole('region', { name: 'Retros anteriores' })).getByText('Retro Sprint 41'));
+    fireEvent.click(within(table()).getByText('Retro Sprint 41'));
     expect(onOpenBoard).toHaveBeenLastCalledWith('B41');
   });
 
   it('entrar por código: maiúsculas, só com texto, e Enter envia', () => {
     const onJoin = vi.fn();
     render(<RetroLobbyView {...base} onJoin={onJoin} />);
-    const submit = screen.getByRole('button', { name: 'Entrar na retro' }) as HTMLButtonElement;
+    const submit = screen.getByRole('button', { name: 'Entrar' }) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Entrar com o código ou link da retro'), { target: { value: ' ab12 ' } });
+    fireEvent.change(screen.getByLabelText('Entrar com o código ou link'), { target: { value: ' ab12 ' } });
     fireEvent.submit(submit.closest('form')!);
     expect(onJoin).toHaveBeenCalledWith('AB12');
   });
 
   it('filtro "Com ações abertas" fica só com as retros que têm ação aberta', () => {
     render(<RetroLobbyView {...base} />);
-    const anteriores = screen.getByRole('region', { name: 'Retros anteriores' });
-    fireEvent.click(screen.getByRole('button', { name: 'Com ações abertas' }));
-    expect(within(anteriores).getByText('Retro Sprint 41')).toBeTruthy();
-    expect(within(anteriores).queryByText('Retro Sprint 40')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Com ações abertas 1' }));
+    expect(within(table()).getByText('Retro Sprint 41')).toBeTruthy();
+    expect(within(table()).queryByText('Retro Sprint 40')).toBeNull();
   });
 
   it('ações em aberto de retros anteriores abrem a retro de origem', () => {
@@ -496,39 +496,37 @@ describe('lobby da Retro: status real Ao vivo / Encerrada (backend novo)', () =>
   const closed = board({ id: 'B41', title: 'Retro Sprint 41', createdAt: '2025-10-03T10:00:00Z', lifecycleStatus: 'FINISHED', finishedAt: '2025-10-03T16:30:00' });
   const stale = board({ id: 'B39', title: 'Retro Sprint 39', createdAt: '2025-08-03T10:00:00Z', lifecycleStatus: 'OPEN' });
   const rows = [live, closed, stale].map((b) => ({ id: b.id, title: b.title!, team: 'Phoenix', createdAt: b.createdAt, templateKey: 'classic' as const, board: b }));
-  const base = { squadName: 'Phoenix', rows, loading: false, failed: false, onRetry: vi.fn(), details: {}, savedFormats: [], isCreating: false, onNew: vi.fn(), onJoin: vi.fn(), onOpenBoard: vi.fn(), now: NOW };
+  const base = { hasSquad: true, rows, loading: false, failed: false, onRetry: vi.fn(), details: {}, savedFormats: [], isCreating: false, onNew: vi.fn(), onJoin: vi.fn(), onOpenBoard: vi.fn(), now: NOW };
 
   it('aberta e recente: "Ao vivo", mesmo com a votação encerrada; encerrada pelo facilitador: "Encerrada" com a data', () => {
     render(<RetroLobbyView {...base} />);
-    const andamento = screen.getByRole('region', { name: 'Em andamento' });
-    expect(within(andamento).getByText('Ao vivo')).toBeTruthy();
+    const andamento = screen.getByRole('region', { name: 'Ao vivo agora' });
     expect(within(andamento).getByText('Retro Sprint 42')).toBeTruthy();
-    const anteriores = screen.getByRole('region', { name: 'Retros anteriores' });
-    const row = within(anteriores).getByText('Retro Sprint 41').closest('li')!;
+    const row = within(screen.getByRole('table', { name: 'Retros' })).getByText('Retro Sprint 41').closest('[role=row]')!;
     expect(row.textContent).toContain('Encerrada');
     expect(row.textContent).toMatch(/encerrada em 03 de/);
   });
 
   it('retro antiga que ninguém encerrou não vira "Ao vivo" nem "Encerrada": segue com a fase', () => {
     render(<RetroLobbyView {...base} />);
-    const row = within(screen.getByRole('region', { name: 'Retros anteriores' })).getByText('Retro Sprint 39').closest('li')!;
+    const row = within(screen.getByRole('table', { name: 'Retros' })).getByText('Retro Sprint 39').closest('[role=row]')!;
     expect(row.textContent).not.toContain('Encerrada');
     expect(row.textContent).toContain('Votação encerrada');
   });
 
   it('o filtro "Encerradas" lista só as encerradas', () => {
     render(<RetroLobbyView {...base} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Encerradas' }));
-    const anteriores = screen.getByRole('region', { name: 'Retros anteriores' });
+    fireEvent.click(screen.getByRole('button', { name: 'Encerradas 1' }));
+    const anteriores = screen.getByRole('table', { name: 'Retros' });
     expect(within(anteriores).getByText('Retro Sprint 41')).toBeTruthy();
     expect(within(anteriores).queryByText('Retro Sprint 39')).toBeNull();
   });
 
-  it('backend antigo: sem selo "Ao vivo" e sem o filtro "Encerradas"', () => {
+  it('backend antigo: sem o rótulo "Ao vivo agora" e sem o filtro "Encerradas"', () => {
     const old = [board({ id: 'L1', title: 'Retro Sprint 42', createdAt: '2025-10-17T10:00:00Z', votingStatus: 'active' })].map((b) => ({ id: b.id, title: b.title!, team: 'Phoenix', createdAt: b.createdAt, board: b }));
     render(<RetroLobbyView {...base} rows={old} />);
-    expect(screen.queryByText('Ao vivo')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Encerradas' })).toBeNull();
+    expect(screen.queryByText('Ao vivo agora')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Encerradas/ })).toBeNull();
     expect(within(screen.getByRole('region', { name: 'Em andamento' })).getByText('Retro Sprint 42')).toBeTruthy();
   });
 });

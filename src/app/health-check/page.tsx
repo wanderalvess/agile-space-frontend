@@ -41,15 +41,18 @@ export default function HealthCheckHubPage() {
     surveysApi.list().then((l) => { setFreeSurveys(l); setFreeFailed(false); }).catch(() => setFreeFailed(true));
   }, [userProfile?.id]);
 
-  // /health-check?nova=livre (link antigo de /pesquisas/nova) abre o diálogo já em "Pesquisa livre".
+  // /health-check?nova=livre (link antigo de /pesquisas/nova) abre o diálogo já em "Pesquisa livre". Espera o
+  // perfil: antes dele a tela remonta e o pedido se perdia.
+  const hasProfile = !!userProfile;
   useEffect(() => {
+    if (!hasProfile) return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('nova') === 'livre') {
       setKind('free');
       setIsSetupOpen(true);
       window.history.replaceState(null, '', '/health-check');
     }
-  }, []);
+  }, [hasProfile]);
 
   const saveRoomMeta = (id: string, title: string, team: string) => {
     try {
@@ -95,7 +98,8 @@ export default function HealthCheckHubPage() {
     }
   }, [activeSquadId]);
 
-  useEffect(() => { void loadBoards(); }, [loadBoards]);
+  // Trocou de squad: as pesquisas da anterior não podem ficar na tela enquanto a lista nova carrega.
+  useEffect(() => { setBoards([]); void loadBoards(); }, [loadBoards]);
 
   // As salas abertas neste navegador entram como atalho, mas só as da squad ativa (ou sem squad).
   const rows = useMemo(() => {
