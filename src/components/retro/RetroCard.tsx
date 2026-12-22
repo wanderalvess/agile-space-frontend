@@ -326,7 +326,7 @@ export function RetroCard({
             <span {...attributes} {...listeners} aria-label="Arrastar cartão" title="Arrastar cartão" className={cn('inline-flex h-8 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent active:cursor-grabbing max-sm:h-11 max-sm:w-11', FOCUS_RING)}>
               <GripVertical className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </span>
-            {(canEdit || isCardsRevealed) && (
+            {(canEdit || (isCardsRevealed && !isActionColumn)) && (
               <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -345,7 +345,7 @@ export function RetroCard({
                       <Pencil className="h-4 w-4" strokeWidth={1.5} /> Editar cartão
                     </DropdownMenuItem>
                   )}
-                  {isCardsRevealed && !isMergeSource && (
+                  {isCardsRevealed && !isMergeSource && !isActionColumn && (
                     <DropdownMenuItem onClick={() => onStartMerge(card.id)} className="gap-2 max-sm:min-h-11">
                       <GitMerge className="h-4 w-4" strokeWidth={1.5} /> Juntar com outro cartão
                     </DropdownMenuItem>

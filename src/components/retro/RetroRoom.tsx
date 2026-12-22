@@ -433,6 +433,13 @@ function RetroRoomComponent(props: RetroRoomProps) {
               )}
             </DndContext>
 
+            {mergingSourceId && (
+              <div role="status" className="sticky bottom-0 z-20 mx-auto flex max-w-full items-center gap-3 rounded-xl border border-primary/50 bg-card px-4 py-2 text-[13px] text-foreground shadow-lg">
+                <span className="min-w-0">Escolha, no mesmo painel, o cartão que vai receber este.</span>
+                <ModalButton className="h-9 shrink-0 max-sm:h-11" onClick={() => props.onStartMerge(null)}>Cancelar</ModalButton>
+              </div>
+            )}
+
             {showStageNav && (
               <StageNav
                 label="Colunas da retro"
@@ -536,6 +543,7 @@ function RetroRoomComponent(props: RetroRoomProps) {
         team={boardData.team || ''}
         squadId={boardData.squadId}
         currentBoardId={boardId}
+        currentCards={cards}
         onImport={props.onImportActions}
       />
 

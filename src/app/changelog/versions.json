@@ -1,5 +1,21 @@
 [
   {
+    "tag": "v4.53.0",
+    "date": "22 de Dezembro, 2026",
+    "title": "Retrospectiva revisada",
+    "description": "A retro ficou mais firme quando várias pessoas mexem ao mesmo tempo, e o anonimato mais bem guardado.",
+    "changes": [
+      "Reagir, mover, concluir ou editar um cartão muda só aquilo: não desfaz mais o que outra pessoa mudou no mesmo cartão.",
+      "Anonimato: cartão ainda oculto de outra pessoa não vai para a coluna de ações, e a ação não mostra mais quem escreveu o cartão enquanto os autores estiverem ocultos.",
+      "Importar ações: cada ação aparece uma vez só, na retro mais recente, e o que já foi trazido não volta à lista.",
+      "Sair da retro depois de atualizar a página funciona. Quem o facilitador tira não volta sozinho por 10 minutos, e uma entrada recusada mostra o motivo.",
+      "Votação encerrada por engano: \"Reabrir votação\" volta a aceitar votos sem apagar os que já existem.",
+      "Juntar cartões: a tela diz o que escolher e tem Cancelar, só o mesmo painel é destino, e as reações dos dois se somam.",
+      "Nova retro: vale a squad escolhida no campo, mesmo quando não é a ativa no cabeçalho.",
+      "Encerrar a retro para o relógio e fecha a votação. No PDF, cartões muito longos seguem na página seguinte."
+    ]
+  },
+  {
     "tag": "v4.52.0",
     "date": "22 de Dezembro, 2026",
     "title": "Importar do Jira em tela larga e Poker revisado",

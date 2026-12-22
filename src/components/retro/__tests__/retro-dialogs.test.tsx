@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   toast: vi.fn(),
   api: { listBoards: vi.fn(), getCards: vi.fn(), saveOrUpdateBoard: vi.fn() },
   stats: vi.fn(),
+  memberships: null as any,
   user: { userProfile: { id: 'me', name: 'Ana Souza' } as { id: string; name: string } | null },
 }));
 
@@ -15,7 +16,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: h.push }) }));
 vi.mock('../../../hooks/use-toast', () => ({ useToast: () => ({ toast: h.toast }) }));
 vi.mock('../../../context/UserContext', () => ({ useUserContext: () => h.user }));
 vi.mock('../../../hooks/useActiveSquad', () => ({ useActiveSquad: () => ({ squadId: 'PHOENIX', squadName: 'Phoenix' }) }));
-vi.mock('../../../hooks/useMyMemberships', () => ({ useMyMemberships: () => ({ memberships: null, settled: true, stale: false, refresh: () => {} }) }));
+vi.mock('../../../hooks/useMyMemberships', () => ({ useMyMemberships: () => ({ memberships: h.memberships, settled: true, stale: false, refresh: () => {} }) }));
 vi.mock('../../../app/retro/api', () => ({ retroApi: h.api }));
 vi.mock('../../../app/work-items-api', () => ({ workItemsApi: { getSprintStats: h.stats } }));
 vi.mock('../../ui/DashboardFilters', () => ({ useProjectEstimationUnit: () => ({ unit: 'HOURS', isConfigured: true }) }));
@@ -98,6 +99,20 @@ describe('importar ações pendentes', () => {
     expect(entries[0].cards.map((c: RetroCard) => c.id)).toEqual(['a1']);
   });
 
+  it('ação que veio de outra retro aparece uma vez só (na mais recente), e a já trazida não volta', async () => {
+    h.api.listBoards.mockResolvedValue([board({ id: 'b41' }), board({ id: 'b40', title: 'Retro 40', createdAt: '2025-09-19T10:00:00Z' })]);
+    h.api.getCards.mockImplementation(async (id: string) => id === 'b41'
+      ? [card({ id: 'n1', boardId: 'b41', content: 'Documentar deploy', carriedFromBoardId: 'b40' }), card({ id: 'n2', boardId: 'b41', content: 'Feita aqui', carriedFromBoardId: 'b40', isDone: true }), card({ id: 'n3', boardId: 'b41', content: 'Já trazida' })]
+      : [card({ id: 'o1', boardId: 'b40', content: 'Documentar deploy' }), card({ id: 'o2', boardId: 'b40', content: 'Feita aqui' }), card({ id: 'o3', boardId: 'b40', content: 'Só na antiga' })]);
+    render(<RetroActionImportDialog isOpen onClose={vi.fn()} team="Phoenix" squadId="PHOENIX" currentBoardId="b0" onImport={vi.fn()}
+      currentCards={[card({ id: 'x', boardId: 'b0', content: 'Já trazida', carriedFromBoardId: 'b41' })]} />);
+    expect(await screen.findAllByText('Documentar deploy')).toHaveLength(1);
+    expect(screen.getByText('Só na antiga')).toBeTruthy();
+    expect(screen.queryByText('Feita aqui')).toBeNull();
+    expect(screen.queryByText('Já trazida')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Importar 2 ações' })).toBeTruthy();
+  });
+
   it('nada marcado: o botão fica desligado', async () => {
     h.api.listBoards.mockResolvedValue([board({ id: 'b41' })]);
     h.api.getCards.mockResolvedValue([card({ id: 'a1' })]);
@@ -158,6 +173,17 @@ describe('Nova retro', () => {
     expect(h.push).toHaveBeenCalledWith(`/retro/${sent.id}`);
     // aparece em "abertas neste navegador"
     expect(JSON.parse(window.localStorage.getItem('agileSpace_rooms_meta')!)[0]).toMatchObject({ roomId: sent.id, type: 'retro', title: 'Retro Sprint 43' });
+  });
+
+  it('grava na squad escolhida no campo, não na ativa do cabeçalho', async () => {
+    h.memberships = { memberships: [{ projectId: 'PHOENIX', projectName: 'Phoenix' }, { projectId: 'ORION', projectName: 'Orion' }] };
+    h.api.saveOrUpdateBoard.mockImplementation(async (b: RetroBoard) => b);
+    open();
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Retro da Orion' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Squad da retro' }), { target: { value: 'ORION' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Criar retro' })); });
+    h.memberships = null;
+    expect(h.api.saveOrUpdateBoard.mock.calls[0][0]).toMatchObject({ squadId: 'ORION', team: 'ORION' });
   });
 
   it('formato personalizado: exige 2 colunas nomeadas, sem repetição, e manda só as nomeadas', async () => {

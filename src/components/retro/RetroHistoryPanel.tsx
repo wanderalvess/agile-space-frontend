@@ -186,7 +186,7 @@ export function RetroHistoryPanel({ squadId }: { squadId?: string | null }) {
                   <AlertTriangle className="h-3 w-3" /> Temas recorrentes
                 </p>
                 {recurring.map(r => (
-                  <div key={r.carriedFromBoardId} className="flex items-center justify-between gap-2 text-xs">
+                  <div key={`${r.carriedFromBoardId}|${r.content}`} className="flex items-center justify-between gap-2 text-xs">
                     <span className="truncate font-semibold text-foreground">{r.content}</span>
                     <span className="shrink-0 font-bold text-amber-700 dark:text-amber-300">{r.carryCount}x</span>
                   </div>

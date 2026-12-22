@@ -204,6 +204,26 @@ describe('arrastar cards', () => {
     expect(planCardMove(base({ board }))).toEqual({ kind: 'ignore' });
   });
 
+  it('com a votação aberta a coluna já está por votos, mesmo sem ordenação escolhida', () => {
+    const board = { isCardsRevealed: true, columnSorts: {}, maxVotesPerParticipant: 0, votingStatus: 'active' as const, columns: [] };
+    expect(planCardMove(base({ board }))).toEqual({ kind: 'ignore' });
+    expect(planCardMove(base({ board: { ...board, columnSorts: { good: false } } })).kind).toBe('move');
+  });
+
+  it('cartão oculto de outra pessoa não vai para uma coluna de ação', () => {
+    const columns = [{ id: 'good', title: 'Bem', theme: 'success' as const, order: 0 }, { id: 'acoes', title: 'Ações', theme: 'action' as const, order: 1 }];
+    const board = { isCardsRevealed: false, columnSorts: {}, maxVotesPerParticipant: 0, columns };
+    const drop = { board, overId: 'acoes', overIsColumn: true };
+    expect(planCardMove(base({ ...drop, activeId: 'a2', isCreator: true }))).toEqual({ kind: 'blocked', reason: 'hidden-to-action' });
+    expect(planCardMove(base({ ...drop, activeId: 'a1' })).kind).toBe('move');
+  });
+
+  it('vizinhos com ordens seguidas (ações importadas juntas) renumeram: não há inteiro entre eles', () => {
+    const allCards = [card({ id: 'x', order: 100 }), card({ id: 'y', order: 101 }), card({ id: 'z', order: 102 })];
+    const plan = planCardMove(base({ allCards, activeId: 'z', overId: 'y', userId: 'u1' }));
+    if (plan.kind === 'move') expect(plan.moves.map((m) => m.id)).toEqual(['x', 'z', 'y']);
+  });
+
   it('soltar numa coluna manda o card para o fim dela', () => {
     const plan = planCardMove(base({ overId: 'bad', overIsColumn: true }));
     expect(plan.kind).toBe('move');

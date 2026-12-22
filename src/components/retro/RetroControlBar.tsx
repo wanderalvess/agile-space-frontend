@@ -64,9 +64,14 @@ export function RetroPhaseActions({ boardData, onToggleCardsRevealed, onSetVotin
       )}
 
       {phase === 'act' && (
-        <ModalButton className="gap-2" onClick={() => setConfirmReset(true)}>
-          <RefreshCw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Zerar votos
-        </ModalButton>
+        <>
+          <ModalButton className="gap-2" title="Volta a aceitar votos, sem apagar os que já existem" onClick={() => onSetVotingStatus('active')}>
+            <Vote className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Reabrir votação
+          </ModalButton>
+          <ModalButton className="gap-2" onClick={() => setConfirmReset(true)}>
+            <RefreshCw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Zerar votos
+          </ModalButton>
+        </>
       )}
 
       <ConfirmDialog

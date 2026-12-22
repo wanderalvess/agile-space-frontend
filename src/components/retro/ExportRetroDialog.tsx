@@ -422,11 +422,11 @@ export function ExportRetroDialog({
       doc.text('Relatório Oficial de Retrospectiva', M, 21);
       
       setFont(12, 'bold', [255, 255, 255]);
-      const roomTitleStr = boardData.title || 'Quadro de Retrospectiva';
+      const roomTitleStr = pdfSafe(boardData.title || '') || 'Quadro de Retrospectiva';
       doc.text(doc.splitTextToSize(roomTitleStr, CW * 0.58)[0], M, 29);
       
       setFont(9, 'normal', [209, 250, 229]);
-      const squadInfo = `${formatDate()}${boardData.team ? `  |  ${boardData.team}` : ''}`;
+      const squadInfo = `${formatDate()}${boardData.team ? `  |  ${pdfSafe(boardData.team)}` : ''}`;
       doc.text(squadInfo, PW - M, 29, { align: 'right' });
       
       y = 42;
@@ -485,7 +485,7 @@ export function ExportRetroDialog({
         const isActionCol = col.theme === 'action' || col.id === 'actions';
         const color = themeColors[col.theme] || themeColors.neutral;
 
-        sectionTitle(`${col.title} (${colCards.length})`, color);
+        sectionTitle(`${pdfSafe(col.title)} (${colCards.length})`, color);
 
         // Ordenar cards por votos se não for coluna de ação
         const sorted = isActionCol
@@ -516,6 +516,17 @@ export function ExportRetroDialog({
           }
 
           const totalCardH = Math.max(14, contentH + extraH + 7);
+          // Cartão com muitas ideias juntadas passa de uma página: sem caixa, o texto segue na página seguinte.
+          if (totalCardH > BOTTOM - M) {
+            const head = isActionCol
+              ? `${card.isDone ? '[X] CONCLUÍDO' : '[ ] PENDENTE'}    |    Responsável: ${pdfSafe(card.assignee || '') || 'Não definido'}    |    Prazo: ${formatDue(card.dueDate) || 'Sem prazo'}`
+              : [votesCount > 0 ? plural(votesCount, 'voto') : '', author ? `Autor: ${author}` : ''].filter(Boolean).join('    |    ');
+            wrapped(cardContent, M + 5.5, cardTextW, 9.5, 'bold', [15, 23, 42], 4.8);
+            if (head) wrapped(head, M + 5.5, cardTextW, 7.5, 'normal', [100, 116, 139], 4);
+            (card.originalTexts || []).forEach((t) => wrapped(`• ${pdfSafe(t)}`, M + 5.5, cardTextW, 7, 'italic', [148, 163, 184], 3.8));
+            y += 2.5;
+            return;
+          }
           ensure(totalCardH + 3);
 
           const cardTop = y;

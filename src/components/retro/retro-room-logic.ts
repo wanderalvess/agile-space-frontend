@@ -149,7 +149,7 @@ export function voteLimitOptions(current: number): { value: string; label: strin
 
 export type MovePlan =
   | { kind: 'ignore' }
-  | { kind: 'blocked'; reason: 'anonymous' | 'vote-limit' }
+  | { kind: 'blocked'; reason: 'anonymous' | 'hidden-to-action' | 'vote-limit' }
   | { kind: 'move'; moves: RetroCard[] };
 
 /**
@@ -164,7 +164,7 @@ export function planCardMove(args: {
   activeId: string;
   overId: string;
   overIsColumn: boolean;
-  board: Pick<RetroBoard, 'isCardsRevealed' | 'columnSorts' | 'maxVotesPerParticipant'> | null;
+  board: (Pick<RetroBoard, 'isCardsRevealed' | 'columnSorts' | 'maxVotesPerParticipant'> & Partial<Pick<RetroBoard, 'votingStatus' | 'columns'>>) | null;
   userId: string;
   isCreator: boolean;
   now?: number;
@@ -188,8 +188,18 @@ export function planCardMove(args: {
     targetColumn = overCard.columnKey;
   }
 
-  if (targetColumn === activeCard.columnKey && board?.columnSorts?.[targetColumn]) return { kind: 'ignore' };
+  const themeOf = (key: RetroColumnKey) => board?.columns?.find((c) => c.id === key)?.theme;
+  // Vale também a ordenação automática da votação: sem isso o cartão "voltava" sozinho e a ordem mudava escondida.
+  if (targetColumn === activeCard.columnKey && board
+    && isColumnSortedByVotes({ columnSorts: board.columnSorts, votingStatus: board.votingStatus ?? 'disabled' }, targetColumn, themeOf(targetColumn))) {
+    return { kind: 'ignore' };
+  }
   if (overIsColumn && targetColumn === activeCard.columnKey) return { kind: 'ignore' };
+
+  // O texto das ações aparece para todos: levar para lá um cartão ainda oculto de outra pessoa o revelaria.
+  if (!board?.isCardsRevealed && activeCard.authorId !== userId && isActionTheme(themeOf(targetColumn)) && !isActionTheme(themeOf(activeCard.columnKey))) {
+    return { kind: 'blocked', reason: 'hidden-to-action' };
+  }
 
   const max = board?.maxVotesPerParticipant || 0;
   if (targetColumn !== activeCard.columnKey && max > 0 && activeCard.votes.includes(userId)) {
@@ -218,7 +228,7 @@ export function planCardMove(args: {
   const orderBefore = cardBefore?.order;
   const orderAfter = cardAfter?.order;
 
-  if (orderBefore !== undefined && orderAfter !== undefined && orderAfter - orderBefore < 1) {
+  if (orderBefore !== undefined && orderAfter !== undefined && orderAfter - orderBefore < 2) {
     const finalColumnCards = [...cardsInTargetColumn];
     const insertAt = isDroppingBefore ? newOverIndex : newOverIndex + 1;
     finalColumnCards.splice(insertAt, 0, activeCard);
@@ -227,9 +237,9 @@ export function planCardMove(args: {
   }
 
   let newOrder: number;
-  if (orderBefore !== undefined && orderAfter !== undefined) newOrder = (orderBefore + orderAfter) / 2;
+  if (orderBefore !== undefined && orderAfter !== undefined) newOrder = Math.floor((orderBefore + orderAfter) / 2); // o servidor guarda inteiro
   else if (orderBefore !== undefined) newOrder = orderBefore + 1000;
-  else if (orderAfter !== undefined) newOrder = orderAfter / 2;
+  else if (orderAfter !== undefined) newOrder = orderAfter - 1000;
   else newOrder = now;
   moves.push({ ...activeCard, columnKey: targetColumn, order: newOrder });
   return { kind: 'move', moves };

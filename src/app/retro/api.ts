@@ -1,4 +1,4 @@
-import { RetroBoard, RetroCard, RetroParticipant } from '@/lib/types';
+import { RetroBoard, RetroCard, RetroParticipant, type RetroReactionType } from '@/lib/types';
 import { authFetch } from '@/lib/auth-client';
 import type { ChatMessage } from '@/components/poker/team-chat/chatChannels';
 
@@ -33,6 +33,17 @@ async function ensureOk(res: Response, fallback: string): Promise<void> {
     } catch { /* corpo ilegível: fica o texto padrão */ }
   }
   throw new RetroApiError(message, res.status);
+}
+
+/** Campos do cartão que mudam sozinhos. `null` limpa responsável e prazo; `reaction` é a da própria pessoa (`null` tira). */
+export interface RetroCardPatch {
+  content?: string;
+  assignee?: string | null;
+  dueDate?: string | null;
+  isDone?: boolean;
+  columnKey?: string;
+  order?: number;
+  reaction?: RetroReactionType | null;
 }
 
 export const retroApi = {
@@ -159,6 +170,19 @@ export const retroApi = {
     const res = await authFetch(`${API_BASE_URL}/retros/${boardId}/cards`, {
       method: 'POST',
       body: JSON.stringify(card),
+    });
+    await ensureOk(res, 'Falha ao salvar cartão');
+    return res.json();
+  },
+
+  /**
+   * Muda só o que foi enviado. Usar para editar, mover, concluir e reagir: o POST leva o cartão inteiro da tela e
+   * desfazia o que outra pessoa mudou nele nesse meio tempo.
+   */
+  async patchCard(boardId: string, cardId: string, patch: RetroCardPatch): Promise<RetroCard> {
+    const res = await authFetch(`${API_BASE_URL}/retros/${boardId}/cards/${encodeURIComponent(cardId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
     });
     await ensureOk(res, 'Falha ao salvar cartão');
     return res.json();

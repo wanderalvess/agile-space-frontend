@@ -7,7 +7,7 @@ import { RetroLobbyView, type RetroLobbyDetail } from '@/components/retro/RetroL
 import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useToolHistory } from '@/hooks/useToolHistory';
-import { mergeLobbyRows, pendingActionsOf, summarizeRetroBoard } from '@/lib/retro-lobby';
+import { mergeLobbyRows, openActionsByBoard, summarizeRetroBoard } from '@/lib/retro-lobby';
 import { listTemplates, type RetroTemplate } from '@/lib/retro-templates';
 import type { RetroBoard } from '@/lib/types';
 import { retroApi } from './api';
@@ -82,11 +82,9 @@ export default function RetroHubPage() {
     Promise.allSettled(recent.map(async (r) => ({ id: r.id, board: r.board!, cards: await retroApi.getCards(r.id) }))).then((settled) => {
       if (cancelled) return;
       const next: Record<string, RetroLobbyDetail> = {};
-      for (const s of settled) {
-        if (s.status !== 'fulfilled') continue;
-        const { id, board, cards } = s.value;
-        next[id] = { summary: summarizeRetroBoard(board, cards), open: pendingActionsOf(board, cards) };
-      }
+      const read = settled.flatMap((s) => (s.status === 'fulfilled' ? [s.value] : []));
+      const open = openActionsByBoard(read);
+      for (const { id, board, cards } of read) next[id] = { summary: summarizeRetroBoard(board, cards), open: open.get(id) ?? [] };
       setDetails(next);
     });
     return () => { cancelled = true; };

@@ -38,7 +38,7 @@ import {
 import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { FeedbackWidget } from '@/components/feedback-widget';
-import { retroApi, RetroApiError } from '../api';
+import { retroApi, RetroApiError, type RetroCardPatch } from '../api';
 import { removeLocalRoomMeta } from '@/lib/health-check-lobby';
 import { getAuthToken } from '@/lib/auth-client';
 import { connectRoomSocket } from '@/lib/room-socket';
@@ -85,10 +85,18 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
   const leavingRef = useRef(false);
   /** Marca a retro como apagada: o aviso do servidor depois do DELETE não pode recarregar uma sala que já não existe. */
   const deletedRef = useRef(false);
+  /** Já esteve na lista nesta visita: sumir dela depois disso é ter saído ou sido removido, não "ainda não entrou". */
+  const joinedOnceRef = useRef(false);
+  /** Muda a cada entrada confirmada: uma recarga que começou antes dela ainda não traz a pessoa na lista. */
+  const joinEpochRef = useRef(0);
+  const selfIdRef = useRef<string | undefined>(undefined);
   // Mudanças otimistas ainda em voo: sobrevivem a ecos de outros eventos do WebSocket até o servidor responder.
   const pendingRef = useRef<Map<string, RetroCardType>>(new Map());
 
-  const [hasJoined, setHasJoined] = useState(false);
+  // Entrada recusada (ex.: o facilitador tirou a pessoa) ou sem conexão: para de tentar e mostra o motivo.
+  const [joinError, setJoinError] = useState<string | null>(null);
+  // Estava na retro e saiu da lista (removida, ou saiu por outra aba): não entra de novo sozinha.
+  const [removed, setRemoved] = useState(false);
   const [optimisticCards, setOptimisticCards] = useState<RetroCardType[]>([]);
   const [activeStage, setActiveStage] = useState<RetroColumnKey>('');
   const [mergingSourceId, setMergingSourceId] = useState<string | null>(null);
@@ -120,6 +128,7 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
   useEffect(() => { cardsRef.current = cards; }, [cards]);
   useEffect(() => { optimisticRef.current = optimisticCards; }, [optimisticCards]);
   useEffect(() => { boardRef.current = boardData; }, [boardData]);
+  useEffect(() => { selfIdRef.current = userProfile?.id; }, [userProfile?.id]);
   useEffect(() => { readOnlyRef.current = readOnly; }, [readOnly]);
   // O socket é criado uma vez por sala: o tratador do evento lê sempre a versão mais recente.
   const onTypingEventRef = useRef(typing.onTypingEvent);
@@ -142,6 +151,7 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
     // Só a resposta mais recente vale: um reload lento que chega depois de eventos novos do WebSocket
     // não pode sobrescrever o estado mais novo com dados velhos.
     const seq = ++loadSeqRef.current;
+    const epoch = joinEpochRef.current;
     try {
       const [board, cardsList, participantsList] = await Promise.all([
         retroApi.getBoard(boardId),
@@ -151,7 +161,11 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
       if (seq !== loadSeqRef.current) return;
       setBoardData(board);
       setCards(cardsList);
-      setParticipants(participantsList);
+      setParticipants((prev) => {
+        const selfId = selfIdRef.current;
+        const mine = epoch !== joinEpochRef.current ? prev.find((p) => p.id === selfId) : undefined;
+        return mine && !participantsList.some((p) => p.id === selfId) ? [...participantsList, mine] : participantsList;
+      });
       setLoadError(null);
     } catch (e) {
       console.error('Erro ao carregar dados do quadro de retrospectiva:', e);
@@ -227,7 +241,8 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
 
   // Carga inicial e tempo real (WebSocket com reconexão e ressincronização).
   useEffect(() => {
-    if (!isAuthenticated) return;
+    // Fora da lista o servidor recusa a conexão: não fica tentando até a pessoa entrar de novo.
+    if (!isAuthenticated || removed) return;
 
     reloadBoardData();
 
@@ -304,7 +319,7 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
       if (socketRef.current === handle) socketRef.current = null;
       handle();
     };
-  }, [boardId, isAuthenticated, reloadBoardData, presenceBindings, markDeletedByOthers]);
+  }, [boardId, isAuthenticated, removed, reloadBoardData, presenceBindings, markDeletedByOthers]);
 
   // Esc cancela a fusão em andamento.
   useEffect(() => {
@@ -346,8 +361,10 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
   }, [cards]);
 
   useEffect(() => {
-    setHasJoined(false);
     joinAttemptedRef.current = false;
+    joinedOnceRef.current = false;
+    setJoinError(null);
+    setRemoved(false);
   }, [boardId]);
 
   useEffect(() => {
@@ -411,12 +428,15 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
   const handleDeleteChatMessage = useCallback((messageId: string, channelId: string) => {
     retroApi.deleteChatMessage(boardId, messageId)
       .then(() => setChatByChannel((prev) => ({ ...prev, [channelId]: (prev[channelId] || []).filter((m) => m.id !== messageId) })))
-      .catch((err) => console.error('Erro ao apagar mensagem:', err));
-  }, [boardId]);
+      .catch((err) => {
+        console.error('Erro ao apagar mensagem:', err);
+        toast({ title: 'Não foi possível apagar a mensagem', description: err?.message, variant: 'destructive' });
+      });
+  }, [boardId, toast]);
 
   // Entrada automática: a identidade global vira participante da retro.
   useEffect(() => {
-    if (isAuthenticated && boardData && userProfile && !currentUser && !areParticipantsLoading && !hasJoined && !joinAttemptedRef.current) {
+    if (isAuthenticated && boardData && userProfile && !currentUser && !areParticipantsLoading && !joinError && !removed && !joinedOnceRef.current && !joinAttemptedRef.current) {
       joinAttemptedRef.current = true;
       const newParticipant: RetroParticipant = {
         id: userProfile.id,
@@ -430,20 +450,15 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
       retroApi.addOrUpdateParticipant(boardId, newParticipant).then(() => {
         // Não depende do WS entregar PARTICIPANT_JOINED: logo após criar o quadro o socket ainda está
         // conectando/reconectando e o evento se perde, deixando currentUser nulo (tela presa em "Entrando").
+        joinEpochRef.current += 1;
         setParticipants((prev) => (prev.some((p) => p.id === newParticipant.id) ? prev : [...prev, newParticipant]));
-        // Só participantIds: gravar o quadro inteiro com a cópia de quem entra desfazia fase, timer e votação do facilitador.
-        const currentParticipantIds = boardRef.current?.participantIds || boardData.participantIds || [];
-        if (!currentParticipantIds.includes(userProfile.id)) {
-          retroApi.patchBoard(boardId, { participantIds: [...currentParticipantIds, userProfile.id] })
-            .then((updated) => { if (updated?.id) setBoardData(updated); })
-            .catch((err) => console.error('Erro ao registrar participante no quadro:', err));
-        }
       }).catch((err) => {
         console.error('Erro ao registrar participante:', err);
         joinAttemptedRef.current = false;
+        setJoinError(err instanceof RetroApiError && err.status < 500 ? err.message : 'Pode ser uma falha de conexão. O quadro não foi perdido.');
       });
     }
-  }, [isAuthenticated, boardData, userProfile, currentUser, areParticipantsLoading, boardId, hasJoined]);
+  }, [isAuthenticated, boardData, userProfile, currentUser, areParticipantsLoading, boardId, joinError, removed]);
 
   // Sincronização de perfil: nome e cargo do perfil global valem na lista da retro.
   const lastSyncedProfileRef = useRef<{ name: string; role: string } | null>(null);
@@ -471,8 +486,20 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
   }, [isAuthenticated, userProfile, boardId, currentUser]);
 
   useEffect(() => {
-    setHasJoined(!!currentUser);
+    if (currentUser) {
+      joinedOnceRef.current = true;
+    } else if (joinedOnceRef.current && !leavingRef.current && !deletedRef.current) {
+      setRemoved(true);
+    }
   }, [currentUser]);
+
+  /** "Entrar de novo": volta ao começo da entrada; se o servidor recusar, o motivo dele aparece. */
+  const handleRejoin = useCallback(() => {
+    joinAttemptedRef.current = false;
+    joinedOnceRef.current = false;
+    setRemoved(false);
+    setJoinError(null);
+  }, []);
 
   // Título dinâmico da aba
   useEffect(() => {
@@ -481,16 +508,6 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
     const sessionName = boardData?.title || boardData?.team;
     document.title = sessionName ? `${sessionName} | ${moduleName} | ${baseTitle}` : `${moduleName} | ${baseTitle}`;
   }, [boardData]);
-
-  useEffect(() => {
-    if (hasJoined && !currentUser && participants.length > 0 && !leavingRef.current) {
-      toast({
-        title: 'Você saiu do quadro',
-        description: 'Você está sendo redirecionado para a página inicial.',
-      });
-      router.push('/');
-    }
-  }, [hasJoined, currentUser, participants, router, toast]);
 
   const handleAddCard = useCallback(async (content: string, columnKey: RetroColumnKey, assignee?: string, dueDate?: string): Promise<boolean> => {
     if (!isAuthenticated || !userProfile || !boardId) return false;
@@ -550,7 +567,12 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
 
     const updated: RetroCardType = { ...current, content: text, assignee: assignee || undefined, dueDate: dueDate || undefined };
     trackOptimistic(updated);
-    retroApi.saveOrUpdateCard(boardId, updated)
+    // Só o que mudou: o resto do cartão pode ter sido mexido por outra pessoa durante a edição.
+    const patch: RetroCardPatch = {};
+    if (text !== current.content) patch.content = text;
+    if ((assignee || undefined) !== (current.assignee || undefined)) patch.assignee = assignee || null;
+    if ((dueDate || undefined) !== (current.dueDate || undefined)) patch.dueDate = dueDate || null;
+    retroApi.patchCard(boardId, cardId, patch)
       .then((saved) => { settleCard(cardId); applyServerCard(saved); })
       .catch((err) => {
         console.error(err);
@@ -643,7 +665,7 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
 
     const updated = { ...current, reactions: newReactions };
     trackOptimistic(updated);
-    retroApi.saveOrUpdateCard(boardId, updated)
+    retroApi.patchCard(boardId, cardId, { reaction: wasActiveOnThisType ? null : type })
       .then((saved) => { settleCard(cardId); applyServerCard(saved); })
       .catch((err) => {
         console.error(err);
@@ -661,7 +683,7 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
 
     const updated = { ...current, isDone };
     trackOptimistic(updated);
-    retroApi.saveOrUpdateCard(boardId, updated)
+    retroApi.patchCard(boardId, cardId, { isDone })
       .then((saved) => { settleCard(cardId); applyServerCard(saved); })
       .catch((err) => {
         console.error(err);
@@ -711,6 +733,8 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
 
       setOptimisticCards((prev) => uniqueById([...prev, ...newCards]));
       await retroApi.importActions(boardId, newCards);
+      // Não depende do aviso do WebSocket: sem ele as ações sumiam da tela na próxima atualização.
+      setCards((prev) => importCards(prev, newCards.filter((n) => !prev.some((c) => c.id === n.id))));
 
       const origem = entries.length === 1 ? `"${entries[0].board.title || 'retro anterior'}"` : `${entries.length} retros anteriores`;
       toast({
@@ -776,7 +800,9 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
 
     if (plan.kind === 'ignore') return;
     if (plan.kind === 'blocked') {
-      if (plan.reason === 'anonymous') {
+      if (plan.reason === 'hidden-to-action') {
+        toast({ title: 'Revele os cartões antes', description: 'O texto das ações aparece para todos: levar um cartão oculto para lá mostraria o que a pessoa escreveu.', variant: 'destructive' });
+      } else if (plan.reason === 'anonymous') {
         toast({ title: 'Cartão de outra pessoa', description: 'Durante a fase anônima só o autor ou o facilitador move o cartão.', variant: 'destructive' });
       } else {
         toast({
@@ -791,15 +817,20 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
     const { moves } = plan;
     moves.forEach(trackOptimistic);
     try {
-      const saved = await Promise.all(moves.map((m) => retroApi.saveOrUpdateCard(boardId, m)));
+      const before = new Map(cardsRef.current.map((c) => [c.id, c.columnKey]));
+      const saved = await Promise.all(moves.map((m) => retroApi.patchCard(boardId, m.id, {
+        order: m.order,
+        ...(before.get(m.id) !== m.columnKey ? { columnKey: m.columnKey } : {}),
+      })));
       moves.forEach((m) => settleCard(m.id));
       saved.forEach(applyServerCard);
     } catch (error: any) {
       console.error('Erro ao mover cartão:', error);
       moves.forEach((m) => { settleCard(m.id); revertCard(m.id); });
+      if (moves.length > 1) void reloadBoardData(); // parte da coluna pode ter sido renumerada
       toast({ title: 'Não foi possível mover o cartão', description: error?.message || 'Tente novamente.', variant: 'destructive' });
     }
-  }, [boardId, userProfile, boardData, isCurrentUserCreator, toast, trackOptimistic, settleCard, applyServerCard, revertCard]);
+  }, [boardId, userProfile, boardData, isCurrentUserCreator, toast, trackOptimistic, settleCard, applyServerCard, revertCard, reloadBoardData]);
 
   const handleRemoveParticipant = useCallback(async (participantId: string): Promise<boolean> => {
     if (!boardId) return false;
@@ -811,10 +842,6 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
       return false;
     }
     setParticipants((prev) => removeById(prev, participantId));
-    const ids = (boardRef.current?.participantIds || []).filter((id) => id !== participantId);
-    retroApi.patchBoard(boardId, { participantIds: ids })
-      .then((updated) => { if (updated?.id) setBoardData(updated); })
-      .catch((err) => console.error('Erro ao atualizar a lista de participantes do quadro:', err));
     return true;
   }, [boardId, toast]);
 
@@ -893,9 +920,11 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
     const board = boardRef.current;
     if (!board || board.creatorId !== userProfile?.id) return;
     if (board.timer?.status !== 'running') return;
-    if (!late && board.autoRevealOnTimerEnd && !board.isCardsRevealed) patchBoard({ isCardsRevealed: true });
     const next = resetTimer(board.timer);
-    if (next) patchBoard({ timer: next });
+    if (!next) return;
+    // Uma gravação só: com duas, uma podia falhar e deixar o relógio zerado sem revelar (ou o contrário).
+    const reveal = !late && board.autoRevealOnTimerEnd && !board.isCardsRevealed;
+    patchBoard({ timer: next, ...(reveal ? { isCardsRevealed: true } : {}) });
   }, [patchBoard, userProfile?.id]);
 
   // ---- Configurações do facilitador ----
@@ -999,7 +1028,7 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
     return (
       <RoomMessage
         title="Entre para abrir este quadro"
-        action={<ModalButton variant="primary" onClick={() => router.push('/login')}>Ir para o login</ModalButton>}
+        action={<ModalButton variant="primary" onClick={() => router.push(`/login?returnUrl=${encodeURIComponent(`/retro/${boardId}`)}`)}>Ir para o login</ModalButton>}
       >
         Sua sessão expirou ou você ainda não entrou. Faça login e volte para este link.
       </RoomMessage>
@@ -1049,9 +1078,24 @@ export default function RetroRoomPage({ params }: { params: Promise<{ id: string
   }
 
   if (!boardData) return <NotFound resourceName="quadro retrospectivo" />;
+  if (!currentUser && (joinError || removed)) {
+    return (
+      <RoomMessage
+        title={joinError ? 'Não foi possível entrar na retro' : 'Você saiu desta retro'}
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <ModalButton onClick={() => router.push('/retro')}>Ver as retros</ModalButton>
+            <ModalButton variant="primary" onClick={handleRejoin}>{joinError ? 'Tentar de novo' : 'Entrar de novo'}</ModalButton>
+          </div>
+        }
+      >
+        {joinError ?? 'O facilitador tirou você da lista, ou você saiu por outra aba. Os cartões que você escreveu continuam no quadro.'}
+      </RoomMessage>
+    );
+  }
   if (!currentUser) return <LoadingScreen message="Entrando" submessage="Validando seu acesso ao quadro..." />;
 
-  const needsHealthCheck = !!boardData.healthCheckEnabled && !currentUser.healthCheckAnswer;
+  const needsHealthCheck = !!boardData.healthCheckEnabled && !currentUser.healthCheckAnswer && !isFinished;
 
   return (
     <>

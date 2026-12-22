@@ -114,6 +114,8 @@ function RetroColumnComponent({
     () => (onlyVoted && isFeedbackColumn ? sortedCards.filter((c) => c.votes.length > 0) : sortedCards),
     [onlyVoted, isFeedbackColumn, sortedCards]
   );
+  // Só se junta com cartão do mesmo painel: os das outras colunas não se oferecem como destino.
+  const mergingHere = mergingSourceId && cards.some((c) => c.id === mergingSourceId) ? mergingSourceId : null;
   const cardIds = useMemo(() => visibleCards.map((c) => c.id), [visibleCards]);
 
   // Mais votados da coluna (destaque): só durante e depois da votação.
@@ -361,7 +363,7 @@ function RetroColumnComponent({
               votingStatus={votingStatus}
               participants={participants}
               isAuthorsRevealed={boardData.isAuthorsRevealed === true}
-              mergingSourceId={mergingSourceId}
+              mergingSourceId={mergingHere}
               isTopVoted={topVotes > 0 && card.votes.length === topVotes}
               large={present}
               readOnly={readOnly}

@@ -38,6 +38,32 @@ export function pendingActionsOf(board: Pick<RetroBoard, 'columns'>, cards: read
   return cards.filter((c) => ids.has(c.columnKey) && c.isDone !== true && !!c.content?.trim());
 }
 
+/** A mesma ação em retros diferentes: a retro onde ela nasceu e o texto (o vínculo entre as cópias que o quadro guarda). */
+function actionKey(boardId: string, card: RetroCard): string {
+  return `${card.carriedFromBoardId || boardId}|${(card.content || '').trim().toLowerCase()}`;
+}
+
+/**
+ * Ações ainda abertas de várias retros, cada uma só na retro mais recente em que aparece. Importar uma ação cria uma
+ * cópia e a original continua "aberta" para sempre: sem isto ela aparecia uma vez por retro e, concluída na última,
+ * seguia pendente nas anteriores. `alreadyHere` = cartões da retro atual (o que já foi trazido não volta à lista).
+ */
+export function openActionsByBoard(
+  sources: readonly { board: Pick<RetroBoard, 'id' | 'columns' | 'createdAt'>; cards: readonly RetroCard[] }[],
+  alreadyHere: readonly RetroCard[] = [],
+): Map<string, RetroCard[]> {
+  const seen = new Set(alreadyHere.filter((c) => c.carriedFromBoardId).map((c) => actionKey(c.boardId, c)));
+  const result = new Map<string, RetroCard[]>();
+  const newestFirst = [...sources].sort((a, b) => (Date.parse(b.board.createdAt) || 0) - (Date.parse(a.board.createdAt) || 0));
+  for (const { board, cards } of newestFirst) {
+    const open = pendingActionsOf(board, cards).filter((c) => !seen.has(actionKey(board.id, c)));
+    if (open.length > 0) result.set(board.id, open);
+    const ids = actionColumnIds(board);
+    cards.filter((c) => ids.has(c.columnKey)).forEach((c) => seen.add(actionKey(board.id, c)));
+  }
+  return result;
+}
+
 export interface RetroBoardSummary {
   /** Cartões de feedback (fora das colunas de ação). */
   cards: number;

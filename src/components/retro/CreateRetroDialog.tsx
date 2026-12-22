@@ -175,7 +175,8 @@ export function CreateRetroDialog({ open, onOpenChange, onCreatingChange, preset
       customColumns,
       settings,
       healthCheckQuestion,
-      squadId: activeSquadId || undefined,
+      // A squad do campo, não a ativa: escolher outra gravava a retro na lista da ativa.
+      squadId: team || activeSquadId || undefined,
       sprintId: sprintId || undefined,
     });
 

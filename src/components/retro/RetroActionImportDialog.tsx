@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { History, ListTodo, RefreshCw } from 'lucide-react';
 import { retroApi } from '@/app/retro/api';
 import { Modal, ModalButton } from '@/components/room-kit';
-import { pendingActionsOf } from '@/lib/retro-lobby';
+import { openActionsByBoard } from '@/lib/retro-lobby';
 import { formatDueDate } from './retro-room-logic';
 import type { RetroBoard, RetroCard } from '@/lib/types';
 
@@ -26,8 +26,13 @@ interface RetroActionImportDialogProps {
   /** Squad.id real: `team` é só o nome de exibição e pode colidir entre squads. */
   squadId?: string;
   currentBoardId: string;
+  /** Cartões desta retro: o que já foi trazido não aparece de novo. */
+  currentCards?: readonly RetroCard[];
   onImport: (entries: RetroImportEntry[]) => void;
 }
+
+/** Uma leitura por retro: as mais recentes bastam (as ações seguem de uma para a outra) e a rede agradece. */
+const MAX_BOARDS = 20;
 
 const formatDate = (dateStr?: string) => {
   if (!dateStr) return '';
@@ -36,12 +41,14 @@ const formatDate = (dateStr?: string) => {
 };
 
 /** Traz para esta retro as ações ainda abertas das retros anteriores da squad. O facilitador marca quais. */
-export function RetroActionImportDialog({ isOpen, onClose, team, squadId, currentBoardId, onImport }: RetroActionImportDialogProps) {
+export function RetroActionImportDialog({ isOpen, onClose, team, squadId, currentBoardId, currentCards, onImport }: RetroActionImportDialogProps) {
   const [groups, setGroups] = useState<PendingGroup[]>([]);
   const [loading, setLoading] = useState(false);
   // Falha de rede não é "nenhuma ação pendente": a tela diz que não conseguiu e deixa tentar de novo.
   const [failedBoards, setFailedBoards] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
+  const currentCardsRef = useRef(currentCards);
+  useEffect(() => { currentCardsRef.current = currentCards; }, [currentCards]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const fetchPending = useCallback(async () => {
@@ -50,19 +57,24 @@ export function RetroActionImportDialog({ isOpen, onClose, team, squadId, curren
     setFailedBoards(0);
     try {
       const allBoards = squadId ? await retroApi.listBoards({ squadId }) : await retroApi.listBoards({ team });
-      const candidates = allBoards.filter((b) => b.id !== currentBoardId);
+      const candidates = allBoards
+        .filter((b) => b.id !== currentBoardId)
+        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+        .slice(0, MAX_BOARDS);
 
       const settled = await Promise.allSettled(candidates.map(async (board) => {
         const cardsList = await retroApi.getCards(board.id);
-        return { board, pendingCards: pendingActionsOf(board, cardsList) };
+        return { board, cards: cardsList };
       }));
 
       const results = settled.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
       setFailedBoards(settled.length - results.length);
 
-      const sorted = results
-        .filter((g) => g.pendingCards.length > 0)
-        .sort((a, b) => (b.board.createdAt || '').localeCompare(a.board.createdAt || ''));
+      const open = openActionsByBoard(results, currentCardsRef.current);
+      const sorted = results.flatMap(({ board }) => {
+        const pendingCards = open.get(board.id);
+        return pendingCards ? [{ board, pendingCards }] : [];
+      });
       setGroups(sorted);
       setSelected(new Set(sorted.flatMap((g) => g.pendingCards.map((c) => c.id))));
     } catch (error) {
@@ -137,7 +149,7 @@ export function RetroActionImportDialog({ isOpen, onClose, team, squadId, curren
             <p className="m-0 max-w-xs text-sm text-muted-foreground">
               {failedBoards > 0
                 ? `Não consegui ler ${failedBoards} retro${failedBoards > 1 ? 's' : ''} anterior${failedBoards > 1 ? 'es' : ''}. As demais não têm ações em aberto.`
-                : 'As retros anteriores deste time não têm ações em aberto.'}
+                : 'As retros anteriores deste time não têm ações em aberto que já não estejam aqui.'}
             </p>
             {failedBoards > 0 && <ModalButton onClick={() => void fetchPending()}>Tentar de novo</ModalButton>}
           </div>

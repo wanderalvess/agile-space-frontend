@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
     addOrUpdateParticipant: vi.fn(),
     removeParticipant: vi.fn(),
     saveOrUpdateCard: vi.fn(),
+    patchCard: vi.fn(),
     deleteCard: vi.fn(),
     importActions: vi.fn(),
     getChatMessages: vi.fn(),
@@ -121,6 +122,7 @@ beforeEach(() => {
   api.getChatMessages.mockResolvedValue([]);
   api.addOrUpdateParticipant.mockImplementation(async (_id: string, p: RetroParticipant) => p);
   api.saveOrUpdateCard.mockImplementation(async (_id: string, c: RetroCard) => c);
+  api.patchCard.mockImplementation(async (_id: string, cardId: string, { reaction: _r, ...p }: any) => ({ ...serverCards.find((c) => c.id === cardId)!, ...p }));
   api.toggleVote.mockImplementation(async (_id: string, cardId: string) => ({ ...serverCards.find((c) => c.id === cardId)!, votes: ['me'] }));
   api.resetVotes.mockImplementation(async () => { serverBoard = { ...serverBoard, votingStatus: 'disabled' }; return serverBoard; });
   api.removeParticipant.mockResolvedValue(undefined);
@@ -152,16 +154,41 @@ describe('carga e entrada na sala', () => {
     expect(latest().activeStage).toBe('wentWell');
   });
 
-  it('quem ainda não é participante entra sozinho, com o papel do cargo, e entra em participantIds', async () => {
+  it('quem ainda não é participante entra sozinho, com o papel do cargo, sem regravar o quadro', async () => {
     serverParticipants = [{ id: 'u3', boardId: 'b1', nickname: 'Bruno', role: 'QA', isCreator: false }];
     serverBoard = { ...serverBoard, creatorId: 'u3', participantIds: ['u3'] };
     await mount();
     await waitFor(() => expect(api.addOrUpdateParticipant).toHaveBeenCalled());
     const entry = api.addOrUpdateParticipant.mock.calls[0][1];
     expect(entry).toMatchObject({ id: 'me', nickname: 'Ana Souza', role: 'DEV', isCreator: false });
-    expect(api.patchBoard).toHaveBeenCalledWith('b1', { participantIds: ['u3', 'me'] });
-    // Só participantIds: gravar o quadro inteiro desfazia fase, timer e votação do facilitador.
-    expect(Object.keys(api.patchBoard.mock.calls[0][1])).toEqual(['participantIds']);
+    expect(api.patchBoard).not.toHaveBeenCalled();
+  });
+
+  it('entrada recusada mostra o motivo do servidor e "Tentar de novo", em vez de "Entrando" sem fim', async () => {
+    serverParticipants = [];
+    api.addOrUpdateParticipant.mockRejectedValueOnce(new RetroApiError('O facilitador tirou você desta retro.', 403));
+    await act(async () => { render(<Suspense fallback={null}><RetroRoomPage params={Promise.resolve({ id: 'b1' })} /></Suspense>); });
+    expect(await screen.findByText('O facilitador tirou você desta retro.')).toBeTruthy();
+    expect(api.addOrUpdateParticipant).toHaveBeenCalledTimes(1);
+    await act(async () => { screen.getByText('Tentar de novo').click(); });
+    await waitFor(() => expect(screen.getByTestId('room')).toBeTruthy());
+  });
+
+  it('recarga que começou antes da entrada não tira a pessoa da sala', async () => {
+    serverParticipants = [];
+    let release: (v: RetroParticipant[]) => void = () => {};
+    await mount();
+    await waitFor(() => expect(latest()).toBeTruthy());
+    cleanup();
+    let join: (p: unknown) => void = () => {};
+    api.addOrUpdateParticipant.mockImplementationOnce(() => new Promise((r) => { join = r; }));
+    await act(async () => { render(<Suspense fallback={null}><RetroRoomPage params={Promise.resolve({ id: 'b1' })} /></Suspense>); });
+    api.getParticipants.mockImplementationOnce(() => new Promise((r) => { release = r; }));
+    await act(async () => { state.socket.onOpen(); });
+    await act(async () => { join({}); });
+    expect(screen.getByTestId('room')).toBeTruthy();
+    await act(async () => { release([]); });
+    expect(screen.getByTestId('room')).toBeTruthy();
   });
 
   it('não repete a entrada nem em render duplo', async () => {
@@ -398,9 +425,10 @@ describe('cartões', () => {
   it('editar só grava se mudou algo; excluir remove depois que o servidor confirma', async () => {
     await mount();
     await call(() => latest().onUpdateCard('c1', 'texto c1'));
-    expect(api.saveOrUpdateCard).not.toHaveBeenCalled();
+    expect(api.patchCard).not.toHaveBeenCalled();
     await call(() => latest().onUpdateCard('c1', 'texto novo', 'Carla', '2025-10-30'));
-    expect(api.saveOrUpdateCard.mock.calls[0][1]).toMatchObject({ id: 'c1', content: 'texto novo', assignee: 'Carla', dueDate: '2025-10-30' });
+    expect(api.patchCard.mock.calls[0][2]).toEqual({ content: 'texto novo', assignee: 'Carla', dueDate: '2025-10-30' });
+    expect(api.patchCard.mock.calls[0].slice(0, 2)).toEqual(['b1', 'c1']);
     await call(() => latest().onDeleteCard('c2'));
     expect(api.deleteCard).toHaveBeenCalledWith('b1', 'c2');
     expect(latest().cards.some((c: RetroCard) => c.id === 'c2')).toBe(false);
@@ -418,16 +446,16 @@ describe('cartões', () => {
     serverCards = [card({ id: 'c1', reactions: { up: ['me', 'u3'], love: [] } })];
     await mount();
     await call(() => latest().onToggleReaction('c1', 'wow', []));
-    const saved = api.saveOrUpdateCard.mock.calls[0][1];
-    expect(saved.reactions.up).toEqual(['u3']);
-    expect(saved.reactions.wow).toEqual(['me']);
+    expect(api.patchCard).toHaveBeenCalledWith('b1', 'c1', { reaction: 'wow' });
+    await call(() => latest().onToggleReaction('c1', 'up', ['me', 'u3']));
+    expect(api.patchCard).toHaveBeenLastCalledWith('b1', 'c1', { reaction: null });
   });
 
   it('marcar ação como concluída grava o status', async () => {
     serverCards = [card({ id: 'a1', columnKey: 'actionItems' })];
     await mount();
     await call(() => latest().onToggleDone('a1', true));
-    expect(api.saveOrUpdateCard.mock.calls[0][1]).toMatchObject({ id: 'a1', isDone: true });
+    expect(api.patchCard.mock.calls[0][2]).toEqual({ isDone: true });
   });
 });
 
@@ -472,9 +500,9 @@ describe('juntar, arrastar e importar', () => {
     await mount();
     const over = (id: string, isColumn: boolean) => ({ active: { id: 'c1' }, over: { id, data: { current: isColumn ? { type: 'column' } : {} } } });
     await call(() => latest().onDragEnd(over('wentWell', true)));
-    expect(api.saveOrUpdateCard).not.toHaveBeenCalled();
+    expect(api.patchCard).not.toHaveBeenCalled();
     await call(() => latest().onDragEnd(over('toImprove', true)));
-    expect(api.saveOrUpdateCard.mock.calls[0][1]).toMatchObject({ id: 'c1', columnKey: 'toImprove' });
+    expect(api.patchCard.mock.calls[0][2]).toEqual({ columnKey: 'toImprove', order: 2000 });
   });
 
   it('arrastar na fase anônima: só autor ou facilitador', async () => {
@@ -482,7 +510,7 @@ describe('juntar, arrastar e importar', () => {
     serverParticipants = [{ id: 'me', boardId: 'b1', nickname: 'Ana', role: 'DEV', isCreator: false }, { id: 'u3', boardId: 'b1', nickname: 'Bruno', role: 'QA', isCreator: true }];
     await mount();
     await call(() => latest().onDragEnd({ active: { id: 'c1' }, over: { id: 'toImprove', data: { current: { type: 'column' } } } }));
-    expect(api.saveOrUpdateCard).not.toHaveBeenCalled();
+    expect(api.patchCard).not.toHaveBeenCalled();
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Cartão de outra pessoa' }));
   });
 
@@ -545,8 +573,9 @@ describe('timer e facilitador', () => {
     serverBoard = { ...serverBoard, isCardsRevealed: false, votingStatus: 'disabled', autoRevealOnTimerEnd: true, timer: { status: 'running', endTime: Date.now() - 100, initialDuration: 300, remainingOnPause: 300 } };
     await mount();
     await call(() => latest().onTimerExpire({ late: false }));
-    expect(api.patchBoard).toHaveBeenCalledWith('b1', { isCardsRevealed: true });
-    expect(api.patchBoard.mock.calls.at(-1)![1].timer).toMatchObject({ status: 'stopped', endTime: null });
+    expect(api.patchBoard).toHaveBeenCalledTimes(1);
+    expect(api.patchBoard.mock.calls[0][1].isCardsRevealed).toBe(true);
+    expect(api.patchBoard.mock.calls[0][1].timer).toMatchObject({ status: 'stopped', endTime: null });
   });
 
   it('fim atrasado (tela aberta depois) só encerra o timer, sem revelar', async () => {
@@ -627,14 +656,13 @@ describe('etapa sincronizada, colunas e resumo', () => {
 });
 
 describe('pessoas e check-in', () => {
-  it('remover participante: chama o servidor, tira da lista e atualiza participantIds', async () => {
+  it('remover participante: chama o servidor e tira da lista', async () => {
     serverBoard = { ...serverBoard, participantIds: ['me', 'u3'] };
     await mount();
     let ok: boolean | undefined;
     await call(async () => { ok = await latest().onRemoveParticipant('u3'); });
     expect(ok).toBe(true);
     expect(api.removeParticipant).toHaveBeenCalledWith('b1', 'u3');
-    expect(api.patchBoard).toHaveBeenCalledWith('b1', { participantIds: ['me'] });
     expect(latest().participants.map((p: RetroParticipant) => p.id)).toEqual(['me']);
   });
 
@@ -661,12 +689,28 @@ describe('pessoas e check-in', () => {
 
   it('sair da retro: só vai para a Home depois que o servidor confirmou', async () => {
     await mount();
+    api.addOrUpdateParticipant.mockClear(); // a sincronização do perfil ao abrir não conta
     api.removeParticipant.mockRejectedValueOnce(new Error('falhou'));
     await call(() => latest().onLeaveBoard());
     expect(router.push).not.toHaveBeenCalled();
     await call(() => latest().onLeaveBoard());
     expect(api.removeParticipant).toHaveBeenLastCalledWith('b1', 'me');
     expect(router.push).toHaveBeenCalledWith('/');
+    // Já estava na lista ao abrir (F5): sair não pode colocar a pessoa de volta.
+    expect(api.addOrUpdateParticipant).not.toHaveBeenCalled();
+  });
+
+  it('removido pelo facilitador: vê o aviso, não volta sozinho e só entra de novo quando pede', async () => {
+    await mount();
+    api.addOrUpdateParticipant.mockClear(); // a sincronização do perfil ao abrir não conta
+    await emit('PARTICIPANT_LEFT', { userId: 'me' });
+    expect(screen.getByText('Você saiu desta retro')).toBeTruthy();
+    expect(api.addOrUpdateParticipant).not.toHaveBeenCalled();
+    expect(stopSocket).toHaveBeenCalled();
+    serverParticipants = serverParticipants.filter((p) => p.id !== 'me');
+    await act(async () => { screen.getByText('Entrar de novo').click(); });
+    await waitFor(() => expect(api.addOrUpdateParticipant).toHaveBeenCalledTimes(1));
+    expect(screen.getByTestId('room')).toBeTruthy();
   });
 
   it('check-in ligado e sem resposta trava a sala até responder; a resposta é gravada na hora', async () => {
@@ -782,7 +826,7 @@ describe('encerrar, reabrir e somente leitura (backend novo)', () => {
     newBackend({ creatorId: 'u3', lifecycleStatus: 'FINISHED' });
     await mount();
     await call(() => latest().onDragEnd({ active: { id: 'c1' }, over: { id: 'toImprove', data: { current: { type: 'column' } } } }));
-    expect(api.saveOrUpdateCard).not.toHaveBeenCalled();
+    expect(api.patchCard).not.toHaveBeenCalled();
   });
 });
 
