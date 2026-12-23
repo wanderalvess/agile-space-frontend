@@ -1,5 +1,23 @@
 [
   {
+    "tag": "v4.58.0",
+    "date": "23 de Dezembro, 2026",
+    "title": "Segurança reforçada e revisão da Squad, dos chamados, do Conhecimento e da entrada",
+    "description": "O acesso ao portal ficou mais protegido, e quatro partes do sistema foram revisadas de ponta a ponta.",
+    "changes": [
+      "Segurança: o servidor recusa endereços escritos de forma estranha, a conta apagada ou desativada perde o acesso na hora e as bibliotecas foram atualizadas.",
+      "Chamados: responder já muda a situação para Em andamento, e a lista mostra quando a pessoa respondeu.",
+      "Desenvolvedor(a) ou Analista de QA? Troque você mesmo em Meu perfil › Cargo, sem abrir pedido.",
+      "Squad: \"Horas lançadas\" compara só os dias já lidos do Jira, e a Capacidade mostra só as horas da sprint atual.",
+      "O Quadro sempre abre o que a squad escolheu, e nada da squad anterior fica na tela ao trocar.",
+      "O cadastro liga você à conta certa do Jira, para lembretes e Meu trabalho aparecerem.",
+      "O sino não esvazia mais quando a internet falha, e só marca como lido o que foi lido de verdade.",
+      "Conhecimento: o artigo editado vale na hora na busca e no assistente, e baixar em Markdown mantém links, tabelas e código.",
+      "Token vencido do Jira ou do TDN não tira mais você do portal.",
+      "Jolt avisa qual operação da spec está errada e não arredonda mais números grandes."
+    ]
+  },
+  {
     "tag": "v4.57.0",
     "date": "23 de Dezembro, 2026",
     "title": "Planejamento revisado",
