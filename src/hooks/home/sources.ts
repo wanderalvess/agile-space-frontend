@@ -9,6 +9,7 @@
  *   fetchAnnouncements        GET  /api/announcements/active            | legado: GET /api/public/announcements
  *   dismissAnnouncement       POST /api/announcements/{id}/dismiss      | legado: localStorage
  *   fetchNotifications        GET  /api/notifications?category=FOR_YOU|ANNOUNCEMENTS e /unread-count | legado: null
+ *   markNotificationRead      POST /api/notifications/{id}/read         | legado: localStorage
  *   markNotificationsRead     POST /api/notifications/read-all          | legado: localStorage
  *   fetchConversations        GET  /api/conversations                   | legado: null (sem mensagens)
  *   fetchContacts             GET  /api/conversations/contacts
@@ -238,6 +239,13 @@ export async function fetchNotifications(): Promise<NotificationFeed | null> {
 export async function fetchUnreadCounts(): Promise<UnreadCountDto | null> {
   const attempt = await viaContract('notifications', () => http<UnreadCountDto>('GET', '/notifications/unread-count'));
   return attempt.ok ? attempt.value : null;
+}
+
+/** Marca uma notificação como lida. Falha do servidor é lançada: quem chama devolve o item a não lido. */
+export async function markNotificationRead(userId: string, id: string): Promise<void> {
+  const serverId = serverNotificationId(id);
+  if (serverId) await http<void>('POST', `/notifications/${enc(serverId)}/read`);
+  else await markNotificationsRead(userId, [id]);
 }
 
 /** Marca como lidas: as do servidor num só POST (`read-all`), as de aviso antigo no navegador. */

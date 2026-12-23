@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   sendMessage: vi.fn(),
   markConversationRead: vi.fn(),
   markNotificationsRead: vi.fn(),
+  markNotificationRead: vi.fn(),
   onSignal: null as null | ((s: { type: string }) => void),
   stopChannel: vi.fn(),
 }));
@@ -46,6 +47,7 @@ vi.mock('../sources', async () => {
     sendMessage: mocks.sendMessage,
     markConversationRead: mocks.markConversationRead,
     markNotificationsRead: mocks.markNotificationsRead,
+    markNotificationRead: mocks.markNotificationRead,
   };
 });
 
@@ -71,6 +73,7 @@ beforeEach(() => {
   mocks.fetchSquadInfos.mockResolvedValue({});
   mocks.fetchConversations.mockResolvedValue(null);
   mocks.markNotificationsRead.mockResolvedValue(undefined);
+  mocks.markNotificationRead.mockResolvedValue(undefined);
   mocks.markConversationRead.mockResolvedValue(undefined);
 });
 
@@ -169,6 +172,29 @@ describe('useNotifications', () => {
     expect(mocks.markNotificationsRead).toHaveBeenCalledWith('u1', ['notification:n1', 'notification:n3']);
     await waitFor(() => expect(mocks.fetchNotifications.mock.calls.length).toBeGreaterThan(callsBefore));
     expect(result.current.unreadTotal).toBe(0);
+  });
+
+  it('abrir uma: só ela vira lida e sai da contagem na hora', async () => {
+    mocks.fetchNotifications.mockResolvedValue(feed());
+    const { result } = renderHook(() => useNotifications());
+    await waitFor(() => expect(result.current.unreadTotal).toBe(4));
+    await act(async () => { await result.current.markRead(result.current.byTab.foryou[0]); });
+    expect(mocks.markNotificationRead).toHaveBeenCalledWith('u1', 'notification:n1');
+    expect(result.current.byTab.foryou[0].unread).toBe(false);
+    expect(result.current.byTab.announcements[0].unread).toBe(true);
+    expect(result.current.unread).toEqual({ foryou: 0, messages: 2, announcements: 1, total: 3 });
+    await act(async () => { await result.current.markRead(result.current.byTab.foryou[0]); });
+    expect(mocks.markNotificationRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('servidor recusou: volta a não lida', async () => {
+    mocks.fetchNotifications.mockResolvedValue(feed());
+    mocks.markNotificationRead.mockRejectedValue(new Error('500'));
+    const { result } = renderHook(() => useNotifications());
+    await waitFor(() => expect(result.current.unreadTotal).toBe(4));
+    await act(async () => { await result.current.markRead(result.current.byTab.foryou[0]); });
+    expect(result.current.unreadTotal).toBe(4);
+    expect(result.current.byTab.foryou[0].unread).toBe(true);
   });
 
   it('sinal do canal do usuário refaz a leitura e encerra ao desmontar', async () => {

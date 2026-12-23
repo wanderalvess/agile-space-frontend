@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.55.1",
+    "date": "22 de Dezembro, 2026",
+    "title": "Notificação aberta fica como lida",
+    "description": "O sino passa a marcar como lida a notificação que você abre.",
+    "changes": [
+      "Clicar em Abrir marca a notificação como lida e baixa o número do sino na hora.",
+      "Clicar no ponto laranja marca só aquela como lida, sem sair da tela.",
+      "Marcar todas como lidas continua igual."
+    ]
+  },
+  {
     "tag": "v4.55.0",
     "date": "22 de Dezembro, 2026",
     "title": "Uma entrada só para as salas",

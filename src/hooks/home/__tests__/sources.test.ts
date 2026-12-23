@@ -37,6 +37,7 @@ import {
   fetchSquadSnapshot,
   loadDismissedAnnouncements,
   loadReadNotifications,
+  markNotificationRead,
   markNotificationsRead,
   openConversation,
   sendMessage,
@@ -205,6 +206,17 @@ describe('notificações', () => {
     serve('POST /notifications/read-all', { status: 204 });
     await markNotificationsRead('u1', ['notification:n1', 'announcement:a2']);
     expect(calls).toContain('POST /notifications/read-all');
+    expect([...loadReadNotifications('u1')]).toEqual(['announcement:a2']);
+  });
+
+  it('marcar uma: só o POST dela; falha é lançada; aviso antigo fica no navegador', async () => {
+    serve('POST /notifications/n1/read', { status: 204 });
+    await markNotificationRead('u1', 'notification:n1');
+    expect(calls).toContain('POST /notifications/n1/read');
+    expect(calls).not.toContain('POST /notifications/read-all');
+    serve('POST /notifications/n2/read', { status: 500 });
+    await expect(markNotificationRead('u1', 'notification:n2')).rejects.toBeTruthy();
+    await markNotificationRead('u1', 'announcement:a2');
     expect([...loadReadNotifications('u1')]).toEqual(['announcement:a2']);
   });
 

@@ -32,7 +32,7 @@ const ICONS: Record<NonNullable<HomeNotification['icon']>, LucideIcon> = {
   message: MessageSquare,
 };
 
-function NotificationRow({ n, now }: { n: HomeNotification; now: Date }) {
+function NotificationRow({ n, now, onRead }: { n: HomeNotification; now: Date; onRead: (n: HomeNotification) => void }) {
   return (
     <li className="flex items-start gap-2.5 rounded-xl p-2.5 transition-colors hover:bg-muted/50">
       {n.personName ? (
@@ -49,6 +49,9 @@ function NotificationRow({ n, now }: { n: HomeNotification; now: Date }) {
         {n.cta && (
           <Link
             href={n.cta.href}
+            // Abrir é ler, também em outra aba (botão do meio cai no auxclick).
+            onClick={() => onRead(n)}
+            onAuxClick={(e) => { if (e.button === 1) onRead(n); }}
             className={cn(
               'mt-1 inline-flex h-7 items-center self-start rounded-md bg-primary px-2.5 text-xs font-bold text-primary-foreground',
               FOCUS_RING,
@@ -58,7 +61,17 @@ function NotificationRow({ n, now }: { n: HomeNotification; now: Date }) {
           </Link>
         )}
       </span>
-      {n.unread && <span role="img" aria-label="Não lida" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+      {n.unread && (
+        <button
+          type="button"
+          onClick={() => onRead(n)}
+          aria-label={`Não lida. Marcar como lida: ${n.who}`}
+          title="Marcar como lida"
+          className={cn('-mr-1 -mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-primary/10', FOCUS_RING)}
+        >
+          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
+        </button>
+      )}
     </li>
   );
 }
@@ -66,7 +79,7 @@ function NotificationRow({ n, now }: { n: HomeNotification; now: Date }) {
 /** Sino do cabeçalho: contador de não lidas e central com as abas Para você, Mensagens e Avisos. */
 export function NotificationCenter() {
   const { session } = useAuth();
-  const { byTab, unread, unreadTotal, markAllRead, tick, refresh } = useNotifications();
+  const { byTab, unread, unreadTotal, markAllRead, markRead, tick, refresh } = useNotifications();
   const { conversations, available } = useConversationList(!!session, tick);
   const [tab, setTab] = useState<NotificationTab>('foryou');
   const now = useNow();
@@ -155,7 +168,7 @@ export function NotificationCenter() {
               ) : (
                 <ul className="flex max-h-[380px] flex-col gap-0.5 overflow-y-auto p-1.5">
                   {byTab[t.id].map((n) => (
-                    <NotificationRow key={n.id} n={n} now={now} />
+                    <NotificationRow key={n.id} n={n} now={now} onRead={(item) => void markRead(item)} />
                   ))}
                 </ul>
               )}

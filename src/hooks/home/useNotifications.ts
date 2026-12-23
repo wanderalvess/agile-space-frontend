@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { getAuthToken } from '@/lib/auth-client';
 import { announcementsToNotifications, unreadByTab } from './derive';
-import { fetchAnnouncements, fetchNotifications, loadReadNotifications, markNotificationsRead } from './sources';
+import { fetchAnnouncements, fetchNotifications, loadReadNotifications, markNotificationRead, markNotificationsRead } from './sources';
 import { NO_UNREAD, type HomeAnnouncement, type HomeNotification, type NotificationFeed, type NotificationTab, type UnreadCounts } from './types';
 import { useHomeResource, useNow } from './useHomeResource';
 import { buildUserChannelUrl, startUserChannel } from './userChannel';
@@ -66,10 +66,20 @@ export function useNotifications() {
   }, [items]);
 
   const unread = useMemo<UnreadCounts>(() => {
-    if (remote.data) return zeroedFor === remote.data ? NO_UNREAD : remote.data.unread;
+    if (remote.data) {
+      if (zeroedFor === remote.data) return NO_UNREAD;
+      // Desconta as lidas agora, que o contador do servidor ainda não sabe.
+      const counts = { ...remote.data.unread };
+      for (const n of remote.data.items) {
+        if (!n.unread || !readIds.has(n.id)) continue;
+        if (counts[n.tab] > 0) counts[n.tab] -= 1;
+        if (counts.total > 0) counts.total -= 1;
+      }
+      return counts;
+    }
     const local = unreadByTab(items);
     return { ...local, total: local.foryou + local.messages + local.announcements };
-  }, [remote.data, zeroedFor, items]);
+  }, [remote.data, zeroedFor, items, readIds]);
 
   const markAllRead = useCallback(async () => {
     const ids = items.filter((n) => n.unread).map((n) => n.id);
@@ -79,11 +89,24 @@ export function useNotifications() {
     if (remote.data) refresh();
   }, [items, remote.data, userId, refresh]);
 
+  /** Uma só: some da contagem na hora e volta a não lida se o servidor recusar. */
+  const markRead = useCallback(async (n: HomeNotification) => {
+    if (!n.unread || !userId) return;
+    setAdded((prev) => new Set([...prev, n.id]));
+    try {
+      await markNotificationRead(userId, n.id);
+      refresh();
+    } catch {
+      setAdded((prev) => new Set([...prev].filter((id) => id !== n.id)));
+    }
+  }, [userId, refresh]);
+
   return {
     byTab,
     unread,
     unreadTotal: unread.total,
     markAllRead,
+    markRead,
     loading: remote.loading || legacyAnnouncements.loading,
     /** false enquanto só os avisos alimentam o sino. */
     hasBackendFeed,
