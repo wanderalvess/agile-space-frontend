@@ -46,8 +46,8 @@ export function generateCnpj(alphanumeric: boolean, branchIndex = 1, root?: stri
  * Gera `qty` (1..100) documentos. No modo filial (só CNPJ), todos compartilham a mesma raiz
  * e variam o número da filial (0001, 0002...).
  */
-export function generateBatch(type: DocType, qty: number, branchMode: boolean): string[] {
-  const n = Math.min(Math.max(1, Math.floor(qty) || 1), 100);
+export function generateBatch(type: DocType, qty: number, branchMode: boolean, max = 100): string[] {
+  const n = Math.min(Math.max(1, Math.floor(qty) || 1), max);
   if (type === 'CPF') return Array.from({ length: n }, generateCpf);
   const alpha = type === 'CNPJ_ALPHANUM';
   const root = branchMode ? randomString(8, alpha ? ALPHANUM : DIGITS) : undefined;

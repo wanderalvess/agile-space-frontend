@@ -7,7 +7,9 @@ type Tok = { t: 'str' | 'comment' | 'word' | 'sym'; v: string };
 
 function tokenize(sql: string): Tok[] {
   const toks: Tok[] = [];
-  const re = /('(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`)|(--[^\n]*|\/\*[\s\S]*?\*\/)|([A-Za-z_][\w$.]*|\d+(?:\.\d+)?|[@:#$]\w+)|(\s+)|(<=>|<>|<=|>=|!=|\|\||::|[\s\S])/g;
+  // Prefixos de texto (N'..', E'..'), nomes com acento, número em notação científica e operadores de mais de um
+  // caractere ficam inteiros: separados por espaço, o comando deixaria de rodar.
+  const re = /([NnEeBbXx]?'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`)|(--[^\n]*|\/\*[\s\S]*?\*\/)|([\p{L}_][\p{L}\p{N}_$#.]*|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[@:#$][\p{L}\p{N}_]+)|(\s+)|(<=>|->>|->|=>|:=|<>|<=|>=|!=|\|\||::|[\s\S])/gu;
   let m: RegExpExecArray | null;
   while ((m = re.exec(sql))) {
     if (m[1]) toks.push({ t: 'str', v: m[1] });
@@ -20,7 +22,7 @@ function tokenize(sql: string): Tok[] {
 
 // Cláusulas que começam em linha nova (nível base).
 const CLAUSES = new Set([
-  'SELECT', 'FROM', 'WHERE', 'GROUP BY', 'ORDER BY', 'HAVING', 'LIMIT', 'OFFSET', 'UNION', 'UNION ALL', 'INTERSECT', 'EXCEPT',
+  'SELECT', 'FROM', 'WHERE', 'GROUP BY', 'ORDER BY', 'HAVING', 'LIMIT', 'OFFSET', 'UNION', 'UNION ALL', 'INTERSECT', 'EXCEPT', 'MINUS',
   'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM', 'JOIN', 'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL JOIN',
   'CROSS JOIN', 'LEFT OUTER JOIN', 'RIGHT OUTER JOIN', 'FULL OUTER JOIN', 'WITH', 'RETURNING',
 ]);

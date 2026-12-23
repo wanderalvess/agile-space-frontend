@@ -14,6 +14,7 @@ import { useTdnSettings } from '@/hooks/useTdnSettings';
 import { searchTdn, TdnSearchResult, getTdnPageContent, importTdnToKnowledgeBase, parseConfluenceMacros } from '@/services/tdnService';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
+import { htmlToMarkdown } from '@/lib/knowledge-export';
 
 interface TdnImportDialogProps {
   open: boolean;
@@ -118,7 +119,7 @@ export function TdnImportDialog({ open, onClose, onImportSuccess, importedIds = 
       if (onImportSuccess) onImportSuccess();
     } catch (error) {
       console.error(error);
-      toast.error('Erro ao importar documento.');
+      toast.error(`Não foi possível importar "${item.title}": ${error instanceof Error ? error.message : 'erro desconhecido'}`);
     } finally {
       setImportingId(null);
     }
@@ -133,7 +134,7 @@ export function TdnImportDialog({ open, onClose, onImportSuccess, importedIds = 
       // Clean and structure Confluence macro contents
       const cleanContent = parseConfluenceMacros(content);
 
-      const blob = new Blob([cleanContent], { type: 'text/markdown;charset=utf-8;' });
+      const blob = new Blob([htmlToMarkdown(cleanContent)], { type: 'text/markdown;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -146,7 +147,7 @@ export function TdnImportDialog({ open, onClose, onImportSuccess, importedIds = 
       toast.success("Download iniciado!");
     } catch (error) {
       console.error(error);
-      toast.error('Erro ao baixar documento.');
+      toast.error(`Não foi possível baixar "${item.title}": ${error instanceof Error ? error.message : 'erro desconhecido'}`);
     } finally {
       setDownloadingId(null);
     }

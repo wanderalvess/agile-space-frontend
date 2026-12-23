@@ -3,6 +3,8 @@
  * quando o erro é uma vírgula esquecida, sabe corrigir.
  */
 
+import { reindentJson } from './json-raw';
+
 export interface JsonProblem {
   /** Linha e coluna (a partir de 1) do ponto onde o JSON deixou de fazer sentido; 0 quando o navegador não informa. */
   line: number;
@@ -79,5 +81,5 @@ export function tryFixJson(text: string): string | null {
 /** Indenta com 2 espaços; devolve null se o texto não for JSON válido. */
 export function formatJson(text: string): string | null {
   const check = checkJson(text);
-  return check.ok ? JSON.stringify(check.value, null, 2) : null;
+  return check.ok ? reindentJson(text, 2) : null;
 }

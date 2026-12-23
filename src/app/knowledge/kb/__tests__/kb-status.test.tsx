@@ -18,7 +18,7 @@ vi.mock('sonner', () => ({ toast: h.toast }));
 vi.mock('../../../../context/AuthContext', () => ({ useAuth: () => h.auth }));
 vi.mock('../../../../hooks/useTdnSettings', () => ({ useTdnSettings: () => ({ settings: null }) }));
 vi.mock('../../api', () => ({ knowledgeApi: h.api }));
-vi.mock('../../../../services/tdnService', () => ({ getTdnPageContent: vi.fn(), importTdnToKnowledgeBase: vi.fn(), parseConfluenceMacros: vi.fn() }));
+vi.mock('../../../../services/tdnService', () => ({ getTdnPageContent: vi.fn(), importTdnToKnowledgeBase: vi.fn(), parseConfluenceMacros: vi.fn(), tdnSourceHtml: vi.fn(() => '') }));
 vi.mock('../../../../components/knowledge/TdnImportDialog', () => ({ TdnImportDialog: () => null }));
 vi.mock('../../../../components/shared/ModuleIntegrationDialog', () => ({ ModuleIntegrationButton: () => null }));
 vi.mock('../../../../components/knowledge/DocumentHistory', () => ({ DocumentHistory: () => null }));
@@ -62,6 +62,14 @@ describe('Base de Conhecimento: Publicados, Meus rascunhos e Arquivados', () => 
     const group = screen.getByRole('group', { name: 'Estado dos artigos' });
     expect(group.querySelector('[aria-pressed="true"]')?.textContent).toBe('Publicados');
     expect(screen.getByText('Artigos ativos')).toBeTruthy();
+  });
+
+  it('com mais de 200 artigos busca as próximas páginas', async () => {
+    const first = Array.from({ length: 200 }, (_, i) => doc({ id: `p${i}`, title: `Artigo ${i}` }));
+    h.api.listDocuments.mockResolvedValueOnce({ content: first }).mockResolvedValueOnce({ content: [doc({ id: 'u', title: 'O de número 201' })] });
+    render(<KBExplorerPage />);
+    expect(await screen.findByText('O de número 201', undefined, { timeout: 5000 })).toBeTruthy();
+    expect(h.api.listDocuments).toHaveBeenLastCalledWith(undefined, undefined, 1, 200, undefined);
   });
 
   it('"Meus rascunhos" e "Arquivados" mandam ?status= e mostram o selo na linha', async () => {

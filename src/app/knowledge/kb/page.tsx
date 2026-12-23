@@ -38,11 +38,36 @@ import { AgileSpinner } from '@/components/ui/AgileSpinner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useTdnSettings } from '@/hooks/useTdnSettings';
-import { getTdnPageContent, importTdnToKnowledgeBase, parseConfluenceMacros } from '@/services/tdnService';
+import { getTdnPageContent, importTdnToKnowledgeBase, parseConfluenceMacros, tdnSourceHtml } from '@/services/tdnService';
 import { TdnImportDialog } from '@/components/knowledge/TdnImportDialog';
 import { ConfirmTrashDialog, type TrashTarget } from '@/components/knowledge/ConfirmTrashDialog';
 import { ModuleIntegrationButton } from '@/components/shared/ModuleIntegrationDialog';
 import { htmlToMarkdown, htmlToPlainText } from '@/lib/knowledge-export';
+import { slugify } from '@/lib/knowledge-reader';
+
+/** Resultado da sincronização: sem nenhum sucesso não aparece como sucesso. */
+function notifySync(done: number, total: number) {
+  const text = `${done} de ${plural(total, 'documento sincronizado', 'documentos sincronizados')} com o TDN.`;
+  if (total === 0) toast.error('Nenhum dos selecionados veio do TDN.');
+  else if (done === 0) toast.error(`${text} Veja os motivos na lista.`);
+  else if (done < total) toast.warning(`${text} Veja os que falharam na lista.`);
+  else toast.success(text);
+}
+
+const PAGE_SIZE = 200;
+/** Teto de segurança: 5.000 artigos. */
+const MAX_PAGES = 25;
+
+/** Todos os artigos do estado pedido: a primeira página sozinha escondia os que passavam de 200. */
+async function loadAllDocuments(status: string | undefined): Promise<KnowledgeDocument[]> {
+  const byId = new Map<string, KnowledgeDocument>();
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { content } = await knowledgeApi.listDocuments(undefined, undefined, page, PAGE_SIZE, status);
+    content.forEach((d) => byId.set(d.id, d));
+    if (content.length < PAGE_SIZE) break;
+  }
+  return [...byId.values()];
+}
 
 type KbStatusView = 'published' | 'draft' | 'archived';
 
@@ -119,7 +144,7 @@ function KBExplorerContent() {
     if (!selectedFile) return;
     
     let content = '';
-    let filename = `${selectedFile.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    let filename = slugify(selectedFile.title);
     let mimeType = 'text/plain';
 
     if (selectedFormat === 'md') {
@@ -177,12 +202,11 @@ function KBExplorerContent() {
       
       // Atualizar o estado local
       const cleanContent = parseConfluenceMacros(fullContent.content || '');
-      const sourceInfo = `\n\n---\n*Documento importado do TDN (${fullContent.space || 'Wiki'})*\n*Link original: [${fullContent.link}](${fullContent.link})*`;
 
       const updated = {
         ...selectedFile,
         title: `[TDN] ${fullContent.title}`,
-        content: cleanContent + sourceInfo,
+        content: cleanContent + tdnSourceHtml(fullContent.space, fullContent.link),
         tags: ['TDN', fullContent.space || 'Wiki', ...(fullContent.labels || [])].filter(Boolean) as string[],
         updatedAt: new Date().toISOString()
       };
@@ -242,7 +266,7 @@ function KBExplorerContent() {
 
     setFailedDocs(failedDocsList);
 
-    toast.success(`${tdnCount} de ${tdnDocs.length} manuais sincronizados com sucesso.`);
+    notifySync(tdnCount, tdnDocs.length);
     fetchDocuments();
     setIsSyncing(false);
   };
@@ -284,7 +308,7 @@ function KBExplorerContent() {
 
     setFailedDocs(failedDocsList);
 
-    toast.success(`${tdnCount} manuais sincronizados.`);
+    notifySync(tdnCount, tdnCount + failedDocsList.length);
     setSelectedIds(new Set());
     fetchDocuments();
     setIsSyncing(false);
@@ -297,7 +321,7 @@ function KBExplorerContent() {
       if (docItem) handleDownload(docItem);
     });
     setSelectedIds(new Set());
-    toast.success(`${selectedIds.size} downloads iniciados.`);
+    toast.success(`${plural(selectedIds.size, 'download iniciado', 'downloads iniciados')}.`);
   };
 
   // A exclusão pede confirmação num diálogo próprio (nada de window.confirm).
@@ -359,7 +383,7 @@ function KBExplorerContent() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${docItem.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`;
+    link.download = `${slugify(docItem.title)}.md`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -405,8 +429,7 @@ function KBExplorerContent() {
     if (!session) return;
     setIsLoading(true);
     try {
-      const response = await knowledgeApi.listDocuments(undefined, undefined, 0, 200, statusFilterParam(statusView));
-      setDocuments(response.content);
+      setDocuments(await loadAllDocuments(statusFilterParam(statusView)));
     } catch (err) {
       console.error(err);
       toast.error("Erro ao carregar documentos da base de conhecimento.");

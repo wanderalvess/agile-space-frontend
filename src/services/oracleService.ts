@@ -56,14 +56,11 @@ export const searchKnowledgeBase = async (_legacyFirestoreArg: unknown, searchTe
   try {
     // Se o cache estiver vazio ou expirado, busca da API REST (Spring Boot / PostgreSQL)
     if (allDocs.length === 0 || isCacheExpired) {
-      console.log('🔄 Cache KB vazio ou expirado. Buscando via API...');
       const response = await knowledgeApi.listDocuments(undefined, undefined, 0, 500);
       const fetchedDocs = response.content;
 
       state.setDocuments(fetchedDocs);
       allDocs = fetchedDocs;
-    } else {
-      console.log('⚡ Usando cache local para busca na KB');
     }
 
     const searchLower = normalize(searchTerm);

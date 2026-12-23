@@ -1,6 +1,8 @@
 // Modelo de requisição HTTP compartilhado entre "Cliente HTTP" (api-client) e "Snippets de API" (api-snippets):
 // montagem de URL, parse de cURL e geração de código em várias linguagens. Tudo puro (sem DOM).
 
+import { reindentJson } from '../json-raw';
+
 export interface KeyValue {
   id: string;
   key: string;
@@ -98,6 +100,16 @@ export function shellTokenize(input: string): string[] {
   return tokens;
 }
 
+/** btoa só aceita Latin-1: usuário ou senha com outro caractere derrubava a importação. */
+const base64Utf8 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+/** --data-urlencode: "nome=valor" codifica só o valor; "=valor" e "valor" codificam tudo. */
+function urlencodeData(part: string): string {
+  const at = part.indexOf('=');
+  if (at <= 0) return encodeURIComponent(at === 0 ? part.slice(1) : part);
+  return `${part.slice(0, at)}=${encodeURIComponent(part.slice(at + 1))}`;
+}
+
 /** Converte um comando cURL em RequestModel. Devolve null se não achar uma URL. */
 export function parseCurl(input: string): RequestModel | null {
   const t = shellTokenize(input.trim());
@@ -107,6 +119,9 @@ export function parseCurl(input: string): RequestModel | null {
   const headers: KeyValue[] = [];
   const dataParts: string[] = [];
   let basic = '';
+  let asQuery = false; // -G: os dados vão na URL
+  let isJson = false; // --json: atalho do curl para os dois cabeçalhos de JSON
+  let isHead = false; // -I
 
   for (let i = 0; i < t.length; i++) {
     const a = t[i];
@@ -117,7 +132,11 @@ export function parseCurl(input: string): RequestModel | null {
       const h = next();
       const idx = h.indexOf(':');
       if (idx > 0) headers.push(emptyKv(h.slice(0, idx).trim(), h.slice(idx + 1).trim()));
-    } else if (['-d', '--data', '--data-raw', '--data-binary', '--data-ascii', '--data-urlencode', '--body'].includes(a)) dataParts.push(next());
+    } else if (['-d', '--data', '--data-raw', '--data-binary', '--data-ascii', '--body'].includes(a)) dataParts.push(next());
+    else if (a === '--data-urlencode') dataParts.push(urlencodeData(next()));
+    else if (a === '--json') { dataParts.push(next()); isJson = true; }
+    else if (a === '-G' || a === '--get') asQuery = true;
+    else if (a === '-I' || a === '--head') isHead = true;
     else if (a === '-u' || a === '--user') basic = next();
     else if (a === '--url') rawUrl = next();
     else if (a === '-A' || a === '--user-agent') headers.push(emptyKv('User-Agent', next()));
@@ -127,8 +146,13 @@ export function parseCurl(input: string): RequestModel | null {
     // demais flags (-s, -k, -L, --compressed, -i...) não alteram a requisição
   }
   if (!rawUrl) return null;
-  if (basic) headers.push(emptyKv('Authorization', `Basic ${btoa(basic)}`));
-  if (!method) method = dataParts.length ? 'POST' : 'GET';
+  if (basic) headers.push(emptyKv('Authorization', `Basic ${base64Utf8(basic)}`));
+  const sendsBody = dataParts.length > 0 && !asQuery;
+  if (!method) method = isHead ? 'HEAD' : sendsBody ? 'POST' : 'GET';
+  const hasHeader = (name: string) => headers.some((x) => x.key.toLowerCase() === name);
+  if (isJson && !hasHeader('accept')) headers.push(emptyKv('Accept', 'application/json'));
+  // O curl manda formulário quando ninguém diz o tipo; sem isto a API recebia o corpo como text/plain.
+  if (sendsBody && !hasHeader('content-type')) headers.push(emptyKv('Content-Type', isJson ? 'application/json' : 'application/x-www-form-urlencoded'));
 
   const params: KeyValue[] = [];
   let url = rawUrl;
@@ -141,8 +165,13 @@ export function parseCurl(input: string): RequestModel | null {
   }
 
   let body = dataParts.join('&');
+  if (asQuery) {
+    new URLSearchParams(body).forEach((v, k) => params.push(emptyKv(k, v)));
+    body = '';
+  }
   try {
-    body = JSON.stringify(JSON.parse(body), null, 2);
+    JSON.parse(body);
+    body = reindentJson(body, 2);
   } catch {
     /* não é JSON: mantém cru */
   }
@@ -167,13 +196,20 @@ export const SNIPPET_LANGS: { id: SnippetLang; label: string }[] = [
 const str = (s: string) => JSON.stringify(s);
 const indent = (s: string) => s.replace(/\n/g, '\n  ');
 
-/** Corpo como expressão JS: JSON.stringify(objeto) se for JSON válido, senão string literal. */
-function jsBodyExpr(body: string): string {
+/** O corpo como objeto JS, ou null quando não é JSON ou tem número que o JavaScript mudaria (12345678901234567890). */
+function jsObject(body: string): string | null {
   try {
-    return `JSON.stringify(${indent(JSON.stringify(JSON.parse(body), null, 2))})`;
+    const value = JSON.parse(body);
+    return reindentJson(body) === JSON.stringify(value) ? indent(JSON.stringify(value, null, 2)) : null;
   } catch {
-    return str(body);
+    return null;
   }
+}
+
+/** Corpo como expressão JS: JSON.stringify(objeto) quando dá para escrever o objeto, senão string literal. */
+function jsBodyExpr(body: string): string {
+  const object = jsObject(body);
+  return object === null ? str(body) : `JSON.stringify(${object})`;
 }
 
 export function generateSnippet(
@@ -187,11 +223,13 @@ export function generateSnippet(
 
   switch (lang) {
     case 'curl': {
-      let out = `curl -X ${method} "${url}"`;
+      // Aspas simples: entre aspas duplas o terminal trocaria $ e crases do valor.
+      const sh = (s: string) => `'${s.replace(/'/g, "'\\''")}'`;
+      let out = method === 'HEAD' ? `curl -I ${sh(url)}` : `curl -X ${method} ${sh(url)}`;
       hEntries.forEach(([k, v]) => {
-        out += ` \\\n  -H "${k}: ${v}"`;
+        out += ` \\\n  -H ${sh(`${k}: ${v}`)}`;
       });
-      if (hasBody) out += ` \\\n  -d '${body.replace(/'/g, "'\\''")}'`;
+      if (hasBody) out += ` \\\n  --data-raw ${sh(body)}`;
       return out;
     }
     case 'fetch': {
@@ -204,13 +242,7 @@ export function generateSnippet(
       const opts = [`  method: ${str(method.toLowerCase())}`, `  url: ${str(url)}`];
       if (hEntries.length) opts.push(`  headers: ${indent(JSON.stringify(headers, null, 2))}`);
       if (hasBody) {
-        let data: string;
-        try {
-          data = indent(JSON.stringify(JSON.parse(body), null, 2));
-        } catch {
-          data = str(body);
-        }
-        opts.push(`  data: ${data}`);
+        opts.push(`  data: ${jsObject(body) ?? str(body)}`);
       }
       return `import axios from "axios";\n\nconst { data } = await axios({\n${opts.join(',\n')}\n});`;
     }

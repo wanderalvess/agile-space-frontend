@@ -19,8 +19,8 @@ describe('joltService', () => {
 
   it('a execução vai pelo authFetch (com o token da sessão), só com entrada e spec', async () => {
     const spy = vi.spyOn(authClient, 'authFetch').mockResolvedValue(json(200, { success: true, output: { a: 1 }, executionTimeMs: 12 }));
-    const result = await transformJoltBackend({ x: 1 }, [{ operation: 'shift', spec: {} }]);
-    expect(result).toEqual({ success: true, output: { a: 1 }, executionTimeMs: 12 });
+    const result = await transformJoltBackend('{"x":1}', '[{"operation":"shift","spec":{}}]');
+    expect(result).toEqual({ success: true, output: { a: 1 }, outputText: '{"a":1}', executionTimeMs: 12 });
     expect(spy).toHaveBeenCalledTimes(1);
     const [url, init] = spy.mock.calls[0];
     expect(String(url)).toMatch(/\/jolt\/transform$/);
@@ -28,20 +28,27 @@ describe('joltService', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ input: { x: 1 }, spec: [{ operation: 'shift', spec: {} }] });
   });
 
+  it('número grande e casa decimal vão e voltam sem arredondar', async () => {
+    const spy = vi.spyOn(authClient, 'authFetch').mockResolvedValue(json(200, '{"success":true,"output":{"id":12345678901234567890,"v":1.0},"executionTimeMs":1}'));
+    const result = await transformJoltBackend('{"id":12345678901234567890,"v":1.0}', '[]');
+    expect(String(spy.mock.calls[0][1]?.body)).toBe('{"input":{"id":12345678901234567890,"v":1.0},"spec":[]}');
+    expect(result.outputText).toBe('{"id":12345678901234567890,"v":1.0}');
+  });
+
   it('repassa o sinal de cancelamento', async () => {
     const spy = vi.spyOn(authClient, 'authFetch').mockResolvedValue(json(200, { success: true, output: null, executionTimeMs: 1 }));
     const controller = new AbortController();
-    await transformJoltBackend({}, [], controller.signal);
+    await transformJoltBackend('{}', '[]', controller.signal);
     expect(spy.mock.calls[0][1]?.signal).toBe(controller.signal);
   });
 
   it('sem login (401) a mensagem manda entrar de novo', async () => {
     vi.spyOn(authClient, 'authFetch').mockResolvedValue(json(401, { error: 'Token de autenticação ausente' }));
-    await expect(transformJoltBackend({}, [])).rejects.toThrow('Entre de novo');
+    await expect(transformJoltBackend('{}', '[]')).rejects.toThrow('Entre de novo');
   });
 
   it('repassa o erro de entrada recusada', async () => {
     vi.spyOn(authClient, 'authFetch').mockResolvedValue(json(413, { error: 'Payload grande demais (máximo 5 MB).' }));
-    await expect(transformJoltBackend({}, [])).rejects.toThrow('Payload grande demais');
+    await expect(transformJoltBackend('{}', '[]')).rejects.toThrow('Payload grande demais');
   });
 });

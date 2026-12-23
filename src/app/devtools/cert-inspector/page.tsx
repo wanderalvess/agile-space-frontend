@@ -7,66 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DevToolPage } from '@/components/devtools/DevToolPage';
 import { ToolPane } from '@/components/devtools/ToolPane';
+import { certificateStatus, inspectCertificate, type CertificateInfo } from '@/lib/devtools/certificate';
 import { cn } from '@/lib/utils';
-
-interface Info {
-  subject: string;
-  issuer: string;
-  selfSigned: boolean;
-  serial: string;
-  notBefore: Date;
-  notAfter: Date;
-  daysRemaining: number;
-  signatureAlgorithm: string;
-  publicKey: string;
-  sans: string[];
-  keyUsage: string[];
-  isCA: boolean | null;
-  sha256: string;
-  sha1: string;
-}
-
-const dn = (attrs: forge.pki.CertificateField[]) => attrs.map(a => `${a.shortName ?? a.name}=${String(a.value)}`).join(', ');
-const colon = (hex: string) => hex.toUpperCase().match(/.{1,2}/g)?.join(':') ?? hex;
-
-// Parse REAL com node-forge (o legado exibia dados fixos simulados).
-function inspect(pem: string): Info {
-  const cert = forge.pki.certificateFromPem(pem);
-  const der = forge.asn1.toDer(forge.pki.certificateToAsn1(cert)).getBytes();
-  const pk = cert.publicKey as forge.pki.rsa.PublicKey & { n?: { bitLength(): number } };
-
-  const sans: string[] = [];
-  const ku: string[] = [];
-  let isCA: boolean | null = null;
-  for (const ext of cert.extensions as Array<Record<string, unknown>>) {
-    if (ext.name === 'subjectAltName') {
-      for (const an of (ext.altNames as Array<{ type: number; value?: string; ip?: string }>) ?? []) {
-        // 2=DNS, 7=IP, 1=e-mail, 6=URI
-        sans.push(`${an.type === 2 ? 'DNS' : an.type === 7 ? 'IP' : an.type === 1 ? 'E-mail' : an.type === 6 ? 'URI' : 'Outro'}: ${an.value ?? an.ip ?? ''}`);
-      }
-    } else if (ext.name === 'keyUsage') {
-      for (const k of ['digitalSignature', 'nonRepudiation', 'keyEncipherment', 'dataEncipherment', 'keyAgreement', 'keyCertSign', 'cRLSign']) if (ext[k]) ku.push(k);
-    } else if (ext.name === 'basicConstraints') {
-      isCA = Boolean(ext.cA);
-    }
-  }
-
-  const subject = dn(cert.subject.attributes);
-  const issuer = dn(cert.issuer.attributes);
-  const oid = cert.siginfo?.algorithmOid ?? cert.signatureOid;
-  const keyBits = pk.n ? `RSA ${pk.n.bitLength()} bits` : 'Chave não-RSA (EC/outra)';
-
-  return {
-    subject, issuer, selfSigned: subject === issuer,
-    serial: colon(cert.serialNumber),
-    notBefore: cert.validity.notBefore, notAfter: cert.validity.notAfter,
-    daysRemaining: Math.floor((cert.validity.notAfter.getTime() - Date.now()) / 86_400_000),
-    signatureAlgorithm: (forge.pki.oids as Record<string, string>)[oid] ?? oid,
-    publicKey: keyBits, sans, keyUsage: ku, isCA,
-    sha256: colon(forge.md.sha256.create().update(der).digest().toHex()),
-    sha1: colon(forge.md.sha1.create().update(der).digest().toHex()),
-  };
-}
 
 // Gera um certificado autoassinado de exemplo (RSA 2048 leva ~1s; usamos 1024 só para demonstração).
 function makeSample(): string {
@@ -120,13 +62,13 @@ export default function CertInspectorPage() {
   const [pem, setPem] = useState('');
 
   const { info, error } = useMemo(() => {
-    if (!pem.trim()) return { info: null as Info | null, error: null as string | null };
+    if (!pem.trim()) return { info: null as CertificateInfo | null, error: null as string | null };
     if (!pem.includes('BEGIN CERTIFICATE')) return { info: null, error: 'Formato inválido: inclua as linhas BEGIN CERTIFICATE / END CERTIFICATE (PEM).' };
-    try { return { info: inspect(pem.trim()), error: null }; }
+    try { return { info: inspectCertificate(pem.trim()), error: null }; }
     catch { return { info: null, error: 'Não foi possível ler o certificado: o PEM está incompleto ou corrompido.' }; }
   }, [pem]);
 
-  const status = info ? (info.daysRemaining < 0 ? 'expired' : info.daysRemaining <= 30 ? 'soon' : 'ok') : null;
+  const status = info ? certificateStatus(info) : null;
 
   return (
     <DevToolPage
@@ -142,9 +84,15 @@ export default function CertInspectorPage() {
         <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <header className="flex shrink-0 items-center justify-between border-b border-border/60 px-3 py-2">
             <h2 className="text-xs font-bold text-muted-foreground">Detalhes</h2>
-            {status === 'ok' && <Badge className="bg-primary text-xs font-bold text-primary-foreground">Válido · {info!.daysRemaining} dias</Badge>}
-            {status === 'soon' && <Badge variant="outline" className="text-xs font-bold">Expira em {info!.daysRemaining} dias</Badge>}
-            {status === 'expired' && <Badge variant="destructive" className="text-xs font-bold">Expirado há {-info!.daysRemaining} dias</Badge>}
+            {status && (
+              <Badge
+                variant={status.state === 'ok' ? 'default' : status.state === 'soon' ? 'outline' : 'destructive'}
+                title="Só o prazo é conferido; a cadeia de emissores e a revogação não."
+                className="text-xs font-bold"
+              >
+                {status.label}
+              </Badge>
+            )}
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {info ? (

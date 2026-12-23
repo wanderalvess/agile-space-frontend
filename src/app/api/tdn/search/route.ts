@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolveSafeHost } from '@/lib/ssrf-guard';
 import { requireAuth } from '@/lib/verify-auth';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { proxiedStatus, upstreamAuthMessage } from '@/lib/proxied-status';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,11 +78,11 @@ export async function POST(req: NextRequest) {
 
     if (!response.ok) {
       return NextResponse.json(
-        { 
-          error: `Erro TDN: ${status}`, 
-          details: responseText.substring(0, 500) 
-        }, 
-        { status }
+        {
+          error: upstreamAuthMessage(status, 'TDN') ?? `Erro TDN: ${status}`,
+          details: responseText.substring(0, 500)
+        },
+        { status: proxiedStatus(status) }
       );
     }
 

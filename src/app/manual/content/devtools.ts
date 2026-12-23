@@ -58,7 +58,7 @@ export const DEVTOOLS_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**IP Analyzer:** só ao clicar em Localizar, envia o IP consultado ao serviço ipapi.co. O cálculo de CIDR e máscara fica no navegador.',
+    text: '**IP Analyzer:** só ao clicar em Localizar ou em Mostrar meu IP, consulta o serviço ipapi.co, que recebe o IP. O cálculo de CIDR e máscara fica no navegador.',
   },
   {
     kind: 'li',
@@ -67,6 +67,10 @@ export const DEVTOOLS_CONTENT: ManualBlock[] = [
   {
     kind: 'li',
     text: '**Zephyr Explorer:** envia a consulta ao Zephyr pelo servidor do portal, com o seu token pessoal do Jira.',
+  },
+  {
+    kind: 'li',
+    text: '**Massa de Dados, aba Tabelas (SQL):** envia o DDL ao servidor do portal, que só lê o texto e monta o script. Nenhum banco é acessado.',
   },
   {
     kind: 'li',

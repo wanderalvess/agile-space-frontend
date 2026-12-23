@@ -60,14 +60,9 @@ export function generateMass(cfg: MassConfig): MassRow[] {
   if (cfg.kind === 'pessoa') return Array.from({ length: qty }, () => ({ ...generatePerson(cfg.mask) }));
   if (cfg.kind === 'cartao') return Array.from({ length: qty }, () => ({ ...generateCreditCard(cfg.brand), brand: cfg.brand.toUpperCase() }));
   const docType: DocType = cfg.kind === 'cpf' ? 'CPF' : cfg.cnpjAlfa ? 'CNPJ_ALPHANUM' : 'CNPJ_CLASSIC';
-  const out: MassRow[] = [];
-  // generateBatch limita a 100 por chamada; lotes maiores saem em fatias (cada fatia com a própria raiz no modo filial).
-  for (let left = qty; left > 0; left -= 100) {
-    for (const raw of generateBatch(docType, Math.min(left, 100), cfg.kind === 'cnpj' && cfg.filiais)) {
-      out.push({ [cfg.kind]: cfg.mask ? formatDocument(raw, docType) : raw });
-    }
-  }
-  return out;
+  // Um lote só: no modo filial, todas têm de sair com a mesma raiz.
+  return generateBatch(docType, qty, cfg.kind === 'cnpj' && cfg.filiais, MAX_QTY)
+    .map((raw) => ({ [cfg.kind]: cfg.mask ? formatDocument(raw, docType) : raw }));
 }
 
 const csvCell = (v: string) => `"${String(v).replace(/"/g, '""')}"`;

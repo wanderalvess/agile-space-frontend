@@ -43,7 +43,7 @@ describe('Estúdio de Dados (JSON + XML + YAML + SQL + Schema)', () => {
     render(<DataStudio />);
     expect(tab('Formatar').getAttribute('aria-selected')).toBe('true');
     type('Entrada', '<a><b>1</b></a>');
-    expect(val('Saída')).toBe('<a>\n  <b>\n    1\n  </b>\n</a>');
+    expect(val('Saída')).toBe('<a>\n  <b>1</b>\n</a>');
   });
 
   it('Formatar JSON: formata, minifica e mostra o erro com linha e coluna no rodapé', () => {

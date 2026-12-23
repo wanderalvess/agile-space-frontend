@@ -115,7 +115,7 @@ export default function DateTimePage() {
               <Input
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="1767225600, 1767225600000 ou 2026-01-01T12:00:00Z"
+                placeholder="1767225600, 31/12/2025 14:30 ou 2026-01-01T12:00:00Z"
                 spellCheck={false}
                 aria-label="Timestamp ou data"
                 className="h-9 rounded-lg font-code text-sm"
@@ -126,7 +126,7 @@ export default function DateTimePage() {
             </div>
             {query.trim() && !parsed && (
               <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs font-semibold text-destructive">
-                Não reconheci esse valor. Use um timestamp Unix (segundos ou milissegundos) ou uma data ISO.
+                Não reconheci esse valor. Use um timestamp Unix (segundos ou milissegundos), uma data como 31/12/2025 14:30 ou uma data ISO. Sem fuso, vale o horário deste computador.
               </p>
             )}
             {parsed && now && (

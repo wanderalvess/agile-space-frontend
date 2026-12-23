@@ -41,7 +41,7 @@ export const PROMPT_HUB_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Favorite e comente',
-    text: 'Os favoritos ficam salvos no seu navegador. Os comentários ficam abertos a quem enxerga o item.',
+    text: 'Os favoritos ficam na sua conta. Os comentários ficam abertos a quem enxerga o item.',
   },
   {
     kind: 'step',

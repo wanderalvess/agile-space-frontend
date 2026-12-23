@@ -111,8 +111,8 @@ export function generatePerson(formatted: boolean = true): GeneratedPerson {
     nome: `${firstName} ${lastName}`,
     email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${Math.floor(Math.random() * 99)}@teste.com.br`,
     cpf: generateCPF(formatted),
-    rg: `${randomDigits(2)}.${randomDigits(3)}.${randomDigits(3)}-${randomDigits(1)}`,
-    telefone: `(11) 9${randomDigits(4)}-${randomDigits(4)}`,
+    rg: formatted ? `${randomDigits(2)}.${randomDigits(3)}.${randomDigits(3)}-${randomDigits(1)}` : randomDigits(9),
+    telefone: formatted ? `(11) 9${randomDigits(4)}-${randomDigits(4)}` : `119${randomDigits(8)}`,
     dataNascimento: `${birthDay}/${birthMonth}/${birthYear}`,
     cidade: CITIES[Math.floor(Math.random() * CITIES.length)],
   };

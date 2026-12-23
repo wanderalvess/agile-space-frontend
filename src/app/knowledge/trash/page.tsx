@@ -87,7 +87,7 @@ export default function TrashPage() {
   // desabilitado até que um endpoint de exclusão definitiva seja definido no
   // backend, em vez de fingir uma ação que não acontece de verdade.
   const handlePermanentDelete = (id: string) => {
-    toast.info("Exclusão permanente ainda não é suportada pelo backend — apenas a exclusão reversível (lixeira) está disponível no momento.");
+    toast.info("O portal ainda não apaga de vez: o documento fica na lixeira e pode ser restaurado.");
   };
 
   return (

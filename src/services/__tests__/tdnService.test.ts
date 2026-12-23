@@ -1,5 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { parseConfluenceMacros } from '../tdnService';
+import { parseConfluenceMacros, tdnSourceHtml } from '../tdnService';
+
+describe('tdnSourceHtml', () => {
+  it('é HTML com link, sem sobrar sinais de Markdown', () => {
+    const html = tdnSourceHtml('LRM', 'https://tdn.totvs.com/x?a=1&b=2');
+    expect(html).toContain('<a href="https://tdn.totvs.com/x?a=1&amp;b=2"');
+    expect(html).not.toMatch(/\*|\]\(/);
+  });
+  it('não cria link com endereço perigoso nem deixa escapar do atributo', () => {
+    expect(tdnSourceHtml('<b>', 'javascript:alert(1)')).toBe('<hr><p><em>Documento importado do TDN (&lt;b&gt;)</em></p>');
+    expect(tdnSourceHtml('x', 'https://a.com/"onclick="x')).not.toContain('"onclick');
+  });
+});
 
 const jsonCode = '{\n  "nome": "Agile",\n  "itens": [\n    1,\n    2\n  ]\n}'; // 7 linhas, com indentação
 

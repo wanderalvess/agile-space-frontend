@@ -160,7 +160,7 @@ const SEPARATORS: Record<string, { label: string; ch: string }> = {
 };
 
 function toCsv(rows: string[][], sep: string): string {
-  const width = Math.max(0, ...rows.map(r => r.length));
+  const width = rows.reduce((n, r) => Math.max(n, r.length), 0);
   const esc = (v: string) => (/[",\r\n]/.test(v) || v.includes(sep) ? `"${v.replace(/"/g, '""')}"` : v);
   return rows.map(r => Array.from({ length: width }, (_, i) => esc(r[i] ?? '')).join(sep)).join('\n') + (rows.length ? '\n' : '');
 }
@@ -232,7 +232,7 @@ export default function XlsxToCsvPage() {
     const [header = [], ...data] = sheet.rows;
     const q = search.trim().toLowerCase();
     const filtered = q ? data.filter(r => r.some(c => c?.toLowerCase().includes(q))) : data;
-    const width = Math.max(header.length, ...data.map(r => r.length));
+    const width = data.reduce((n, r) => Math.max(n, r.length), header.length);
     return { header: Array.from({ length: width }, (_, i) => header[i] ?? ''), rows: filtered.slice(0, PREVIEW_ROWS), total: filtered.length };
   }, [sheet, search]);
 

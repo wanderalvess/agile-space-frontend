@@ -179,6 +179,9 @@ export default function KnowledgeSettingsPage() {
                     {showKey ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Com a chave, cada pergunta feita ao assistente é enviada ao Google Gemini junto com trechos dos documentos da base. Sem a chave, o assistente só busca documentos e nada sai do portal.
+                </p>
               </div>
             </div>
           )}
@@ -193,7 +196,7 @@ export default function KnowledgeSettingsPage() {
                 Consumo do assistente
               </div>
               <h2 id="uso-tokens" className="text-2xl font-bold leading-tight tracking-tight text-foreground">Uso de tokens</h2>
-              <p className="text-sm capitalize text-muted-foreground">{new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</p>
+              <p className="text-sm text-muted-foreground">Total acumulado desde a primeira pergunta</p>
             </div>
 
             <div className="flex items-baseline justify-between gap-3 border-t border-border pt-4">

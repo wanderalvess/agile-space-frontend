@@ -17,9 +17,10 @@ import {
   processYaml,
   type ConvertFormat,
   type DataFormat,
+  type Processed,
 } from '@/lib/devtools/format-data';
 import { SQL_SAMPLE, formatSql } from '@/lib/devtools/sql-format';
-import { inferSchema, validate, type Json, type ValidationError } from '@/lib/devtools/json-schema';
+import { inferSchema, uncheckedKeywords, validate, type Json, type ValidationError } from '@/lib/devtools/json-schema';
 import { TONES } from '@/components/room-kit/tokens';
 import { cn } from '@/lib/utils';
 
@@ -91,7 +92,7 @@ export default function DataStudio() {
 
   const indentValue = indent === 'tab' ? '\t' : Number(indent);
 
-  const formatted = useMemo(() => {
+  const formatted = useMemo<Processed>(() => {
     if (!fmtText.trim()) return { output: '', error: null as string | null };
     if (fmt === 'json') return processJson(fmtText, action, indentValue);
     if (fmt === 'xml') return processXml(fmtText, action);
@@ -108,14 +109,14 @@ export default function DataStudio() {
     return { output: JSON.stringify({ $schema: 'http://json-schema.org/draft-07/schema#', ...inferSchema(r.value) }, null, 2), error: null };
   }, [genText]);
 
-  const report = useMemo<{ state: 'idle' | 'valid' | 'invalid' | 'syntax'; errors: ValidationError[]; syntax: string | null }>(() => {
-    if (!schemaText.trim() || !payloadText.trim()) return { state: 'idle', errors: [], syntax: null };
+  const report = useMemo<{ state: 'idle' | 'valid' | 'invalid' | 'syntax'; errors: ValidationError[]; syntax: string | null; unchecked: string[] }>(() => {
+    if (!schemaText.trim() || !payloadText.trim()) return { state: 'idle', errors: [], syntax: null, unchecked: [] };
     const s = parseJsonText(schemaText);
-    if (!s.ok) return { state: 'syntax', errors: [], syntax: `Schema: ${s.error}` };
+    if (!s.ok) return { state: 'syntax', errors: [], syntax: `Schema: ${s.error}`, unchecked: [] };
     const d = parseJsonText(payloadText);
-    if (!d.ok) return { state: 'syntax', errors: [], syntax: `Payload: ${d.error}` };
+    if (!d.ok) return { state: 'syntax', errors: [], syntax: `Payload: ${d.error}`, unchecked: [] };
     const errors = validate(s.value, d.value);
-    return { state: errors.length ? 'invalid' : 'valid', errors, syntax: null };
+    return { state: errors.length ? 'invalid' : 'valid', errors, syntax: null, unchecked: uncheckedKeywords(s.value) };
   }, [schemaText, payloadText]);
 
   const payloadOk = useMemo(() => {
@@ -216,7 +217,7 @@ export default function DataStudio() {
               placeholder="O resultado aparece aqui, já formatado."
               downloadName={`resultado.${EXT[fmt]}`}
               error={formatted.error}
-              footer={formatted.output ? `${FORMAT_LABEL[fmt]} válido · ${formatted.output.length} caracteres` : undefined}
+              footer={formatted.output ? `${fmt === 'sql' ? 'SQL formatado (sem conferir a sintaxe)' : `${FORMAT_LABEL[fmt]} válido`} · ${formatted.output.length} caracteres${formatted.note ? ` · ${formatted.note}` : ''}` : undefined}
             />
           </>
         )}
@@ -294,7 +295,7 @@ export default function DataStudio() {
   );
 }
 
-function ValidationReport({ report }: { report: { state: 'idle' | 'valid' | 'invalid' | 'syntax'; errors: ValidationError[]; syntax: string | null } }) {
+function ValidationReport({ report }: { report: { state: 'idle' | 'valid' | 'invalid' | 'syntax'; errors: ValidationError[]; syntax: string | null; unchecked: string[] } }) {
   const badge = {
     idle: { label: 'Aguardando', cls: 'bg-muted text-muted-foreground' },
     syntax: { label: 'Erro de sintaxe', cls: TONES.danger.chip },
@@ -320,6 +321,12 @@ function ValidationReport({ report }: { report: { state: 'idle' | 'valid' | 'inv
             <CircleCheck className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" /> O conteúdo condiz com o schema.
           </div>
         )}
+        {report.unchecked.length > 0 && (
+          <div role="note" className={cn('flex items-start gap-2 rounded-xl border border-amber-500/30 p-3 text-sm', TONES.warn.chip)}>
+            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span>Esta ferramenta não confere estas regras do schema: <strong className="font-code">{report.unchecked.join(', ')}</strong>.</span>
+          </div>
+        )}
         {report.errors.map((err, i) => (
           <div key={i} className="rounded-xl border border-border bg-background p-3">
             <p className="truncate font-code text-xs font-semibold text-muted-foreground">{err.path || 'raiz'}</p>
@@ -330,7 +337,7 @@ function ValidationReport({ report }: { report: { state: 'idle' | 'valid' | 'inv
         ))}
       </div>
       <footer className="shrink-0 border-t border-border px-4 py-2 text-[13px] text-muted-foreground">
-        {report.state === 'invalid' ? `${report.errors.length} ${report.errors.length === 1 ? 'problema' : 'problemas'}` : 'Suporta type, enum, const, required, properties, items, min/max, pattern, anyOf e oneOf.'}
+        {report.state === 'invalid' ? `${report.errors.length} ${report.errors.length === 1 ? 'problema' : 'problemas'}` : 'Confere tipos, obrigatórios, limites, padrões, enum, $ref do próprio schema, allOf, anyOf, oneOf, not e if/then/else.'}
       </footer>
     </section>
   );
