@@ -19,7 +19,6 @@ Reunião, em 2026-10-09, do que as auditorias dos módulos deixaram **sem corrig
 5. **Sem logout nem refresh no servidor:** o token vale 24 h; a única revogação é desativar a conta. Token do WebSocket na query string (cinco endpoints).
 6. **Rate limit em memória e por IP**, sem limite em `/mcp` e `/ws`. O Caddy agora roteia `/mcp/*` ao backend (reiniciar o proxy na VM).
 8. **Chave de IA do usuário volta decifrada do servidor ao navegador** (`base-de-conhecimento.md`). A correção real é o Spring chamar o provedor (mudança de arquitetura).
-9. **Variável de build `NEXT_PUBLIC_GEMINI_API_KEY`:** conferir no `.env` da VM que está vazia.
 
 ## Retro (`retro.md`)
 

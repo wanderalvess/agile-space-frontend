@@ -137,7 +137,7 @@ Conferência estática de **272 chamadas** do frontend contra os controladores S
 ## 8. Pontos frágeis e o que **não** foi corrigido
 
 - **Chave BYOK sai do servidor para o navegador.** `GET /ai-settings` devolve a chave decifrada e o navegador a manda a cada pergunta. É a chave da própria pessoa, protegida por JWT e cifrada em repouso, mas qualquer XSS a leria. A correção real é o Spring chamar o provedor (mudança de arquitetura); mascarar só no GET não resolve porque a tela precisa da chave para usá-la. Decisão do dono do produto.
-- **`NEXT_PUBLIC_GEMINI_API_KEY`** é variável de **build** (`Dockerfile` e `docker-compose.yml`): se tiver valor na VM, a chave fica embutida no JavaScript público. Conferir o `.env` de produção e deixar vazia; o servidor aceita também `GEMINI_API_KEY`/`GOOGLE_API_KEY` (não públicas). Não alterei o fallback para não derrubar quem depende dele.
+- **Chave do Gemini do servidor:** só `GEMINI_API_KEY`/`GOOGLE_API_KEY`. `NEXT_PUBLIC_GEMINI_API_KEY` saiu do build e do código, para nunca ir ao JavaScript público.
 - **Adulteração por quem pode editar.** Agora só autor, liderança e ADMIN editam e há histórico, mas um documento adulterado ainda vira "verdade" para o Assistente até alguém restaurar. Mitigação no prompt. Não há aprovação antes de publicar.
 - **Documentos antigos sem squad** só são editados pelo autor e ADMIN: se o autor saiu, só ADMIN resolve (ou um ajuste de dados no banco para preencher `squad_id`).
 - **Quem muda de squad:** a squad do documento é a do autor na criação e não acompanha mudanças posteriores.

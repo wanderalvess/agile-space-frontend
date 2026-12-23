@@ -53,7 +53,6 @@ function resolveModel(provider: AiProvider, clientApiKey?: string): { model: Lan
   const apiKey = clientApiKey
     || process.env.GEMINI_API_KEY
     || process.env.GOOGLE_API_KEY
-    || process.env.NEXT_PUBLIC_GEMINI_API_KEY
     || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 
   if (!apiKey) {

@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     if (!response.ok) {
       const errorText = await response.text();
       return NextResponse.json(
-        { error: upstreamErrorMessage(errorText, 'Erro ao buscar dados do quadro Greenhopper via Spring Boot'), details: errorText },
+        { error: upstreamErrorMessage(errorText, 'Erro ao buscar dados do quadro Greenhopper via Spring Boot') },
         { status: response.status }
       );
     }

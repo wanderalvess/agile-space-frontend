@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     if (!response.ok) {
       const errorText = await response.text();
       return NextResponse.json(
-        { error: upstreamErrorMessage(errorText, 'Erro ao buscar no Jira via Spring Boot'), details: errorText },
+        { error: upstreamErrorMessage(errorText, 'Erro ao buscar no Jira via Spring Boot') },
         { status: response.status }
       );
     }

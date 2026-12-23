@@ -9,6 +9,8 @@ const ONNX_NATIVE_LIBS = [
 const nextConfig: NextConfig = {
   /* config options here */
   output: 'standalone',
+  // Não anuncia a tecnologia do servidor em cada resposta.
+  poweredByHeader: false,
   // Permite subir várias instâncias de dev em portas diferentes (NEXT_DIST_DIR=.next-9003).
   distDir: process.env.NEXT_DIST_DIR || '.next',
   allowedDevOrigins: ['10.62.24.75'],
@@ -64,7 +66,7 @@ const nextConfig: NextConfig = {
       default-src 'self';
       script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://*.googleapis.com https://apis.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
       worker-src 'self' blob: data: 'unsafe-inline' https://cdn.jsdelivr.net;
-      connect-src 'self' http://localhost:* ws://localhost:* https://*.onrender.com wss://*.onrender.com https://ipapi.co https://viacep.com.br https://*.googleapis.com https://cdn.jsdelivr.net https://api.github.com https://raw.githubusercontent.com https://lh3.googleusercontent.com https://dl.dropboxusercontent.com https://images.unsplash.com https://picsum.photos https://placehold.co ${extraConnectSources.join(' ')};
+      connect-src 'self' ${process.env.NODE_ENV === 'development' ? 'http://localhost:* ws://localhost:*' : ''} https://ipapi.co https://viacep.com.br https://*.googleapis.com https://cdn.jsdelivr.net https://api.github.com https://raw.githubusercontent.com https://lh3.googleusercontent.com https://dl.dropboxusercontent.com https://images.unsplash.com https://picsum.photos https://placehold.co ${extraConnectSources.join(' ')};
       img-src 'self' blob: data: https:;
       media-src 'self' https: data: blob:;
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
