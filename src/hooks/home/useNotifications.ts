@@ -36,8 +36,9 @@ export function useNotifications() {
     });
   }, [userId, refresh]);
 
-  const remote = useHomeResource<NotificationFeed | null>(() => fetchNotifications(), `notifications:${tick}`, null, {
+  const remote = useHomeResource<NotificationFeed | null>(() => fetchNotifications(), 'notifications', null, {
     enabled,
+    signal: tick,
     intervalMs: REFRESH_MS,
   });
   const legacyAnnouncements = useHomeResource(() => fetchAnnouncements(), 'announcements', NO_ANNOUNCEMENTS, {
@@ -85,7 +86,17 @@ export function useNotifications() {
     const ids = items.filter((n) => n.unread).map((n) => n.id);
     setAdded((prev) => new Set([...prev, ...ids]));
     if (remote.data) setZeroedFor(remote.data);
-    if (ids.length > 0 && userId) await markNotificationsRead(userId, ids);
+    if (ids.length > 0 && userId) {
+      try {
+        await markNotificationsRead(userId, ids);
+      } catch {
+        // O servidor recusou: voltam a não lidas, em vez de parecerem lidas só nesta tela.
+        const failed = new Set(ids);
+        setAdded((prev) => new Set([...prev].filter((id) => !failed.has(id))));
+        setZeroedFor(null);
+        return;
+      }
+    }
     if (remote.data) refresh();
   }, [items, remote.data, userId, refresh]);
 

@@ -94,15 +94,8 @@ export const userApi = {
   },
 
   async saveUser(user: Partial<UserProfile>): Promise<UserProfile> {
-    try {
-      return await req<UserProfile>('/users', {
-        method: 'POST',
-        body: JSON.stringify(user)
-      });
-    } catch (e: any) {
-      console.warn("userApi.saveUser warning (backend offline?):", e.message || e);
-      return user as UserProfile;
-    }
+    // A falha sobe: engolida aqui, a ficha dizia "Nome salvo" sem ter salvado.
+    return req<UserProfile>('/users', { method: 'POST', body: JSON.stringify(user) });
   },
 
   /**

@@ -4,9 +4,9 @@ import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react
 import { useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/context/AuthContext';
-import { clearJustSignedUp, markJustSignedUp } from '@/lib/team-welcome';
+import { clearJustSignedUp, hasLinkedTeam, markJustSignedUp } from '@/lib/team-welcome';
 import { loginContextFrom, loginModeFrom, signUpToastDescription } from '@/lib/login-context';
-import { inviteApi, type InvitePreview } from '@/lib/invite-api';
+import { inviteApi, isRateLimitError, type InvitePreview } from '@/lib/invite-api';
 import { clearPendingInvite, savePendingInvite } from '@/lib/pending-invite';
 import { resolveCargo, SEM_CARGO } from '@/lib/cargo';
 import {
@@ -74,10 +74,11 @@ export function useLoginFlow() {
         setInvitePreview(p);
         if (p.status !== 'PENDING') clearPendingInvite();
       })
-      .catch(() => {
+      .catch((err) => {
         if (cancelled) return;
         setInvitePreview(null);
-        clearPendingInvite();
+        // "Muitas tentativas" não diz nada sobre o convite: esquecê-lo deixaria a pessoa sem squad depois de entrar.
+        if (!isRateLimitError(err)) clearPendingInvite();
       });
     return () => {
       cancelled = true;
@@ -174,8 +175,9 @@ export function useLoginFlow() {
         email,
         name,
         password,
-        jiraAccountId: email.split('@')[0],
       });
+      // Sem squad casada pelo e-mail não há vínculo automático a explicar: um convite aceito logo depois não é "vinculamos pelo e-mail".
+      if (!hasLinkedTeam(session.activeProjectId)) clearJustSignedUp();
       toast({
         title: 'Conta criada com sucesso!',
         description: signUpToastDescription(session.activeProjectName || session.activeProjectId, linkContext),

@@ -10,7 +10,7 @@ import { ReportView } from '@/components/surveys/ReportView';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { CeremonyApiError, errorMessage } from '@/lib/ceremony-api';
-import { IDENTIFICATION_HELP, IDENTIFICATION_LABEL, SUBJECT_LABEL, inputFromView, reportToCsv, surveyLink } from '@/lib/survey-form';
+import { IDENTIFICATION_HELP, IDENTIFICATION_LABEL, SUBJECT_LABEL, inputFromView, parseServerDate, reportToCsv, surveyLink } from '@/lib/survey-form';
 import { surveysApi, type SurveyReport, type SurveyView } from '@/lib/surveys-api';
 import { cn } from '@/lib/utils';
 
@@ -123,7 +123,7 @@ export default function FreeSurveyPage() {
           <>
             <StatusChip tone={open ? 'brand' : 'success'}>{open ? 'Coletando' : 'Encerrada'}</StatusChip>
             <StatusChip tone="neutral">{IDENTIFICATION_LABEL[survey.identification]}</StatusChip>
-            {survey.closesAt && open && <StatusChip tone="neutral">Fecha em {new Date(survey.closesAt).toLocaleDateString('pt-BR')}</StatusChip>}
+            {survey.closesAt && open && <StatusChip tone="neutral">Fecha em {parseServerDate(survey.closesAt)?.toLocaleDateString('pt-BR')}</StatusChip>}
           </>
         }
         actions={

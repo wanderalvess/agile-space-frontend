@@ -328,6 +328,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new ApiError(await parseErrorMessage(res, 'Não foi possível criar o projeto'), res.status);
     }
     const data: AuthResponse = await res.json();
+    clearJustSignedUp();
     invalidateMyMemberships();
     setSession(data);
     return data;

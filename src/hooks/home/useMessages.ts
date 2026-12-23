@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
 import {
   fetchContacts,
   fetchConversations,
@@ -19,8 +20,9 @@ const REFRESH_MS = 60_000;
  * sem campo de escrita). `tick` muda a cada sinal do canal do usuário e refaz a lista.
  */
 export function useConversationList(enabled: boolean, tick: number) {
-  const res = useHomeResource<Conversation[] | null>(() => fetchConversations(), `conversations:${tick}`, null, {
+  const res = useHomeResource<Conversation[] | null>(() => fetchConversations(), 'conversations', null, {
     enabled,
+    signal: tick,
     intervalMs: REFRESH_MS,
   });
   return { conversations: res.data ?? [], available: res.data !== null, loading: res.loading };
@@ -33,11 +35,12 @@ export function useContacts(enabled: boolean) {
 
 /** Mensagens de uma conversa, o envio e o "lida" ao abrir. */
 export function useConversationThread(conversationId: string | null, tick: number, onChanged?: () => void) {
+  const myId = useAuth().session?.id;
   const fetched = useHomeResource<ChatMessage[]>(
     () => fetchMessages(conversationId as string),
-    `thread:${conversationId}:${tick}`,
+    `thread:${conversationId}`,
     [],
-    { enabled: !!conversationId },
+    { enabled: !!conversationId, signal: tick },
   );
   const [sent, setSent] = useState<ChatMessage[]>([]);
   const [sending, setSending] = useState(false);
@@ -45,21 +48,25 @@ export function useConversationThread(conversationId: string | null, tick: numbe
   // O erro e as mensagens enviadas pertencem a uma conversa: trocar de conversa os deixa de fora, sem reset em efeito.
   const sendError = errorState && errorState.conversationId === conversationId ? errorState.text : null;
 
-  // Abrir a conversa marca como lida.
+  // Enquanto a conversa nova carrega, o recurso ainda tem as mensagens da anterior: só valem as desta.
+  const loaded = useMemo(() => fetched.data.filter((m) => m.conversationId === conversationId), [fetched.data, conversationId]);
+  const lastReceivedId = useMemo(() => [...loaded].filter((m) => m.senderId !== myId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id ?? null, [loaded, myId]);
+
+  // Abrir a conversa marca como lida; mensagem que chega com ela aberta também.
   useEffect(() => {
     if (!conversationId) return;
     void markConversationRead(conversationId)
       .then(() => onChanged?.())
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId]);
+  }, [conversationId, lastReceivedId]);
 
   const messages = useMemo(() => {
-    const known = new Set(fetched.data.map((m) => m.id));
-    return [...fetched.data, ...sent.filter((m) => m.conversationId === conversationId && !known.has(m.id))].sort(
+    const known = new Set(loaded.map((m) => m.id));
+    return [...loaded, ...sent.filter((m) => m.conversationId === conversationId && !known.has(m.id))].sort(
       (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
     );
-  }, [fetched.data, sent, conversationId]);
+  }, [loaded, sent, conversationId]);
 
   const send = useCallback(
     async (text: string): Promise<boolean> => {

@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useMyMemberships } from '@/hooks/useMyMemberships';
-import { pickSquadsToQuery, squadRefsFromSession } from './derive';
+import { pickSquadsToQuery, sameSquadId, squadRefsFromSession } from './derive';
 import { fetchSquadInfos } from './sources';
 import type { SquadInfo, SquadSummary } from './types';
 import { useHomeResource } from './useHomeResource';
@@ -37,7 +37,7 @@ export function useMySquads() {
           id: r.id,
           name: r.name,
           roleName: r.roleName,
-          isActive: r.id === activeId,
+          isActive: sameSquadId(r.id, activeId),
           sprintName: info?.sprintName,
           sprintPercent: info?.sprintPercent ?? null,
           daysLeft: info?.daysLeft ?? null,
@@ -49,7 +49,7 @@ export function useMySquads() {
 
   const switchTo = useCallback(
     async (squadId: string) => {
-      if (!squadId || squadId === activeId) return;
+      if (!squadId || sameSquadId(squadId, activeId)) return;
       await switchProject(squadId);
     },
     [activeId, switchProject],

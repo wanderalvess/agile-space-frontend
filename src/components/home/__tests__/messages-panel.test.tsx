@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   openConversation: vi.fn(),
 }));
 
+vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ session: { id: 'eu' } }) }));
 vi.mock('../../../hooks/home/sources', () => ({
   fetchContacts: mocks.fetchContacts,
   fetchMessages: mocks.fetchMessages,

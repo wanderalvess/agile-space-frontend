@@ -248,21 +248,18 @@ export async function markNotificationRead(userId: string, id: string): Promise<
   else await markNotificationsRead(userId, [id]);
 }
 
-/** Marca como lidas: as do servidor num só POST (`read-all`), as de aviso antigo no navegador. */
+/**
+ * Marca como lidas: as de aviso antigo no navegador e as do servidor num só POST (`read-all`).
+ * Falha do servidor é lançada: quem chama devolve os itens a não lidos.
+ */
 export async function markNotificationsRead(userId: string, ids: string[]): Promise<void> {
-  if (ids.some((id) => serverNotificationId(id))) {
-    try {
-      await http<void>('POST', '/notifications/read-all');
-    } catch {
-      /* o contador volta a refletir o servidor na próxima atualização */
-    }
-  }
   const local = ids.filter((id) => !serverNotificationId(id));
   if (local.length > 0) {
     const current = readIdSet(readKey(userId));
     local.forEach((id) => current.add(id));
     writeIdSet(readKey(userId), current);
   }
+  if (local.length < ids.length) await http<void>('POST', '/notifications/read-all');
 }
 
 // ---------- mensagens diretas ----------

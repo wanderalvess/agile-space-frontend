@@ -17,7 +17,8 @@ interface UserContextType {
   setGuestProfile: (name: string, role: GlobalRole, email?: string) => void;
   /** Atualiza o perfil da pessoa (nome, avatar). A squad ativa NÃO se grava aqui: vem dos vínculos e muda pelo `switchProject`. */
   /** `keepOpen`: grava sem fechar o modal de identidade (a ficha salva campo a campo, na hora). */
-  updateProfile: (updates: Partial<Omit<UserProfile, 'squadId'>>, options?: { keepOpen?: boolean }) => void;
+  /** Rejeita (e volta ao valor anterior) quando o servidor não salva. */
+  updateProfile: (updates: Partial<Omit<UserProfile, 'squadId'>>, options?: { keepOpen?: boolean }) => Promise<void>;
   logout: () => void;
   isInitializing: boolean;
   isIdentityRequested: boolean;
@@ -171,6 +172,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userProfile?.email && !userProfile?.id) return;
     const identifier = userProfile.email || userProfile.id;
+    let cancelled = false;
 
     const fetchUserSquads = async () => {
       try {
@@ -180,7 +182,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
           const data: SquadMember[] = await res.json();
           // Só alimenta a lista de papéis do roster. Não troca a squad ativa nem grava nada: quem troca é o
           // `switchProject` (seletor de squad), e a squad ativa vem da sessão validada pelos vínculos.
-          if (Array.isArray(data) && data.length > 0) setUserSquads(data);
+          if (!cancelled && Array.isArray(data)) setUserSquads(data);
         }
       } catch (err) {
         console.warn("Erro ao buscar squads vinculadas ao usuário:", err);
@@ -188,6 +190,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
     };
 
     fetchUserSquads();
+    return () => {
+      cancelled = true;
+      // Trocou de conta (ou saiu): os papéis da anterior não podem aparecer na próxima.
+      setUserSquads([]);
+    };
   }, [userProfile?.email, userProfile?.id]);
 
   const requestIdentity = (onSuccess?: () => void) => {
@@ -242,7 +249,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
         avatarSeed: newProfile.avatarSeed,
       });
     } catch (err) {
-      console.warn("Aviso ao atualizar perfil no Postgres:", err);
+      const before = Object.fromEntries(
+        Object.keys(safeUpdates).map((k) => [k, userProfile[k as keyof UserProfile]]),
+      ) as Partial<UserProfile>;
+      setUserProfile((prev) => (prev?.id === userProfile.id ? { ...prev, ...before } : prev));
+      writeCachedProfile(userProfile.id, userProfile);
+      throw err;
     }
   };
 
