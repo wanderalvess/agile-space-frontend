@@ -48,7 +48,8 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
   const canEditDates = editable && sub.canEditDates && own !== 'free';
   // Liderança: o servidor recusa (422) papel diferente do da subtarefa, então só entram pessoas do mesmo papel.
   const people: DistributionPerson[] = leader ? assignablePeople(view.people, sub.cls) : [];
-  const pickedPerson = assignTo || (people.some((p) => p.accountId === view.myAccountId) ? view.myAccountId ?? '' : '');
+  const jiraPick = people.some((p) => p.accountId === sub.jiraAssigneeId) ? sub.jiraAssigneeId ?? '' : '';
+  const pickedPerson = assignTo || jiraPick || (people.some((p) => p.accountId === view.myAccountId) ? view.myAccountId ?? '' : '');
 
   const start = draft?.start ?? suggestedStart(sub);
   const end = draft?.end ?? sub.endDate ?? '';
@@ -92,6 +93,13 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
           <Link2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
           {note}
           {sub.minStartDate && <> ({formatDay(sub.minStartDate)})</>}
+        </p>
+      )}
+
+      {own === 'free' && !sub.done && sub.jiraAssigneeName && (
+        <p className="text-xs text-muted-foreground" data-testid={`no-jira-${sub.key}`}>
+          No Jira está com {sub.jiraAssigneeId && sub.jiraAssigneeId === view.myAccountId ? 'você' : sub.jiraAssigneeName}
+          {sub.jiraAssigneeId ? '.' : `, que não conta como ${sub.cls} neste plano.`}
         </p>
       )}
 

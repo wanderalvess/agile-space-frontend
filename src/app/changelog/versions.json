@@ -10,7 +10,8 @@
       "Botão Editar para corrigir nome e datas e ligar à sprint do Jira um planejamento criado à mão.",
       "Preencher os dias de todas as pessoas de uma vez, com aviso quando passam dos dias da sprint.",
       "O teste e o Code Review podem começar depois da etapa anterior, não só no mesmo dia.",
-      "Novos avisos: data em fim de semana ou em ausência, e responsável que saiu da capacidade.",
+      "Distribuição: o responsável que já está no Jira vem sugerido, e dá para aproveitar todos de uma vez.",
+      "Novos avisos: horas que não cabem nos dias marcados, data em fim de semana ou em ausência, e responsável que saiu da capacidade.",
       "Se a sincronização com o Jira falhar, dá para tentar de novo sem esperar 5 minutos."
     ]
   },

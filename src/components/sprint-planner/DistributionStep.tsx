@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import type { DistributionPerson, DistributionSubtask, DistributionView, PlanStatus } from '@/lib/sprint-planner/api';
 import {
-  allSubtasks, distributableTasks, ownershipOf, progressOf, warningTitle, type Ownership,
+  allSubtasks, distributableTasks, fromJira, ownershipOf, progressOf, warningTitle, type Ownership,
 } from '@/lib/sprint-planner/distribution';
 import { syncedAgo } from '@/lib/sprint-planner/scope';
 import { ZONE_TONE, formatHours, formatPct, formatRange } from '@/lib/sprint-planner/format';
@@ -127,10 +127,11 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
   const editable = planStatus === 'DISTRIBUICAO';
   const { toast } = useToast();
   const mobile = useBelowBreakpoint(768);
-  const { load, live, refreshing, reload, claim, release, saveDates } = useDistribution(squadId, planId, open);
+  const { load, live, refreshing, reload, claim, claimFromJira, release, saveDates } = useDistribution(squadId, planId, open);
   const [drafts, setDrafts] = useState<Record<string, DateDraft>>({});
   const [errors, setErrors] = useState<Record<string, RowError>>({});
   const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [takingJira, setTakingJira] = useState(false);
   const [tabPick, setTabPick] = useState<Tab | null>(null);
 
   const view = load.state === 'ok' ? load.view : null;
@@ -157,6 +158,13 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
     const r = await claim(key, accountId);
     setBusyKey(key, false);
     if (!r.ok && r.message && r.status === 422) toast({ title: 'Não foi possível pegar', description: r.message, variant: 'destructive' });
+  };
+  const onClaimFromJira = async (count: number) => {
+    setTakingJira(true);
+    const r = await claimFromJira();
+    setTakingJira(false);
+    if (r.ok) toast({ title: count === 1 ? '1 subtarefa distribuída' : `${count} subtarefas distribuídas`, description: 'Falta marcar as datas.' });
+    else if (r.status === 422) toast({ title: 'Não foi possível aproveitar', description: r.message, variant: 'destructive' });
   };
   const onRelease = async (key: string) => {
     setBusyKey(key, true);
@@ -204,6 +212,7 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
   const picked = tabPick ?? defaultTab;
   const tab: Tab = tabs.some((t) => t.id === picked) ? picked : defaultTab;
   const progress = progressOf(view);
+  const jira = editable ? fromJira(view).length : 0;
 
   const visibleTasks = tasks
     .map((t) => ({ ...t, subtasks: t.subtasks.filter((s) => tab === 'todas' || tabOf(s, view.myAccountId) === tab) }))
@@ -261,6 +270,16 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
 
       <section aria-labelledby="dist-lista" className="flex flex-col gap-3">
         <h2 id="dist-lista" className="text-base font-bold text-foreground">Subtarefas do escopo</h2>
+        {jira > 0 && (
+          <div className={cn(PAGE_CARD, 'flex flex-wrap items-center justify-between gap-3 p-4')} data-testid="aproveitar-jira">
+            <p className="text-sm text-foreground">
+              {jira === 1 ? '1 subtarefa livre já tem' : `${jira} subtarefas livres já têm`} {view.canEditPlan ? 'responsável' : 'você como responsável'} no Jira.
+            </p>
+            <ModalButton disabled={takingJira} onClick={() => void onClaimFromJira(jira)}>
+              {view.canEditPlan ? 'Usar os responsáveis do Jira' : jira === 1 ? 'Pegar a minha' : `Pegar as minhas ${jira}`}
+            </ModalButton>
+          </div>
+        )}
         <TabBar tabs={tabs} value={tab} onChange={setTabPick} label="Filtrar subtarefas" idPrefix="dist" className="overflow-x-auto overflow-y-hidden px-0" tabClassName="shrink-0 whitespace-nowrap" />
         <div role="tabpanel" id={`dist-panel-${tab}`} aria-labelledby={`dist-tab-${tab}`} className="flex flex-col gap-4">
           {all.length === 0 ? (

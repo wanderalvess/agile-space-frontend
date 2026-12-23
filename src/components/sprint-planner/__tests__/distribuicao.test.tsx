@@ -7,7 +7,7 @@ import type { DistributionView } from '../../../lib/sprint-planner/api';
 
 const h = vi.hoisted(() => ({
   toast: vi.fn(),
-  api: { get: vi.fn(), claim: vi.fn(), release: vi.fn(), setDates: vi.fn() },
+  api: { get: vi.fn(), claim: vi.fn(), claimFromJira: vi.fn(), release: vi.fn(), setDates: vi.fn() },
   socket: { handlers: null as null | { onRefresh: () => void; onConnectionChange?: (c: boolean) => void }, close: vi.fn() },
 }));
 
@@ -367,5 +367,52 @@ describe('Distribuição: ausências no Gantt', () => {
     renderStep();
     await screen.findByTestId('barra-DDWMISSI-5811');
     expect(screen.queryAllByTestId(/^ausencia-/)).toHaveLength(0);
+  });
+});
+
+describe('Distribuição: responsáveis que já estão no Jira', () => {
+  const comJira = (leader: boolean, id: string | null, name: string): DistributionView => {
+    const v = clone();
+    v.canEditPlan = leader;
+    v.myAccountId = 'acc-carla';
+    for (const t of v.tasks) for (const s of t.subtasks) Object.assign(s, { jiraAssigneeId: null, jiraAssigneeName: null });
+    const s = v.tasks[1].subtasks[0];
+    Object.assign(s, { assigneeId: null, assigneeName: null, startDate: null, endDate: null, jiraAssigneeId: id, jiraAssigneeName: name });
+    return v;
+  };
+
+  it('liderança: já vem escolhida a pessoa do Jira e dá para aproveitar tudo de uma vez', async () => {
+    const v = comJira(true, 'acc-ana', 'Ana Souza');
+    const key = v.tasks[1].subtasks[0].key;
+    h.api.get.mockResolvedValue(v);
+    h.api.claimFromJira.mockResolvedValue(comJira(true, null, ''));
+    renderStep();
+    const row = await screen.findByTestId(`sub-${key}`);
+    expect(within(row).getByTestId(`no-jira-${key}`).textContent).toContain('No Jira está com Ana Souza');
+    expect((within(row).getByRole('combobox') as HTMLSelectElement).value).toBe('acc-ana');
+    fireEvent.click(screen.getByRole('button', { name: 'Usar os responsáveis do Jira' }));
+    await waitFor(() => expect(h.api.claimFromJira).toHaveBeenCalledWith('SQ', 'p1'));
+    await waitFor(() => expect(screen.queryByTestId('aproveitar-jira')).toBeNull());
+  });
+
+  it('membro: só vê o atalho para as próprias', async () => {
+    h.api.get.mockResolvedValue(comJira(false, 'acc-carla', 'Carla'));
+    renderStep();
+    expect((await screen.findByTestId('aproveitar-jira')).textContent).toContain('você como responsável');
+    expect(screen.getByRole('button', { name: 'Pegar a minha' })).toBeTruthy();
+    cleanup();
+    h.api.get.mockResolvedValue(comJira(false, 'acc-ana', 'Ana Souza'));
+    renderStep();
+    await screen.findByTestId('saldo');
+    expect(screen.queryByTestId('aproveitar-jira')).toBeNull();
+  });
+
+  it('quem está no Jira sem papel no plano aparece, mas não é sugerido', async () => {
+    const v = comJira(true, null, 'Diego');
+    const key = v.tasks[1].subtasks[0].key;
+    h.api.get.mockResolvedValue(v);
+    renderStep();
+    expect((await screen.findByTestId(`no-jira-${key}`)).textContent).toContain('não conta como');
+    expect(screen.queryByTestId('aproveitar-jira')).toBeNull();
   });
 });

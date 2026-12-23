@@ -554,6 +554,9 @@ export interface DistributionSubtask {
   status: string | null;
   /** Concluída no Jira: não precisa de dono nem de datas. Ausente em servidor antigo. */
   done?: boolean;
+  /** Responsável no Jira enquanto ninguém assumiu aqui. O id só vem se a pessoa pode ficar com a subtarefa. */
+  jiraAssigneeId?: string | null;
+  jiraAssigneeName?: string | null;
 }
 
 export interface DistributionTask {
@@ -656,6 +659,12 @@ export const distributionApi = {
     const body = accountId ? { subtaskKey, accountId } : { subtaskKey };
     const res = await authFetch(`${base(squadId)}/${enc(planId)}/distribution/claim`, { method: 'POST', body: JSON.stringify(body) });
     return distributionView(res, 'Não foi possível pegar a subtarefa.');
+  },
+
+  /** Aproveita os responsáveis do Jira nas subtarefas livres: a liderança, os de todos; as demais pessoas, só os próprios. */
+  async claimFromJira(squadId: string, planId: string): Promise<DistributionView> {
+    const res = await authFetch(`${base(squadId)}/${enc(planId)}/distribution/claim/from-jira`, { method: 'POST' });
+    return distributionView(res, 'Não foi possível aproveitar os responsáveis do Jira.');
   },
 
   async release(squadId: string, planId: string, subtaskKey: string): Promise<DistributionView> {

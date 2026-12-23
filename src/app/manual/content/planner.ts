@@ -19,7 +19,7 @@ export const PLANNER_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Distribuição',
-    text: 'Cada pessoa pega as próprias subtarefas e marca as datas, nas abas Minhas, Disponíveis e Equipe. O Code Review e o teste podem começar no dia em que a etapa anterior termina ou depois, nunca antes. O que já está concluído no Jira não precisa de responsável nem de datas. Avançar desta etapa nunca é bloqueado; se houver problemas, o portal mostra avisos.',
+    text: 'Cada pessoa pega as próprias subtarefas e marca as datas, nas abas Minhas, Disponíveis e Equipe. O Code Review e o teste podem começar no dia em que a etapa anterior termina ou depois, nunca antes. Quando a subtarefa já tem responsável no Jira, ele vem sugerido, e um botão aproveita todos de uma vez (cada pessoa só pega as próprias). Se as horas não cabem nos dias marcados, aparece o aviso **Período curto**. O que já está concluído no Jira não precisa de responsável nem de datas. Avançar desta etapa nunca é bloqueado; se houver problemas, o portal mostra avisos.',
   },
   {
     kind: 'step',

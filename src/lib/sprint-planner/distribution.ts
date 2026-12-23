@@ -109,6 +109,12 @@ export function assignablePeople(people: DistributionPerson[], cls: 'DEV' | 'QA'
   return people.filter((p) => p.role === cls).sort((x, y) => x.name.localeCompare(y.name, 'pt-BR'));
 }
 
+/** Subtarefas livres que já têm responsável no Jira e que quem está vendo pode aproveitar. */
+export function fromJira(view: DistributionView): Distributable[] {
+  return allSubtasks(view).filter((s) => !s.assigneeId && !s.done && !!s.jiraAssigneeId
+    && (view.canEditPlan || s.jiraAssigneeId === view.myAccountId));
+}
+
 export interface Progress { withDates: number; total: number; missing: DistributionPerson[] }
 
 /** Andamento para a liderança: de quem tem subtarefa, quantos já marcaram todas as datas. */
@@ -148,6 +154,7 @@ const WARNING_LABEL: Record<string, string> = {
   TASK_ON_WEEKEND: 'Em fim de semana',
   TASK_ON_ABSENCE: 'Em ausência',
   ASSIGNEE_OUT_OF_CAPACITY: 'Fora da capacidade',
+  PERIOD_TOO_SHORT: 'Período curto',
   QA_BEFORE_DEV: 'QA antes do DEV',
   CODE_REVIEW_BEFORE_CODING: 'Code Review antes da Codificação',
 };

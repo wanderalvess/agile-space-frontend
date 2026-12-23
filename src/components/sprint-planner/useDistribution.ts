@@ -96,8 +96,9 @@ export function useDistribution(squadId: string, planId: string, enabled: boolea
   }, [apply, reload, toast]);
 
   const claim = useCallback((key: string, accountId?: string) => write(() => distributionApi.claim(squadId, planId, key, accountId), 'Não foi possível pegar a subtarefa', CLAIM_CONFLICT), [write, squadId, planId]);
+  const claimFromJira = useCallback(() => write(() => distributionApi.claimFromJira(squadId, planId), 'Não foi possível aproveitar os responsáveis do Jira'), [write, squadId, planId]);
   const release = useCallback((key: string) => write(() => distributionApi.release(squadId, planId, key), 'Não foi possível soltar a subtarefa'), [write, squadId, planId]);
   const saveDates = useCallback((key: string, start: string, end: string) => write(() => distributionApi.setDates(squadId, planId, key, start, end), 'Não foi possível salvar as datas'), [write, squadId, planId]);
 
-  return { load, live, refreshing, reload: () => reload(true), claim, release, saveDates };
+  return { load, live, refreshing, reload: () => reload(true), claim, claimFromJira, release, saveDates };
 }
