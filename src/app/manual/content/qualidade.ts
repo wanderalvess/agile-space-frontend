@@ -24,11 +24,11 @@ export const QUALIDADE_CONTENT: ManualBlock[] = [
   { kind: 'h2', text: 'O que o filtro reúne' },
   {
     kind: 'li',
-    text: '**Massa de Dados:** gera CPF, CNPJ e pessoas completas para testes, valida os números e exporta em CSV.',
+    text: '**Massa de Dados:** gera CPF, CNPJ e pessoas completas para testes, valida os números e exporta em CSV, JSON ou SQL. A aba Tabelas (SQL) monta o script de INSERT a partir do DDL.',
   },
   {
     kind: 'li',
-    text: '**Zephyr Explorer:** consulta ciclos e casos de teste do Zephyr com o seu token. É a única ferramenta desse grupo que fala com o servidor do portal.',
+    text: '**Zephyr Explorer:** consulta ciclos e casos de teste do Zephyr com o seu token.',
   },
   {
     kind: 'li',
@@ -52,7 +52,7 @@ export const QUALIDADE_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'warn',
-    text: 'Três ferramentas falam com a rede: o Zephyr Explorer usa o seu token do Jira pelo servidor do portal, o Gerador JUnit com Gemini envia o texto do cenário ao Google e o Cliente HTTP envia a requisição ao endereço que você digitar. As demais rodam só no navegador. Veja [DevTools](/manual/devtools).',
+    text: 'Quatro ferramentas falam com a rede: a aba Tabelas (SQL) da Massa de Dados envia o DDL ao servidor do portal, que só lê o texto; o Zephyr Explorer usa o seu token do Jira pelo servidor do portal, o Gerador JUnit com Gemini envia o texto do cenário ao Google e o Cliente HTTP envia a requisição ao endereço que você digitar. As demais rodam só no navegador. Veja [DevTools](/manual/devtools).',
   },
   { kind: 'h2', text: 'Dúvidas comuns' },
   {

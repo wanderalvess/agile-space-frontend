@@ -14,12 +14,17 @@ export const JOLT_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Execute com Ctrl+Enter',
-    text: 'A spec roda no servidor do portal, com o Jolt oficial em Java, e o resultado aparece ao lado com o tempo da execução. Você precisa estar logado para executar; os dados da entrada e da spec saem do navegador para o servidor. Ctrl+S salva o layout.',
+    text: 'A spec roda no servidor do portal, com o Jolt oficial em Java, e o resultado aparece ao lado com o tempo da execução. Não precisa de login para executar, mas há um limite de execuções por minuto. A entrada e a spec saem do navegador para o servidor. Ctrl+S salva o layout.',
   },
   {
     kind: 'step',
     title: 'Carregue um layout',
-    text: 'A barra do GitHub escolhe Integração, Rota e Versão no repositório de layouts e carrega o arquivo na hora. Os layouts que você salva ficam neste navegador, por usuário, e não vão ao servidor.',
+    text: 'A barra do GitHub escolhe Integração, Rota e Versão no repositório de layouts e carrega o arquivo na hora. Os layouts que você salva ficam na sua conta, no servidor do portal, e aparecem em qualquer computador em que você entrar.',
+  },
+  {
+    kind: 'step',
+    title: 'Compartilhe',
+    text: 'O botão **Compartilhar** guarda uma cópia da entrada, da spec e da saída como estão agora e entrega um link. O que você mudar depois não altera essa cópia. Qualquer pessoa logada que tiver o link vê o conteúdo: não inclua dados sensíveis de cliente.',
   },
   {
     kind: 'step',
@@ -69,12 +74,12 @@ export const JOLT_CONTENT: ManualBlock[] = [
   { kind: 'h2', text: 'Dúvidas comuns' },
   {
     kind: 'faq',
-    q: 'Por que preciso estar logado para executar?',
-    a: 'A execução acontece no servidor do portal, que só aceita pedidos de quem está logado. Visitantes veem o hub e o guia, mas Executar, Salvar e Gerar pedem login.',
+    q: 'O que dá para fazer sem login?',
+    a: 'Visitantes veem o hub e o guia e executam transformações na Sandbox, com limite de execuções por minuto. Salvar layouts, compartilhar e usar o Gerador de spec pedem login.',
   },
   {
     kind: 'faq',
     q: 'Meus layouts salvos aparecem em outro computador?',
-    a: 'Não. Eles ficam guardados neste navegador. Para levar um layout, baixe o arquivo.',
+    a: 'Sim. Eles ficam na sua conta. Só o rascunho ainda não salvo fica no navegador em que você estava.',
   },
 ];

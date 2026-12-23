@@ -48,21 +48,21 @@ export const KNOWLEDGE_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Configurar a chave',
-    text: 'Em Conhecimento, nas Configurações, cole a sua chave do Google AI Studio (Gemini). Por enquanto só chaves do Google funcionam. A chave fica guardada cifrada no servidor, é usada só nas suas perguntas e você pode trocá-la ou apagá-la quando quiser.',
+    text: 'Em Conhecimento, na aba Ajustes, cole a sua chave do Google AI Studio (Gemini). Por enquanto só chaves do Google funcionam. A chave fica guardada cifrada no servidor, é usada só nas suas perguntas e você pode trocá-la ou apagá-la quando quiser.',
   },
   {
     kind: 'step',
     title: 'Perguntar',
-    text: 'O assistente procura os documentos mais parecidos com a sua pergunta e responde citando as fontes. A resposta chega inteira, não aos poucos.',
+    text: 'O assistente procura os documentos mais parecidos com a sua pergunta e responde citando as fontes. A resposta chega inteira, não aos poucos. Com a chave, a pergunta e trechos dos documentos são enviados ao Google Gemini.',
   },
   {
     kind: 'step',
     title: 'Sem chave',
-    text: 'Sem chave configurada, o portal só busca nos documentos (e no TDN, se configurado) e mostra os resultados, sem gerar texto.',
+    text: 'Sem chave configurada, o portal só busca nos documentos (e no TDN, se configurado) e mostra os resultados, sem gerar texto. O portal não tem uma chave própria, e nesse modo nada é enviado ao Google.',
   },
   {
     kind: 'li',
-    text: '**Consumo:** em Configurações você vê o total de tokens que as suas perguntas usaram. É uma referência de custo, não uma cobrança.',
+    text: '**Consumo:** em Ajustes você vê o total de tokens que as suas perguntas usaram. É uma referência de custo, não uma cobrança.',
   },
   {
     kind: 'li',
