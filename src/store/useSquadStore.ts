@@ -90,6 +90,20 @@ interface SquadStoreState {
   reset: () => void;
 }
 
+/**
+ * O que é de uma squad só. A troca pode acontecer com a pessoa em qualquer tela (Pessoas, Painéis…), não só no hub:
+ * quem lê a squad nova não pode ficar com a sprint escolhida, as issues ou o placar da anterior enquanto a leitura chega
+ * (nem depois, se ela falhar).
+ */
+function onSquadChange(previous: string | null, next: string): Partial<SquadStoreState> {
+  if (!previous || previous === next) return {};
+  return {
+    config: null, rollup: null, issuesSnapshot: [], memberMetrics: [], members: [], myClaim: null, myIssues: [], dailySnapshots: [],
+    membersSquadId: null, configSquadId: null, syncError: null,
+    viewingSprintId: null, viewedRollup: null, viewedIssuesSnapshot: [], viewedMyIssues: [], isLoadingViewedSprint: false,
+  };
+}
+
 export const useSquadStore = create<SquadStoreState>()((set, get) => ({
   config: null,
   rollup: null,
@@ -117,7 +131,7 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
 
   fetchSquad: async (squadId) => {
     if (!squadId) return true;
-    set({ activeSquadId: squadId, isLoading: true });
+    set({ ...onSquadChange(get().activeSquadId, squadId), activeSquadId: squadId, isLoading: true });
     try {
       const [config, rollup] = await Promise.all([
         squadApi.getSquad(squadId),
@@ -140,7 +154,7 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
   // o controle de visibilidade é feito no próprio componente (isLeadershipViewer).
   fetchSquadDetail: async (squadId) => {
     if (!squadId) return;
-    set({ activeSquadId: squadId, isLoadingDetail: true });
+    set({ ...onSquadChange(get().activeSquadId, squadId), activeSquadId: squadId, isLoadingDetail: true });
     try {
       // Horas por pessoa são só da liderança no servidor (403 para os demais): isso não pode derrubar o backlog.
       const [issuesSnapshot, memberMetrics] = await Promise.all([
@@ -319,7 +333,7 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
       });
     } catch (err: any) {
       const message = err?.message || 'Erro ao sincronizar com o Jira.';
-      set({ syncError: message });
+      if (get().activeSquadId === squadId) set({ syncError: message });
       throw err;
     } finally {
       set({ isSyncing: false });

@@ -10,7 +10,7 @@ vi.mock('@/hooks/useActiveSquad', () => ({ useActiveSquad: () => ({ squadId: 'S'
 vi.mock('@/components/capacidade/CapacidadeAusencias', () => ({ CapacidadeAusencias: () => <div>ausencias</div> }));
 vi.mock('@/store/useSquadStore', () => {
   const fetchSquadDetail = vi.fn();
-  const store = { issuesSnapshot: [], fetchSquadDetail, batchUpdateMembers: vi.fn() };
+  const store = { issuesSnapshot: [], rollup: null, fetchSquadDetail, batchUpdateMembers: vi.fn() };
   return { useSquadStore: (sel: (s: typeof store) => unknown) => sel(store) };
 });
 

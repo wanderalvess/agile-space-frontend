@@ -59,7 +59,7 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   const location = resolveHubLocation(tab, searchParams.get('view'), searchParams.get('pergunta'));
 
   const {
-    config, rollup, myClaim,
+    config, configSquadId, rollup, myClaim,
     viewingSprintId, viewedRollup, isForceResyncingSprint,
     isSyncing,
     fetchSquad, fetchSquadDetail, fetchMembers, fetchMyIssues, fetchDailySnapshots,
@@ -97,12 +97,16 @@ export function SquadHub({ tab }: { tab: HubTab }) {
   const summarySync = useSummarySync(data, tab === 'resumo');
 
   // ── Dados da squad na store (Quadro, Cronograma, Métricas) ──
+  // Squad cuja configuração não pôde ser lida: o Quadro ainda abre, mas não grava nada por conta própria.
+  const [configFailedFor, setConfigFailedFor] = useState('');
+  const configReady = !!squadId && configSquadId === squadId;
   const prevSquadIdRef = useRef<string | null>(null);
   useEffect(() => {
     if (!squadId) return;
     if (prevSquadIdRef.current && prevSquadIdRef.current !== squadId) resetSquadStore();
     prevSquadIdRef.current = squadId;
-    fetchSquad(squadId);
+    setConfigFailedFor('');
+    void fetchSquad(squadId).then((ok) => { if (ok === false) setConfigFailedFor(squadId); });
   }, [squadId, fetchSquad, resetSquadStore]);
 
   useEffect(() => {
@@ -250,11 +254,17 @@ export function SquadHub({ tab }: { tab: HubTab }) {
               />
             )}
 
-            {tab === 'quadro' && (
+            {/* Espera a configuração desta squad: sem ela o Quadro acharia que não há quadro escolhido. */}
+            {tab === 'quadro' && !configReady && configFailedFor !== squadId && (
+              <LoadingSkeleton variant="cards" rows={3} label="Carregando o quadro" />
+            )}
+            {tab === 'quadro' && (configReady || configFailedFor === squadId) && (
               <SquadScrumBoard
+                key={squadId}
                 squadId={squadId}
                 jiraProjectKey={config?.jiraProjectKey || squadId}
                 rapidViewId={config?.rapidViewId || ''}
+                rememberBoard={configReady}
                 jiraDomain={config?.jiraDomain || jiraSettings?.domain || ''}
                 onOpenSettings={openJiraSettings}
               />

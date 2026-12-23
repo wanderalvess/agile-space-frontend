@@ -1,7 +1,7 @@
 // Contas dos painéis por papel, sem React: o que cada gráfico mostra a partir das issues, do placar e das pessoas.
 // Tudo puro para testar sem rede. Os números vêm do que foi sincronizado do Jira; o que é estimativa por texto
 // (débito técnico, fila de revisão e de QA) é marcado como tal nas telas.
-import { isAssignedTo, isBugIssue, isDoneIssue, isInProgressIssue, percentOf } from '@/lib/squad-metrics';
+import { isAssignedTo, isBugIssue, isDoneIssue, isInProgressIssue, ownEstimateSec, percentOf } from '@/lib/squad-metrics';
 import { statusLabelPt } from '@/lib/jira-status';
 import type { SquadIssueSnapshot, SquadMember, SquadMetricsRollup } from '@/lib/types';
 
@@ -150,7 +150,7 @@ export function buildWorkload(members: SquadMember[], issues: SquadIssueSnapshot
     const assigned = issues.filter((iss) => isAssignedTo(iss, m));
     return {
       name: m.displayName || m.jiraAccountId,
-      jiraHours: Math.round(assigned.reduce((acc, iss) => acc + (iss.estimateSec || 0), 0) / 3600),
+      jiraHours: Math.round(assigned.reduce((acc, iss) => acc + ownEstimateSec(iss), 0) / 3600),
       capacity: m.capacityHoursPerDay ? Math.round(m.capacityHoursPerDay * days) : 0,
       role: m.role || 'Membro',
     };

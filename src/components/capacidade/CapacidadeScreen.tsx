@@ -14,7 +14,7 @@ import { useRosterRule } from '@/components/roster/hooks/useRosterRule';
 import { Card } from '@/components/ui/card';
 import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
-import { isAssignedTo } from '@/lib/squad-metrics';
+import { isAssignedTo, issuesOfCurrentSprint, ownEstimateSec, sprintDays } from '@/lib/squad-metrics';
 import type { SquadIssueSnapshot, SquadMember } from '@/lib/types';
 import { DEFAULT_DAILY_HOURS } from '@/lib/roster/constants';
 import { filterMembers, methodLabel, rosterKpis, type RosterFilters } from '@/lib/roster/calc';
@@ -28,12 +28,12 @@ import { useCapacitySheet } from './useCapacitySheet';
 const NO_FILTERS: RosterFilters = { search: '', role: 'ALL', source: 'ALL' };
 const JQL_HINT = 'assignee = currentUser() AND worklogDate >= -30d';
 
-/** Horas estimadas no Jira por pessoa (conta do Jira): a "carga" que antes só aparecia no Desempenho e no painel do People Lead. */
+/** Horas estimadas no Jira por pessoa (conta do Jira), nas issues recebidas: a "carga" que antes só aparecia no Desempenho e no painel do People Lead. */
 export function loadHoursByMember(members: SquadMember[], issues: SquadIssueSnapshot[]): Record<string, number> {
   const out: Record<string, number> = {};
   for (const m of members) {
     const mine = issues.filter((i) => isAssignedTo(i, m));
-    out[m.jiraAccountId] = Math.round(mine.reduce((acc, i) => acc + (i.estimateSec || 0), 0) / 3600);
+    out[m.jiraAccountId] = Math.round(mine.reduce((acc, i) => acc + ownEstimateSec(i), 0) / 3600);
   }
   return out;
 }
@@ -46,7 +46,8 @@ export function loadHoursByMember(members: SquadMember[], issues: SquadIssueSnap
 export function CapacidadeScreen() {
   const { isLeadership, isInitializing } = useUserContext();
   const { squadId } = useActiveSquad();
-  const issues = useSquadStore((s) => s.issuesSnapshot);
+  const allIssues = useSquadStore((s) => s.issuesSnapshot);
+  const rollup = useSquadStore((s) => s.rollup);
   const fetchSquadDetail = useSquadStore((s) => s.fetchSquadDetail);
   const canSee = !!isLeadership;
 
@@ -66,6 +67,9 @@ export function CapacidadeScreen() {
   const baseHours = rule.rule.baseHours || DEFAULT_DAILY_HOURS;
   const shown = useMemo(() => filterMembers(members, filters, baseHours), [members, filters, baseHours]);
   const kpis = useMemo(() => rosterKpis(members, rule.rule), [members, rule.rule]);
+  const issues = useMemo(() => issuesOfCurrentSprint(allIssues, rollup, config), [allIssues, rollup, config]);
+  // Dias úteis de verdade da sprint (com feriados); sem datas, a sprint padrão de 10 dias.
+  const workdays = sprintDays(rollup)?.total;
   const load = useMemo(() => (issues.length > 0 ? loadHoursByMember(members, issues) : undefined), [members, issues]);
 
   if (isInitializing) return <RosterSkeleton />;
@@ -131,7 +135,7 @@ export function CapacidadeScreen() {
             ) : shown.length === 0 ? (
               <p role="status" className="p-6 text-sm text-muted-foreground">Nenhuma pessoa com estes filtros.</p>
             ) : (
-              <CapacidadeTable members={shown} rule={rule.rule} edits={edits} canEdit={canManageTeam} loadHours={load} />
+              <CapacidadeTable members={shown} rule={rule.rule} edits={edits} canEdit={canManageTeam} loadHours={load} sprintWorkdays={workdays} />
             )}
           </Card>
           <p className="text-xs text-muted-foreground">

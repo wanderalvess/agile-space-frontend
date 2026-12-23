@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  issuesOfCurrentSprint, ownEstimateSec, withoutClosedSprints,
   percentOf, parseCalendarDate, formatShortDate, daysUntil, normalizeName, isAssignedTo,
   isDoneIssue, isInProgressIssue, isBugIssue, issuesOfSprint, countWorkdays, sprintTimeProgress,
   dailyDeltas, workTypeBreakdown, sprintDays, daysLeftLabel,
@@ -157,5 +158,25 @@ describe('daysLeftLabel', () => {
     expect(daysLeftLabel(4, 10)).toBe('Faltam 4 dias úteis');
     expect(daysLeftLabel(1, 10)).toBe('Último dia da sprint');
     expect(daysLeftLabel(0, 10)).toBe('Sprint encerrada');
+  });
+});
+
+describe('sprint atual e estimativa própria', () => {
+  const issues = [{ k: 'a', sprintId: '42' }, { k: 'b', sprintId: '41' }, { k: 'c', sprintId: '43' }, { k: 'd', sprintId: '' }];
+  const config = { activeSprintId: '42', sprintHistory: [{ sprintId: '41', closedAt: '2026-12-01' }, { sprintId: '42' }] };
+
+  it('issuesOfCurrentSprint usa o placar e, sem ele, a configuração; sem saber a sprint, devolve tudo', () => {
+    expect(issuesOfCurrentSprint(issues, { sprintId: '42' }).map((i) => i.k)).toEqual(['a']);
+    expect(issuesOfCurrentSprint(issues, { sprintId: 'UNMAPPED' }, config).map((i) => i.k)).toEqual(['a']);
+    expect(issuesOfCurrentSprint(issues, null, null)).toHaveLength(4);
+  });
+
+  it('withoutClosedSprints tira só as encerradas e mantém a próxima e as sem sprint', () => {
+    expect(withoutClosedSprints(issues, { sprintId: '42' }, config).map((i) => i.k)).toEqual(['a', 'c', 'd']);
+  });
+
+  it('ownEstimateSec: 0 h próprias é 0, e não a soma das subtarefas; sem o campo usa a estimativa', () => {
+    expect(ownEstimateSec({ ownOriginalEstimateSec: 0, estimateSec: 3600 })).toBe(0);
+    expect(ownEstimateSec({ estimateSec: 3600 })).toBe(3600);
   });
 });

@@ -47,3 +47,19 @@ describe('useJiraReport: voltar à tela não esvazia', () => {
     expect(screen.queryByText('Jira fora')).toBeNull();
   });
 });
+
+describe('useJiraReport: depois de sincronizar', () => {
+  it('relê o que está na tela sem esvaziar, e o que estava guardado de outra tela', async () => {
+    const loader = vi.fn().mockResolvedValueOnce('antes').mockResolvedValue('depois');
+    const outra = vi.fn().mockResolvedValueOnce('outra antes').mockResolvedValue('outra depois');
+    render(<View k="s2" loader={outra} />).unmount();
+    await act(async () => { await Promise.resolve(); });
+    render(<View k="s1" loader={loader} />);
+    expect(await screen.findByText('antes')).toBeTruthy();
+    act(() => { window.dispatchEvent(new Event('squad:synced')); });
+    expect(screen.queryByText('carregando')).toBeNull();
+    expect(await screen.findByText('depois')).toBeTruthy();
+    render(<View k="s2" loader={outra} />);
+    expect(await screen.findByText('outra depois')).toBeTruthy();
+  });
+});

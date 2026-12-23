@@ -19,9 +19,9 @@ vi.mock('../SummaryWelcome', () => ({ SummaryWelcome: () => null }));
 
 import { SummaryTab } from '../SummaryTab';
 
-function renderTab() {
+function renderTab(over: { members?: unknown[]; canOpenPeople?: boolean } = {}) {
   const data = {
-    squadId: 'MISSI', hasSquad: true, loading: false, error: null, rollup: null, issues: [], members: [], myIssues: [],
+    squadId: 'MISSI', hasSquad: true, loading: false, error: null, rollup: over.members ? { squadId: 'MISSI' } : null, issues: [], members: over.members ?? [], myIssues: [],
     sprintName: '', refresh: vi.fn(async () => {}),
   } as never;
   return render(
@@ -30,7 +30,7 @@ function renderTab() {
       userKey="a@b.c"
       sync={{ syncState: 'idle', syncError: null, runJiraSync: vi.fn(async () => {}) } as never}
       canManageTeam={false}
-      canOpenPeople={false}
+      canOpenPeople={over.canOpenPeople ?? false}
       canSyncNow
       onSyncNow={vi.fn()}
     />
@@ -43,5 +43,18 @@ describe('Resumo: Importar do Jira', () => {
     expect(screen.queryByRole('button', { name: /Importar do Jira/ })).toBeNull();
     // O Atualizar saiu: o Sincronizar do cabeçalho da squad é a única ação de atualizar.
     expect(screen.queryByRole('button', { name: /Atualizar/ })).toBeNull();
+  });
+});
+
+describe('Resumo: aviso de capacidade', () => {
+  const semHoras = [{ dbId: '1', squadId: 'MISSI', jiraAccountId: 'ana', displayName: 'Ana' }];
+  const aviso = 'A capacidade da sprint fica mais precisa com as horas do time.';
+
+  it('só aparece para a liderança: a quem não lidera o servidor não manda as horas, e o aviso seria falso', async () => {
+    const { unmount } = renderTab({ members: semHoras });
+    expect(screen.queryByText(aviso)).toBeNull();
+    unmount();
+    renderTab({ members: semHoras, canOpenPeople: true });
+    expect(await screen.findByText(aviso)).toBeTruthy();
   });
 });

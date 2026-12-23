@@ -9,6 +9,7 @@ import { useSquadStore } from '@/store/useSquadStore';
 import { dayFromYmd, formatDay, isoOfDay, parseDay, setSquadOffDays } from '@/lib/cronograma/dates';
 import { expandHolidays } from '@/lib/squad-holidays/api';
 import { useSquadHolidays } from '@/lib/squad-holidays/useSquadHolidays';
+import { withoutClosedSprints } from '@/lib/squad-metrics';
 import { computeKpis, inferredSubtasks, type DateSource, type Simulation } from '@/lib/cronograma/schedule';
 import {
   EMPTY_FILTERS, axisDays, buildRows, countEmptyClosed, filterStories, presetRange, quickCounts, sprintRange, uniqueValues,
@@ -59,7 +60,10 @@ function CronogramaBody({ jiraConnected = true, onConnectJira, onSync, canConfig
   const openDateSettings = () => router.push(DATES_SETTINGS_HREF);
   const { issuesSnapshot, viewingSprintId, viewedIssuesSnapshot, rollup, viewedRollup, config, isSyncing, members, myClaim } = useSquadStore();
   const myAccountId = myClaim?.jiraAccountId || undefined;
-  const issues = viewingSprintId ? viewedIssuesSnapshot : issuesSnapshot;
+  const issues = useMemo(
+    () => (viewingSprintId ? viewedIssuesSnapshot : withoutClosedSprints(issuesSnapshot, rollup, config)),
+    [viewingSprintId, viewedIssuesSnapshot, issuesSnapshot, rollup, config],
+  );
   const activeRollup = viewingSprintId ? viewedRollup : rollup;
   const nowMs = useNowMs();
 

@@ -1015,6 +1015,9 @@ export type SquadIssueSnapshot = {
   estimateSec: number; // timeoriginalestimate — estimativa original
   remainingSec: number; // timeestimate — tempo restante
   loggedSec: number; // timespent — tempo já lançado
+  /** Só da própria issue, sem somar as subtarefas (os três campos acima vêm do Jira com a soma). Ausente em dado antigo. */
+  ownOriginalEstimateSec?: number | null;
+  ownRemainingSec?: number | null;
   updatedAtJira: string; // campo `updated` do Jira, usado pra calcular staleSinceDays
   // campo `resolutiondate` do Jira — só muda 1x, quando a issue resolve/
   // fecha (diferente de updatedAtJira, que muda a qualquer edição). Usado

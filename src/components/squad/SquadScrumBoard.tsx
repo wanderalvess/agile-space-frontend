@@ -70,6 +70,8 @@ interface SquadScrumBoardProps {
   squadId?: string;
   jiraProjectKey?: string;
   rapidViewId?: number | string;
+  /** A configuração da squad foi lida e não tem quadro: o primeiro que o Jira devolver pode ser gravado nela. */
+  rememberBoard?: boolean;
   jiraDomain?: string;
   /** Abre as configurações da squad (conexão com o Jira, chave do projeto, ID do quadro). */
   onOpenSettings?: () => void;
@@ -87,7 +89,8 @@ const FALLBACK_REASON_LABELS: Record<string, string> = {
 export function SquadScrumBoard({
   squadId = '',
   jiraProjectKey = '',
-  rapidViewId: initialRapidViewId,
+  rapidViewId: configuredBoardId,
+  rememberBoard = false,
   jiraDomain: initialDomain,
   onOpenSettings,
 }: SquadScrumBoardProps) {
@@ -96,9 +99,9 @@ export function SquadScrumBoard({
   const { isLeadership } = useUserContext();
   const syncedRollup = useSquadStore((st) => st.rollup);
 
-  const [rapidViewId, setRapidViewId] = useState<number | string>(
-    initialRapidViewId || ''
-  );
+  // O quadro escolhido pela squad vale sempre; o descoberto no Jira só serve enquanto não há um escolhido.
+  const [discovered, setDiscovered] = useState<{ squadId: string; id: number | string }>({ squadId: '', id: '' });
+  const rapidViewId: number | string = configuredBoardId || (discovered.squadId === squadId ? discovered.id : '');
   const [boardData, setBoardData] = useState<GreenhopperWorkData>(EMPTY_GREENHOPPER_DATA);
   const [isLoading, setIsLoading] = useState(false);
   // Só mostra o quadro depois da primeira tentativa de carga: antes disso não há o que exibir.
@@ -154,8 +157,9 @@ export function SquadScrumBoard({
         const boards = await fetchScrumBoards({ domain: activeDomain, token: activeToken, projectKey: jiraProjectKey });
         if (boards.length > 0) {
           boardId = boards[0].id;
-          setRapidViewId(boardId);
-          if (squadId) {
+          if (seq !== loadSeqRef.current) return;
+          setDiscovered({ squadId, id: boardId });
+          if (squadId && rememberBoard) {
             squadApi.saveSquad(squadId, { rapidViewId: String(boardId) } as any).catch(() => {});
           }
         }

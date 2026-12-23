@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SQUAD_SYNCED_EVENT } from '@/lib/squad-header';
 
 /**
  * Carrega um relatório e divide o resultado entre os painéis que pedem a mesma coisa (Burndown e Burnup usam a
@@ -28,6 +29,17 @@ export function clearJiraReportCache(): void {
   resolved.clear();
 }
 
+/**
+ * A squad acabou de sincronizar: o que está guardado é de antes. Continua servindo para a tela não esvaziar, mas a
+ * próxima leitura vai ao servidor. Sem isso o Resumo juntava a contagem nova com o veredito de até um minuto atrás.
+ */
+function expireAll(): void {
+  shared.clear();
+  resolved.forEach((v, k) => resolved.set(k, { ...v, at: 0 }));
+}
+
+if (typeof window !== 'undefined') window.addEventListener(SQUAD_SYNCED_EVENT, expireAll);
+
 function remember(key: string, data: unknown) {
   resolved.delete(key);
   resolved.set(key, { at: Date.now(), data });
@@ -48,6 +60,12 @@ export function useJiraReport<T>(key: string | null, loader: (refresh: boolean) 
     loaderRef.current = loader;
   });
   const refreshRef = useRef(false);
+
+  useEffect(() => {
+    const onSynced = () => setNonce((n) => n + 1);
+    window.addEventListener(SQUAD_SYNCED_EVENT, onSynced);
+    return () => window.removeEventListener(SQUAD_SYNCED_EVENT, onSynced);
+  }, []);
 
   useEffect(() => {
     if (!key) {

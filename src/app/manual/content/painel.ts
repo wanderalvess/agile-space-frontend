@@ -14,7 +14,7 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Quadro',
-    text: 'O quadro Scrum do Jira da squad, com filtros rápidos e raias. O que você ajusta no quadro (filtros, raias e limites de WIP) fica guardado neste navegador, por squad.',
+    text: 'O quadro Scrum do Jira da squad, com filtros rápidos e raias. O que a liderança ajusta no quadro (filtros, raias e limites de WIP) vale para a squad toda.',
   },
   {
     kind: 'step',
@@ -24,7 +24,7 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Métricas',
-    text: 'Perguntas em grupos: **Sprint** (vai fechar?, o que mudou, o que está fora do normal), **Pessoas** (cada pessoa, cada papel, o que está comigo), **Entrega e previsibilidade**, **Qualidade**, **Épico e versão** e **Painéis**. A liderança vê **Como está cada pessoa?**: cada Dev e QA com horas lançadas e esperadas, itens, o que resta e a carga, com filtro por papel; clique na pessoa para ver os itens dela. Os seus avisos ficam em Meu espaço › Notificações › Minhas squads; há um link em "O que está comigo?".',
+    text: 'Perguntas em grupos: **Sprint** (vai fechar?, o que mudou, o que está fora do normal), **Pessoas** (cada pessoa, cada papel, o que está comigo), **Entrega e previsibilidade**, **Qualidade**, **Épico e versão** e **Painéis**. A liderança vê **Como está cada pessoa?**: cada Dev e QA com horas lançadas e esperadas (até o último dia já lido do Jira; o dia de hoje não é cobrado), itens, o que resta e a carga, com filtro por papel; clique na pessoa para ver os itens dela. Os seus avisos ficam em Meu espaço › Notificações › Minhas squads; há um link em "O que está comigo?".',
   },
   {
     kind: 'step',
@@ -41,7 +41,7 @@ export const PAINEL_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**Pessoas:** em [Squad › Pessoas](/squad/pessoas) ficam as pessoas, os papéis, as horas por dia e a capacidade. A liderança edita; todos veem.',
+    text: '**Pessoas:** em [Squad › Pessoas](/squad/pessoas) ficam as pessoas e os papéis, que todos veem. As horas por dia e a capacidade de cada um são só da liderança, que também é quem edita.',
   },
   {
     kind: 'li',

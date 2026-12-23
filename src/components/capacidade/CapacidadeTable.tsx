@@ -36,13 +36,15 @@ export interface CapacidadeTableProps {
   canEdit: boolean;
   /** Horas estimadas no Jira por pessoa (chave: conta do Jira). Ausente = ainda sem leitura. */
   loadHours?: Record<string, number>;
+  /** Dias úteis da sprint atual, já sem feriados. Ausente = sprint padrão de 10 dias. */
+  sprintWorkdays?: number;
 }
 
 /**
  * Capacidade por pessoa. Todos os papéis do time aparecem aqui, inclusive PL, PO, SME e Agile Master: quem não lança
  * horas continua podendo ter capacidade (a regra de "não lança horas" vale só no painel de horas do Acompanhamento).
  */
-export function CapacidadeTable({ members, rule, edits, canEdit, loadHours }: CapacidadeTableProps) {
+export function CapacidadeTable({ members, rule, edits, canEdit, loadHours, sprintWorkdays }: CapacidadeTableProps) {
   return (
     <Table aria-label="Capacidade por pessoa">
       <TableHeader>
@@ -68,7 +70,7 @@ export function CapacidadeTable({ members, rule, edits, canEdit, loadHours }: Ca
           const variation = variationPercent(real, suggested);
           const saving = edits.savingId === m.jiraAccountId;
           const load = loadHours?.[m.jiraAccountId];
-          const sprint = sprintHours(real);
+          const sprint = sprintHours(real, sprintWorkdays);
           return (
             <TableRow key={m.jiraAccountId}>
               <TableCell>

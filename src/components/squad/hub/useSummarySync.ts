@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { squadApi } from '@/app/squad/api';
 import { useJiraSettings } from '@/hooks/useJiraSettings';
 import { decideAutoSync } from '@/lib/painel-sync';
+import { SQUAD_SYNCED_EVENT } from '@/lib/squad-header';
 import type { SquadDashboardData } from '@/hooks/useSquadDashboardData';
 import type { JiraSyncState } from './SummaryWelcome';
 
@@ -34,6 +35,7 @@ export function useSummarySync(data: Pick<SquadDashboardData, 'squadId' | 'hasSq
     try {
       await squadApi.sync(squadId, true);
       await refresh();
+      window.dispatchEvent(new Event(SQUAD_SYNCED_EVENT));
       setSyncState('done');
     } catch (err: unknown) {
       const message: string = (err as Error)?.message || 'Erro ao sincronizar com o Jira.';
