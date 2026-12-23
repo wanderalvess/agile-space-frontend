@@ -1,6 +1,7 @@
 // Motor das consultas JQL dos painéis da squad: roda a JQL no Jira (com o token de quem está logado) ou, quando o Jira
 // não responde, faz uma aproximação com as issues já sincronizadas. Funções puras onde dá, para testar sem rede.
 import { fetchAllJiraIssues, fetchJiraIssues } from '@/services/jiraService';
+import { uniqueSeconds } from '@/lib/squad-metrics';
 import type {
   SquadIssueSnapshot,
   SquadPanelAggregateMetric,
@@ -189,8 +190,9 @@ export function approximateMatches(jql: string, issue: { type?: string | null; s
 
 /** Aproximação com as issues sincronizadas da squad (o snapshot não guarda prioridade; não inventa uma). */
 export function approximatePanelResult(spec: PanelQuerySpec, snapshots: SquadIssueSnapshot[]): PanelQueryResult {
-  const matched = snapshots
-    .filter((iss) => approximateMatches(spec.jql, iss))
+  const found = snapshots.filter((iss) => approximateMatches(spec.jql, iss));
+  const [estimate, remaining, logged] = (['estimate', 'remaining', 'logged'] as const).map((k) => uniqueSeconds(found, k));
+  const matched = found
     .map((iss) => ({
       key: iss.jiraKey || iss.key,
       title: iss.title || iss.jiraKey || iss.key,
@@ -200,9 +202,9 @@ export function approximatePanelResult(spec: PanelQuerySpec, snapshots: SquadIss
       assignee: iss.assigneeName || 'Sem responsável',
       parentKey: iss.parentKey,
       parentTitle: iss.parentTitle,
-      estimateSec: iss.estimateSec,
-      remainingSec: iss.remainingSec,
-      loggedSec: iss.loggedSec,
+      estimateSec: estimate.get(iss.jiraKey) ?? 0,
+      remainingSec: remaining.get(iss.jiraKey) ?? 0,
+      loggedSec: logged.get(iss.jiraKey) ?? 0,
     }));
   return buildPanelResult(matched, spec);
 }

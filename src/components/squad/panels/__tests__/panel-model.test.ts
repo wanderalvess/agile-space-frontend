@@ -250,8 +250,8 @@ describe('buildWorkload: história e subtarefas da mesma pessoa', () => {
   it('não conta em dobro as horas que a história soma das subtarefas', () => {
     const ana = { jiraAccountId: 'ana', displayName: 'Ana', capacityHoursPerDay: 6 } as Parameters<typeof buildWorkload>[0][number];
     const issues = [
-      { assigneeId: 'ana', estimateSec: 72_000, ownOriginalEstimateSec: 0 },
-      { assigneeId: 'ana', estimateSec: 72_000, ownOriginalEstimateSec: 72_000, parentKey: 'H-1' },
+      { jiraKey: 'H-1', assigneeId: 'ana', estimateSec: 72_000, ownOriginalEstimateSec: null },
+      { jiraKey: 'H-2', assigneeId: 'ana', estimateSec: 72_000, ownOriginalEstimateSec: 72_000, parentKey: 'H-1' },
     ] as Parameters<typeof buildWorkload>[1];
     expect(buildWorkload([ana], issues, 10)[0]).toMatchObject({ jiraHours: 20, capacity: 60 });
   });

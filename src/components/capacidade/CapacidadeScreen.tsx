@@ -14,7 +14,7 @@ import { useRosterRule } from '@/components/roster/hooks/useRosterRule';
 import { Card } from '@/components/ui/card';
 import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
-import { isAssignedTo, issuesOfCurrentSprint, ownEstimateSec, sprintDays } from '@/lib/squad-metrics';
+import { isAssignedTo, issuesOfCurrentSprint, sprintDays, uniqueSeconds } from '@/lib/squad-metrics';
 import type { SquadIssueSnapshot, SquadMember } from '@/lib/types';
 import { DEFAULT_DAILY_HOURS } from '@/lib/roster/constants';
 import { filterMembers, methodLabel, rosterKpis, type RosterFilters } from '@/lib/roster/calc';
@@ -31,9 +31,10 @@ const JQL_HINT = 'assignee = currentUser() AND worklogDate >= -30d';
 /** Horas estimadas no Jira por pessoa (conta do Jira), nas issues recebidas: a "carga" que antes só aparecia no Desempenho e no painel do People Lead. */
 export function loadHoursByMember(members: SquadMember[], issues: SquadIssueSnapshot[]): Record<string, number> {
   const out: Record<string, number> = {};
+  const seconds = uniqueSeconds(issues, 'estimate');
   for (const m of members) {
     const mine = issues.filter((i) => isAssignedTo(i, m));
-    out[m.jiraAccountId] = Math.round(mine.reduce((acc, i) => acc + ownEstimateSec(i), 0) / 3600);
+    out[m.jiraAccountId] = Math.round(mine.reduce((acc, i) => acc + (seconds.get(i.jiraKey) ?? 0), 0) / 3600);
   }
   return out;
 }

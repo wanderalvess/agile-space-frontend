@@ -9,6 +9,7 @@
       "Chamados: responder já muda a situação para Em andamento, e a lista mostra quando a pessoa respondeu.",
       "Desenvolvedor(a) ou Analista de QA? Troque você mesmo em Meu perfil › Cargo, sem abrir pedido.",
       "Squad: \"Horas lançadas\" compara só os dias já lidos do Jira, e a Capacidade mostra só as horas da sprint atual.",
+      "As horas da squad não contam mais a história e as subtarefas em dobro. Totais, velocidade e fotos ficam menores e batem com o Jira; os dias antigos foram ajustados de forma aproximada.",
       "O Quadro sempre abre o que a squad escolheu, e nada da squad anterior fica na tela ao trocar.",
       "O cadastro liga você à conta certa do Jira, para lembretes e Meu trabalho aparecerem.",
       "O sino não esvazia mais quando a internet falha, e só marca como lido o que foi lido de verdade.",

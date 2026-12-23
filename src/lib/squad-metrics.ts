@@ -102,12 +102,41 @@ export function withoutClosedSprints<T extends { sprintId?: string | null }>(iss
   return closed.size === 0 ? issues : issues.filter((i) => !i.sprintId || !closed.has(i.sprintId));
 }
 
+type HoursIssue = {
+  jiraKey?: string | null; parentKey?: string | null;
+  estimateSec?: number | null; remainingSec?: number | null; loggedSec?: number | null;
+  ownOriginalEstimateSec?: number | null; ownRemainingSec?: number | null;
+};
+
+const TOTAL_AND_OWN = {
+  estimate: ['estimateSec', 'ownOriginalEstimateSec'],
+  remaining: ['remainingSec', 'ownRemainingSec'],
+  logged: ['loggedSec', null],
+} as const;
+
 /**
- * Estimativa que é da própria tarefa. `estimateSec` de uma história já traz a soma das subtarefas: somar os dois na
- * conta de uma pessoa contaria as mesmas horas duas vezes. É a mesma regra das tabelas por pessoa do servidor.
+ * Segundos que cada item acrescenta à soma, por chave. O Jira manda na história a soma dela com as subtarefas: somar as
+ * duas dobrava as horas. Item com subtarefa na lista vale só o que é dele; sem subtarefa na lista, o total do Jira.
+ * Passe a lista INTEIRA (a sprint) e filtre depois: a mesma regra de HorasUnicas, no servidor.
  */
-export function ownEstimateSec(i: { ownOriginalEstimateSec?: number | null; estimateSec?: number | null }): number {
-  return i.ownOriginalEstimateSec ?? i.estimateSec ?? 0;
+export function uniqueSeconds(issues: ReadonlyArray<HoursIssue>, kind: keyof typeof TOTAL_AND_OWN): Map<string | null | undefined, number> {
+  const [total, own] = TOTAL_AND_OWN[kind];
+  const totalOf = (i: HoursIssue) => Math.max(0, i[total] ?? 0);
+  const keys = new Set(issues.map((i) => i.jiraKey));
+  const children = new Map<string, number>();
+  for (const i of issues) {
+    if (i.parentKey && i.parentKey !== i.jiraKey && keys.has(i.parentKey)) {
+      children.set(i.parentKey, (children.get(i.parentKey) ?? 0) + totalOf(i));
+    }
+  }
+  const out = new Map<string | null | undefined, number>();
+  for (const i of issues) {
+    if (!i.jiraKey) continue;
+    const fromChildren = children.get(i.jiraKey);
+    const mine = own ? i[own] : null;
+    out.set(i.jiraKey, fromChildren === undefined ? totalOf(i) : mine != null ? Math.max(0, mine) : Math.max(0, totalOf(i) - fromChildren));
+  }
+  return out;
 }
 
 /** Dias úteis (seg–sex) entre duas datas, inclusive. */

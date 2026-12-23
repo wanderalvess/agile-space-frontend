@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  issuesOfCurrentSprint, ownEstimateSec, withoutClosedSprints,
+  issuesOfCurrentSprint, uniqueSeconds, withoutClosedSprints,
   percentOf, parseCalendarDate, formatShortDate, daysUntil, normalizeName, isAssignedTo,
   isDoneIssue, isInProgressIssue, isBugIssue, issuesOfSprint, countWorkdays, sprintTimeProgress,
   dailyDeltas, workTypeBreakdown, sprintDays, daysLeftLabel,
@@ -175,8 +175,16 @@ describe('sprint atual e estimativa própria', () => {
     expect(withoutClosedSprints(issues, { sprintId: '42' }, config).map((i) => i.k)).toEqual(['a', 'c', 'd']);
   });
 
-  it('ownEstimateSec: 0 h próprias é 0, e não a soma das subtarefas; sem o campo usa a estimativa', () => {
-    expect(ownEstimateSec({ ownOriginalEstimateSec: 0, estimateSec: 3600 })).toBe(0);
-    expect(ownEstimateSec({ estimateSec: 3600 })).toBe(3600);
+  it('uniqueSeconds: história e subtarefas contam uma vez, mesmo sem estimativa própria na história', () => {
+    const sum = (m: Map<unknown, number>) => [...m.values()].reduce((a, b) => a + b, 0);
+    const story = { jiraKey: 'A-1', estimateSec: 14, remainingSec: 14, loggedSec: 14, ownOriginalEstimateSec: null };
+    const subs = [{ jiraKey: 'A-2', parentKey: 'A-1', estimateSec: 10, remainingSec: 10, loggedSec: 10 }, { jiraKey: 'A-3', parentKey: 'A-1', estimateSec: 4, remainingSec: 4, loggedSec: 4 }];
+    const all = [story, ...subs];
+    expect(sum(uniqueSeconds(all, 'estimate'))).toBe(14);
+    expect(uniqueSeconds(all, 'estimate').get('A-1')).toBe(0);
+    expect(sum(uniqueSeconds(all, 'remaining'))).toBe(14);
+    expect(sum(uniqueSeconds(all, 'logged'))).toBe(14);
+    expect(sum(uniqueSeconds([{ ...story, estimateSec: 16, ownOriginalEstimateSec: 2 }, ...subs], 'estimate'))).toBe(16);
+    expect(sum(uniqueSeconds([story], 'estimate'))).toBe(14);
   });
 });

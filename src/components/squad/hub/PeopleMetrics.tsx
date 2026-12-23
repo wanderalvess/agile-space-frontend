@@ -17,6 +17,7 @@ import type { SquadIssueSnapshot } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useSquadStore } from '@/store/useSquadStore';
 import { leadershipOnlyView } from '@/lib/leadership-copy';
+import { uniqueSeconds } from '@/lib/squad-metrics';
 
 const nf = (v: number | null | undefined, unit = '') => (v === null || v === undefined ? '—' : `${String(Math.round(v * 10) / 10).replace('.', ',')}${unit}`);
 
@@ -63,13 +64,13 @@ export function itemsOf(p: CockpitPessoa, issues: SquadIssueSnapshot[], sprintId
     .sort((a, b) => categoryOrder(a.statusCategory) - categoryOrder(b.statusCategory) || (a.jiraKey ?? '').localeCompare(b.jiraKey ?? ''));
 }
 
-function PersonItems({ items, jiraDomain }: { items: SquadIssueSnapshot[]; jiraDomain?: string | null }) {
+function PersonItems({ items, jiraDomain, remaining }: { items: SquadIssueSnapshot[]; jiraDomain?: string | null; remaining: ReturnType<typeof uniqueSeconds> }) {
   if (items.length === 0) return <p className="py-2 text-[13px] text-muted-foreground">Nenhum item desta pessoa na sprint ativa.</p>;
   return (
     <ul className="flex flex-col divide-y divide-border/60">
       {items.map((i) => {
         const url = i.jiraKey ? jiraIssueUrl(jiraDomain, i.jiraKey) : null;
-        const rem = i.ownRemainingSec ?? i.remainingSec;
+        const rem = i.remainingSec == null ? i.ownRemainingSec : remaining.get(i.jiraKey) ?? i.ownRemainingSec ?? i.remainingSec;
         return (
           <li key={i.jiraKey} className="grid grid-cols-[7rem_minmax(0,1fr)_8rem_5rem] items-baseline gap-3 py-1.5 text-[13px]">
             {url ? (
@@ -172,7 +173,8 @@ export function PeopleMetrics({ squadId, jiraDomain }: { squadId: string; jiraDo
                     {isOpen && (
                       <tr className="border-b border-border/60 bg-muted/30">
                         <td colSpan={10} className="px-3 py-2">
-                          <PersonItems items={itemsOf(p, issues, data.sprintId)} jiraDomain={jiraDomain} />
+                          <PersonItems items={itemsOf(p, issues, data.sprintId)} jiraDomain={jiraDomain}
+                            remaining={uniqueSeconds(issues.filter((i) => !data.sprintId || i.sprintId === data.sprintId), 'remaining')} />
                         </td>
                       </tr>
                     )}
