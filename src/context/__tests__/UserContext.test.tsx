@@ -314,3 +314,27 @@ describe('UserProvider - cache local antigo não é fonte de squad', () => {
     await waitFor(() => expect(latest.userProfile?.squadId).toBe('DDWMISSI'));
   });
 });
+
+describe('UserProvider - salvar o nome', () => {
+  it('o servidor recusou: o erro chega à tela e o nome volta ao anterior', async () => {
+    mocks.session = sessionOf();
+    mount();
+    await waitFor(() => expect(latest.userProfile?.name).toBe('Ana Souza'));
+    mocks.saveUser.mockRejectedValue(new Error('500'));
+    await act(async () => {
+      await expect(latest.updateProfile({ name: 'Outra' }, { keepOpen: true })).rejects.toThrow('500');
+    });
+    expect(latest.userProfile?.name).toBe('Ana Souza');
+  });
+
+  it('trocar de conta não deixa os papéis da anterior', async () => {
+    mocks.session = sessionOf();
+    byUser([{ squadId: 'OUTRA', role: 'QA' }]);
+    const { rerender } = mount();
+    await waitFor(() => expect(latest.userSquads).toHaveLength(1));
+    byUser([]);
+    mocks.session = sessionOf({ id: 'u2', email: 'bia@totvs.com.br' });
+    rerender(<UserProvider><Probe /></UserProvider>);
+    await waitFor(() => expect(latest.userSquads).toHaveLength(0));
+  });
+});

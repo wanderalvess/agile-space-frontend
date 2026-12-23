@@ -39,7 +39,8 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+  // Permite ampliar com os dedos: travar em 1 impedia quem precisa de letra maior.
+  maximumScale: 5,
   // Cor da barra do navegador no celular: o fundo do tema padrão, claro e escuro.
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
   title: 'Portal Tech V&D | Hub de Varejo e Distribuição',
   description: 'A plataforma definitiva para cerimônias ágeis, estimativas de poker, planejamento de sprint, reviews (showcase) e retrospectivas. Design Premium para times ambiciosos.',
   keywords: ['ágil', 'scrum', 'poker', 'sprint review', 'retrospectiva', 'espaço ágil', 'gestão de squads'],
-  authors: [{ name: 'Agile Engineering Team' }],
+  authors: [{ name: 'Portal Tech V&D' }],
 };
 
 export default function RootLayout({

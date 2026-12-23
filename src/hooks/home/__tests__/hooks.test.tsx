@@ -197,6 +197,29 @@ describe('useNotifications', () => {
     expect(result.current.byTab.foryou[0].unread).toBe(true);
   });
 
+  it('servidor recusou "marcar todas": voltam a não lidas', async () => {
+    mocks.fetchNotifications.mockResolvedValue(feed());
+    mocks.markNotificationsRead.mockRejectedValue(new Error('500'));
+    const { result } = renderHook(() => useNotifications());
+    await waitFor(() => expect(result.current.unreadTotal).toBe(4));
+    await act(async () => { await result.current.markAllRead(); });
+    expect(result.current.unreadTotal).toBe(4);
+    expect(result.current.byTab.foryou[0].unread).toBe(true);
+  });
+
+  it('releitura do sinal que falha mantém as notificações que estavam na tela', async () => {
+    mocks.fetchNotifications.mockResolvedValue(feed());
+    const { result } = renderHook(() => useNotifications());
+    await waitFor(() => expect(result.current.unreadTotal).toBe(4));
+    mocks.fetchNotifications.mockRejectedValue(new Error('rede'));
+    const before = mocks.fetchNotifications.mock.calls.length;
+    await act(async () => { mocks.onSignal?.({ type: 'NOTIFICATION' }); });
+    await waitFor(() => expect(mocks.fetchNotifications.mock.calls.length).toBeGreaterThan(before));
+    expect(result.current.hasBackendFeed).toBe(true);
+    expect(result.current.byTab.foryou).toHaveLength(1);
+    expect(mocks.fetchAnnouncements).not.toHaveBeenCalled();
+  });
+
   it('sinal do canal do usuário refaz a leitura e encerra ao desmontar', async () => {
     mocks.fetchNotifications.mockResolvedValue(feed());
     const { result, unmount } = renderHook(() => useNotifications());
@@ -255,6 +278,31 @@ describe('mensagens', () => {
     expect(mocks.sendMessage).toHaveBeenCalledWith('c1', 'Fechado');
     expect(result.current.messages.map((m) => m.id)).toEqual(['m1', 'm2', 'm3']);
     expect(onChanged).toHaveBeenCalled();
+  });
+
+  it('mensagem que chega com a conversa aberta também é marcada como lida; a minha não', async () => {
+    mocks.fetchMessages.mockResolvedValue([msg('m1', 10)]);
+    const { result, rerender } = renderHook(({ tick }) => useConversationThread('c1', tick), { initialProps: { tick: 0 } });
+    await waitFor(() => expect(result.current.messages).toHaveLength(1));
+    const before = mocks.markConversationRead.mock.calls.length;
+
+    mocks.fetchMessages.mockResolvedValue([msg('m1', 10), msg('m2', 2, 'u1')]);
+    rerender({ tick: 1 });
+    await waitFor(() => expect(result.current.messages).toHaveLength(2));
+    expect(mocks.markConversationRead).toHaveBeenCalledTimes(before);
+
+    mocks.fetchMessages.mockResolvedValue([msg('m1', 10), msg('m2', 2, 'u1'), msg('m3', 0)]);
+    rerender({ tick: 2 });
+    await waitFor(() => expect(mocks.markConversationRead).toHaveBeenCalledTimes(before + 1));
+  });
+
+  it('releitura que falha não esvazia a conversa aberta', async () => {
+    mocks.fetchMessages.mockResolvedValue([msg('m1', 10)]);
+    const { result, rerender } = renderHook(({ tick }) => useConversationThread('c1', tick), { initialProps: { tick: 0 } });
+    await waitFor(() => expect(result.current.messages).toHaveLength(1));
+    mocks.fetchMessages.mockRejectedValue(new Error('rede'));
+    await act(async () => { rerender({ tick: 1 }); });
+    expect(result.current.messages.map((m) => m.id)).toEqual(['m1']);
   });
 
   it('envio que falha mostra o erro e não acrescenta', async () => {
@@ -386,6 +434,13 @@ describe('useMySquads', () => {
     });
     expect(mocks.switchProject).toHaveBeenCalledTimes(1);
     expect(mocks.switchProject).toHaveBeenCalledWith('atlas');
+  });
+
+  it('chave com caixa diferente entre sessão e vínculos continua sendo a squad ativa', async () => {
+    mocks.session = { id: 'u1', activeProjectId: 'PHOENIX', activeProjectName: 'Phoenix', accessibleProjects: [{ projectId: 'phoenix', projectName: 'Phoenix' }, { projectId: 'orion', projectName: 'Orion' }] };
+    const { result } = renderHook(() => useMySquads());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.squads.find((s) => s.isActive)?.name).toBe('Phoenix');
   });
 
   it('falha no resumo não derruba a lista de squads', async () => {

@@ -72,7 +72,7 @@ export function InviteAcceptView({ view, invite, error, email, accepting, onAcce
       <AccessPage>
         <AccessCard role="status" className="items-center gap-[18px] text-center">
           <StateTile icon={CheckCircle2} tone="success" />
-          <CenteredHeading title="Você já faz parte desta squad" text={`Squad ${invite.squadName || invite.squadId}. Este link não gasta uma vaga da sua conta.`} />
+          <CenteredHeading title="Você já faz parte desta squad" text={`Squad ${invite.squadName || invite.squadId}. Você não precisa usar este convite.`} />
           <AccessButton variant="primary" onClick={onGoSquad ?? onSkip}>
             Ir para a squad
           </AccessButton>

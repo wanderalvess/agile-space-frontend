@@ -12,7 +12,7 @@ export type InviteView =
   | 'cancelado'
   | 'expirado'
   | 'esgotado' // convite de equipe sem vagas
-  | 'ja-membro' // convite de equipe e a conta já faz parte da squad (nada é consumido)
+  | 'ja-membro' // a conta já faz parte da squad (nada é consumido)
   | 'muitas-tentativas' // 429: o servidor pediu para esperar; o convite pode estar perfeito
   | 'outro-email'; // convite de outro e-mail (precisa do backend: 403 INVITE_OTHER_EMAIL)
 

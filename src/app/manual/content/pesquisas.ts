@@ -20,10 +20,10 @@ export const PESQUISAS_CONTENT: ManualBlock[] = [
   { kind: 'li', text: '**Anônima:** não pede login e o sistema não guarda quem respondeu. Ninguém vê o autor, nem quem criou a pesquisa. O sistema só lembra, neste navegador, que a pesquisa já foi respondida, para evitar resposta repetida.' },
   { kind: 'li', text: '**Confidencial:** pede login. Só quem criou vê o nome de quem respondeu; quem recebe o relatório vê sem nome.' },
   { kind: 'li', text: '**Com nome:** pede login e o nome aparece junto de cada resposta.' },
-  { kind: 'li', text: '**Mínimo de respostas:** enquanto houver menos respostas que o mínimo escolhido, o relatório não mostra números, para que ninguém seja identificado por exclusão.' },
+  { kind: 'li', text: '**Mínimo de respostas:** enquanto houver menos respostas que o mínimo escolhido, o relatório não mostra números, para que ninguém seja identificado por exclusão. Depois da primeira resposta, esse mínimo pode subir, mas não pode baixar.' },
   { kind: 'warn', text: 'Na pesquisa anônima, quem limpa os dados do navegador ou usa outro aparelho consegue responder de novo, porque o sistema não sabe quem é. E depois de enviar não dá para trocar as respostas.' },
   { kind: 'h2', text: 'Dúvidas comuns' },
   { kind: 'faq', q: 'Posso perguntar sobre uma pessoa?', a: 'Pergunte sobre o que a pessoa fez, como uma ferramenta ou uma entrega ("o Espaço Ágil melhora sua produtividade?"). A pesquisa mostra o nome de quem criou só como crédito.' },
   { kind: 'faq', q: 'Qual a diferença para o Radar de clima?', a: 'São dois tipos no mesmo lugar: em Radar de clima, Nova pesquisa, você escolhe. O Clima da squad é feito na hora da cerimônia, sempre anônimo e com escalas fixas. A Pesquisa livre tem perguntas e tipos livres e pode ficar aberta por dias.' },
-  { kind: 'faq', q: 'Quem pode ver o relatório?', a: 'Quem criou a pesquisa e um administrador.' },
+  { kind: 'faq', q: 'Quem pode ver o relatório?', a: 'Quem criou a pesquisa, as pessoas que ela escolheu para ver o resultado e um administrador.' },
 ];

@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { useMyMemberships } from '@/hooks/useMyMemberships';
 import { useToast } from '@/hooks/use-toast';
-import { squadRefsFromSession } from '@/hooks/home/derive';
+import { sameSquadId, squadRefsFromSession } from '@/hooks/home/derive';
 import type { SquadSummary } from '@/hooks/home/types';
 
 /**
@@ -29,7 +29,7 @@ export function useSquadSwitcher() {
         id: r.id,
         name: r.name,
         roleName: r.roleName,
-        isActive: r.id === activeId,
+        isActive: sameSquadId(r.id, activeId),
         sprintPercent: null,
         daysLeft: null,
       })),
@@ -38,7 +38,7 @@ export function useSquadSwitcher() {
 
   const pick = useCallback(
     async (squadId: string | null) => {
-      if (!squadId || squadId === activeId || switchingTo) return;
+      if (!squadId || sameSquadId(squadId, activeId) || switchingTo) return;
       setSwitchingTo(squadId);
       try {
         await switchProject(squadId);

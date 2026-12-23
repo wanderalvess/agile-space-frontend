@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useUserContext } from '@/context/UserContext';
+import { useToast } from '@/hooks/use-toast';
 import { useProfilePhoto } from '@/hooks/useProfilePhoto';
 import { isUserLeadershipOrAdmin } from '@/lib/dashboard-roles';
 import { IdentityHero } from './IdentityHero';
@@ -29,6 +30,7 @@ export interface ProfileSheetProps {
 const NOOP = () => {};
 
 export function ProfileSheet({ onNavigate = NOOP, onBusyChange }: ProfileSheetProps) {
+  const { toast } = useToast();
   const { userProfile, updateProfile, mustOnboard, legacyOnly } = useUserContext();
   // Quem abriu o perfil por um motivo (ex.: falta o token do Jira) já encontra a linha aberta.
   const [openRow, setOpenRow] = useState<ProfileRowId | null>(() => takeProfileRow());
@@ -59,6 +61,15 @@ export function ProfileSheet({ onNavigate = NOOP, onBusyChange }: ProfileSheetPr
   const saveName = async (next: string) => {
     // Salva na hora e a ficha continua aberta: sem isso o contexto fechava o modal ao gravar o nome.
     await updateProfile({ name: next }, { keepOpen: true });
+  };
+
+  // O botão "Usar o nome do Jira" não tem campo onde mostrar o erro: avisa por toast.
+  const adoptJiraName = async (next: string) => {
+    try {
+      await saveName(next);
+    } catch {
+      toast({ title: 'Não foi possível salvar o nome', description: 'Tente de novo em instantes.', variant: 'destructive' });
+    }
   };
 
   // O cargo da administração (lib/cargo.ts): o mesmo em todas as telas.
@@ -103,7 +114,7 @@ export function ProfileSheet({ onNavigate = NOOP, onBusyChange }: ProfileSheetPr
           legacyOnly={legacyOnly}
           onNavigate={onNavigate}
         />
-        <RowJira open={openRow === 'jira'} onToggle={() => toggle('jira')} jira={jira} currentName={name} onUseJiraName={(n) => void saveName(n)} />
+        <RowJira open={openRow === 'jira'} onToggle={() => toggle('jira')} jira={jira} currentName={name} onUseJiraName={(n) => void adoptJiraName(n)} />
         {canChangePassword && <RowPassword open={openRow === 'senha'} onToggle={() => toggle('senha')} />}
         <RowAppearance open={openRow === 'aparencia'} onToggle={() => toggle('aparencia')} />
       </div>

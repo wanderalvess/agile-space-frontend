@@ -220,9 +220,9 @@ describe('notificações', () => {
     expect([...loadReadNotifications('u1')]).toEqual(['announcement:a2']);
   });
 
-  it('read-all falhando não lança', async () => {
+  it('read-all falhando é lançado, para a tela devolver os itens a não lidos', async () => {
     serve('POST /notifications/read-all', { status: 500 });
-    await expect(markNotificationsRead('u1', ['notification:n1'])).resolves.toBeUndefined();
+    await expect(markNotificationsRead('u1', ['notification:n1'])).rejects.toBeTruthy();
   });
 });
 

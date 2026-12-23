@@ -9,7 +9,7 @@ export const PRIMEIROS_PASSOS_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Convite',
-    text: 'Quem recebeu um link usa “Tenho um link de convite” na tela de entrada. O papel já vem definido no convite.',
+    text: 'Quem recebeu um link usa “Tenho um link de convite” na tela de entrada. O papel já vem definido no convite. Se você já faz parte da squad, o convite não muda o seu papel.',
   },
   {
     kind: 'step',

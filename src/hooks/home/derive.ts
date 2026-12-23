@@ -594,3 +594,8 @@ export function heroChips(input: {
   if (input.nextCeremonyText) chips.push({ text: input.nextCeremonyText });
   return chips;
 }
+
+/** Mesma squad? A chave pode vir com caixa diferente da sessão e dos vínculos. */
+export function sameSquadId(a: string | null | undefined, b: string | null | undefined): boolean {
+  return !!a && !!b && a.trim().toUpperCase() === b.trim().toUpperCase();
+}
