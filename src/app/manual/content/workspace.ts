@@ -9,32 +9,32 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Início',
-    text: 'Resumo do dia: tarefas abertas, notas recentes e as últimas cerimônias de que você participou.',
+    text: '**Precisa de você** junta ações suas com prazo, radar sem resposta, itens parados no Jira e dias úteis sem horas, cada um com o botão que resolve. **Comigo na sprint** mostra os seus itens do Jira e **Minha semana**, as suas horas de segunda a sexta. Em **Captura rápida** você anota e escolhe se vira tarefa ou nota. **Agora na squad** leva às salas abertas, e **Copiar resumo da daily** monta o texto de ontem e hoje.',
   },
   {
     kind: 'step',
     title: 'Kanban',
-    text: 'Três colunas: A Fazer, Em Andamento e Concluído. Arraste o cartão para outra coluna para mudar o status, ou clique nele para editar título, descrição, urgência e status. Dentro da coluna os cartões ficam do mais recente para o mais antigo; a ordem manual ainda não é guardada.',
+    text: 'Três colunas: A Fazer, Em Andamento e Concluído. Arraste o cartão para outra coluna para mudar o status, ou clique nele para editar título, descrição, passos, prazo, urgência e status. Os seus itens do Jira em aberto na sprint aparecem ao lado, só para leitura (dá para esconder). **Concluído** mostra a semana; as anteriores ficam em **Ver arquivadas**. Numa tarefa concluída, **Registrar horas** leva o tempo para Meu trabalho. Dentro da coluna os cartões ficam do mais recente para o mais antigo; a ordem manual ainda não é guardada.',
   },
   {
     kind: 'step',
     title: 'Notas',
-    text: 'Mural de notas coloridas. O texto é salvo sozinho poucos segundos depois que você para de digitar, e ao trocar de aba. Dá para fixar uma nota no topo, trocar a cor ou transformá-la numa tarefa do Kanban.',
+    text: 'Mural de notas coloridas. O texto é salvo sozinho poucos segundos depois que você para de digitar, e ao trocar de aba. Cada nota pode ter título e etiquetas, e os modelos (daily, 1:1, reunião, defeito) já trazem os tópicos. O sino da nota marca um **lembrete**: no dia e na hora escolhidos, chega um aviso no seu sino. Citou uma issue, como VD-2044? Ela vira link para o Jira. Dá também para fixar no topo, arquivar, trocar a cor ou transformar em tarefa do Kanban.',
   },
   {
     kind: 'step',
     title: 'Biblioteca',
-    text: 'Três subabas. **Atalhos** são links rápidos com nome, ícone e cor; só endereços http ou https são aceitos e, se você digitar sem o início, o portal completa com https. **Prompts** mostra os seus itens do [Prompt Hub](/manual/prompt-hub). **Snippets** é o seu caderno de código, com destaque por linguagem e botão de copiar.',
+    text: '**Tudo** busca em atalhos, prompts, snippets e nos itens da squad de uma vez, com os mais usados na frente. **Da squad** é a biblioteca que a liderança mantém e a squad inteira usa. **Atalhos** são links rápidos com nome, ícone e cor; só endereços http ou https são aceitos e, se você digitar sem o início, o portal completa com https. **Prompts** mostra os seus itens do [Prompt Hub](/manual/prompt-hub). **Snippets** é o seu caderno de código, com destaque por linguagem e botão de copiar.',
   },
   {
     kind: 'step',
     title: 'Histórico',
-    text: 'Poker, retrospectivas e radares de clima da sua squad de que você participou ou que criou, com link para reabrir cada um.',
+    text: 'Poker, retrospectivas, Reviews, Brainstormings e radares de clima de que você participou ou que criou, em todas as suas squads, por mês. Dá para buscar pelo nome e ver onde ainda há ação sua aberta. No topo ficam os seus números do ano.',
   },
   {
     kind: 'step',
     title: 'Conta',
-    text: 'Três subabas. **Perfil** é a mesma ficha do Meu perfil do menu: nome, foto, cargo, squads, a conexão com o Jira (o único lugar onde o token se informa), senha e aparência. Cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. **Notificações** reúne os seus avisos. **Conexões** mostra se o Jira está conectado e guarda os dados do TDN, a Agenda do Google e as suas chaves de API pessoais.',
+    text: 'No topo, o que falta ligar para o Portal ficar completo. São três subabas. **Perfil** é a mesma ficha do Meu perfil do menu: nome, foto, cargo, squads, a conexão com o Jira (o único lugar onde o token se informa), senha e aparência. Cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. **Notificações** reúne os seus avisos. **Conexões** mostra se o Jira está conectado e guarda os dados do TDN, a Agenda do Google e as suas chaves de API pessoais.',
   },
   { kind: 'h2', text: 'Meu trabalho: o que você fez, no Jira e fora dele' },
   {
@@ -43,11 +43,23 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**Período:** começa nos últimos 14 dias. Troque para 7, 30 ou 90 dias, ou escolha as datas em Personalizado (até um ano).',
+    text: '**Período:** começa nos últimos 14 dias. Troque para esta semana, a sprint ou o mês, ou use Personalizado para 7, 30 ou 90 dias e datas à escolha (até um ano).',
   },
   {
     kind: 'li',
     text: '**Filtros:** a busca acha por número, nome, stack ou observação. Também dá para filtrar por tipo e por stack. Na linha do resumo, **Sem stack** e **Sem observação** mostram só o que falta, com um clique.',
+  },
+  {
+    kind: 'li',
+    text: '**Horas por dia e por stack:** clique num dia do gráfico para ver só ele. Dia útil sem horas aparece em vermelho; feriado e folga, não. Clicar numa stack filtra a lista.',
+  },
+  {
+    kind: 'li',
+    text: '**Resumo pronto:** textos para a daily, o 1:1 com a liderança e o fechamento por stack, montados das suas horas. Ajuste e copie. **Exportar para Excel** baixa o que está na lista.',
+  },
+  {
+    kind: 'li',
+    text: '**Várias de uma vez:** marque as tarefas na lista e escolha a stack para todas.',
   },
   {
     kind: 'li',
@@ -105,7 +117,7 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**Busca rápida:** use o botão Busca, ou Ctrl/⌘ + K, para pular entre as abas e criar tarefa, nota ou snippet sem tirar a mão do teclado.',
+    text: '**Busca rápida:** use o botão Buscar em tudo, ou Ctrl/⌘ + K, para pular entre as abas e criar tarefa, nota ou snippet sem tirar a mão do teclado.',
   },
   {
     kind: 'li',
@@ -124,7 +136,7 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   {
     kind: 'faq',
     q: 'Meu líder consegue ver as minhas notas?',
-    a: 'Não. Notas, tarefas, atalhos e snippets são só seus, inclusive para administradores.',
+    a: 'Não. Notas, tarefas, atalhos e snippets são só seus, inclusive para administradores. A exceção é o que a liderança coloca na biblioteca Da squad, que a squad inteira vê.',
   },
   {
     kind: 'faq',

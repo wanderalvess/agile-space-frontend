@@ -18,6 +18,10 @@ export interface WorkItem {
   principalTitulo?: string | null;
   /** A stack ou a observação veio da anotação da principal, porque a subtarefa não tem a sua. */
   herdadaDe?: string | null;
+  /** Horas em cada dia (aaaa-mm-dd); servidor antigo não manda. */
+  dias?: Record<string, number>;
+  /** Só na tela: o total do período quando a linha mostra as horas de um dia (gravar um MEU-n usa este). */
+  horasTotais?: number;
 }
 
 export const MANUAL_TYPE = 'Fora do Jira';
@@ -136,6 +140,17 @@ export function isoDay(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${m}-${day}`;
+}
+
+export type PeriodId = 'semana' | '14' | 'sprint' | 'mes' | 'custom';
+
+/** Período dos botões. A sprint vai até hoje: o que ainda não aconteceu não tem hora. */
+export function periodRange(id: Exclude<PeriodId, 'custom'>, sprint: { de: string; ate: string } | null, today: Date = new Date()): { de: string; ate: string } {
+  const ate = isoDay(today);
+  if (id === 'semana') return { de: isoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7))), ate };
+  if (id === 'mes') return { de: isoDay(new Date(today.getFullYear(), today.getMonth(), 1)), ate };
+  if (id === 'sprint' && sprint && sprint.de <= ate) return { de: sprint.de, ate: sprint.ate < ate ? sprint.ate : ate };
+  return presetRange(14, today);
 }
 
 /** "Últimos N dias" contando hoje: de = hoje − (N − 1). */

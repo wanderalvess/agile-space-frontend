@@ -9,6 +9,7 @@ export interface QuickLink {
   iconType?: string;
   color?: string;
   createdAt?: string;
+  useCount?: number;
 }
 
 export interface Snippet {
@@ -18,6 +19,7 @@ export interface Snippet {
   content: string;
   language: string;
   createdAt?: string;
+  useCount?: number;
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
@@ -56,7 +58,10 @@ export const workspaceApi = {
       tag: item.tag,
       originLink: item.originLink,
       exportedAt: item.exportedAt,
-      updatedAt: item.updatedAt
+      updatedAt: item.updatedAt,
+      steps: item.steps,
+      doneAt: item.doneAt,
+      workKey: item.workKey,
     }));
   },
 
@@ -91,7 +96,7 @@ export const workspaceApi = {
     });
   },
 
-  async patchStickyNote(id: string, changes: Partial<Pick<StickyNote, 'content' | 'color' | 'isPinned'>>): Promise<StickyNote> {
+  async patchStickyNote(id: string, changes: Partial<Omit<StickyNote, 'id' | 'updatedAt' | 'reminderSentAt'>>): Promise<StickyNote> {
     return req<StickyNote>(`/workspace/notes/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(changes)
@@ -116,6 +121,11 @@ export const workspaceApi = {
 
   async deleteQuickLink(id: string): Promise<void> {
     return req<void>(`/workspace/links/${id}`, { method: 'DELETE' });
+  },
+
+  /** Conta um uso; quem chama não espera nem mostra erro (é só a ordem dos "Mais usados"). */
+  async countUse(kind: 'links' | 'snippets', id: string): Promise<void> {
+    return req<void>(`/workspace/${kind}/${id}/uso`, { method: 'POST' });
   },
 
   // --- Snippets ---

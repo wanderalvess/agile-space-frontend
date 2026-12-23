@@ -19,6 +19,9 @@ import { notificationPreferencesApi } from './notification-preferences-api';
 /** Tipos que só a liderança de alguma squad recebe. */
 const SO_LIDERANCA = new Set(['HORAS', 'ACOES']);
 
+/** Tipos que, além do sino, vão para o Google Chat pessoal quando ele está ligado (os lembretes pessoais também vão). */
+const VAI_PARA_O_CHAT = new Set(['DISCREPANCIAS', 'RETROSPECTIVA_ANO']);
+
 /** `gerenciadoEm` é uma âncora desta tela (ex.: "minhas-squads") ou, em servidor antigo, um caminho. */
 function isAnchor(where: string): boolean {
   return !where.startsWith('/');
@@ -87,6 +90,10 @@ export function NotificationSettings() {
   } else {
     body = (
       <div className="flex flex-col gap-5">
+        <div aria-hidden="true" className="flex justify-end gap-3 border-b border-border pb-2 text-xs font-semibold text-muted-foreground max-sm:hidden">
+          <span className="w-24 text-center">Google Chat</span>
+          <span className="w-36 text-right">Sino</span>
+        </div>
         {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
         {groupItems(lideraAlguma === false ? load.items.filter((i) => !SO_LIDERANCA.has(i.tipo)) : load.items).map((g) => (
           <section key={g.grupo} aria-label={g.label} className="flex flex-col">
@@ -104,6 +111,10 @@ export function NotificationSettings() {
                       </label>
                       <p className="break-words text-[13px] text-muted-foreground">{i.descricao}</p>
                     </div>
+                    <span className="w-24 shrink-0 text-center text-[13px] text-muted-foreground max-sm:hidden">
+                      <span className="sr-only">Google Chat: </span>{VAI_PARA_O_CHAT.has(i.tipo) ? 'Também' : 'Não vai'}
+                    </span>
+                    <span className="flex shrink-0 justify-end sm:w-36">
                     {elsewhere ? (
                       <Link
                         href={elsewhereHref(i.gerenciadoEm as string)}
@@ -116,6 +127,7 @@ export function NotificationSettings() {
                     ) : (
                       <Switch id={id} checked={i.ativo} disabled={saving === i.tipo} onCheckedChange={(v) => void toggle(i.tipo, v)} aria-label={i.titulo} />
                     )}
+                    </span>
                   </li>
                 );
               })}
@@ -131,7 +143,7 @@ export function NotificationSettings() {
       <div className="mb-3">
         <h3 className="text-base font-bold text-foreground">Notificações</h3>
         <p className="text-[13px] text-muted-foreground">
-          Escolha o que chega no seu sino. A escolha vale na hora. Avisos essenciais ficam sempre ligados, e os que dependem da squad você escolhe por squad em Minhas squads, logo abaixo.
+          Escolha o que chega no seu sino e veja o que vai também para o seu Google Chat. A escolha vale na hora. Avisos essenciais ficam sempre ligados, e os que dependem da squad você escolhe por squad em Minhas squads, logo abaixo.
         </p>
       </div>
       {body}

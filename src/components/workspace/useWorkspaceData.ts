@@ -1,16 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { workspaceApi, type QuickLink } from '@/app/workspace/api';
-import { pokerApi } from '@/app/room/api';
-import { retroApi } from '@/app/retro/api';
-import { healthCheckApi } from '@/app/health-check/api';
 import { useToast } from '@/hooks/use-toast';
-import { mergeHistory, onlyMine, type RawSession } from './history-utils';
-import type { HistoryItem, KanbanCardData, KanbanCardPatch, KanbanPriority, KanbanStatus, StickyNote } from './types';
+import { fromServer } from './history-utils';
+import { meuEspacoApi } from './meu-espaco-api';
+import type { HistoryItem, KanbanCardData, KanbanCardPatch, KanbanPriority, KanbanStatus, KanbanStep, StickyNote } from './types';
 
 /** Os dados do Meu espaço e as ações que os alteram. Tudo que a tela mostra passa por aqui. */
-export function useWorkspaceData(userId: string, squadId: string | undefined) {
+export function useWorkspaceData(userId: string) {
   const { toast } = useToast();
 
   const [cards, setCards] = useState<KanbanCardData[]>([]);
@@ -19,11 +17,8 @@ export function useWorkspaceData(userId: string, squadId: string | undefined) {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
-  // Históricos colaborativos: busca as listas completas via REST e filtra no cliente pelas salas/quadros em que
-  // a pessoa é participante ou criadora — mesmo padrão de "minhas sessões" de src/app/room/page.tsx.
-  const [pokerHistory, setPokerHistory] = useState<RawSession[]>([]);
-  const [retroHistory, setRetroHistory] = useState<RawSession[]>([]);
-  const [healthHistory, setHealthHistory] = useState<RawSession[]>([]);
+  // Todos os rituais, em todas as squads da pessoa: quem junta e confere o acesso é o servidor.
+  const [history, setHistory] = useState<HistoryItem[] | null>(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [historyError, setHistoryError] = useState(false);
   const [historyNonce, setHistoryNonce] = useState(0);
@@ -70,42 +65,22 @@ export function useWorkspaceData(userId: string, squadId: string | undefined) {
 
   useEffect(() => {
     if (!userId) return;
-    if (!squadId) {
-      // Sem equipe não há o que buscar: sem isto a aba Histórico ficava carregando para sempre.
-      setIsLoadingHistory(false);
-      return;
-    }
     let cancelled = false;
     (async () => {
       setIsLoadingHistory(true);
       setHistoryError(false);
       try {
-        const [rooms, retros, healths] = await Promise.all([
-          pokerApi.listRooms(squadId),
-          retroApi.listBoards({ squadId }),
-          healthCheckApi.listBoards(squadId),
-        ]);
-        if (cancelled) return;
-        setPokerHistory(onlyMine(rooms, userId));
-        setRetroHistory(onlyMine(retros, userId));
-        setHealthHistory(onlyMine(healths, userId));
+        const list = await meuEspacoApi.historico();
+        if (!cancelled) setHistory(fromServer(list, userId));
       } catch (e) {
         console.error(e);
-        if (!cancelled) {
-          setHistoryError(true);
-          toast({ title: 'Não foi possível carregar o histórico', description: 'Tente recarregar a página.', variant: 'destructive' });
-        }
+        if (!cancelled) setHistoryError(true);
       } finally {
         if (!cancelled) setIsLoadingHistory(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [userId, squadId, historyNonce]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const history: HistoryItem[] | null = useMemo(
-    () => (isLoadingHistory ? null : mergeHistory(pokerHistory, retroHistory, healthHistory)),
-    [pokerHistory, retroHistory, healthHistory, isLoadingHistory],
-  );
+  }, [userId, historyNonce]);
 
   const retryHistory = useCallback(() => setHistoryNonce((n) => n + 1), []);
 
@@ -123,7 +98,7 @@ export function useWorkspaceData(userId: string, squadId: string | undefined) {
     }
   }, [userId, markSaving, reportError, load]);
 
-  const createCard = useCallback(async (card: { title: string; description: string; status: KanbanStatus; priority: KanbanPriority; tag: string; dueDate?: string }) => {
+  const createCard = useCallback(async (card: { title: string; description: string; status: KanbanStatus; priority: KanbanPriority; tag: string; dueDate?: string; steps?: KanbanStep[] }) => {
     if (!userId) return false;
     markSaving();
     try {
@@ -162,23 +137,30 @@ export function useWorkspaceData(userId: string, squadId: string | undefined) {
   }, [markSaving, reportError, load]);
 
   // --- Notas ---
-  const addNote = useCallback(async () => {
-    if (!userId) return;
+  /** Nota nova, vazia ou já com texto (modelo, captura rápida). Devolve se gravou. */
+  const createNote = useCallback(async (initial: Partial<StickyNote> = {}): Promise<boolean> => {
+    if (!userId) return false;
     markSaving();
     try {
-      await workspaceApi.saveStickyNote(userId, { content: '', color: 'bg-amber-50 border-amber-200/60 text-amber-900', isPinned: false });
+      await workspaceApi.saveStickyNote(userId, { content: '', color: 'bg-amber-50 border-amber-200/60 text-amber-900', isPinned: false, ...initial });
       await load();
+      return true;
     } catch (e) {
       reportError('Não foi possível criar a nota', e);
+      return false;
     }
   }, [userId, markSaving, reportError, load]);
+  const addNote = useCallback(() => { void createNote(); }, [createNote]);
 
   const updateNote = useCallback(async (id: string, updates: Partial<StickyNote>) => {
     if (!userId) return;
     markSaving();
     setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, ...updates } : n))); // otimista
     try {
-      await workspaceApi.patchStickyNote(id, updates);
+      // Se o sino já avisou é o servidor quem escreve; aqui só vale para a tela.
+      const changes = { ...updates };
+      delete changes.reminderSentAt;
+      await workspaceApi.patchStickyNote(id, changes);
     } catch (e) {
       reportError('Não foi possível salvar a nota', e);
       load();
@@ -200,8 +182,10 @@ export function useWorkspaceData(userId: string, squadId: string | undefined) {
     if (!userId) return;
     markSaving();
     const lines = note.content.split('\n');
-    const title = lines[0].trim() || 'Rascunho de Nota';
-    const description = lines.slice(1).join('\n').trim();
+    // Com título próprio, o texto inteiro vira a descrição; sem ele, a primeira linha é o título.
+    const own = note.title?.trim();
+    const title = (own || lines[0].trim() || 'Rascunho de Nota').slice(0, 255);
+    const description = (own ? note.content : lines.slice(1).join('\n')).trim();
     try {
       await workspaceApi.saveKanbanCard(userId, {
         title,
@@ -249,7 +233,7 @@ export function useWorkspaceData(userId: string, squadId: string | undefined) {
     history, isLoadingHistory, historyError, retryHistory,
     isSaving, markSaving,
     moveCard, createCard, patchCard, deleteCard,
-    addNote, updateNote, deleteNote, promoteNote,
+    addNote, createNote, updateNote, deleteNote, promoteNote,
     saveLink, deleteLink,
   };
 }

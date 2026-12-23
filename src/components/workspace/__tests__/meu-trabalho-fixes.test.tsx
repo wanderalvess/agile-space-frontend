@@ -39,6 +39,7 @@ describe('Meu trabalho: correções da revisão', () => {
     await screen.findByText('VD-1');
     fireEvent.change(screen.getByLabelText('Tipo'), { target: { value: 'Bug' } });
     expect(screen.queryByText('VD-2')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Personalizado' }));
     fireEvent.click(screen.getByRole('button', { name: '30 dias' }));
     expect(await screen.findByText('VD-3')).toBeTruthy();
   });

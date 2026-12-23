@@ -139,9 +139,11 @@ export function SnippetLibrary({ openNew, onOpenNewHandled }: SnippetLibraryProp
     }
   };
 
-  const handleCopyCode = async (code: string) => {
-    if (await copyToClipboard(code)) toast.success('Código copiado!');
-    else toast.error('Não foi possível copiar o código.');
+  const handleCopyCode = async (code: string, id?: string) => {
+    if (await copyToClipboard(code)) {
+      toast.success('Código copiado!');
+      if (id) workspaceApi.countUse('snippets', id).catch(() => {});
+    } else toast.error('Não foi possível copiar o código.');
   };
 
   return (
@@ -213,7 +215,7 @@ export function SnippetLibrary({ openNew, onOpenNewHandled }: SnippetLibraryProp
                 <pre className="m-0 max-h-40 overflow-hidden pr-9 whitespace-pre-wrap break-all leading-snug [mask-image:linear-gradient(to_bottom,black_70%,transparent_100%)]">{snippet.content}</pre>
                 <button
                   type="button"
-                  onClick={() => handleCopyCode(snippet.content)}
+                  onClick={() => handleCopyCode(snippet.content, snippet.id)}
                   aria-label={`Copiar código de ${snippet.title}`}
                   title="Copiar código"
                   className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-background/70 text-foreground transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

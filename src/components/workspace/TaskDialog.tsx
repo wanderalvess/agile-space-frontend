@@ -2,10 +2,10 @@
 
 import React, { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, ListTodo, Trash2 } from 'lucide-react';
-import { ConfirmDialog, Modal, ModalButton, SelectField } from '@/components/room-kit';
+import { ExternalLink, ListTodo, Plus, Trash2, X } from 'lucide-react';
+import { ConfirmDialog, FOCUS_RING, IconButton, Modal, ModalButton, SelectField } from '@/components/room-kit';
 import { cn } from '@/lib/utils';
-import type { KanbanCardData, KanbanCardPatch, KanbanPriority, KanbanStatus } from './types';
+import type { KanbanCardData, KanbanCardPatch, KanbanPriority, KanbanStatus, KanbanStep } from './types';
 import { KANBAN_PRIORITY_LABELS, KANBAN_STATUS_LABELS, dueDateToServer, parseDueDate } from './kanban-utils';
 import { Field, TEXT_AREA, TEXT_INPUT } from './workspace-ui';
 
@@ -19,7 +19,10 @@ export interface NewTaskInput {
   priority: KanbanPriority;
   tag: string;
   dueDate?: string;
+  steps?: KanbanStep[];
 }
+
+const MAX_STEPS = 30;
 
 interface TaskDialogProps {
   open: boolean;
@@ -42,6 +45,8 @@ export function TaskDialog({ open, onOpenChange, card, initialStatus, onCreate, 
   const [priority, setPriority] = useState<KanbanPriority>('media');
   const [due, setDue] = useState('');
   const [tag, setTag] = useState('');
+  const [steps, setSteps] = useState<KanbanStep[]>([]);
+  const [newStep, setNewStep] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -56,6 +61,8 @@ export function TaskDialog({ open, onOpenChange, card, initialStatus, onCreate, 
     setPriority(card?.priority ?? 'media');
     setDue(parseDueDate(card?.dueDate) ?? '');
     setTag(card ? card.tag ?? '' : 'Manual');
+    setSteps(card?.steps ?? []);
+    setNewStep('');
     setSaving(false);
     setConfirmDelete(false);
   }, [open, card, initialStatus]);
@@ -64,8 +71,17 @@ export function TaskDialog({ open, onOpenChange, card, initialStatus, onCreate, 
   // Tarefa vinda de cerimônia mantém a etiqueta de origem (Poker, Retro...).
   const tagLocked = !!card?.originLink;
 
+  const addStep = () => {
+    const texto = newStep.trim();
+    if (!texto || steps.length >= MAX_STEPS) return;
+    setSteps([...steps, { texto, feito: false }]);
+    setNewStep('');
+  };
+
   const handleSave = async () => {
     if (!canSave) return;
+    // Passo digitado e não confirmado com Enter também vai: ninguém espera perdê-lo ao salvar.
+    const allSteps = newStep.trim() && steps.length < MAX_STEPS ? [...steps, { texto: newStep.trim(), feito: false }] : steps;
     setSaving(true);
     let ok: boolean;
     if (card) {
@@ -77,6 +93,7 @@ export function TaskDialog({ open, onOpenChange, card, initialStatus, onCreate, 
       };
       if (!tagLocked && tag.trim() !== (card.tag ?? '')) changes.tag = tag.trim() || null;
       if (due !== (parseDueDate(card.dueDate) ?? '')) changes.dueDate = due ? dueDateToServer(due) : null;
+      if (JSON.stringify(allSteps) !== JSON.stringify(card.steps ?? [])) changes.steps = allSteps;
       ok = await onPatch(card.id, changes);
     } else {
       ok = await onCreate({
@@ -85,6 +102,7 @@ export function TaskDialog({ open, onOpenChange, card, initialStatus, onCreate, 
         status,
         priority,
         tag: tag.trim() || 'Manual',
+        ...(allSteps.length ? { steps: allSteps } : {}),
         ...(due ? { dueDate: dueDateToServer(due) } : {}),
       });
     }
@@ -169,6 +187,38 @@ export function TaskDialog({ open, onOpenChange, card, initialStatus, onCreate, 
               className={TEXT_AREA}
             />
           </Field>
+
+          <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+            <legend className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              Passos{steps.length > 0 ? ` · ${steps.filter((s) => s.feito).length} de ${steps.length}` : ''}
+            </legend>
+            {steps.map((s, i) => (
+              <div key={i} className="flex items-center gap-2.5">
+                <label className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm text-foreground max-sm:min-h-11">
+                  <input type="checkbox" checked={s.feito} onChange={(e) => setSteps(steps.map((x, j) => (j === i ? { ...x, feito: e.target.checked } : x)))} className={cn('h-[18px] w-[18px] shrink-0 cursor-pointer rounded accent-primary', FOCUS_RING)} />
+                  <span className={cn('min-w-0 break-words', s.feito && 'text-muted-foreground line-through')}>{s.texto}</span>
+                </label>
+                <IconButton size="sm" icon={X} label={`Tirar o passo ${s.texto}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))} />
+              </div>
+            ))}
+            {steps.length < MAX_STEPS && (
+              <div className="flex items-center gap-2">
+                <input
+                  aria-label="Novo passo"
+                  value={newStep}
+                  onChange={(e) => setNewStep(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } }}
+                  maxLength={200}
+                  autoComplete="off"
+                  placeholder="Ex: Conferir com o PO"
+                  className={cn(TEXT_INPUT, 'min-w-0 flex-1')}
+                />
+                <ModalButton className="h-[42px] shrink-0 px-3" onClick={addStep} disabled={!newStep.trim()}>
+                  <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Passo
+                </ModalButton>
+              </div>
+            )}
+          </fieldset>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Urgência" htmlFor={`${uid}-prio`}>

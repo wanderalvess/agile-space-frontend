@@ -2,27 +2,31 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, ChevronRight, ExternalLink, History, MessageSquare, Target, Trophy, Users, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, ExternalLink, History, MessageSquare, Target, Trophy, Zap } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { IconTile, StatusChip } from '@/components/room-kit';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/page';
 import { PAGE_CARD } from '@/components/page/styles';
-import { moduleIcon, type ModuleKey } from '@/lib/modules-registry';
+import { moduleIcon } from '@/lib/modules-registry';
 import { SESSION_CHIP_CLASSES } from '@/lib/session-status';
 import { cn } from '@/lib/utils';
 import {
   HISTORY_FILTERS,
   HISTORY_FILTER_LABELS,
+  HISTORY_MODULE,
   HISTORY_TYPE_LABELS,
   distinctTeams,
   filterHistory,
+  groupByMonth,
   historyDate,
   historyRoomUrl,
   historyStatusChip,
+  searchHistory,
   type HistoryFilter,
 } from './history-utils';
 import type { HistoryItem } from './types';
-import { SubTabs, WorkspaceSectionHeader } from './workspace-ui';
+import { SeuAno } from './SeuAno';
+import { SubTabs, TEXT_INPUT, WorkspaceSectionHeader } from './workspace-ui';
 
 interface HistoryTimelineProps {
   items: HistoryItem[] | null;
@@ -32,24 +36,30 @@ interface HistoryTimelineProps {
   userId: string;
 }
 
-const TYPE_MODULE: Record<HistoryItem['type'], ModuleKey> = { poker: 'poker', retro: 'retro', health: 'health' };
-
 export function HistoryTimeline({ items, isLoading, error, onRetry, userId }: HistoryTimelineProps) {
   const [filter, setFilter] = useState<HistoryFilter>('todos');
-  const shown = useMemo(() => filterHistory(items || [], filter), [items, filter]);
+  const [query, setQuery] = useState('');
+  const found = useMemo(() => searchHistory(items || [], query), [items, query]);
+  const shown = useMemo(() => filterHistory(found, filter), [found, filter]);
+  const months = useMemo(() => groupByMonth(shown), [shown]);
   const showTeam = useMemo(() => distinctTeams(items || []).length > 1, [items]);
   const count = shown.length;
 
   return (
     <div className="flex w-full flex-col gap-4">
       <WorkspaceSectionHeader
-        title="Linha do tempo de cerimônias"
-        subtitle="Sessões de que você participou ou que organizou, na squad ativa"
+        title="Histórico"
+        subtitle="Sessões de que você participou ou que organizou, em todas as suas squads"
         action={!isLoading && !error && items ? <StatusChip tone="neutral">{count} {count === 1 ? 'sessão' : 'sessões'}</StatusChip> : undefined}
       />
 
+      <SeuAno />
+
       {!isLoading && !error && items && items.length > 0 && (
-        <SubTabs role="group" label="Filtrar por ritual" value={filter} onChange={setFilter} items={HISTORY_FILTERS.map((id) => ({ id, label: HISTORY_FILTER_LABELS[id] }))} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SubTabs role="group" label="Filtrar por ritual" value={filter} onChange={setFilter} items={HISTORY_FILTERS.map((id) => ({ id, label: HISTORY_FILTER_LABELS[id], count: filterHistory(found, id).length }))} />
+          <input type="search" aria-label="Buscar no histórico" placeholder="Nome da sessão ou da squad" value={query} onChange={(e) => setQuery(e.target.value)} className={cn(TEXT_INPUT, 'w-full sm:w-64')} />
+        </div>
       )}
 
       {isLoading ? (
@@ -57,58 +67,65 @@ export function HistoryTimeline({ items, isLoading, error, onRetry, userId }: Hi
       ) : error ? (
         <ErrorState title="Não foi possível carregar o histórico" description="Verifique a conexão e tente de novo." onRetry={onRetry} />
       ) : !items || items.length === 0 ? (
-        <EmptyState icon={History} title="Nenhum registro encontrado" description="Quando você participar de um Poker, uma Retro ou um Radar de clima, a sessão aparece aqui." />
+        <EmptyState icon={History} title="Nenhum registro encontrado" description="Quando você participar de um Poker, uma Retro, uma Review, um Brainstorming ou um Radar de clima, a sessão aparece aqui." />
       ) : shown.length === 0 ? (
-        <EmptyState icon={History} title="Nenhum registro neste filtro" />
+        <EmptyState icon={History} title={query.trim() ? 'Nenhuma sessão com esse nome' : 'Nenhum registro neste filtro'} />
       ) : (
-        <section className={cn(PAGE_CARD, 'overflow-clip')}>
-          <Accordion type="single" collapsible className="w-full">
-            {shown.map((room) => (
-              <HistoryEntry key={`${room.type}-${room.id}`} room={room} userId={userId} showTeam={showTeam} />
-            ))}
-          </Accordion>
-        </section>
+        months.map((m) => (
+          <section key={m.id} aria-label={m.label} className="flex flex-col gap-2">
+            <h3 className="text-sm font-bold text-foreground">{m.label}</h3>
+            <div className={cn(PAGE_CARD, 'overflow-clip')}>
+              <Accordion type="single" collapsible className="w-full">
+                {m.items.map((room) => (
+                  <HistoryEntry key={`${room.type}-${room.id}`} room={room} userId={userId} showTeam={showTeam} />
+                ))}
+              </Accordion>
+            </div>
+          </section>
+        ))
       )}
     </div>
   );
 }
 
+/** Rituais cujo resumo de encerramento a tela sabe desenhar. */
+const HAS_SUMMARY: Partial<Record<HistoryItem['type'], boolean>> = { poker: true, retro: true, health: true };
+
 function HistoryEntry({ room, userId, showTeam }: { room: HistoryItem; userId: string; showTeam: boolean }) {
   const isOrganizer = room.creatorId === userId;
-  const roomUrl = historyRoomUrl(room.type, room.roomId);
+  const roomUrl = room.link ?? historyRoomUrl(room.type, room.roomId);
+  const mine = room.myActions ?? 0;
   const chip = historyStatusChip(room);
 
   return (
     <AccordionItem value={`${room.type}-${room.id}`} className="border-b border-border px-4 last:border-b-0 sm:px-5">
       <AccordionTrigger className="py-4 hover:bg-transparent hover:no-underline">
         <div className="flex w-full min-w-0 items-center gap-3.5 text-left">
-          <IconTile icon={moduleIcon(TYPE_MODULE[room.type])} size="md" />
+          <IconTile icon={moduleIcon(HISTORY_MODULE[room.type])} size="md" />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="truncate text-sm font-semibold text-foreground">{room.title || 'Sessão sem título'}</span>
               {isOrganizer ? <StatusChip tone="brand">Organizador</StatusChip> : <StatusChip tone="neutral">Participante</StatusChip>}
+              {mine > 0 && <StatusChip tone="warn">{mine} {mine === 1 ? 'ação sua aberta' : 'ações suas abertas'}</StatusChip>}
             </div>
             <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground" suppressHydrationWarning>
               <span>{historyDate(room.createdAt, true)}</span>
               <span aria-hidden="true">·</span>
               <span className="font-semibold text-foreground/80">{HISTORY_TYPE_LABELS[room.type]}</span>
+              {showTeam && room.team && <><span aria-hidden="true">·</span><span>{room.team}</span></>}
+              {room.result && <><span aria-hidden="true">·</span><span>{room.result}</span></>}
             </div>
           </div>
           <span className={cn('hidden h-[22px] shrink-0 items-center rounded-full border px-2.5 text-xs font-semibold sm:inline-flex', SESSION_CHIP_CLASSES[chip.tone], chip.tone === 'live' && '[.theme-totvs:not(.dark)_&]:text-foreground')}>{chip.label}</span>
-          {showTeam && (
-            <StatusChip tone="neutral" className="hidden md:inline-flex">
-              <Users className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> {room.team || 'Squad geral'}
-            </StatusChip>
-          )}
         </div>
       </AccordionTrigger>
 
       <AccordionContent className="pb-5">
         <div className="flex flex-col gap-5 pt-1">
-          {!room.summary ? (
+          {!room.summary || !HAS_SUMMARY[room.type] ? (
             <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/30 p-4 text-muted-foreground">
               <MessageSquare className="h-4 w-4 shrink-0 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
-              <p className="text-[13px]">Resumo indisponível. Esta cerimônia pode ainda estar ativa ou sem relatórios gerados.</p>
+              <p className="text-[13px]">{room.result ? `${room.result}. Abra a sessão para ver tudo.` : 'Resumo indisponível. Esta cerimônia pode ainda estar ativa ou sem relatórios gerados.'}</p>
             </div>
           ) : (
             <div className="animate-in fade-in duration-300 motion-reduce:animate-none">

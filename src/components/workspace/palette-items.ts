@@ -1,7 +1,9 @@
 import {
   Code,
+  Clock,
   History,
   Home,
+  Library,
   KeyRound,
   LayoutGrid,
   Link2,
@@ -43,8 +45,10 @@ export interface PaletteItem {
  */
 export const PALETTE_ITEMS: readonly PaletteItem[] = [
   { id: 'nav-inicio', group: 'Navegação', label: 'Início', keywords: ['home', 'painel principal'], icon: Home, run: { type: 'nav', loc: { aba: 'inicio' } } },
+  { id: 'nav-trabalho', group: 'Navegação', label: 'Meu trabalho', keywords: ['horas', 'jira', 'stack', 'daily'], icon: Clock, run: { type: 'nav', loc: { aba: 'trabalho' } } },
   { id: 'nav-kanban', group: 'Navegação', label: 'Quadro Kanban', keywords: ['tarefas'], icon: LayoutGrid, run: { type: 'nav', loc: { aba: 'kanban' } } },
   { id: 'nav-notas', group: 'Navegação', label: 'Minhas Notas', keywords: ['mural', 'anotações'], icon: StickyNote, run: { type: 'nav', loc: { aba: 'notas' } } },
+  { id: 'nav-biblioteca', group: 'Navegação', label: 'Biblioteca', keywords: ['atalhos', 'prompts', 'snippets', 'squad'], icon: Library, run: { type: 'nav', loc: { aba: 'biblioteca', sub: 'tudo' } } },
   { id: 'nav-atalhos', group: 'Navegação', label: 'Meus Atalhos', keywords: ['links', 'biblioteca'], icon: Link2, run: { type: 'nav', loc: { aba: 'biblioteca', sub: 'atalhos' } } },
   { id: 'nav-snippets', group: 'Navegação', label: 'Biblioteca de Snippets', keywords: ['código'], icon: Code, run: { type: 'nav', loc: { aba: 'biblioteca', sub: 'snippets' } } },
   { id: 'nav-historico', group: 'Navegação', label: 'Histórico de Sessões', keywords: ['cerimônias', 'poker', 'retro'], icon: History, run: { type: 'nav', loc: { aba: 'historico' } } },

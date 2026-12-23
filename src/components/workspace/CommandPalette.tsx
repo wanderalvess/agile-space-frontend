@@ -54,7 +54,7 @@ export function searchWorkspace(
   if (q.length < MIN_QUERY) return { tasks: [], notes: [] };
   return {
     tasks: tasks.filter((t) => normalize(`${t.title} ${t.description ?? ''}`).includes(q)).slice(0, MAX_HITS),
-    notes: notes.filter((n) => normalize(n.content || '').includes(q)).slice(0, MAX_HITS),
+    notes: notes.filter((n) => normalize(`${n.title ?? ''} ${n.content || ''} ${(n.tags ?? []).join(' ')}`).includes(q)).slice(0, MAX_HITS),
   };
 }
 
@@ -147,9 +147,9 @@ export function CommandPalette({
             {hits.notes.length > 0 && (
               <CommandGroup heading="Notas">
                 {hits.notes.map((n) => (
-                  <CommandItem key={n.id} value={`nota ${n.id} ${n.content}`} onSelect={() => runCommand(() => onNavigate({ aba: 'notas' }))}>
+                  <CommandItem key={n.id} value={`nota ${n.id} ${n.title ?? ''} ${n.content} ${(n.tags ?? []).join(' ')}`} onSelect={() => runCommand(() => onNavigate({ aba: 'notas' }))}>
                     <StickyNote className="mr-2 h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                    <span className="truncate">{(n.content || '').split('\n')[0] || 'Nota sem conteúdo'}</span>
+                    <span className="truncate">{n.title || (n.content || '').split('\n')[0] || 'Nota sem conteúdo'}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>

@@ -1,13 +1,13 @@
 /**
- * Navegação do Meu espaço por URL: `/workspace?aba=inicio|kanban|notas|trabalho|biblioteca|historico|conta`.
+ * Navegação do Meu espaço por URL: `/workspace?aba=inicio|trabalho|kanban|notas|biblioteca|historico|conta`.
  * Biblioteca e Conta têm subabas (`&sub=`). Os links das 9 abas antigas (`?tab=atalhos|prompts|snippets|perfil|
  * conectividade|home|notes|history|links...`) continuam levando ao mesmo conteúdo.
  */
 
-export const WORKSPACE_TABS = ['inicio', 'kanban', 'notas', 'trabalho', 'biblioteca', 'historico', 'conta'] as const;
+export const WORKSPACE_TABS = ['inicio', 'trabalho', 'kanban', 'notas', 'biblioteca', 'historico', 'conta'] as const;
 export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
 
-export const LIBRARY_SUBS = ['atalhos', 'prompts', 'snippets'] as const;
+export const LIBRARY_SUBS = ['tudo', 'atalhos', 'prompts', 'snippets', 'squad'] as const;
 export type LibrarySub = (typeof LIBRARY_SUBS)[number];
 
 export const ACCOUNT_SUBS = ['perfil', 'notificacoes', 'conectividade'] as const;
@@ -20,7 +20,7 @@ export interface WorkspaceLocation {
   sub?: WorkspaceSub;
 }
 
-export const DEFAULT_LIBRARY_SUB: LibrarySub = 'atalhos';
+export const DEFAULT_LIBRARY_SUB: LibrarySub = 'tudo';
 export const DEFAULT_ACCOUNT_SUB: AccountSub = 'perfil';
 
 export const TAB_LABELS: Record<WorkspaceTab, string> = {
@@ -34,9 +34,11 @@ export const TAB_LABELS: Record<WorkspaceTab, string> = {
 };
 
 export const LIBRARY_LABELS: Record<LibrarySub, string> = {
+  tudo: 'Tudo',
   atalhos: 'Atalhos',
   prompts: 'Prompts',
   snippets: 'Snippets',
+  squad: 'Da squad',
 };
 
 export const ACCOUNT_LABELS: Record<AccountSub, string> = {

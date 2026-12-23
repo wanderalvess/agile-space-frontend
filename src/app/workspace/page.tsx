@@ -8,7 +8,18 @@ import { StatusChip, TabBar } from '@/components/room-kit';
 import { useAuth } from '@/context/AuthContext';
 import { useUserContext } from '@/context/UserContext';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
+import { useLiveSessions } from '@/hooks/home/useLiveSessions';
+import { useMySquads } from '@/hooks/home/useMySquads';
+import type { SquadRef } from '@/hooks/home/types';
+import { useJiraSettings } from '@/hooks/useJiraSettings';
+import { jiraBaseUrl } from '@/lib/meu-espaco';
+import { TrabalhoManualDialog } from '@/components/workspace/TrabalhoManualDialog';
+import { toast } from 'sonner';
 
+import { workspaceApi } from '@/app/workspace/api';
+import { BibliotecaDaSquad } from '@/components/workspace/BibliotecaDaSquad';
+import { BibliotecaTudo } from '@/components/workspace/BibliotecaTudo';
+import { ContaPronta } from '@/components/workspace/ContaPronta';
 import { CalmariaButton } from '@/components/workspace/CalmariaButton';
 import { CommandPalette } from '@/components/workspace/CommandPalette';
 import { ConnectivitySettings } from '@/components/workspace/ConnectivitySettings';
@@ -27,6 +38,7 @@ import { StickyNotes } from '@/components/workspace/StickyNotes';
 import { TaskDialog } from '@/components/workspace/TaskDialog';
 import { WorkspaceHome } from '@/components/workspace/WorkspaceHome';
 import { SubTabs } from '@/components/workspace/workspace-ui';
+import { ready, useMeuDia } from '@/components/workspace/useMeuDia';
 import { useWorkspaceData } from '@/components/workspace/useWorkspaceData';
 import type { KanbanCardData, KanbanStatus } from '@/components/workspace/types';
 import {
@@ -45,6 +57,8 @@ import {
 /** Pedido de uma ação que depende de uma aba que ainda vai montar (paleta de comandos). */
 type Intent = 'new-snippet' | 'new-link' | 'focus-note-search' | null;
 
+const NO_SQUADS: SquadRef[] = [];
+
 function WorkspaceView() {
   const router = useRouter();
   const pathname = usePathname();
@@ -52,13 +66,22 @@ function WorkspaceView() {
   const { session } = useAuth();
   const { userProfile, requestIdentity, isInitializing } = useUserContext();
   const { squadId: activeSquadId } = useActiveSquad();
+  const { squads } = useMySquads();
 
   // O servidor só aceita o próprio id do login na rota; ele vem primeiro.
   const effectiveUserId = session?.id || userProfile?.id || userProfile?.email || '';
   const currentSquadId = activeSquadId || undefined;
 
   const location = useMemo(() => parseWorkspaceLocation(searchParams), [searchParams]);
-  const data = useWorkspaceData(effectiveUserId, currentSquadId);
+  const data = useWorkspaceData(effectiveUserId);
+
+  const onHome = location.aba === 'inicio' && !!effectiveUserId;
+  // O Kanban usa só os itens da sprint; as horas e pendências são do Início.
+  const dia = useMeuDia(currentSquadId, onHome, onHome || (location.aba === 'kanban' && !!effectiveUserId));
+  const { settings: jiraSettings, loading: jiraLoading } = useJiraSettings();
+  const jiraUrl = jiraBaseUrl(jiraSettings?.domain) || ready(dia.work)?.jiraUrl || undefined;
+  const [hoursFor, setHoursFor] = useState<KanbanCardData | null>(null);
+  const { data: live } = useLiveSessions(onHome ? squads : NO_SQUADS);
 
   // Diálogo de tarefa
   const [taskOpen, setTaskOpen] = useState(false);
@@ -89,7 +112,7 @@ function WorkspaceView() {
   const tabItems = WORKSPACE_TABS.map((id) => ({
     id,
     label: TAB_LABELS[id],
-    count: id === 'kanban' ? todoCount : id === 'notas' ? data.notes.length : id === 'biblioteca' ? data.links.length : id === 'historico' ? data.history?.length ?? 0 : undefined,
+    count: id === 'kanban' ? todoCount : id === 'notas' ? data.notes.filter((n) => !n.archived).length : id === 'biblioteca' ? data.links.length : id === 'historico' ? data.history?.length ?? 0 : undefined,
   }));
 
   const handleSaveLink = (link: QuickLinkInput) =>
@@ -143,7 +166,7 @@ function WorkspaceView() {
               className="inline-flex h-10 items-center gap-2.5 rounded-[10px] border border-border bg-muted/40 px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Search className="h-[15px] w-[15px]" strokeWidth={1.5} aria-hidden="true" />
-              Busca
+              Buscar em tudo
               <kbd className="hidden rounded-md border border-border px-1.5 py-px font-code text-xs font-medium sm:inline">⌘K</kbd>
             </button>
           </>
@@ -175,6 +198,11 @@ function WorkspaceView() {
               onNavigate={go}
               onAddTask={() => openTask('todo')}
               onAddNote={data.addNote}
+              dia={dia}
+              live={live}
+              jiraUrl={jiraUrl}
+              onCaptureTask={(title) => data.createCard({ title, description: '', status: 'todo', priority: 'media', tag: '' })}
+              onCaptureNote={(content) => data.createNote({ content })}
               loadError={data.loadError}
               onRetry={data.reload}
             />
@@ -189,6 +217,9 @@ function WorkspaceView() {
             onUpdateStatus={data.moveCard}
             onEditCard={(card) => openTask(card.status, card)}
             onAddTask={(status) => openTask(status)}
+            jiraItems={ready(dia.sprint ?? undefined)?.itens}
+            jiraUrl={jiraUrl}
+            onLogHours={setHoursFor}
           />
         )}
 
@@ -198,7 +229,8 @@ function WorkspaceView() {
             isLoading={data.isLoading}
             loadError={data.loadError}
             onRetry={data.reload}
-            onAdd={data.addNote}
+            onAdd={(initial) => void data.createNote(initial)}
+            jiraUrl={jiraUrl}
             onUpdate={data.updateNote}
             onDelete={data.deleteNote}
             onConvertToTask={data.promoteNote}
@@ -217,6 +249,19 @@ function WorkspaceView() {
               items={LIBRARY_SUBS.map((id) => ({ id, label: LIBRARY_LABELS[id], count: id === 'atalhos' ? data.links.length : undefined }))}
             />
             <div role="tabpanel" id="workspace-biblioteca-panel" aria-labelledby={`workspace-biblioteca-tab-${location.sub}`} className="flex min-w-0 flex-col outline-none">
+              {location.sub === 'tudo' && effectiveUserId && !data.isLoading && (
+                <BibliotecaTudo
+                  key={currentSquadId ?? ''}
+                  links={data.links}
+                  userId={effectiveUserId}
+                  squadId={currentSquadId}
+                  onAdd={(sub) => {
+                    setIntent(sub === 'snippets' ? 'new-snippet' : 'new-link');
+                    go({ aba: 'biblioteca', sub });
+                  }}
+                />
+              )}
+              {location.sub === 'squad' && <BibliotecaDaSquad key={currentSquadId ?? ''} squadId={currentSquadId} squadName={squads.find((s) => s.isActive)?.name} />}
               {location.sub === 'atalhos' && (
                 <QuickLinks
                   links={data.links.map((l) => ({ id: l.id as string, name: l.title, url: l.url, iconType: l.iconType || 'link', color: l.color || '', createdAt: l.createdAt }))}
@@ -224,6 +269,7 @@ function WorkspaceView() {
                   onRetry={data.reload}
                   onSaveLink={handleSaveLink}
                   onDeleteLink={data.deleteLink}
+                  onOpenLink={(id) => { workspaceApi.countUse('links', id).catch(() => {}); }}
                   openNew={intent === 'new-link'}
                   onOpenNewHandled={clearIntent}
                 />
@@ -242,6 +288,12 @@ function WorkspaceView() {
 
         {aba === 'conta' && (
           <>
+            <ContaPronta
+              hasPhoto={!!userProfile?.photoUrl}
+              hasJira={jiraLoading ? undefined : !!jiraSettings?.token}
+              sub={location.sub as (typeof ACCOUNT_SUBS)[number]}
+              onGo={(sub) => go({ aba: 'conta', sub })}
+            />
             <SubTabs
               label="Conta"
               idPrefix="workspace-conta"
@@ -273,6 +325,17 @@ function WorkspaceView() {
         onCreate={data.createCard}
         onPatch={data.patchCard}
         onDelete={data.deleteCard}
+      />
+
+      <TrabalhoManualDialog
+        open={!!hoursFor}
+        initialTitle={hoursFor?.title}
+        onOpenChange={(open) => { if (!open) setHoursFor(null); }}
+        onSaved={(item) => {
+          if (hoursFor) void data.patchCard(hoursFor.id, { workKey: item.chave });
+          toast.success(`Horas guardadas em Meu trabalho como ${item.chave}.`);
+        }}
+        onDeleted={() => {}}
       />
 
       <CommandPalette

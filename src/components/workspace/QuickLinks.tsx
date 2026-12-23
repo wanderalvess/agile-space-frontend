@@ -49,6 +49,8 @@ interface QuickLinksProps {
   /** Devolve true quando salvou; em falha o diálogo continua aberto com o que foi digitado. */
   onSaveLink: (link: QuickLinkInput) => Promise<boolean | void> | boolean | void;
   onDeleteLink: (id: string) => void;
+  /** Conta o uso ao abrir ("Mais usados"). */
+  onOpenLink?: (id: string) => void;
   /** Pedido de abrir "Novo atalho" (vindo da paleta de comandos). */
   openNew?: boolean;
   onOpenNewHandled?: () => void;
@@ -84,7 +86,7 @@ function colorFor(stored: string) {
 
 const EMPTY_FORM = { name: '', url: '', iconType: 'globe', color: COLORS[0].value };
 
-export function QuickLinks({ links, loadError, onRetry, onSaveLink, onDeleteLink, openNew, onOpenNewHandled }: QuickLinksProps) {
+export function QuickLinks({ links, loadError, onRetry, onSaveLink, onDeleteLink, onOpenLink, openNew, onOpenNewHandled }: QuickLinksProps) {
   const uid = useId();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<QuickLinkData | null>(null);
@@ -164,6 +166,7 @@ export function QuickLinks({ links, loadError, onRetry, onSaveLink, onDeleteLink
               <li key={link.id} className={cn(PAGE_CARD, 'group relative rounded-2xl transition-[border-color,box-shadow] duration-fast hover:border-primary/40 hover:shadow-md')}>
                 <a
                   href={safeHref(link.url)}
+                  onClick={() => onOpenLink?.(link.id)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3.5 rounded-2xl p-4 pr-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

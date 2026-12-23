@@ -1,5 +1,21 @@
 [
   {
+    "tag": "v4.56.0",
+    "date": "22 de Dezembro, 2026",
+    "title": "Meu espaço renovado",
+    "description": "As sete abas do Meu espaço passam a juntar o que o Portal já sabe sobre você: o que pede a sua atenção, as suas horas, tarefas, notas e sessões.",
+    "changes": [
+      "Início: mostra o que precisa de você (ação com prazo, radar sem resposta, item parado, dia sem horas), o que está com você na sprint, a sua semana de horas e as salas abertas agora. Dá para anotar uma tarefa ou nota sem sair dali e copiar o resumo da daily.",
+      "Meu trabalho: horas por dia (clique num dia para filtrar), tempo por stack, visão por dia ou por issue principal, stack em várias tarefas de uma vez, resumos prontos para a daily, o 1:1 e o fechamento, e exportação para o Excel.",
+      "Meu trabalho: novos períodos Esta semana, Esta sprint e Este mês. Feriados e folgas não aparecem como dia sem horas.",
+      "Kanban: os seus itens do Jira aparecem ao lado das tarefas pessoais, cada tarefa pode ter passos, a coluna Concluído mostra só a semana (o resto fica em arquivadas) e as horas de uma tarefa concluída vão direto para Meu trabalho.",
+      "Notas: título, etiquetas, modelos, arquivo, link para a issue citada e lembrete no sino no dia e na hora que você escolher.",
+      "Biblioteca: uma busca só para atalhos, prompts e snippets, os mais usados na frente e a nova biblioteca da squad, mantida pela liderança.",
+      "Histórico: todos os rituais, de todas as suas squads, por mês, com busca e as ações suas que ainda estão abertas, além dos seus números do ano.",
+      "Conta: mostra o que falta ligar para o Portal ficar completo e quais avisos vão também para o Google Chat."
+    ]
+  },
+  {
     "tag": "v4.55.1",
     "date": "22 de Dezembro, 2026",
     "title": "Notificação aberta fica como lida",

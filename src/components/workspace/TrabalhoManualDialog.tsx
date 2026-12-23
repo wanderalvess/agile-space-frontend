@@ -17,6 +17,8 @@ interface Props {
   open: boolean;
   /** Ausente = criar um novo. */
   item?: WorkItem | null;
+  /** Nome já preenchido num trabalho novo (vem de uma tarefa do Kanban). */
+  initialTitle?: string;
   onOpenChange: (open: boolean) => void;
   onSaved: (item: WorkItem) => void;
   onDeleted: (chave: string) => void;
@@ -33,8 +35,8 @@ export function TrabalhoManualDialog(props: Props) {
   );
 }
 
-function ManualForm({ item, onOpenChange, onSaved, onDeleted }: Props) {
-  const [titulo, setTitulo] = useState(item?.titulo ?? '');
+function ManualForm({ item, initialTitle, onOpenChange, onSaved, onDeleted }: Props) {
+  const [titulo, setTitulo] = useState(item?.titulo ?? initialTitle?.slice(0, 200) ?? '');
   const [data, setData] = useState(item?.ultimoDia ?? isoDay(new Date()));
   const [horas, setHoras] = useState(item ? String(item.horas).replace('.', ',') : '');
   const [stack, setStack] = useState(item?.stack ?? '');

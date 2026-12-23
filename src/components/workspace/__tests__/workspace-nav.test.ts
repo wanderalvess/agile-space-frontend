@@ -13,14 +13,15 @@ describe('parseWorkspaceLocation', () => {
     for (const aba of ['inicio', 'kanban', 'notas', 'historico']) {
       expect(parseWorkspaceLocation(q(`aba=${aba}`))).toEqual({ aba });
     }
-    expect(parseWorkspaceLocation(q('aba=biblioteca'))).toEqual({ aba: 'biblioteca', sub: 'atalhos' });
+    expect(parseWorkspaceLocation(q('aba=biblioteca'))).toEqual({ aba: 'biblioteca', sub: 'tudo' });
+    expect(parseWorkspaceLocation(q('aba=biblioteca&sub=squad'))).toEqual({ aba: 'biblioteca', sub: 'squad' });
     expect(parseWorkspaceLocation(q('aba=conta'))).toEqual({ aba: 'conta', sub: 'perfil' });
   });
 
   it('aceita subabas válidas e ignora as que não pertencem à aba', () => {
     expect(parseWorkspaceLocation(q('aba=biblioteca&sub=snippets'))).toEqual({ aba: 'biblioteca', sub: 'snippets' });
     expect(parseWorkspaceLocation(q('aba=conta&sub=conectividade'))).toEqual({ aba: 'conta', sub: 'conectividade' });
-    expect(parseWorkspaceLocation(q('aba=biblioteca&sub=perfil'))).toEqual({ aba: 'biblioteca', sub: 'atalhos' });
+    expect(parseWorkspaceLocation(q('aba=biblioteca&sub=perfil'))).toEqual({ aba: 'biblioteca', sub: 'tudo' });
     expect(parseWorkspaceLocation(q('aba=kanban&sub=prompts'))).toEqual({ aba: 'kanban' });
   });
 
@@ -57,7 +58,7 @@ describe('workspaceHref', () => {
   });
   it('monta aba e subaba, com padrão quando falta', () => {
     expect(workspaceHref('kanban')).toBe('/workspace?aba=kanban');
-    expect(workspaceHref('biblioteca')).toBe('/workspace?aba=biblioteca&sub=atalhos');
+    expect(workspaceHref('biblioteca')).toBe('/workspace?aba=biblioteca&sub=tudo');
     expect(workspaceHref({ aba: 'biblioteca', sub: 'prompts' })).toBe('/workspace?aba=biblioteca&sub=prompts');
     expect(workspaceHref({ aba: 'conta', sub: 'conectividade' })).toBe('/workspace?aba=conta&sub=conectividade');
   });

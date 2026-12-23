@@ -1,3 +1,5 @@
+import type { MeuItem } from '@/lib/metricas-pessoais';
+import { addDays, mondayOf } from '@/lib/meu-trabalho-visao';
 import type { KanbanCardData, KanbanPriority, KanbanStatus } from './types';
 
 export const KANBAN_STATUS_LABELS: Record<KanbanStatus, string> = {
@@ -13,14 +15,16 @@ export const KANBAN_PRIORITY_LABELS: Record<KanbanPriority, string> = {
   critica: 'Crítica',
 };
 
-export const KANBAN_FILTERS = ['todas', 'urgentes', 'com-prazo', 'de-sessoes'] as const;
+export const KANBAN_FILTERS = ['todas', 'semana', 'jira', 'de-sessoes', 'urgentes', 'com-prazo'] as const;
 export type KanbanFilter = (typeof KANBAN_FILTERS)[number];
 
 export const KANBAN_FILTER_LABELS: Record<KanbanFilter, string> = {
   todas: 'Todas',
+  semana: 'Desta semana',
+  jira: 'Do Jira',
   urgentes: 'Urgentes',
   'com-prazo': 'Com prazo',
-  'de-sessoes': 'De sessões',
+  'de-sessoes': 'De cerimônias',
 };
 
 /** Urgente = urgência Alta ou Crítica. */
@@ -33,8 +37,43 @@ export function isFromSession(card: Pick<KanbanCardData, 'originLink'>): boolean
   return !!card.originLink;
 }
 
-export function matchesKanbanFilter(card: KanbanCardData, filter: KanbanFilter): boolean {
+/** Acima disso a coluna Em Andamento avisa (só avisa: nada é bloqueado). */
+export const WIP_LIMIT = 3;
+
+/** O dia local em que a tarefa foi concluída; nulo se não está concluída. */
+export function doneDay(card: Pick<KanbanCardData, 'status' | 'doneAt' | 'updatedAt'>): string | null {
+  if (card.status !== 'done') return null;
+  const t = new Date(card.doneAt || card.updatedAt);
+  return Number.isNaN(t.getTime()) ? null : todayOnly(t);
+}
+
+/** Concluída antes desta semana: sai da coluna e fica em "arquivadas". */
+export function isArchivedCard(card: Pick<KanbanCardData, 'status' | 'doneAt' | 'updatedAt'>, now: Date = new Date()): boolean {
+  const day = doneDay(card);
+  return !!day && day < mondayOf(todayOnly(now));
+}
+
+export function stepsProgress(card: Pick<KanbanCardData, 'steps'>): { done: number; total: number } | null {
+  const total = card.steps?.length ?? 0;
+  return total > 0 ? { done: (card.steps ?? []).filter((s) => s.feito).length, total } : null;
+}
+
+/** Itens do Jira em aberto na sprint, na coluna que corresponde ao estado deles. */
+export function jiraColumn(items: MeuItem[], status: KanbanStatus): MeuItem[] {
+  if (status === 'done') return [];
+  return items.filter((i) => i.categoria !== 'done' && (i.categoria === 'indeterminate') === (status === 'doing'));
+}
+
+export function matchesKanbanFilter(card: KanbanCardData, filter: KanbanFilter, now: Date = new Date()): boolean {
   switch (filter) {
+    case 'jira':
+      return false;
+    case 'semana': {
+      // Vence até domingo (ou já venceu), está em andamento ou foi concluída nesta semana.
+      const due = parseDueDate(card.dueDate);
+      if (card.status === 'done') return !isArchivedCard(card, now);
+      return card.status === 'doing' || (!!due && due <= addDays(mondayOf(todayOnly(now)), 6));
+    }
     case 'urgentes':
       return isUrgent(card);
     case 'com-prazo':
