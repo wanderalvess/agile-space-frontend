@@ -131,6 +131,9 @@ export function ArticleEditor() {
     onUpdate: ({ editor: e }) => setHtml(e.getHTML()),
   });
 
+  // Versão que está na tela: o servidor recusa o salvamento se outra pessoa gravou no meio.
+  const updatedAtRef = React.useRef<string | undefined>(undefined);
+
   const openLink = React.useCallback(() => {
     if (!editor) return;
     const ctx = readLinkContext(editor);
@@ -168,6 +171,7 @@ export function ArticleEditor() {
           return;
         }
         originalStatusRef.current = data.status ?? null;
+        updatedAtRef.current = data.updatedAt;
         const next: FormState = {
           title: data.title || '',
           category: data.category || DEFAULT_CATEGORY,
@@ -234,8 +238,9 @@ export function ArticleEditor() {
     try {
       const payload = buildSavePayload({ ...form, content, status: target, originalStatus: originalStatusRef.current, userId: session.id });
       const wasNew = !articleId;
-      const saved = articleId ? await knowledgeApi.updateDocument(articleId, payload) : await knowledgeApi.saveOrUpdateDocument(payload);
+      const saved = articleId ? await knowledgeApi.updateDocument(articleId, { ...payload, expectedUpdatedAt: updatedAtRef.current }) : await knowledgeApi.saveOrUpdateDocument(payload);
       const id = saved?.id ?? articleId;
+      updatedAtRef.current = saved?.updatedAt;
       const next: FormState = { ...form, status: target };
       originalStatusRef.current = String(payload.status ?? '');
       setForm(next);

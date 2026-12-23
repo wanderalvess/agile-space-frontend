@@ -151,7 +151,7 @@ export const adminApi = {
   },
 
   async getSessions(): Promise<any[]> {
-    return req<any[]>('/admin/sessions');
+    return req<any[]>('/admin/sessions?limite=5000');
   },
 
   /** Apaga de vez uma conta INATIVA. Erros trazem o motivo do servidor ("Desative a conta antes de apagar."). */
@@ -176,6 +176,10 @@ export const adminApi = {
 
   async getPasswordResets(): Promise<PasswordResetRequest[]> {
     return req<PasswordResetRequest[]>('/admin/password-resets');
+  },
+
+  async rejectPasswordReset(id: string): Promise<PasswordResetRequest> {
+    return req<PasswordResetRequest>(`/admin/password-resets/${encodeURIComponent(id)}/reject`, { method: 'POST' });
   },
 
   async approvePasswordReset(id: string): Promise<PasswordResetRequest> {

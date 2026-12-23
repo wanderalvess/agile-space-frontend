@@ -42,7 +42,7 @@ export const ACTION_PLAN_CONTENT: ManualBlock[] = [
   { kind: 'h2', text: 'Compartilhar e atualizar' },
   {
     kind: 'li',
-    text: '**Quem tem o link entra:** o plano é aberto a quem recebe o link e está logado, como a Review. Em Configurações do plano você troca o título, vê os participantes e pode apagar o plano.',
+    text: '**Quem tem o link lê:** o plano abre para quem recebe o link e está logado. No plano ligado a uma squad, só ela e as pessoas convidadas editam; no plano sem squad, quem tem o link também edita. Em Configurações do plano, quem criou ou a liderança da squad troca o título, convida pessoas e pode apagar o plano. Plano privado só passa para a liderança quando quem criou sai da squad.',
   },
   {
     kind: 'li',

@@ -17,11 +17,13 @@ export interface KnowledgeConversationDTO {
   updatedAt: string;
 }
 
-/** Espelha `KnowledgeUserAiSettings`. `byokApiKey` é criptografada em repouso no backend; aqui trafega em texto plano. */
+/** A chave nunca volta para a tela: só se existe (`hasKey`) e os 4 últimos caracteres. `byokApiKey` só vai no salvar ('' remove). */
 export interface KnowledgeUserAiSettingsDTO {
   userId?: string;
   model?: string;
   byokApiKey?: string;
+  hasKey?: boolean;
+  keyHint?: string | null;
   updatedAt?: string;
 }
 

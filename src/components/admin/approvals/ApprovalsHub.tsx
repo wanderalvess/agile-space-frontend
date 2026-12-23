@@ -87,7 +87,7 @@ function LinkRow({ req, busy, onApprove, onReject }: { req: LinkRequest; busy: b
 /** O pedido vem da tela de login, sem sessão: pode citar um e-mail que não tem conta. */
 const NO_ACCOUNT_TEXT = 'Nenhuma conta com este e-mail quando o pedido chegou. O link só funciona se a conta existir: confira em Usuários.';
 
-function ResetRow({ req, busy, onApprove }: { req: PasswordResetRequest; busy: boolean; onApprove: () => void }) {
+function ResetRow({ req, busy, onApprove, onDiscard }: { req: PasswordResetRequest; busy: boolean; onApprove: () => void; onDiscard: () => void }) {
   return (
     <ApprovalListRow
       icon={KeyRound}
@@ -96,8 +96,21 @@ function ResetRow({ req, busy, onApprove }: { req: PasswordResetRequest; busy: b
       kind={`Redefinição de senha · ${req.userEmail}`}
       detail={req.userName ? 'Pedido feito na tela de login.' : NO_ACCOUNT_TEXT}
       when={`Solicitado em: ${fullWhen(req.requestedAt) || 'Desconhecido'}`}
-      actions={<ApproveResetButton busy={busy} onClick={onApprove} />}
+      actions={
+        <>
+          <ApproveResetButton busy={busy} onClick={onApprove} />
+          <DiscardResetButton busy={busy} onClick={onDiscard} />
+        </>
+      }
     />
+  );
+}
+
+function DiscardResetButton({ busy, onClick }: { busy: boolean; onClick: () => void }) {
+  return (
+    <ModalButton className="h-[34px] px-3 text-[13px]" disabled={busy} onClick={onClick}>
+      Descartar
+    </ModalButton>
   );
 }
 
@@ -229,7 +242,7 @@ export function ApprovalsHub() {
                       onReject={() => setRejecting(row.request)}
                     />
                   ) : (
-                    <ResetRow key={row.id} req={row.request} busy={resets.approvingId === row.request.id} onApprove={() => void resets.approve(row.request)} />
+                    <ResetRow key={row.id} req={row.request} busy={resets.approvingId === row.request.id} onApprove={() => void resets.approve(row.request)} onDiscard={() => void resets.discard(row.request)} />
                   ),
                 )}
               </div>
@@ -328,6 +341,7 @@ export function ApprovalsHub() {
                         </span>
                         {!req.userName && <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">{NO_ACCOUNT_TEXT}</span>}
                       </div>
+                      <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         disabled={resets.approvingId === req.id}
@@ -344,6 +358,8 @@ export function ApprovalsHub() {
                         )}
                         Aprovar &amp; Gerar Link
                       </button>
+                      <DiscardResetButton busy={resets.approvingId === req.id} onClick={() => void resets.discard(req)} />
+                      </div>
                     </div>
                   ))}
                   {resetSplit.history.length > 0 && (
@@ -355,7 +371,7 @@ export function ApprovalsHub() {
                           left={r.userEmail}
                           status={resetStatusLabel(r.status)}
                           right={
-                            <>
+                            r.status === 'REJECTED' ? null : <>
                               Aprovado por: <strong>{r.approvedBy || 'Admin'}</strong>
                               {r.approvedAt ? ` · ${shortWhen(r.approvedAt)}` : ''}
                             </>

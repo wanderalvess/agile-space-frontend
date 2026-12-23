@@ -64,9 +64,9 @@ const nextConfig: NextConfig = {
 
     const cspHeader = `
       default-src 'self';
-      script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://*.googleapis.com https://apis.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
+      script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === 'development' ? "'unsafe-eval'" : "'wasm-unsafe-eval'"} blob: https://cdn.jsdelivr.net;
       worker-src 'self' blob: data: 'unsafe-inline' https://cdn.jsdelivr.net;
-      connect-src 'self' ${process.env.NODE_ENV === 'development' ? 'http://localhost:* ws://localhost:*' : ''} https://ipapi.co https://viacep.com.br https://*.googleapis.com https://cdn.jsdelivr.net https://api.github.com https://raw.githubusercontent.com https://lh3.googleusercontent.com https://dl.dropboxusercontent.com https://images.unsplash.com https://picsum.photos https://placehold.co ${extraConnectSources.join(' ')};
+      connect-src 'self' ${process.env.NODE_ENV === 'development' ? 'http://localhost:* ws://localhost:*' : ''} https://ipapi.co https://viacep.com.br https://*.googleapis.com https://cdn.jsdelivr.net https://api.github.com https://raw.githubusercontent.com https://lh3.googleusercontent.com https://dl.dropboxusercontent.com ${extraConnectSources.join(' ')};
       img-src 'self' blob: data: https:;
       media-src 'self' https: data: blob:;
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;

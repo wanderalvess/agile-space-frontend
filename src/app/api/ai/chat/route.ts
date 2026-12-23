@@ -73,6 +73,21 @@ function resolveModel(provider: AiProvider, clientApiKey?: string): { model: Lan
   return { model: google('gemini-2.5-flash'), fallbackModel: google('gemini-1.5-flash') };
 }
 
+/** Chave Gemini que a própria pessoa cadastrou. Lida aqui, de servidor para servidor: a página não a recebe. */
+async function savedKeyOf(req: NextRequest): Promise<string | undefined> {
+  const base = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_SPRING_API_URL || 'http://localhost:8002/api';
+  try {
+    const res = await fetch(`${base}/knowledge/ai-settings/chave`, {
+      headers: { Authorization: req.headers.get('authorization') ?? '' },
+      cache: 'no-store',
+    });
+    const chave = res.ok ? (await res.json())?.chave : undefined;
+    return typeof chave === 'string' && chave ? chave : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function formatTaskContext(raw?: TaskContext): string {
   if (!raw || typeof raw !== 'object') return '';
   // Campos vêm do cliente: só texto e com teto, para não inflar o prompt.
@@ -111,13 +126,13 @@ export async function POST(req: NextRequest) {
   try {
     const {
       messages: uiMessages,
-      apiKey: clientApiKey,
       contextDocuments,
       provider: rawProvider,
       taskContext,
     } = await req.json();
 
     const provider: AiProvider = rawProvider === 'lynn' ? 'lynn' : 'gemini';
+    const clientApiKey = provider === 'gemini' ? await savedKeyOf(req) : undefined;
 
     if (!Array.isArray(uiMessages)) {
       return new Response(JSON.stringify({

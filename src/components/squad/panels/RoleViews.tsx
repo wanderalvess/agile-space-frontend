@@ -2,6 +2,7 @@
 
 // Os seis painéis por papel que moram dentro do painel único: Execução, Product Owner, Agile Master, People Lead,
 // Tech Lead e (em TriboView) a Tribo. Cada um recebe os dados já carregados e só desenha.
+import { useSquadStore } from '@/store/useSquadStore';
 import * as React from 'react';
 import Link from 'next/link';
 import { AlertCircle, AlertTriangle, ArrowRight, Bug, CalendarClock, ListTodo, ShieldAlert, Users2 } from 'lucide-react';
@@ -270,13 +271,14 @@ export function AgileMasterView({ core }: RoleViewProps) {
 
 export function PeopleLeadView({ data }: RoleViewProps) {
   const workdays = sprintDays(data.rollup)?.total ?? null;
-  const rows = buildWorkload(data.members, data.issues, workdays);
+  const squadHours = useSquadStore((s) => s.config?.defaultDailyCapacityHours);
+  const rows = buildWorkload(data.members, data.issues, workdays, squadHours);
   const shown = data.members.slice(0, SHORT_LIST.roles);
   return (
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
       <PanelCard title="Carga de trabalho e capacidade" className="lg:col-span-2">
         <p className="text-[13px] text-muted-foreground">
-          Horas estimadas no Jira para as tarefas de cada pessoa, ao lado da capacidade da sprint ({workdays ? `horas por dia × ${workdays} dias úteis` : 'horas por dia × 5, enquanto as datas da sprint não chegam do Jira'}). Tarefas sem estimativa no Jira não entram na conta, e quem não tem horas por dia cadastradas fica sem barra de capacidade.
+          Horas estimadas no Jira para as tarefas de cada pessoa, ao lado da capacidade da sprint ({workdays ? `horas por dia × ${workdays} dias úteis` : 'horas por dia × 5, enquanto as datas da sprint não chegam do Jira'}). Tarefas sem estimativa no Jira não entram na conta, e para quem não tem horas por dia cadastradas vale o padrão da squad.
         </p>
         {rows.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">

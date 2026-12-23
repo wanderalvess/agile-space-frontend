@@ -48,7 +48,7 @@ export const KNOWLEDGE_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Configurar a chave',
-    text: 'Em Conhecimento, na aba Ajustes, cole a sua chave do Google AI Studio (Gemini). Por enquanto só chaves do Google funcionam. A chave fica guardada cifrada no servidor, é usada só nas suas perguntas e você pode trocá-la ou apagá-la quando quiser.',
+    text: 'Em Conhecimento, na aba Ajustes, cole a sua chave do Google AI Studio (Gemini). Por enquanto só chaves do Google funcionam. A chave fica guardada cifrada no servidor, é usada só nas suas perguntas não volta a aparecer na tela, e você pode trocá-la ou removê-la quando quiser.',
   },
   {
     kind: 'step',

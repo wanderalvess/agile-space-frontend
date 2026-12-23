@@ -21,8 +21,8 @@ const nf = (v: number | null | undefined, unit = '') => (v === null || v === und
 
 function loadTone(pct: number | null): string {
   if (pct === null) return 'text-muted-foreground';
-  if (pct > 150) return 'text-red-600 dark:text-red-400';
-  if (pct > 120) return 'text-amber-600 dark:text-amber-400';
+  if (pct > 120) return 'text-red-600 dark:text-red-400';
+  if (pct > 100) return 'text-amber-600 dark:text-amber-400';
   return 'text-foreground';
 }
 

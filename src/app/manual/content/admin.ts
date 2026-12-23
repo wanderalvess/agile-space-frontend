@@ -16,7 +16,7 @@ export const ADMIN_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
-    text: '**Aprovações:** reúne os pedidos que esperam decisão, em abas: os pedidos de vínculo e as redefinições de senha.',
+    text: '**Aprovações:** reúne os pedidos que esperam decisão, em abas: os pedidos de vínculo e as redefinições de senha. Pedido de senha que não faz sentido pode ser descartado; a senha da pessoa não muda.',
   },
   { kind: 'h2', text: 'Atendimento' },
   {

@@ -92,6 +92,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(testCaseData);
   } catch (error: any) {
     console.error('Erro no proxy do Jira:', error);
-    return NextResponse.json({ error: error.message || 'Erro interno do servidor.' }, { status: 500 });
+    return NextResponse.json({ error: 'Erro interno ao falar com o Jira.' }, { status: 500 });
   }
 }

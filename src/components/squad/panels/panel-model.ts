@@ -1,6 +1,7 @@
 // Contas dos painéis por papel, sem React: o que cada gráfico mostra a partir das issues, do placar e das pessoas.
 // Tudo puro para testar sem rede. Os números vêm do que foi sincronizado do Jira; o que é estimativa por texto
 // (débito técnico, fila de revisão e de QA) é marcado como tal nas telas.
+import { DEFAULT_DAILY_HOURS } from '@/lib/roster/constants';
 import { isAssignedTo, isBugIssue, isDoneIssue, isInProgressIssue, percentOf, uniqueSeconds } from '@/lib/squad-metrics';
 import { statusLabelPt } from '@/lib/jira-status';
 import type { SquadIssueSnapshot, SquadMember, SquadMetricsRollup } from '@/lib/types';
@@ -144,7 +145,7 @@ export interface WorkloadRow {
  * `workdays`: dias úteis da sprint (de `sprintDays`, com feriados). Antes era sempre × 5 (uma semana) contra as horas
  * da sprint inteira: a mesma pessoa parecia sobrecarregada aqui e livre no Ritmo. Sem dias conhecidos, usa 5.
  */
-export function buildWorkload(members: SquadMember[], issues: SquadIssueSnapshot[], workdays?: number | null): WorkloadRow[] {
+export function buildWorkload(members: SquadMember[], issues: SquadIssueSnapshot[], workdays?: number | null, squadHours?: number | null): WorkloadRow[] {
   const days = workdays && workdays > 0 ? workdays : 5;
   const seconds = uniqueSeconds(issues, 'estimate');
   return members.map((m) => {
@@ -152,7 +153,8 @@ export function buildWorkload(members: SquadMember[], issues: SquadIssueSnapshot
     return {
       name: m.displayName || m.jiraAccountId,
       jiraHours: Math.round(assigned.reduce((acc, iss) => acc + (seconds.get(iss.jiraKey) ?? 0), 0) / 3600),
-      capacity: m.capacityHoursPerDay ? Math.round(m.capacityHoursPerDay * days) : 0,
+      // Sem horas próprias cadastradas, vale o padrão da squad, como no Resumo.
+      capacity: Math.round((m.capacityHoursPerDay ?? (squadHours || DEFAULT_DAILY_HOURS)) * days),
       role: m.role || 'Membro',
     };
   });

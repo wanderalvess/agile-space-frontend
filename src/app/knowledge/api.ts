@@ -77,7 +77,7 @@ export const knowledgeApi = {
     return res.json();
   },
 
-  async updateDocument(id: string, doc: Partial<KnowledgeDocument>): Promise<KnowledgeDocument> {
+  async updateDocument(id: string, doc: Partial<KnowledgeDocument> & { expectedUpdatedAt?: string }): Promise<KnowledgeDocument> {
     const embedding = doc.content ? await tryEmbed(`${doc.title ?? ''}\n\n${doc.content}`) : undefined;
     const res = await authFetch(`${API_BASE_URL}/knowledge/${id}`, {
       method: 'PUT',

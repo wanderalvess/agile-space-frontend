@@ -80,7 +80,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: upstreamAuthMessage(status, 'TDN') ?? `Erro TDN: ${status}`,
-          details: responseText.substring(0, 500)
         },
         { status: proxiedStatus(status) }
       );

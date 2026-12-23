@@ -1,5 +1,24 @@
 [
   {
+    "tag": "v4.59.0",
+    "date": "23 de Dezembro, 2026",
+    "title": "Senhas mais protegidas, aviso de sprint que cresce e contas iguais em toda a Squad",
+    "description": "As pendências das últimas revisões, de segurança e de uso, entraram juntas.",
+    "changes": [
+      "Segurança: 10 senhas erradas seguidas travam a conta por 15 minutos, e a sua chave de IA não volta mais para a tela depois de salva.",
+      "Horas de cada pessoa aparecem só para a liderança da squad.",
+      "Squad: carga acima de 100% fica amarela e acima de 120% vermelha em todas as telas. O dia de hoje conta nas horas livres, e quem não tem horas cadastradas usa o padrão da squad.",
+      "A liderança recebe um aviso no sino quando a sprint cresce 10% ou mais depois de começar.",
+      "Feriado cadastrado na squad não gera mais aviso de horas, de ações nem de discrepâncias.",
+      "Plano de ação: quem tem o link lê, a squad edita. A liderança pode cuidar do plano de quem saiu da squad.",
+      "Conhecimento: se outra pessoa salvou o artigo enquanto você editava, o portal avisa em vez de apagar o texto dela.",
+      "Chamados já respondidos que estavam como Aberto passaram para Em andamento.",
+      "Administração: pedido de senha pode ser descartado, e Sessões mostra além das 100 primeiras.",
+      "Regex Lab interrompe a expressão que demora demais, sem travar a página.",
+      "Prompt Hub: item criado por API ou MCP nasce privado."
+    ]
+  },
+  {
     "tag": "v4.58.0",
     "date": "23 de Dezembro, 2026",
     "title": "Segurança reforçada e revisão da Squad, dos chamados, do Conhecimento e da entrada",

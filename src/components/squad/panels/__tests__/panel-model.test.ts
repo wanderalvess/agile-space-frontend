@@ -134,9 +134,10 @@ describe('People Lead', () => {
     expect(rows[0]).toMatchObject({ jiraHours: 40, capacity: 54 });
   });
 
-  it('sem horas por dia cadastradas não inventa capacidade; sem estimativa não inventa horas', () => {
+  it('sem horas por dia cadastradas usa o padrão da squad (ou 6 h); sem estimativa não inventa horas', () => {
     const rows = buildWorkload([member({ displayName: 'Bruno' })], [issue({ assigneeName: 'Bruno' })]);
-    expect(rows[0]).toMatchObject({ jiraHours: 0, capacity: 0 });
+    expect(rows[0]).toMatchObject({ jiraHours: 0, capacity: 30 });
+    expect(buildWorkload([member({ displayName: 'Bruno' })], [], 10, 5)[0].capacity).toBe(50);
   });
 
   it('niceStep dá degraus redondos que cobrem o maior valor em 4 faixas', () => {

@@ -1,21 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { DevToolPage } from '@/components/devtools/DevToolPage';
 import { ToolPane } from '@/components/devtools/ToolPane';
+import { MAX_MATCHES, runRegexAsync, type RegexOutcome } from '@/lib/devtools/regex-run';
 import { cn } from '@/lib/utils';
-
-interface RegexMatch {
-  index: number;
-  content: string;
-  groups: (string | undefined)[];
-}
-
-const MAX_MATCHES = 1000; // evita travar a aba com padrões que casam em todo caractere
 
 const FLAG_OPTIONS: { flag: string; hint: string }[] = [
   { flag: 'g', hint: 'Global: todas as ocorrências' },
@@ -31,35 +24,16 @@ const CHEATS: [string, string][] = [
   ['( )', 'grupo de captura'], ['[a-z]', 'classe'], ['a|b', 'a ou b'], ['{2,4}', 'repetição'],
 ];
 
-// Executa a regex e devolve os matches (lógica do legado, com limite de segurança).
-function runRegex(pattern: string, flags: string, text: string): { matches: RegexMatch[]; error: string | null } {
-  if (!pattern) return { matches: [], error: null };
-  try {
-    const regex = new RegExp(pattern, flags);
-    const matches: RegexMatch[] = [];
-    if (flags.includes('g')) {
-      let m: RegExpExecArray | null;
-      while ((m = regex.exec(text)) !== null && matches.length < MAX_MATCHES) {
-        matches.push({ index: m.index, content: m[0], groups: m.slice(1) });
-        // match vazio não avança lastIndex sozinho: evita laço infinito
-        if (m.index === regex.lastIndex) regex.lastIndex++;
-      }
-    } else {
-      const m = regex.exec(text);
-      if (m) matches.push({ index: m.index, content: m[0], groups: m.slice(1) });
-    }
-    return { matches, error: null };
-  } catch (e) {
-    return { matches: [], error: e instanceof Error ? e.message : 'Expressão inválida' };
-  }
-}
-
 export default function RegexLabPage() {
   const [pattern, setPattern] = useState('[a-zA-Z0-9]+');
   const [flags, setFlags] = useState('g');
   const [text, setText] = useState('Exemplo de Regex 123!');
 
-  const { matches, error } = useMemo(() => runRegex(pattern, flags, text), [pattern, flags, text]);
+  const [result, setResult] = useState<RegexOutcome & { text: string }>({ matches: [], error: null, text: '' });
+  useEffect(() => runRegexAsync(pattern, flags, text, (r) => setResult({ ...r, text })), [pattern, flags, text]);
+  // Resultado de um texto que já mudou não serve para destacar o texto novo.
+  const matches = useMemo(() => (result.text === text ? result.matches : []), [result, text]);
+  const error = result.error;
 
   const toggleFlag = (f: string) => setFlags(cur => (cur.includes(f) ? cur.replace(f, '') : cur + f));
 

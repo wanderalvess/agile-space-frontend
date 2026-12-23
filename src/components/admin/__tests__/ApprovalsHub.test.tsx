@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   rejectLinkRequest: vi.fn(),
   getPasswordResets: vi.fn(),
   approvePasswordReset: vi.fn(),
+  rejectPasswordReset: vi.fn(),
   roster: vi.fn(),
 }));
 vi.mock('../../../services/onboardingService', () => ({ onboardingService: { roster: mocks.roster } }));
@@ -18,7 +19,7 @@ vi.mock('../../../lib/admin-link-requests-api', async (orig) => ({
   rejectLinkRequest: mocks.rejectLinkRequest,
 }));
 vi.mock('../../../app/admin/api', () => ({
-  adminApi: { getPasswordResets: mocks.getPasswordResets, approvePasswordReset: mocks.approvePasswordReset },
+  adminApi: { getPasswordResets: mocks.getPasswordResets, approvePasswordReset: mocks.approvePasswordReset, rejectPasswordReset: mocks.rejectPasswordReset },
 }));
 // O Select do Radix não abre no jsdom: um <select> nativo exercita a mesma lógica de opções.
 vi.mock('../../room-kit/SelectField', () => ({
@@ -105,6 +106,14 @@ describe('ApprovalsHub (admin)', () => {
     render(<ApprovalsHub />);
     expect(await screen.findByText(/ainda não estão disponíveis neste ambiente/)).toBeTruthy();
     expect(screen.getByText('João')).toBeTruthy();
+  });
+
+  it('descarta o pedido de senha sem gerar link', async () => {
+    mocks.rejectPasswordReset.mockResolvedValue({});
+    render(<ApprovalsHub />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Descartar' }))[0]);
+    await waitFor(() => expect(mocks.rejectPasswordReset).toHaveBeenCalledTimes(1));
+    expect(mocks.approvePasswordReset).not.toHaveBeenCalled();
   });
 
   it('a aba Redefinições continua com "Aprovar & Gerar Link"', async () => {

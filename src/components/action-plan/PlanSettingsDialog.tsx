@@ -163,7 +163,7 @@ export function PlanSettingsDialog({ open, onOpenChange, board, taskCount, peopl
 
           <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
             <legend className={cn(LABEL, 'mb-2 p-0')}>Quem vê o plano</legend>
-            {option(true, 'Qualquer pessoa logada com o link', 'Lê e edita as ações. É o padrão.')}
+            {option(true, 'Qualquer pessoa logada com o link', board.squadId ? 'Todos leem. Quem edita é a squad dona do plano e quem você convidar. É o padrão.' : 'Lê e edita as ações. É o padrão.')}
             {option(false, 'Só quem eu convidar', 'Você, os convidados e administradores.')}
           </fieldset>
 
@@ -211,7 +211,7 @@ export function PlanSettingsDialog({ open, onOpenChange, board, taskCount, peopl
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-sm font-semibold text-foreground">Apagar o plano</span>
               <span className="text-xs text-muted-foreground">
-                Some com {taskCount === 1 ? 'a ação' : `as ${taskCount} ações`}, para todos. Só quem criou ou um administrador.
+                Some com {taskCount === 1 ? 'a ação' : `as ${taskCount} ações`}, para todos. Só quem criou, a liderança da squad ou um administrador.
               </span>
             </span>
             <ModalButton variant="danger" className="shrink-0 gap-2" onClick={() => setConfirmDelete(true)}>

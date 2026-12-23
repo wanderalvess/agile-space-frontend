@@ -114,16 +114,17 @@ describe('Lixeira', () => {
 
 describe('Ajustes', () => {
   beforeEach(() => {
-    h.chatApi.getAiSettings.mockResolvedValue({ model: 'gemini', byokApiKey: 'AIza-secreta' });
+    h.chatApi.getAiSettings.mockResolvedValue({ model: 'gemini', hasKey: true, keyHint: 'reta' });
+    h.chatApi.saveAiSettings.mockResolvedValue({ model: 'gemini', hasKey: true, keyHint: 'nova' });
     h.chatApi.getTokenUsage.mockResolvedValue({ totalTokens: 12345, updatedAt: new Date(Date.now() - 7200_000).toISOString() });
-    h.chatApi.saveAiSettings.mockResolvedValue({});
   });
 
   it('mostra provedores, chave, consumo e salva; só o Gemini está disponível', async () => {
     render(<KnowledgeSettingsPage />);
     expect(screen.getByRole('heading', { level: 1, name: 'Ajustes do assistente' })).toBeTruthy();
     const key = (await screen.findByLabelText('Chave de API (BYOK)')) as HTMLInputElement;
-    expect(key.value).toBe('AIza-secreta');
+    await waitFor(() => expect(key.placeholder).toContain('termina em reta'));
+    expect(key.value).toBe('');
     expect(key.type).toBe('password');
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar chave' }));
     expect(key.type).toBe('text');
@@ -138,7 +139,16 @@ describe('Ajustes', () => {
     expect(screen.getByText(/Última atualização: há/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Salvar/ }));
-    await waitFor(() => expect(h.chatApi.saveAiSettings).toHaveBeenCalledWith({ model: 'gemini', byokApiKey: 'AIza-secreta' }));
+    await waitFor(() => expect(h.chatApi.saveAiSettings).toHaveBeenLastCalledWith({ model: 'gemini' })); // sem digitar, a chave salva fica
+    await waitFor(() => expect((screen.getByRole('button', { name: /Salvar/ }) as HTMLButtonElement).disabled).toBe(false));
+
+    fireEvent.change(key, { target: { value: ' AIza-nova ' } });
+    fireEvent.click(screen.getByRole('button', { name: /Salvar/ }));
+    await waitFor(() => expect(h.chatApi.saveAiSettings).toHaveBeenLastCalledWith({ model: 'gemini', byokApiKey: 'AIza-nova' }));
+    await waitFor(() => expect(key.value).toBe(''));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Remover chave' }));
+    await waitFor(() => expect(h.chatApi.saveAiSettings).toHaveBeenLastCalledWith({ model: 'gemini', byokApiKey: '' }));
   });
 
   it('se não conseguiu carregar, trava o Salvar para não sobrescrever a chave', async () => {

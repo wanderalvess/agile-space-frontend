@@ -11,11 +11,18 @@ vi.mock('@/lib/rate-limit', () => ({ checkRateLimit: vi.fn(() => true) }));
 import { NextRequest } from 'next/server';
 import { POST } from '../route';
 
-const call = (apiKey?: string) =>
-  POST(new NextRequest('http://localhost/api/ai/chat', { method: 'POST', body: JSON.stringify({ messages: [{ role: 'user', content: 'oi' }], apiKey }) }));
+/** A chave vem do backend, com o token da pessoa; a que vier da página é ignorada. */
+const call = (chave?: string, body: object = {}) => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+    new Response(JSON.stringify(String(url).endsWith('/knowledge/ai-settings/chave') ? { chave: chave ?? '' } : { content: [] }), { status: 200 })));
+  return POST(new NextRequest('http://localhost/api/ai/chat', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer t' },
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'oi' }], ...body }),
+  }));
+};
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ content: [] }), { status: 200 })));
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   vi.stubEnv('GEMINI_API_KEY', '');
   vi.stubEnv('GOOGLE_API_KEY', '');
@@ -45,6 +52,11 @@ describe('POST /api/ai/chat: problema de chave não derruba a sessão', () => {
     generateText.mockRejectedValue(Object.assign(new Error('quota'), { statusCode: 429 }));
     res = await call('AIza-teste');
     expect((await res.json()).message).toMatch(/limite de uso/);
+  });
+
+  it('chave mandada pela página não vale', async () => {
+    expect((await call(undefined, { apiKey: 'AIza-da-pagina' })).status).toBe(422);
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it('outra falha continua 500', async () => {

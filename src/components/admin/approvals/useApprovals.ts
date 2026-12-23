@@ -60,7 +60,23 @@ export function useResetRequests(onLink: (link: ResetLink) => void) {
     [onLink, reload],
   );
 
-  return { requests, loading, error, approvingId, reload, approve };
+  const discard = useCallback(
+    async (req: PasswordResetRequest) => {
+      setApprovingId(req.id);
+      try {
+        await adminApi.rejectPasswordReset(req.id);
+        toast('Pedido descartado', { description: `A senha de ${req.userEmail} não mudou. A pessoa pode pedir de novo.` });
+      } catch (e) {
+        toast.error('Não foi possível descartar', { description: messageOf(e, 'Tente novamente.') });
+      } finally {
+        setApprovingId(null);
+        void reload();
+      }
+    },
+    [reload],
+  );
+
+  return { requests, loading, error, approvingId, reload, approve, discard };
 }
 
 export type LinksState = 'loading' | 'ready' | 'unavailable' | 'error';

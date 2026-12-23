@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleDashed, CircleDot, FilterX, ListChecks, Pencil, Plus, RefreshCw } from 'lucide-react';
 import { actionPlanApi } from '@/app/action-plan/api';
+import { cn } from '@/lib/utils';
 import { InitialsAvatar } from '@/components/common/InitialsAvatar';
 import { DataTable, DataToolbar, EmptyState, KpiCard, KpiRow, PAGE_CARD, type DataColumn } from '@/components/page';
 import { IconButton, ModalButton, SelectField, StatusChip, type Tone } from '@/components/room-kit';
@@ -59,6 +60,8 @@ interface ActionPlanBoardProps {
   onRefreshNow?: () => void;
   /** Hora atual (ms) para o texto "Atualizado há N s"; a página repõe a cada poucos segundos. */
   now?: number;
+  /** Plano público de outra squad: sem "Nova ação" (o servidor recusa a edição). */
+  readOnly?: boolean;
 }
 
 const STATUS_TONE: Record<ActionPlanTask['status'], Tone> = {
@@ -79,7 +82,7 @@ const STATUS_FILTER_OPTIONS = [
 ];
 
 /** Resumo por status, busca e filtros, e a tabela 5W2H editável no lugar (cartões abaixo de 1280 px). */
-export function ActionPlanBoard({ board, tasks, onRefresh, people = [], refreshStatus, onRefreshNow, now }: ActionPlanBoardProps) {
+export function ActionPlanBoard({ board, tasks, onRefresh, people = [], refreshStatus, onRefreshNow, now, readOnly = false }: ActionPlanBoardProps) {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<ActionPlanTask | null>(null);
@@ -339,9 +342,9 @@ export function ActionPlanBoard({ board, tasks, onRefresh, people = [], refreshS
                 {refreshText}
               </span>
             )}
-            <ModalButton variant="primary" className="hidden gap-2 md:inline-flex" onClick={handleOpenNew}>
+            {!readOnly && <ModalButton variant="primary" className="hidden gap-2 md:inline-flex" onClick={handleOpenNew}>
               <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Nova ação
-            </ModalButton>
+            </ModalButton>}
           </>
         }
       />
@@ -353,7 +356,7 @@ export function ActionPlanBoard({ board, tasks, onRefresh, people = [], refreshS
             icon={ListChecks}
             title="Nenhuma ação definida ainda"
             description="Comece pelo primeiro item do plano: o que será feito e quem faz. O resto do 5W2H vocês completam na própria tabela."
-            actions={
+            actions={readOnly ? undefined :
               <ModalButton variant="primary" className="gap-2" onClick={handleOpenNew}>
                 <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Nova ação
               </ModalButton>
@@ -385,7 +388,7 @@ export function ActionPlanBoard({ board, tasks, onRefresh, people = [], refreshS
       )}
 
       {/* Celular: Nova ação fixa no pé */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 py-3 backdrop-blur md:hidden">
+      <div className={cn('fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 py-3 backdrop-blur md:hidden', readOnly && 'hidden')}>
         <ModalButton variant="primary" className="h-12 w-full gap-2 text-base" onClick={handleOpenNew}>
           <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Nova ação
         </ModalButton>

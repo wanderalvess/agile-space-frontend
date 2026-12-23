@@ -44,8 +44,8 @@ export function filterPeople(people: CockpitPessoa[], filter: PeopleFilter): Coc
 
 function loadTone(pct: number | null): string {
   if (pct === null) return 'text-muted-foreground';
-  if (pct > 150) return 'text-red-700 dark:text-red-400';
-  if (pct > 120) return 'text-amber-700 dark:text-amber-400';
+  if (pct > 120) return 'text-red-700 dark:text-red-400';
+  if (pct > 100) return 'text-amber-700 dark:text-amber-400';
   return 'text-foreground';
 }
 

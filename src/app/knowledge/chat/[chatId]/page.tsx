@@ -79,7 +79,7 @@ function ChatContent({ chatId }: { chatId: string }) {
 
   const { session } = useAuth();
   const { settings: tdnSettings } = useTdnSettings();
-  const [userApiKey, setUserApiKey] = useState<string | null>(null);
+  const [hasKey, setHasKey] = useState(false);
   // Não conseguimos ler as configurações: é diferente de "a pessoa não tem chave".
   const [keyError, setKeyError] = useState(false);
   const [toDelete, setToDelete] = useState<KnowledgeConversationDTO | null>(null);
@@ -110,7 +110,7 @@ function ChatContent({ chatId }: { chatId: string }) {
       if (!session) return;
       try {
         const settings = await knowledgeChatApi.getAiSettings();
-        if (isMounted.current) { setUserApiKey(settings.byokApiKey || null); setKeyError(false); }
+        if (isMounted.current) { setHasKey(!!settings.hasKey); setKeyError(false); }
       } catch {
         if (isMounted.current) setKeyError(true);
       }
@@ -232,7 +232,7 @@ function ChatContent({ chatId }: { chatId: string }) {
       }
     };
 
-    if (!userApiKey) {
+    if (!hasKey) {
       try {
         // Busca semântica local (embedding via transformers.js, sem LLM) primeiro;
         // cai para busca por palavra-chave se vier vazia ou o endpoint falhar.
@@ -295,7 +295,6 @@ function ChatContent({ chatId }: { chatId: string }) {
         // Só papel e texto: mensagens antigas do modo sem chave carregam listas de documentos inteiras.
         body: JSON.stringify({
           messages: newMessages.map(m => ({ role: m.role, content: m.content })),
-          apiKey: userApiKey,
         })
       });
       if (!response.ok) {
@@ -623,12 +622,12 @@ function ChatContent({ chatId }: { chatId: string }) {
                     )}
 
                     {/* Aviso: sem chave de IA */}
-                    {m.role === 'assistant' && (m.docs || m.tdnResults) && !userApiKey && keyError && (
+                    {m.role === 'assistant' && (m.docs || m.tdnResults) && !hasKey && keyError && (
                       <p role="alert" className="mt-5 rounded-xl border border-destructive/35 bg-destructive/10 p-4 text-sm leading-relaxed text-foreground">
                         Não foi possível ler as suas configurações do assistente, então fiz só a busca. Recarregue a página para tentar de novo.
                       </p>
                     )}
-                    {m.role === 'assistant' && (m.docs || m.tdnResults) && !userApiKey && !keyError && (
+                    {m.role === 'assistant' && (m.docs || m.tdnResults) && !hasKey && !keyError && (
                       <div role="note" className="mt-5 space-y-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-foreground">
                         <div className="flex items-center gap-2">
                           <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
@@ -699,7 +698,7 @@ function ChatContent({ chatId }: { chatId: string }) {
               </div>
             </form>
             <p className="mt-3 text-center text-[0.8125rem] text-muted-foreground">
-              {userApiKey
+              {hasKey
                 ? 'A sua pergunta e trechos dos documentos da base são enviados ao Google Gemini, com a sua chave.'
                 : 'Sem chave de IA cadastrada: a pergunta vira uma busca nos documentos.'}
             </p>

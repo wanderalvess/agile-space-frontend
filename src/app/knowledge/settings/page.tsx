@@ -28,7 +28,9 @@ const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 export default function KnowledgeSettingsPage() {
   const { session } = useAuth();
   const [model, setModel] = useState('');
+  // A chave salva não volta do servidor: o campo serve só para cadastrar ou trocar.
   const [byokApiKey, setByokApiKey] = useState('');
+  const [saved, setSaved] = useState<{ hasKey: boolean; hint: string | null }>({ hasKey: false, hint: null });
 
   const [usage, setUsage] = useState<KnowledgeTokenUsageDTO | null>(null);
   const [showKey, setShowKey] = useState(false);
@@ -45,7 +47,7 @@ export default function KnowledgeSettingsPage() {
       try {
         const settings = await knowledgeChatApi.getAiSettings();
         setModel(settings.model || '');
-        setByokApiKey(settings.byokApiKey || '');
+        setSaved({ hasKey: !!settings.hasKey, hint: settings.keyHint ?? null });
       } catch (e) {
         console.error("Erro ao carregar config:", e);
         toast({ title: "Não foi possível carregar suas configurações", description: "Recarregue a página antes de salvar, para não sobrescrever a chave atual.", variant: "destructive" });
@@ -71,12 +73,17 @@ export default function KnowledgeSettingsPage() {
     loadUsage();
   }, [session]);
 
-  const handleSave = async () => {
+  const handleSave = async (remove = false) => {
     if (!session || loadFailed) return;
     setIsSaving(true);
     try {
-      await knowledgeChatApi.saveAiSettings({ model, byokApiKey });
-      toast({ title: "Chave de API Atualizada!", description: "Sua chave de acesso foi sincronizada com segurança." });
+      const typed = byokApiKey.trim();
+      const next = await knowledgeChatApi.saveAiSettings({ model, ...(remove ? { byokApiKey: '' } : typed ? { byokApiKey: typed } : {}) });
+      setSaved({ hasKey: !!next.hasKey, hint: next.keyHint ?? null });
+      setByokApiKey('');
+      toast(remove
+        ? { title: "Chave removida", description: "O assistente volta a só buscar documentos." }
+        : { title: "Ajustes salvos", description: typed ? "Sua chave foi guardada e não aparece mais na tela." : undefined });
     } catch (e) {
       toast({ title: "Erro ao salvar", description: e instanceof Error ? e.message : "Falha na sincronização. O que você digitou continua na tela.", variant: "destructive" });
     } finally {
@@ -99,7 +106,7 @@ export default function KnowledgeSettingsPage() {
             Gerencie sua chave de API e acompanhe o consumo de tokens do assistente.
           </p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving || loadFailed} className={cn('h-10 gap-2 rounded-[10px] px-6 text-sm font-semibold', FOCUS)}>
+        <Button onClick={() => void handleSave()} disabled={isSaving || loadFailed} className={cn('h-10 gap-2 rounded-[10px] px-6 text-sm font-semibold', FOCUS)}>
           {isSaving ? "Salvando..." : <><Save className="h-4 w-4" aria-hidden="true" /> Salvar</>}
         </Button>
       </div>
@@ -166,7 +173,7 @@ export default function KnowledgeSettingsPage() {
                     type={showKey ? "text" : "password"}
                     value={byokApiKey}
                     onChange={(e) => setByokApiKey(e.target.value)}
-                    placeholder="Cole sua chave de API do Google Gemini aqui..."
+                    placeholder={saved.hasKey ? `Chave salva${saved.hint ? ` (termina em ${saved.hint})` : ''}. Cole outra para trocar.` : 'Cole sua chave de API do Google Gemini aqui...'}
                     autoComplete="off"
                     className="h-12 rounded-xl border border-border bg-background pl-4 pr-12 font-code text-sm text-foreground"
                   />
@@ -179,6 +186,11 @@ export default function KnowledgeSettingsPage() {
                     {showKey ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
+                {saved.hasKey && (
+                  <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => void handleSave(true)}>
+                    Remover chave
+                  </Button>
+                )}
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   Com a chave, cada pergunta feita ao assistente é enviada ao Google Gemini junto com trechos dos documentos da base. Sem a chave, o assistente só busca documentos e nada sai do portal.
                 </p>

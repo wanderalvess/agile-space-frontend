@@ -51,7 +51,7 @@ export const PROMPT_HUB_CONTENT: ManualBlock[] = [
   { kind: 'h2', text: 'Quem vê e quem edita' },
   {
     kind: 'li',
-    text: '**Visibilidade:** todo item novo nasce privado. Só os itens públicos aparecem para os outros. Quem ainda não fez login pode explorar o Prompt Hub apenas lendo itens públicos.',
+    text: '**Visibilidade:** todo item novo nasce privado, também os criados por API ou MCP. Só os itens públicos aparecem para os outros. Quem ainda não fez login pode explorar o Prompt Hub apenas lendo itens públicos.',
   },
   {
     kind: 'li',

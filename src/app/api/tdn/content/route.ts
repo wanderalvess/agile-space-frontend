@@ -50,11 +50,9 @@ export async function POST(req: NextRequest) {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
       return NextResponse.json(
         {
           error: upstreamAuthMessage(response.status, 'TDN') ?? `Erro ao buscar conteúdo TDN: ${response.status}`,
-          details: errorText.substring(0, 500)
         },
         { status: proxiedStatus(response.status) }
       );

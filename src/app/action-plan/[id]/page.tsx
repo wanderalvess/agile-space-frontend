@@ -207,8 +207,11 @@ export default function ActionPlanSessionPage() {
   const isPublic = boardIsPublic(board);
   const myId = userProfile?.id || session?.id;
   const isAdmin = session?.role?.toLowerCase() === 'admin' || userProfile?.role === 'admin';
-  // O servidor só deixa o criador ou um administrador mexer no plano em si.
-  const canManage = isAdmin || (!!myId && board.creatorId === myId);
+  // Mesma regra do servidor: quem criou, a liderança da squad dona do plano ou um administrador.
+  const canManage = isAdmin || (!!myId && board.creatorId === myId) || !!findMembership(memberships, board.squadId)?.leadership;
+  // Plano público de outra squad: dá para ler; o servidor recusa a edição.
+  const readOnly = !!board.squadId && !!memberships && !canManage
+    && !findMembership(memberships, board.squadId) && !(!!myId && board.participantIds?.includes(myId));
   const url = typeof window !== 'undefined' ? planUrl(window.location.origin, board.id) : `/action-plan/${board.id}`;
   const squadName = findMembership(memberships, board.squadId)?.projectName;
 
@@ -227,6 +230,10 @@ export default function ActionPlanSessionPage() {
           !isPublic ? (
             <StatusChip tone="warn" className="h-7 gap-1.5 px-3 text-[13px]">
               <Lock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Só convidados
+            </StatusChip>
+          ) : readOnly ? (
+            <StatusChip tone="warn" className="h-7 gap-1.5 px-3 text-[13px]">
+              <Lock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Só leitura: quem edita é a squad do plano
             </StatusChip>
           ) : undefined
         }
@@ -258,6 +265,7 @@ export default function ActionPlanSessionPage() {
         refreshStatus={refresh}
         onRefreshNow={() => void refreshTasks(true)}
         now={now}
+        readOnly={readOnly}
       />
 
       <ActionPlanGuide open={isGuideOpen} onOpenChange={setIsGuideOpen} />
@@ -275,7 +283,7 @@ export default function ActionPlanSessionPage() {
         title="Compartilhar o plano"
         description={board.title}
         url={url}
-        note={isPublic ? 'Quem receber o link e estiver logado lê e edita as ações.' : 'Plano privado: só quem foi convidado abre o link.'}
+        note={isPublic ? board.squadId ? 'Quem receber o link e estiver logado lê as ações. Quem edita é a squad dona do plano.' : 'Quem receber o link e estiver logado lê e edita as ações.' : 'Plano privado: só quem foi convidado abre o link.'}
         inviteText={inviteDraft}
         onInviteTextChange={setInviteDraft}
       />
