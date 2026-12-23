@@ -24,6 +24,20 @@ export function statusMeta(status: string): StatusMeta {
   return STATUS_META[status as SupportTicketStatus] ?? { label: status, tone: 'neutral', userSees: status };
 }
 
+/**
+ * Status que será gravado: o que a pessoa escolheu ou, sem escolha, o que faz sentido para o que está escrito. Responder
+ * um chamado Aberto o passa para Em andamento (o servidor faz o mesmo); responder um Resolvido não reabre.
+ */
+export function effectiveStatus(opts: { current: SupportTicketStatus; picked: SupportTicketStatus | null; hasDraft: boolean }): SupportTicketStatus {
+  if (opts.picked) return opts.picked;
+  return opts.hasDraft && opts.current === 'OPEN' ? 'IN_PROGRESS' : opts.current;
+}
+
+/** O chamado espera uma ação do time: ainda não foi respondido ou quem abriu escreveu de novo. */
+export function needsTeam(t: Pick<SupportTicket, 'status' | 'awaitingTeam'>): boolean {
+  return t.status === 'OPEN' || (t.status !== 'CLOSED' && t.awaitingTeam === true);
+}
+
 export type TicketFilter = 'all' | SupportTicketStatus;
 
 /** "#8F3A1C2D": os 8 primeiros caracteres do id, em maiúsculas. */

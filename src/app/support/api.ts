@@ -25,6 +25,8 @@ export interface SupportTicket {
   unreadReplies?: number;
   hasUnreadReply?: boolean;
   requesterLastReadAt?: string | null;
+  /** A última mensagem é de quem abriu e o time ainda não respondeu (só na lista do admin). Ausente em servidor antigo. */
+  awaitingTeam?: boolean;
 }
 
 export interface SupportTicketReply {
@@ -37,6 +39,8 @@ export interface SupportTicketReply {
   admin?: boolean;
   message: string;
   createdAt: string;
+  /** Como o chamado ficou depois desta resposta. Ausente em servidor antigo e na lista de respostas. */
+  ticketStatus?: SupportTicketStatus | null;
 }
 
 export interface CreateTicketPayload {
@@ -49,6 +53,8 @@ export interface CreateTicketPayload {
 export interface AddReplyPayload {
   message: string;
   authorName?: string;
+  /** Só o admin: status que vai junto com a resposta, na mesma gravação. */
+  status?: SupportTicketStatus;
 }
 
 /** Erro da API de chamados com o status HTTP (a tela trata 404 e 409 de forma própria). */

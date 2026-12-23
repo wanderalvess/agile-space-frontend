@@ -83,6 +83,10 @@ export function ApiKeysManager() {
     try {
       const created = await adminApi.createApiKey(newKeyName.trim(), expiresIn);
 
+      // A chave só existe nesta resposta: mostra antes de qualquer outra chamada.
+      setRevealedKey(created.rawKey);
+      setCopied(false);
+
       await logSystemEvent({
         content: `NOVA API KEY CRIADA: "${newKeyName.trim()}" (acesso à Base de Conhecimento via API).`,
         type: 'admin',
@@ -91,8 +95,6 @@ export function ApiKeysManager() {
         module: 'ApiKeys',
       });
 
-      setRevealedKey(created.rawKey);
-      setCopied(false);
       setNewKeyName('');
       await loadKeys();
     } catch {

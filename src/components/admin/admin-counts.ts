@@ -6,7 +6,7 @@ export interface AdminCounts {
   resets: number | null;
   /** Pedidos de vínculo aguardando aprovação (0 também quando o servidor deste ambiente ainda não tem o recurso). */
   links: number | null;
-  /** Chamados com status Aberto. */
+  /** Chamados que esperam o time: ainda sem resposta ou com mensagem nova de quem abriu. */
   ticketsOpen: number | null;
 }
 
@@ -27,6 +27,6 @@ export function navCount(id: AdminTabId, c: AdminCounts): number | null {
 /** Rótulo curto para leitor de tela: "Aprovações, 4 pendentes". */
 export function navCountLabel(id: AdminTabId, n: number): string {
   if (id === 'aprovacoes') return `${n} ${n === 1 ? 'pendente' : 'pendentes'}`;
-  if (id === 'chamados') return `${n} ${n === 1 ? 'aberto' : 'abertos'}`;
+  if (id === 'chamados') return `${n} ${n === 1 ? 'espera resposta' : 'esperam resposta'}`;
   return String(n);
 }

@@ -44,6 +44,9 @@ function Details({ text }: { text?: string | null }) {
   );
 }
 
+/** Teto do servidor (AdminService.getAuditLogs). */
+const AUDIT_MAX = 2000;
+
 export function AuditLogExplorer() {
   const [events, setEvents] = useState<AuditLogData[]>([]);
   const [names, setNames] = useState<NameIndex | null>(null);
@@ -209,6 +212,12 @@ export function AuditLogExplorer() {
           </>
         }
       />
+
+      {events.length >= AUDIT_MAX && (
+        <p role="note" className="text-[13px] text-muted-foreground">
+          Aqui ficam os {AUDIT_MAX.toLocaleString('pt-BR')} registros mais recentes. A busca e o CSV não alcançam os mais antigos.
+        </p>
+      )}
 
       {events.length === 0 ? (
         <EmptyState

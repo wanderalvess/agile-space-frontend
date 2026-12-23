@@ -21,6 +21,11 @@ describe('Chamados: Google Chat da equipe', () => {
     expect((await screen.findByTestId('gaveta')).textContent).toBe('t1');
   });
 
+  it('link de chamado que não existe mais avisa em vez de não fazer nada', async () => {
+    render(<TicketsManager initialTicketId="sumiu" />);
+    expect(await screen.findByText(/não está mais na lista/)).toBeTruthy();
+  });
+
   it('sem link, nenhuma gaveta abre sozinha', async () => {
     render(<TicketsManager />);
     await screen.findByText('Erro');

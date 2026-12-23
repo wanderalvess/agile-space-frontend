@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { adminApi } from '@/app/admin/api';
 import { supportApi } from '@/app/support/api';
 import { listLinkRequests, isLinkRequestsUnavailable } from '@/lib/admin-link-requests-api';
+import { needsTeam } from './tickets/ticket-utils';
 import { EMPTY_COUNTS, type AdminCounts } from './admin-counts';
 
 /**
- * Contadores da barra lateral (Aprovações, Chamados abertos). Recarrega quando `refreshKey` muda (a aba
+ * Contadores da barra lateral (Aprovações, Chamados que esperam o time). Recarrega quando `refreshKey` muda (a aba
  * aberta) e quando a aba Chamados avisa o número novo. Falha de um contador não derruba os outros.
  */
 export function useAdminCounts(refreshKey: string, enabled = true) {
@@ -17,7 +18,7 @@ export function useAdminCounts(refreshKey: string, enabled = true) {
     const [resets, links, tickets] = await Promise.allSettled([
       adminApi.getPasswordResets(),
       listLinkRequests('PENDING'),
-      supportApi.listAll('OPEN'),
+      supportApi.listAll(),
     ]);
     setCounts({
       resets: resets.status === 'fulfilled' ? (resets.value || []).filter((r) => r.status === 'PENDING').length : null,
@@ -27,7 +28,7 @@ export function useAdminCounts(refreshKey: string, enabled = true) {
           : isLinkRequestsUnavailable(links.reason)
             ? 0
             : null,
-      ticketsOpen: tickets.status === 'fulfilled' ? tickets.value.length : null,
+      ticketsOpen: tickets.status === 'fulfilled' ? tickets.value.filter(needsTeam).length : null,
     });
   }, []);
 

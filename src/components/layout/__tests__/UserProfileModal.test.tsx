@@ -63,6 +63,7 @@ vi.mock('@/hooks/useJiraSettings', () => ({
 vi.mock('@/hooks/useProfilePhoto', () => ({
   useProfilePhoto: () => ({ photo: undefined, reportBroken: vi.fn(), available: false, photoOff: false, setPhotoOff: h.setPhotoOff, hasUploaded: false }),
 }));
+vi.mock('@/hooks/useMyMemberships', () => ({ useMyMemberships: () => ({ memberships: null }) }));
 vi.mock('@/hooks/useMyLinkRequests', () => ({ useMyLinkRequests: () => ({ requests: [], reload: vi.fn() }) }));
 vi.mock('@/app/users/api', () => ({ userApi: { getMyself: h.getMyself, linkJiraAccount: h.linkJiraAccount } }));
 vi.mock('@/app/support/api', () => ({ supportApi: { createTicket: h.createTicket } }));

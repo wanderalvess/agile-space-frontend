@@ -34,7 +34,7 @@ import { useOpenProfile } from '@/components/profile/open-profile';
 type Phase = 'loading' | 'ready' | 'no-jira' | 'no-board' | 'error';
 
 export function BoardConfigSection() {
-  const { squadId, config, jiraSettings } = useSquadConfigData();
+  const { squadId, config, jiraSettings, loadFailed } = useSquadConfigData();
   const save = useBoardConfigSave(squadId);
   const openProfile = useOpenProfile();
   const [resetKey, reset] = useResetKey();
@@ -51,7 +51,10 @@ export function BoardConfigSection() {
   const configuredBoard = config?.rapidViewId || '';
 
   useEffect(() => {
-    if (!squadId || !config) return;
+    if (!squadId) return;
+    // Sem isto a tela ficava em "Carregando" para sempre quando a configuração da squad não vinha.
+    if (loadFailed) { setPhase('error'); return; }
+    if (!config) { setPhase('loading'); return; }
     if (!domain || !token) { setPhase('no-jira'); return; }
     let alive = true;
     setPhase('loading');
@@ -78,7 +81,7 @@ export function BoardConfigSection() {
       }
     })();
     return () => { alive = false; };
-  }, [squadId, config, domain, token, projectKey, configuredBoard, resetKey]);
+  }, [squadId, config, domain, token, projectKey, configuredBoard, resetKey, loadFailed]);
 
   const strategy: SwimlaneStrategy = shared?.swimlaneStrategy ?? readLegacyBoardConfig(squadId).swimlaneStrategy ?? 'queries';
 

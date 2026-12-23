@@ -8,6 +8,7 @@ import { toast } from '@/hooks/use-toast';
 import { DataToolbar, EmptyState, ErrorState, LoadingSkeleton, PAGE_CARD } from '@/components/page';
 import { ConfirmDialog, IconButton, ModalButton, SelectField, StatusChip, FOCUS_RING } from '@/components/room-kit';
 import { moduleIcon } from '@/lib/modules-registry';
+import { parseServerDate } from '@/lib/server-time';
 import { cn } from '@/lib/utils';
 import { AdminCheckbox, ChipGroup, ShowMoreFooter, useVisibleLimit } from './AdminOpsParts';
 import {
@@ -32,9 +33,9 @@ import {
 const COLS = '28px 168px minmax(0,1.7fr) minmax(0,1fr) 128px 84px';
 
 function formatCreated(createdAt?: string | null): string {
-  if (!createdAt) return 'Histórico';
-  const d = new Date(createdAt);
-  if (Number.isNaN(d.getTime())) return 'Histórico';
+  // Vem como texto do banco, em UTC e sem fuso: `new Date` mostraria 3 h a mais.
+  const d = parseServerDate(createdAt);
+  if (!d) return 'Histórico';
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
@@ -130,6 +131,7 @@ export function SessionMonitor() {
       setPendingOne(null);
     } catch (error) {
       console.error('Erro ao deletar sessão:', error);
+      void fetchSessions(false); // outra pessoa pode já ter apagado
       toast({ variant: 'destructive', title: 'Erro na exclusão', description: 'Não foi possível remover a sessão.' });
       setPendingOne(null);
     } finally {

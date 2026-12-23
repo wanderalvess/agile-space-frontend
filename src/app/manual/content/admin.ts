@@ -21,7 +21,7 @@ export const ADMIN_CONTENT: ManualBlock[] = [
   { kind: 'h2', text: 'Atendimento' },
   {
     kind: 'li',
-    text: '**Chamados:** os chamados do [Suporte](/manual/suporte). Aqui o time lê, responde e muda a situação.',
+    text: '**Chamados:** os chamados do [Suporte](/manual/suporte). Aqui o time lê, responde e muda a situação. Responder um chamado **Aberto** já o passa para **Em andamento**; para encerrar junto com a resposta, escolha **Resolvido** antes de enviar. A lista marca “A pessoa respondeu” quando há mensagem nova.',
   },
   {
     kind: 'li',

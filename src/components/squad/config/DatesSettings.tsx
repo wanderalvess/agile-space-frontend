@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/page';
+import { ConfirmDialog } from '@/components/room-kit';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -146,8 +147,9 @@ export function JiraDateFieldsCard({ squadId, canEdit }: { squadId: string; canE
 
 /** Feriados da squad: cadastrados uma vez; Capacidade, Cronograma e Planejamento descontam sozinhos. */
 export function HolidaysCard({ squadId, canEdit }: { squadId: string; canEdit: boolean }) {
-  const { holidays, loaded, reload } = useSquadHolidays(squadId);
+  const { holidays, loaded, failed, reload } = useSquadHolidays(squadId);
   const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<SquadHoliday | null>(null);
   const [day, setDay] = useState('');
   const [label, setLabel] = useState('');
   const [recurring, setRecurring] = useState(true);
@@ -182,6 +184,7 @@ export function HolidaysCard({ squadId, canEdit }: { squadId: string; canEdit: b
       setError(err instanceof SquadHolidayError ? err.message : 'Não foi possível remover o feriado agora.');
     } finally {
       setBusy(false);
+      setRemoving(null);
     }
   };
 
@@ -217,6 +220,11 @@ export function HolidaysCard({ squadId, canEdit }: { squadId: string; canEdit: b
       {error && <p role="alert" className="px-4 pt-3 text-sm text-destructive">{error}</p>}
       {!loaded ? (
         <p role="status" className="p-4 text-sm text-muted-foreground">Carregando os feriados…</p>
+      ) : failed ? (
+        <div role="alert" className="flex flex-col items-start gap-2 p-4 text-sm text-destructive">
+          <span>Não foi possível carregar os feriados da squad.</span>
+          <Button type="button" size="sm" variant="outline" onClick={() => void reload()}>Tentar de novo</Button>
+        </div>
       ) : sorted.length === 0 ? (
         <p className="p-4 text-sm text-muted-foreground">Nenhum feriado cadastrado. Sem feriados, Capacidade e Cronograma contam todos os dias úteis.</p>
       ) : (
@@ -235,7 +243,7 @@ export function HolidaysCard({ squadId, canEdit }: { squadId: string; canEdit: b
                 <TableCell>{h.label || <span className="text-muted-foreground">Sem nome</span>}</TableCell>
                 <TableCell className="text-right">
                   {canEdit && (
-                    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void remove(h)}
+                    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setRemoving(h)}
                       aria-label={`Remover o feriado ${formatHolidayDay(h)}${h.label ? ` ${h.label}` : ''}`}>
                       Remover
                     </Button>
@@ -246,6 +254,18 @@ export function HolidaysCard({ squadId, canEdit }: { squadId: string; canEdit: b
           </TableBody>
         </Table>
       )}
+      <ConfirmDialog
+        open={!!removing}
+        onOpenChange={(o) => { if (!o) setRemoving(null); }}
+        tone="danger"
+        title={removing ? `Remover o feriado ${formatHolidayDay(removing)}${removing.label ? ` ${removing.label}` : ''}?` : 'Remover o feriado?'}
+        description={`${removing?.recurring ? 'Ele sai de todos os anos. ' : ''}O dia volta a contar como útil na Capacidade, no Cronograma e no Planejamento da squad.`}
+        confirmLabel="Remover feriado"
+        loading={busy}
+        loadingLabel="Removendo…"
+        keepOpenOnConfirm
+        onConfirm={() => { if (removing) void remove(removing); }}
+      />
     </SectionCard>
   );
 }

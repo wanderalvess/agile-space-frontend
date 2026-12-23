@@ -1,7 +1,7 @@
 'use client';
 import { plural } from '@/lib/plural';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ListTree, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { PageShell } from '@/components/page/PageShell';
 import { PageHeader } from '@/components/page/PageHeader';
@@ -77,16 +77,23 @@ export default function SubtaskTemplatesPage() {
   const [typesLoading, setTypesLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<SuggestedRole[] | null>(null);
 
+  // Resposta atrasada de outra squad não entra: as linhas dela seriam salvas nesta.
+  const currentSquad = useRef(squadId);
+  useEffect(() => { currentSquad.current = squadId; }, [squadId]);
+
   const load = useCallback(async () => {
     if (!squadId) return;
+    currentSquad.current = squadId;
     setPhase('loading');
     setLoadError(null);
     try {
       const list = await subtaskTemplatesApi.list(squadId);
+      if (currentSquad.current !== squadId) return;
       setRows(list.map(t => newRow(t)));
       setDirty(false);
       setPhase('ready');
     } catch (e) {
+      if (currentSquad.current !== squadId) return;
       setLoadError(e instanceof Error ? e.message : 'Falha ao carregar.');
       setPhase('error');
     }
@@ -97,12 +104,14 @@ export default function SubtaskTemplatesPage() {
     setTypesLoading(true);
     setTypesError(null);
     try {
-      setTypes(await subtaskTemplatesApi.jiraIssueTypes(squadId));
+      const list = await subtaskTemplatesApi.jiraIssueTypes(squadId);
+      if (currentSquad.current === squadId) setTypes(list);
     } catch (e) {
+      if (currentSquad.current !== squadId) return;
       setTypes(null);
       setTypesError(e instanceof Error ? e.message : 'Falha ao consultar o Jira.');
     } finally {
-      setTypesLoading(false);
+      if (currentSquad.current === squadId) setTypesLoading(false);
     }
   }, [squadId]);
 
@@ -110,9 +119,10 @@ export default function SubtaskTemplatesPage() {
   const loadSuggestions = useCallback(async () => {
     if (!squadId) return;
     try {
-      setSuggestions(await subtaskTemplatesApi.suggestedRoles(squadId));
+      const list = await subtaskTemplatesApi.suggestedRoles(squadId);
+      if (currentSquad.current === squadId) setSuggestions(list);
     } catch {
-      setSuggestions(null);
+      if (currentSquad.current === squadId) setSuggestions(null);
     }
   }, [squadId]);
 
@@ -164,6 +174,7 @@ export default function SubtaskTemplatesPage() {
         commentTemplate: t.commentTemplate?.trim() ? t.commentTemplate : null,
         position: i,
       })));
+      if (currentSquad.current !== squadId) return;
       setRows(saved.map(t => newRow(t)));
       setDirty(false);
       toast({ title: 'Sub-tarefas salvas', description: `${plural(saved.length, 'sub-tarefa configurada', 'sub-tarefas configuradas')} para ${squadName || squadId}.` });
@@ -227,7 +238,7 @@ export default function SubtaskTemplatesPage() {
             <EmptyState
               icon={ListTree}
               title="Nenhuma sub-tarefa configurada"
-              description="Sem isso o Poker não consegue publicar no Jira. Adicione, por exemplo: Codificação (DEV), Code Review, Code Review QA e Execução de TI (QA)."
+              description="Sem isso o Poker só renomeia a issue pai no Jira, sem criar sub-tarefas. Adicione, por exemplo: Codificação (DEV), Code Review, Code Review QA e Execução de TI (QA)."
               actions={!readOnly ? <Button onClick={add} className="gap-2"><Plus className="h-4 w-4" strokeWidth={1.5} /> Adicionar sub-tarefa</Button> : undefined}
             />
           ) : (

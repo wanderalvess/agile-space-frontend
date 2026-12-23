@@ -74,7 +74,16 @@ describe('HolidaysCard', () => {
     render(<HolidaysCard squadId="SQ" canEdit />);
     await waitFor(() => screen.getByText('25/12'));
     fireEvent.click(screen.getByRole('button', { name: 'Remover o feriado 25/12 Natal' }));
+    expect(remove).not.toHaveBeenCalled(); // pede confirmação: o feriado vale para a squad inteira
+    fireEvent.click(screen.getByRole('button', { name: 'Remover feriado' }));
     await waitFor(() => expect(remove).toHaveBeenCalledWith('SQ', 'a'));
+  });
+
+  it('falha ao ler não vira "nenhum feriado cadastrado"', async () => {
+    list.mockRejectedValue(new Error('rede'));
+    render(<HolidaysCard squadId="SQ" canEdit />);
+    expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível carregar os feriados');
+    expect(screen.queryByText(/Nenhum feriado cadastrado/)).toBeNull();
   });
 
   it('erro do servidor aparece na tela', async () => {
