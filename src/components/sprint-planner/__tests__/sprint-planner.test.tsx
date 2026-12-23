@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
     nextSprint: vi.fn(),
   },
   types: { get: vi.fn(), update: vi.fn() },
+  socket: { onRefresh: undefined as undefined | (() => void) },
 }));
 
 vi.mock('../../../hooks/use-toast', () => ({ useToast: () => ({ toast: h.toast }) }));
@@ -30,6 +31,10 @@ vi.mock('../../../lib/sprint-planner/api', async (orig) => {
   const actual = await orig<typeof import('../../../lib/sprint-planner/api')>();
   return { ...actual, sprintPlanApi: h.api, subtaskTypesApi: h.types };
 });
+
+vi.mock('../../../lib/sprint-planner/plan-socket', () => ({
+  connectPlanSocket: (_id: string, handlers: { onRefresh: () => void }) => { h.socket.onRefresh = handlers.onRefresh; return () => undefined; },
+}));
 
 import { PlannerLobby } from '../PlannerLobby';
 import { CreatePlanDialog } from '../CreatePlanDialog';
@@ -366,5 +371,66 @@ describe('Capacidade: copiar da sprint anterior', () => {
     renderPlan();
     await screen.findByText(/Capacidade por pessoa/);
     expect(screen.queryByRole('button', { name: /Copiar da sprint anterior/ })).toBeNull();
+  });
+});
+
+describe('Plano: ao vivo, editar e preencher os dias', () => {
+  const show = () => render(<PlanScreen squadId="SQ" planId="p1" step="capacidade" onStepChange={vi.fn()} />);
+
+  it('mudança de outra pessoa recarrega em silêncio e avisa quando a etapa muda', async () => {
+    h.api.get.mockResolvedValueOnce(planView({ status: 'ESCOPO' }, false)).mockResolvedValue(planView({ status: 'DISTRIBUICAO', version: 4 }, false));
+    show();
+    await screen.findByText('Escopo', { selector: 'span' }).catch(() => null);
+    await waitFor(() => expect(h.api.get).toHaveBeenCalledTimes(1));
+    h.socket.onRefresh?.();
+    h.socket.onRefresh?.();
+    await waitFor(() => expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: expect.stringContaining('Distribuição') })), { timeout: 2000 });
+    expect(h.api.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('recarga em segundo plano que falha não derruba a tela', async () => {
+    h.api.get.mockResolvedValueOnce(planView()).mockRejectedValue(new CeremonyApiError('fora do ar', 500));
+    show();
+    await screen.findByText('Capacidade por pessoa');
+    h.socket.onRefresh?.();
+    await waitFor(() => expect(h.api.get).toHaveBeenCalledTimes(2), { timeout: 2000 });
+    expect(screen.getByText('Capacidade por pessoa')).toBeTruthy();
+  });
+
+  it('preenche os dias de todas as pessoas de uma vez', async () => {
+    h.api.get.mockResolvedValue(planView());
+    h.api.updatePerson.mockResolvedValue({});
+    show();
+    const box = await screen.findByTestId('preencher-dias');
+    expect(box.textContent).toContain('10 dias de segunda a sexta');
+    fireEvent.change(within(box).getByLabelText('Dias cod./teste'), { target: { value: '8' } });
+    fireEvent.change(within(box).getByLabelText('Dias regressivo'), { target: { value: '2' } });
+    fireEvent.click(within(box).getByRole('button', { name: 'Aplicar a 2 pessoas' }));
+    await waitFor(() => expect(h.api.updatePerson).toHaveBeenCalledTimes(2));
+    expect(h.api.updatePerson).toHaveBeenCalledWith('SQ', 'p1', 'a2', { diasCod: 8, diasReg: 2 });
+  });
+
+  it('edita nome e datas e liga à sprint do Jira', async () => {
+    h.api.get.mockResolvedValue(planView());
+    h.api.nextSprint.mockResolvedValue({ found: true, jiraSprintId: '4321', name: 'Sprint 44', startDate: '2026-10-22', endDate: '2026-11-04', goal: 'Meta', state: 'future' });
+    h.api.patch.mockResolvedValue(planView({ version: 4 }));
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Ligar à próxima sprint do Jira/ }));
+    await screen.findByText(/fica ligado a “Sprint 44”/);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Salvar' })[0]);
+    await waitFor(() => expect(h.api.patch).toHaveBeenCalledWith('SQ', 'p1', {
+      sprintName: 'Sprint 44', startDate: '2026-10-22', endDate: '2026-11-04', jiraSprintId: '4321', jiraGoal: 'Meta', version: 3,
+    }));
+  });
+
+  it('número de dias inválido avisa em vez de só voltar ao valor antigo', async () => {
+    h.api.get.mockResolvedValue(planView());
+    show();
+    const input = (await screen.findAllByLabelText('Dias de regressivo de Ana'))[0];
+    fireEvent.change(input, { target: { value: '45' } });
+    fireEvent.blur(input);
+    expect((await screen.findByText(/de 0 a 31/)).getAttribute('role')).toBe('alert');
+    expect(h.api.updatePerson).not.toHaveBeenCalled();
   });
 });

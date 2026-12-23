@@ -1,5 +1,20 @@
 [
   {
+    "tag": "v4.57.0",
+    "date": "23 de Dezembro, 2026",
+    "title": "Planejamento revisado",
+    "description": "O planejamento da sprint não perde mais tarefas, atualiza sozinho para todo mundo e ficou mais rápido de preencher.",
+    "changes": [
+      "Tarefa que muda de status no Jira continua no planejamento, com as subtarefas, os responsáveis e as datas.",
+      "Capacidade, escopo e mudança de etapa aparecem na hora para quem está com o planejamento aberto.",
+      "Botão Editar para corrigir nome e datas e ligar à sprint do Jira um planejamento criado à mão.",
+      "Preencher os dias de todas as pessoas de uma vez, com aviso quando passam dos dias da sprint.",
+      "O teste e o Code Review podem começar depois da etapa anterior, não só no mesmo dia.",
+      "Novos avisos: data em fim de semana ou em ausência, e responsável que saiu da capacidade.",
+      "Se a sincronização com o Jira falhar, dá para tentar de novo sem esperar 5 minutos."
+    ]
+  },
+  {
     "tag": "v4.56.0",
     "date": "22 de Dezembro, 2026",
     "title": "Meu espaço renovado",

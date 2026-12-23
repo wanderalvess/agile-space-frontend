@@ -230,15 +230,40 @@ describe('Distribuição: datas e cascata', () => {
     expect((within(row).getByLabelText('Início') as HTMLInputElement).value).toBe('2026-10-22');
   });
 
-  it('o início do QA é travado e a nota explica a cadeia', async () => {
+  it('o início do QA vem sugerido, pode ser depois mas não antes, e a nota explica a cadeia', async () => {
     const mine = clone();
     mine.myAccountId = 'acc-fabio';
     mine.tasks[0].subtasks[2].canEditDates = true;
     h.api.get.mockResolvedValue(mine);
     renderStep();
     const row = await screen.findByTestId('sub-DDWMISSI-5813');
-    expect((within(row).getByLabelText('Início') as HTMLInputElement).disabled).toBe(true);
+    const ini = within(row).getByLabelText('Início') as HTMLInputElement;
+    expect(ini.disabled).toBe(false);
+    expect(ini.min).toBe(mine.tasks[0].subtasks[2].minStartDate);
     expect(within(row).getByTestId('cadeia-nota-DDWMISSI-5813').textContent).toContain('Começa quando o Code Review termina');
+  });
+
+  it('etapa anterior passou a terminar depois: propõe o novo início e deixa salvar', async () => {
+    const mine = clone();
+    mine.myAccountId = 'acc-fabio';
+    Object.assign(mine.tasks[0].subtasks[2], { canEditDates: true, startDate: '2026-10-21', endDate: '2026-10-28', minStartDate: '2026-10-26' });
+    h.api.get.mockResolvedValue(mine);
+    h.api.setDates.mockResolvedValue(mine);
+    renderStep();
+    const row = await screen.findByTestId('sub-DDWMISSI-5813');
+    expect((within(row).getByLabelText('Início') as HTMLInputElement).value).toBe('2026-10-26');
+    fireEvent.click(within(row).getByRole('button', { name: /Salvar datas/ }));
+    await waitFor(() => expect(h.api.setDates).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'DDWMISSI-5813', '2026-10-26', '2026-10-28'));
+  });
+
+  it('concluída no Jira e sem dono não oferece Pegar', async () => {
+    const v = clone();
+    Object.assign(v.tasks[0].subtasks[0], { assigneeId: null, assigneeName: null, canClaim: false, done: true });
+    h.api.get.mockResolvedValue(v);
+    renderStep();
+    const row = await screen.findByTestId(`sub-${v.tasks[0].subtasks[0].key}`);
+    expect(row.textContent).toContain('Concluída no Jira');
+    expect(within(row).queryByRole('button')).toBeNull();
   });
 });
 

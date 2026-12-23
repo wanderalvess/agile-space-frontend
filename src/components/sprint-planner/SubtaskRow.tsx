@@ -6,7 +6,7 @@ import { FIELD, ModalButton, StatusChip, type Tone } from '@/components/room-kit
 import { cn } from '@/lib/utils';
 import type { DistributionPerson, DistributionSubtask, DistributionView } from '@/lib/sprint-planner/api';
 import {
-  assignablePeople, chainNote, ownershipOf, phaseLabelOf, startIsLocked, validateDates, type Distributable,
+  assignablePeople, chainNote, ownershipOf, phaseLabelOf, suggestedStart, validateDates, type Distributable,
 } from '@/lib/sprint-planner/distribution';
 import { formatDay, formatHours } from '@/lib/sprint-planner/format';
 
@@ -44,23 +44,22 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
   const own = ownershipOf(sub, view.myAccountId);
   const leader = view.canEditPlan && editable;
   const [assignTo, setAssignTo] = useState('');
-  const locked = startIsLocked(sub);
   const note = chainNote(sub, byKey);
   const canEditDates = editable && sub.canEditDates && own !== 'free';
   // Liderança: o servidor recusa (422) papel diferente do da subtarefa, então só entram pessoas do mesmo papel.
   const people: DistributionPerson[] = leader ? assignablePeople(view.people, sub.cls) : [];
   const pickedPerson = assignTo || (people.some((p) => p.accountId === view.myAccountId) ? view.myAccountId ?? '' : '');
 
-  const start = draft?.start ?? sub.startDate ?? '';
+  const start = draft?.start ?? suggestedStart(sub);
   const end = draft?.end ?? sub.endDate ?? '';
-  const dirty = !!draft && (draft.start !== (sub.startDate ?? '') || draft.end !== (sub.endDate ?? ''));
+  // A etapa anterior passou a terminar depois do início marcado: já propõe o novo início para salvar.
+  const stale = !!sub.startDate && start !== sub.startDate;
+  const dirty = (!!draft || stale) && (start !== (sub.startDate ?? '') || end !== (sub.endDate ?? ''));
   const invalid = dirty && start && end ? validateDates(sub, view, start, end) : null;
   const min = sub.minStartDate ?? view.sprint.startDate;
   const idBase = `dist-${sub.key}`;
 
   const change = (patch: Partial<DateDraft>) => onDraft(sub.key, { start, end, ...patch });
-  // Início travado (QA depois do Code Review): enviamos o início que o servidor já deu ou o primeiro possível.
-  const effectiveStart = locked ? sub.startDate ?? sub.minStartDate ?? start : start;
 
   return (
     <li
@@ -83,6 +82,7 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
             {sub.assigneeName} · somente leitura
           </span>
         )}
+        {sub.done && <StatusChip tone="success">Concluída no Jira</StatusChip>}
         {own === 'mine' && <StatusChip tone="success" className="ml-auto">Sua</StatusChip>}
       </div>
       {sub.title && <p className="text-sm text-foreground">{sub.title}</p>}
@@ -95,7 +95,7 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
         </p>
       )}
 
-      {own === 'free' && (
+      {own === 'free' && !sub.done && (
         <div className="flex flex-wrap items-center gap-2">
           {leader && (
             <>
@@ -146,10 +146,10 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
                 <input
                   id={`${idBase}-ini`}
                   type="date"
-                  value={locked ? effectiveStart : start}
+                  value={start}
                   min={min}
                   max={view.sprint.endDate}
-                  disabled={locked || busy}
+                  disabled={busy}
                   onChange={(e) => change({ start: e.target.value })}
                   className={cn(FIELD, 'h-10 w-40 disabled:cursor-not-allowed disabled:opacity-70')}
                 />
@@ -160,7 +160,7 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
                   id={`${idBase}-fim`}
                   type="date"
                   value={end}
-                  min={locked ? effectiveStart || min : start || min}
+                  min={start || min}
                   max={view.sprint.endDate}
                   disabled={busy}
                   onChange={(e) => change({ end: e.target.value })}
@@ -169,7 +169,7 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
               </div>
               {dirty && (
                 <>
-                  <ModalButton variant="primary" disabled={busy || !!invalid || !end || !effectiveStart} onClick={() => onSave(sub.key, { start: effectiveStart, end })}>
+                  <ModalButton variant="primary" disabled={busy || !!invalid || !end || !start} onClick={() => onSave(sub.key, { start, end })}>
                     Salvar datas<span className="sr-only"> de {sub.key}</span>
                   </ModalButton>
                   <ModalButton variant="ghost" disabled={busy} onClick={() => onDraft(sub.key, null)}>Descartar</ModalButton>
@@ -177,14 +177,19 @@ export function SubtaskRow({ sub, view, byKey, editable, busy, draft, error, onD
               )}
             </div>
           )}
-          {canEditDates && locked && (
-            <p className="text-xs text-muted-foreground">O início acompanha a etapa anterior: se ela mudar, este teste muda junto.</p>
+          {canEditDates && sub.minStartDate && (
+            <p className="text-xs text-muted-foreground">
+              Pode começar em {formatDay(sub.minStartDate)} ou depois. Se a etapa anterior mudar de data, esta muda junto.
+            </p>
+          )}
+          {canEditDates && stale && !draft && (
+            <p role="status" className="text-sm text-amber-800 dark:text-amber-300">A etapa anterior agora termina em {formatDay(sub.minStartDate)}. Confira o fim e salve o novo início.</p>
           )}
           {invalid && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{invalid}</p>}
           {error && (
             <p role="alert" className="text-sm text-red-700 dark:text-red-400" data-testid={`erro-${sub.key}`}>
               {error.message}
-              {error.minStartDate && !locked && (
+              {error.minStartDate && (
                 <>
                   {' '}
                   <button

@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Pencil } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from '@/components/page';
 import { ModalButton, PhaseStepper, StatusChip, TabBar } from '@/components/room-kit';
 import { useToast } from '@/hooks/use-toast';
@@ -29,9 +29,11 @@ import {
   stepOfStatus,
   type StepId,
 } from '@/lib/sprint-planner/format';
-import { applyScope, canAdvanceFromScope } from '@/lib/sprint-planner/scope';
+import { applyScope, canAdvanceFromScope, syncedAgo } from '@/lib/sprint-planner/scope';
+import { connectPlanSocket } from '@/lib/sprint-planner/plan-socket';
 import { CapacityStep } from './CapacityStep';
 import { DistributionStep } from './DistributionStep';
+import { EditPlanDialog } from './EditPlanDialog';
 import { ReviewStep } from './ReviewStep';
 import { ScopeStep } from './ScopeStep';
 
@@ -54,21 +56,52 @@ export function PlanScreen({
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [changingStatus, setChangingStatus] = useState(false);
   const { toast } = useToast();
+  const [editing, setEditing] = useState(false);
+  /** Conta as versões aplicadas: uma recarga que começou antes de uma gravação não pode voltar a tela no tempo. */
+  const applied = useRef(0);
+  const setPlan = useCallback((next: PlanView) => { applied.current += 1; setLoad({ state: 'ok', plan: next }); }, []);
 
   const reload = useCallback(async (quiet = false) => {
     if (!quiet) setLoad({ state: 'loading' });
+    const before = applied.current;
     try {
       const plan = await sprintPlanApi.get(squadId, planId);
-      setLoad({ state: 'ok', plan });
+      if (applied.current === before) setPlan(plan);
     } catch (e) {
       const s = statusOf(e);
-      setLoad({ state: 'error', notFound: s === 404 || s === 403 });
+      // Recarga em segundo plano que falha não derruba a tela que a pessoa está usando.
+      setLoad((prev) => (quiet && prev.state === 'ok' && s !== 404 && s !== 403 ? prev : { state: 'error', notFound: s === 404 || s === 403 }));
     }
-  }, [squadId, planId]);
+  }, [squadId, planId, setPlan]);
 
   useEffect(() => { void reload(); }, [reload]);
 
-  const plan = load.state === 'ok' ? load.plan : null;
+  // Alguém mexeu no plano: recarrega em silêncio, juntando avisos seguidos (preencher o time todo gera vários).
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const close = connectPlanSocket(planId, {
+      onRefresh: () => { clearTimeout(timer); timer = setTimeout(() => void reload(true), 400); },
+    });
+    return () => { clearTimeout(timer); close(); };
+  }, [planId, reload]);
+
+  const plan = useMemo(() => {
+    if (load.state !== 'ok') return null;
+    // Mudar as datas da sprint deixa feriado de fora: ele não conta e o servidor recusaria a lista com ele.
+    const { startDate, endDate } = load.plan.sprint;
+    return { ...load.plan, holidays: load.plan.holidays.filter((h) => h.day >= startDate && h.day <= endDate) };
+  }, [load]);
+
+  const status = plan?.status;
+  const lastStatus = useRef<PlanStatus | undefined>(undefined);
+  const ownChange = useRef(false);
+  useEffect(() => {
+    if (status && lastStatus.current && lastStatus.current !== status && !ownChange.current) {
+      toast({ title: `O planejamento foi para ${STATUS_LABEL[status]}`, description: status === 'DISTRIBUICAO' ? 'Já dá para pegar as suas subtarefas na etapa Distribuição.' : undefined });
+    }
+    ownChange.current = false;
+    lastStatus.current = status;
+  }, [status, toast]);
 
   /** Executa uma escrita; 409 recarrega e avisa; outro erro mostra a mensagem do servidor. */
   const run = useCallback(
@@ -105,8 +138,28 @@ export function PlanScreen({
   const onPatch = (body: Omit<PatchPlanRequest, 'version'>) =>
     void run(async () => {
       const updated = await sprintPlanApi.patch(squadId, planId, { ...body, version: plan.version });
-      setLoad({ state: 'ok', plan: updated });
+      setPlan(updated);
     }, 'Não foi possível salvar');
+
+  const onEdit = async (body: Omit<PatchPlanRequest, 'version'>) => {
+    const updated = await run(() => sprintPlanApi.patch(squadId, planId, { ...body, version: plan.version }), 'Não foi possível salvar o planejamento');
+    if (!updated) return false;
+    setPlan(updated);
+    toast({ title: 'Planejamento atualizado' });
+    return true;
+  };
+
+  /** Uma gravação por pessoa, em sequência; para no primeiro erro e mostra o que ficou gravado. */
+  const onFillDays = async (diasCod: number, diasReg: number) => {
+    const done = await run(async () => {
+      for (const p of plan.capacity.people.filter((x) => x.included)) {
+        await sprintPlanApi.updatePerson(squadId, planId, p.accountId, { diasCod, diasReg });
+      }
+      return true;
+    }, 'Não foi possível aplicar os dias a todas as pessoas');
+    await reload(true);
+    if (done) toast({ title: 'Dias aplicados', description: 'Ajuste na tabela quem for diferente.' });
+  };
 
   const onUpdatePerson = (accountId: string, body: CapacityUpdateRequest) =>
     void run(async () => {
@@ -133,7 +186,7 @@ export function PlanScreen({
   const onCopyFromPrevious = async () => {
     const updated = await run(() => sprintPlanApi.copyFromPrevious(squadId, planId), 'Não foi possível copiar da sprint anterior');
     if (!updated) return false;
-    setLoad({ state: 'ok', plan: updated });
+    setPlan(updated);
     toast({ title: 'Copiado da sprint anterior', description: 'Reserva, foco do time e inclusão por pessoa foram copiados. Ausências, feriados e itens ficam como estão.' });
     return true;
   };
@@ -167,7 +220,8 @@ export function PlanScreen({
     const updated = await run(() => sprintPlanApi.changeStatus(squadId, planId, plan.version, to), 'Não foi possível mudar a etapa');
     setChangingStatus(false);
     if (updated) {
-      setLoad({ state: 'ok', plan: updated });
+      ownChange.current = updated.status !== plan.status;
+      setPlan(updated);
       onStepChange(stepOfStatus(updated.status));
       // Avançar da Distribuição nunca é bloqueado; os avisos vêm só nesta resposta.
       const n = updated.warnings?.length ?? 0;
@@ -187,12 +241,17 @@ export function PlanScreen({
             {formatRange(plan.sprint.startDate, plan.sprint.endDate)} · {formatWorkingDays(workingDays)}
             {plan.holidays.length > 0 && ` (${plan.holidays.length === 1 ? '1 feriado' : `${plan.holidays.length} feriados`})`}
             {plan.goal ? <span className="block">Meta: {plan.goal}</span> : null}
-            <span className="block text-xs">{plan.syncedAt ? `Jira sincronizado em ${plan.syncedAt}` : 'Backlog do Jira ainda não sincronizado para este plano.'}</span>
+            <span className="block text-xs">{syncedAgo(plan.syncedAt) ? `Jira sincronizado ${syncedAgo(plan.syncedAt)}` : 'Backlog do Jira ainda não sincronizado.'}</span>
           </>
         }
         actions={
           canEdit ? (
             <div className="flex flex-wrap gap-2">
+              {plan.status !== 'ENVIADO' && (
+                <ModalButton onClick={() => setEditing(true)}>
+                  <Pencil aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} /> Editar
+                </ModalButton>
+              )}
               {prev && (
                 <ModalButton onClick={() => void changeStatus(prev)} disabled={changingStatus}>
                   <ArrowLeft aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} /> Voltar para {STATUS_LABEL[prev].toLowerCase()}
@@ -216,10 +275,12 @@ export function PlanScreen({
           onChange={onStepChange}
           label="Ver etapa"
           idPrefix="etapa"
-          className="overflow-x-auto px-0"
+          className="overflow-x-auto overflow-y-hidden px-0"
           tabClassName="shrink-0 whitespace-nowrap"
         />
       </div>
+
+      {canEdit && <EditPlanDialog open={editing} onOpenChange={setEditing} plan={plan} onSave={onEdit} />}
 
       <div role="tabpanel" id={`etapa-panel-${step}`} aria-labelledby={`etapa-tab-${step}`}>
         {step === 'capacidade' ? (
@@ -231,11 +292,12 @@ export function PlanScreen({
             onRemoveAbsence={onRemoveAbsence}
             onReplaceHolidays={onReplaceHolidays}
             onCopyFromPrevious={onCopyFromPrevious}
+            onFillDays={onFillDays}
           />
         ) : step === 'escopo' ? (
           <ScopeStep
             plan={plan}
-            onScope={(sv) => setLoad((prev) => (prev.state === 'ok' ? { state: 'ok', plan: applyScope(prev.plan, sv) } : prev))}
+            onScope={(sv) => { applied.current += 1; setLoad((prev) => (prev.state === 'ok' ? { state: 'ok', plan: applyScope(prev.plan, sv) } : prev)); }}
             onReload={() => reload(true)}
             onPatch={onPatch}
             onOpenTypes={openTypes}

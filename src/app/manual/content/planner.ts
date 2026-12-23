@@ -19,14 +19,22 @@ export const PLANNER_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Distribuição',
-    text: 'Cada pessoa pega as próprias subtarefas e marca as datas, nas abas Minhas, Disponíveis e Equipe. Avançar desta etapa nunca é bloqueado; se houver problemas, o portal mostra avisos.',
+    text: 'Cada pessoa pega as próprias subtarefas e marca as datas, nas abas Minhas, Disponíveis e Equipe. O Code Review e o teste podem começar no dia em que a etapa anterior termina ou depois, nunca antes. O que já está concluído no Jira não precisa de responsável nem de datas. Avançar desta etapa nunca é bloqueado; se houver problemas, o portal mostra avisos.',
   },
   {
     kind: 'step',
     title: 'Revisar e enviar',
-    text: 'Vai reunir o resumo, as pendências e a prévia do que seria gravado no Jira. Por enquanto esta etapa só mostra um aviso: o envio ao Jira ainda não está disponível.',
+    text: 'Reúne o resumo por pessoa e por tarefa, as pendências (as vermelhas impedem o envio, as amarelas só avisam) e a prévia do que seria gravado no Jira. O envio ao Jira ainda não está disponível: por enquanto, grave no Jira à mão a partir da prévia.',
   },
   { kind: 'h2', text: 'Capacidade em detalhe' },
+  {
+    kind: 'li',
+    text: '**Preencher os dias de uma vez:** abaixo da tabela, informe os dias de codificação ou teste e os de regressivo e use **Aplicar**. Depois ajuste só quem for diferente. Conte os dias de segunda a sexta, sem tirar os feriados, que já são descontados à parte.',
+  },
+  {
+    kind: 'li',
+    text: '**Editar o planejamento:** o botão **Editar**, no topo, corrige o nome e as datas da sprint. Se o planejamento foi criado à mão, ele também liga à próxima sprint do Jira, uma única vez.',
+  },
   {
     kind: 'li',
     text: '**Reserva:** são as horas que não entram no escopo, como gestão, reuniões, defeitos e imprevistos. Você escolhe entre “Horas produtivas e fora da conta” (a reserva já sai das horas por dia, por exemplo 6 h de 8 h) e “Fator de foco” (a capacidade é multiplicada pelo fator do time ou da pessoa).',
@@ -77,6 +85,11 @@ export const PLANNER_CONTENT: ManualBlock[] = [
     kind: 'faq',
     q: 'Por que não vejo nenhuma tarefa para escolher?',
     a: 'O Escopo mostra as tarefas em Refinamento Concluído que foram sincronizadas do Jira. Peça à liderança para sincronizar o backlog.',
+  },
+  {
+    kind: 'faq',
+    q: 'A tarefa mudou de status no Jira. Ela sai do planejamento?',
+    a: 'Não. A tarefa que já está no planejamento continua nele em qualquer status, com os responsáveis e as datas. Só some da lista a que foi apagada no Jira, e a Revisão avisa.',
   },
   {
     kind: 'faq',

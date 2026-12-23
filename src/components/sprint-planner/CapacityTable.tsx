@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { FIELD, RoleChip } from '@/components/room-kit';
 import { cn } from '@/lib/utils';
 import type { CapacityRow, CapacityUpdateRequest, ReserveMode } from '@/lib/sprint-planner/api';
@@ -25,7 +26,9 @@ function NumberCell({
   step: number;
   onCommit: (v: number) => void;
 }) {
+  const [invalid, setInvalid] = useState(false);
   return (
+    <>
     <input
       key={String(value)}
       type="number"
@@ -37,14 +40,22 @@ function NumberCell({
       max={max}
       step={step}
       onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+      aria-invalid={invalid || undefined}
       onBlur={(e) => {
+        setInvalid(false);
         const raw = e.target.value.replace(',', '.');
         if (raw === '') { e.target.value = value == null ? '' : String(value); return; }
         const n = Number(raw);
-        if (!Number.isFinite(n) || n < min || n > max) { e.target.value = value == null ? '' : String(value); return; }
+        if (!Number.isFinite(n) || n < min || n > max || (step === 1 && !Number.isInteger(n))) {
+          e.target.value = value == null ? '' : String(value);
+          setInvalid(true);
+          return;
+        }
         if (n !== value) onCommit(n);
       }}
     />
+    {invalid && <span role="alert" className="block max-w-[84px] text-xs text-red-700 dark:text-red-400">Use {step === 1 ? 'número inteiro ' : ''}de {min} a {max}</span>}
+    </>
   );
 }
 
@@ -58,10 +69,11 @@ interface RowProps {
   row: CapacityRow;
   mode: ReserveMode;
   canEdit: boolean;
+  weekdays?: number;
   onUpdate: (accountId: string, body: CapacityUpdateRequest) => void;
 }
 
-function useCells({ row, mode, canEdit, onUpdate }: RowProps) {
+function useCells({ row, mode, canEdit, weekdays, onUpdate }: RowProps) {
   const commit = (field: Field) => (v: number) => {
     if (field === 'focusPct') onUpdate(row.accountId, { focusPct: v });
     else onUpdate(row.accountId, { [field]: v } as CapacityUpdateRequest);
@@ -114,6 +126,9 @@ function useCells({ row, mode, canEdit, onUpdate }: RowProps) {
     <span className="flex flex-col items-end">
       <strong className="tabular-nums text-foreground" data-testid={`cap-${row.accountId}`}>{formatHours(row.capacityHours)}</strong>
       <span className="text-xs tabular-nums text-muted-foreground">base {formatHours(row.baseHours)}</span>
+      {weekdays != null && row.included && row.diasCod + row.diasReg > weekdays && (
+        <span className="max-w-[11rem] text-right text-xs font-semibold text-amber-800 dark:text-amber-300">{row.diasCod + row.diasReg} dias numa sprint de {weekdays}</span>
+      )}
     </span>
   );
   const incluida = canEdit ? (
@@ -142,8 +157,8 @@ function TableRow(props: RowProps) {
         {c.incluida}
       </td>
       <td className="px-2 py-2.5">{c.papel}<Inherited on={row.papelInherited} source={row.papelSource} /></td>
-      <td className="px-2 py-2.5">{c.num('diasCod', row.diasCod, 'Dias de codificação e teste', 0, 60, 1)}<Inherited on={row.diasCodInherited} source={row.diasCodSource} /></td>
-      <td className="px-2 py-2.5">{c.num('diasReg', row.diasReg, 'Dias de regressivo', 0, 60, 1)}<Inherited on={row.diasRegInherited} source={row.diasRegSource} /></td>
+      <td className="px-2 py-2.5">{c.num('diasCod', row.diasCod, 'Dias de codificação e teste', 0, 31, 1)}<Inherited on={row.diasCodInherited} source={row.diasCodSource} /></td>
+      <td className="px-2 py-2.5">{c.num('diasReg', row.diasReg, 'Dias de regressivo', 0, 31, 1)}<Inherited on={row.diasRegInherited} source={row.diasRegSource} /></td>
       <td className="px-2 py-2.5">{c.num('horasProdutivas', row.horasProdutivas, 'Horas por dia', 0, 24, 0.5)}<Inherited on={row.horasProdutivasInherited} source={row.horasProdutivasSource} /></td>
       <td className="px-2 py-2.5">{c.foco}</td>
       <td className="px-2 py-2.5">{c.ausencias}</td>
@@ -171,8 +186,8 @@ function CardRow(props: RowProps) {
         {c.capacidade}
       </div>
       {item('Papel', c.papel)}
-      {item('Dias cod./teste', c.num('diasCod', row.diasCod, 'Dias de codificação e teste', 0, 60, 1))}
-      {item('Dias regressivo', c.num('diasReg', row.diasReg, 'Dias de regressivo', 0, 60, 1))}
+      {item('Dias cod./teste', c.num('diasCod', row.diasCod, 'Dias de codificação e teste', 0, 31, 1))}
+      {item('Dias regressivo', c.num('diasReg', row.diasReg, 'Dias de regressivo', 0, 31, 1))}
       {item('Horas por dia', c.num('horasProdutivas', row.horasProdutivas, 'Horas por dia', 0, 24, 0.5))}
       {props.mode === 'FOCO' && item('Fator de foco', c.foco)}
       {item('Ausências e feriados', c.ausencias)}
@@ -185,11 +200,14 @@ export function CapacityTable({
   people,
   mode,
   canEdit,
+  weekdays,
   onUpdate,
 }: {
   people: CapacityRow[];
   mode: ReserveMode;
   canEdit: boolean;
+  /** Dias de segunda a sexta da sprint, para avisar quando a pessoa tem mais dias que ela. */
+  weekdays?: number;
   onUpdate: (accountId: string, body: CapacityUpdateRequest) => void;
 }) {
   if (people.length === 0) {
@@ -212,12 +230,12 @@ export function CapacityTable({
             </tr>
           </thead>
           <tbody>
-            {people.map((r) => <TableRow key={r.accountId} row={r} mode={mode} canEdit={canEdit} onUpdate={onUpdate} />)}
+            {people.map((r) => <TableRow key={r.accountId} row={r} weekdays={weekdays} mode={mode} canEdit={canEdit} onUpdate={onUpdate} />)}
           </tbody>
         </table>
       </div>
       <ul className="md:hidden" aria-label="Capacidade por pessoa">
-        {people.map((r) => <CardRow key={r.accountId} row={r} mode={mode} canEdit={canEdit} onUpdate={onUpdate} />)}
+        {people.map((r) => <CardRow key={r.accountId} row={r} weekdays={weekdays} mode={mode} canEdit={canEdit} onUpdate={onUpdate} />)}
       </ul>
     </>
   );

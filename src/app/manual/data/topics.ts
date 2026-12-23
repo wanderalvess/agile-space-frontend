@@ -94,7 +94,7 @@ const DEFS: TopicDef[] = [
     related: ['action-plan', 'retro'],
   },
   {
-    id: 'planner', module: 'sprint-planner', title: 'Planejamento da sprint', category: 'ceremonies', updatedIn: 'v4.24.0',
+    id: 'planner', module: 'sprint-planner', title: 'Planejamento da sprint', category: 'ceremonies', updatedIn: 'v4.57.0',
     summary: 'Planeje a sprint pela capacidade real da squad.',
     actionUrl: '/sprint-planner', actionLabel: 'Abrir o Planejamento',
     keywords: ['planejamento', 'sprint planner', 'planning', 'capacidade', 'escopo', 'distribuição'],

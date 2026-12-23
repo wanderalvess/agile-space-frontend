@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowDown, ArrowUp, Info, Loader2, Presentation, RefreshCw, Search, X } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingSkeleton, PAGE_CARD } from '@/components/page';
-import { FIELD, FOCUS_RING, ModalButton, StatusChip, TabBar, useBelowBreakpoint } from '@/components/room-kit';
+import { ConfirmDialog, FIELD, FOCUS_RING, ModalButton, StatusChip, TabBar, useBelowBreakpoint } from '@/components/room-kit';
 import { useToast } from '@/hooks/use-toast';
 import { errorMessage } from '@/lib/ceremony-api';
 import { cn } from '@/lib/utils';
@@ -107,6 +107,9 @@ function GoalCard({ goal, jiraGoal, savedInJira, canEdit, onSave }: { goal: stri
 export function ScopeStep({ plan, onScope, onReload, onPatch, onOpenTypes }: ScopeStepProps) {
   const { toast } = useToast();
   const canEdit = plan.permissions.canEditPlan;
+  // Depois do Escopo o servidor recusa mexer nas tarefas (422): sem botão que só dá erro.
+  const canChange = canEdit && (plan.status === 'RASCUNHO' || plan.status === 'ESCOPO');
+  const [toRemove, setToRemove] = useState<{ itemId: string; key: string; taken: number } | null>(null);
   const mobile = useBelowBreakpoint(1024);
   const [backlog, setBacklog] = useState<BacklogState>({ state: 'loading' });
   const [query, setQuery] = useState('');
@@ -192,6 +195,13 @@ export function ScopeStep({ plan, onScope, onReload, onPatch, onOpenTypes }: Sco
     } finally {
       setPendingRemove((p) => { const n = new Set(p); n.delete(itemId); return n; });
     }
+  };
+
+  /** Quem já pegou subtarefa da tarefa perde a escolha e as datas: nesse caso pergunta antes. */
+  const askRemove = (itemId: string, key: string) => {
+    const taken = plan.assignments.filter((a) => a.itemId === itemId && a.accountId).length;
+    if (taken > 0) setToRemove({ itemId, key, taken });
+    else void remove(itemId);
   };
 
   /** Troca o item de lugar na hora (otimista); em erro volta à ordem do servidor e mostra a mensagem (403/409/422). */
@@ -317,7 +327,7 @@ export function ScopeStep({ plan, onScope, onReload, onPatch, onOpenTypes }: Sco
         ) : (
           <ul className="flex flex-col gap-2" aria-label="Tarefas refinadas">
             {refinadas.map((t) => (
-              <BacklogCard key={t.key} task={t} canEdit={canEdit} adding={pendingAdd.has(t.key)} onAdd={(k) => void add([k])} onOpenTypes={onOpenTypes} />
+              <BacklogCard key={t.key} task={t} canEdit={canChange} adding={pendingAdd.has(t.key)} onAdd={(k) => void add([k])} onOpenTypes={onOpenTypes} />
             ))}
           </ul>
         )
@@ -355,7 +365,7 @@ export function ScopeStep({ plan, onScope, onReload, onPatch, onOpenTypes }: Sco
                   <p><StatusChip tone="warn">Veio da sprint anterior</StatusChip></p>
                 ) : null}
               </div>
-              {canEdit && (
+              {canChange && (
                 <div className="flex shrink-0 items-center gap-1">
                   {entries.length > 1 && (
                     <>
@@ -384,7 +394,7 @@ export function ScopeStep({ plan, onScope, onReload, onPatch, onOpenTypes }: Sco
                 <button
                   type="button"
                   className={cn(ROW_BTN, FOCUS_RING)}
-                  onClick={() => e.itemId && void remove(e.itemId)}
+                  onClick={() => e.itemId && askRemove(e.itemId, e.key)}
                   disabled={!e.itemId}
                   aria-label={`Remover ${e.key} do escopo`}
                 >
@@ -404,6 +414,22 @@ export function ScopeStep({ plan, onScope, onReload, onPatch, onOpenTypes }: Sco
 
   return (
     <div className="flex flex-col gap-5">
+      <ConfirmDialog
+        open={!!toRemove}
+        onOpenChange={(o) => { if (!o) setToRemove(null); }}
+        tone="warn"
+        icon={AlertTriangle}
+        title={toRemove ? `Tirar ${toRemove.key} do escopo?` : ''}
+        description={toRemove ? `${toRemove.taken === 1 ? 'Uma subtarefa dela já tem' : `${toRemove.taken} subtarefas dela já têm`} responsável. Quem pegou perde a escolha e as datas.` : undefined}
+        confirmLabel="Tirar do escopo"
+        onConfirm={() => { if (toRemove) void remove(toRemove.itemId); setToRemove(null); }}
+      />
+      {canEdit && !canChange && plan.status !== 'ENVIADO' && (
+        <p className="flex items-start gap-2 rounded-[10px] bg-muted px-4 py-3 text-[13px] text-muted-foreground" role="note">
+          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
+          O escopo já foi fechado. Para incluir ou tirar tarefas, volte o planejamento para o Escopo; o que as pessoas já pegaram continua guardado.
+        </p>
+      )}
       {!canEdit && (
         <p className="flex items-start gap-2 rounded-[10px] bg-muted px-4 py-3 text-[13px] text-muted-foreground" role="note">
           <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />

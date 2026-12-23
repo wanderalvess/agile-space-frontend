@@ -6,10 +6,11 @@ import { PAGE_CARD } from '@/components/page';
 import { ConfirmDialog, ModalButton } from '@/components/room-kit';
 import { cn } from '@/lib/utils';
 import type { AbsenceRequest, AbsenceView, CapacityUpdateRequest, Holiday, PatchPlanRequest, PlanView } from '@/lib/sprint-planner/api';
-import { formatHours } from '@/lib/sprint-planner/format';
+import { formatHours, weekdaysBetween } from '@/lib/sprint-planner/format';
 import { AbsencesPanel } from './AbsencesPanel';
 import { CapacityTable } from './CapacityTable';
 import { CapacityThermometer } from './CapacityThermometer';
+import { FillDays } from './FillDays';
 import { HolidaysPanel } from './HolidaysPanel';
 import { expandHolidays } from '@/lib/squad-holidays/api';
 import { useSquadHolidays } from '@/lib/squad-holidays/useSquadHolidays';
@@ -38,10 +39,13 @@ export interface CapacityStepProps {
   onReplaceHolidays: (next: Holiday[]) => void;
   /** Copia da sprint anterior (só RASCUNHO e liderança); devolve true se copiou. */
   onCopyFromPrevious?: () => Promise<boolean>;
+  /** Aplica os mesmos dias a todas as pessoas da sprint. */
+  onFillDays?: (cod: number, reg: number) => Promise<void>;
 }
 
 /** Etapa 1: capacidade por pessoa, reserva, termômetro, ausências, feriados e tipos de subtarefa. */
-export function CapacityStep({ plan, onUpdatePerson, onPatch, onAddAbsence, onRemoveAbsence, onReplaceHolidays, onCopyFromPrevious }: CapacityStepProps) {
+export function CapacityStep({ plan, onUpdatePerson, onPatch, onAddAbsence, onRemoveAbsence, onReplaceHolidays, onCopyFromPrevious, onFillDays }: CapacityStepProps) {
+  const weekdays = weekdaysBetween(plan.sprint.startDate, plan.sprint.endDate);
   const canEdit = plan.permissions.canEditPlan;
   const canCopy = canEdit && plan.status === 'RASCUNHO' && !!onCopyFromPrevious;
   const [confirming, setConfirming] = useState(false);
@@ -89,7 +93,10 @@ export function CapacityStep({ plan, onUpdatePerson, onPatch, onAddAbsence, onRe
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Card id="cap-pessoas" title="Capacidade por pessoa" description={formula} className="p-0 sm:p-0 [&>header]:px-4 [&>header]:pt-4 sm:[&>header]:px-5 sm:[&>header]:pt-5">
-          <CapacityTable people={people} mode={plan.reserve.mode} canEdit={canEdit} onUpdate={onUpdatePerson} />
+          <CapacityTable people={people} mode={plan.reserve.mode} canEdit={canEdit} weekdays={weekdays} onUpdate={onUpdatePerson} />
+          {canEdit && onFillDays && (
+            <FillDays key={weekdays} weekdays={weekdays} people={people.filter((p) => p.included).length} onFill={onFillDays} />
+          )}
           <div className="grid grid-cols-2 gap-3 border-t border-border px-4 py-3 sm:px-5">
             <div data-testid="total-DEV">
               <span className="block text-xs font-semibold text-muted-foreground">Total DEV · {count('DEV')} {count('DEV') === 1 ? 'pessoa' : 'pessoas'}</span>

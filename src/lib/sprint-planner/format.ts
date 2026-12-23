@@ -96,6 +96,18 @@ export function formatRange(start: string, end: string): string {
   return start === end ? formatDay(start) : `${formatDay(start)} a ${formatDay(end)}`;
 }
 
+/** Dias de segunda a sexta entre as duas datas (inclusive), sem tirar feriados. */
+export function weekdaysBetween(start: string, end: string): number {
+  const a = Date.parse(`${start.slice(0, 10)}T00:00:00Z`);
+  const b = Date.parse(`${end.slice(0, 10)}T00:00:00Z`);
+  let n = 0;
+  for (let t = a; t <= b; t += 86_400_000) {
+    const w = new Date(t).getUTCDay();
+    if (w !== 0 && w !== 6) n += 1;
+  }
+  return n;
+}
+
 export function formatWorkingDays(n: number): string {
   return n === 1 ? '1 dia útil' : `${n} dias úteis`;
 }

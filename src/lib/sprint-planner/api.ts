@@ -190,7 +190,7 @@ export interface PlanView {
   holidays: Holiday[];
   items: PlanItem[];
   scope: ScopeTotals;
-  assignments: unknown[];
+  assignments: { id: string; itemId: string; subtaskKey: string; accountId: string | null }[];
   thermometer: Record<string, Thermometer>;
   permissions: Permissions;
   /** A meta já foi gravada no Sprint goal do Jira. */
@@ -225,6 +225,9 @@ export interface PatchPlanRequest {
   reserveMode?: ReserveMode;
   reservePct?: number;
   focusFactorPct?: number;
+  /** Só para plano criado à mão: liga à sprint do Jira (não troca depois). */
+  jiraSprintId?: string;
+  jiraGoal?: string;
 }
 
 export interface CapacityUpdateRequest {
@@ -549,6 +552,8 @@ export interface DistributionSubtask {
   canClaim: boolean;
   canEditDates: boolean;
   status: string | null;
+  /** Concluída no Jira: não precisa de dono nem de datas. Ausente em servidor antigo. */
+  done?: boolean;
 }
 
 export interface DistributionTask {

@@ -57,9 +57,14 @@ export function chainNote(s: DistributionSubtask, byKey: Map<string, Distributio
   return `Começa quando ${name} termina`;
 }
 
-/** O início fica travado (acompanha a antecessora): é o caso do QA depois do Code Review. */
-export const startIsLocked = (s: DistributionSubtask): boolean =>
-  s.cls === 'QA' && !!s.startsAfterKey && !!(s.startDate || s.minStartDate);
+/**
+ * Início mostrado: o marcado, ou o primeiro possível quando ainda não há data ou a etapa anterior passou a terminar
+ * depois dele. Quem tem mais de uma subtarefa pode começar mais tarde, nunca antes.
+ */
+export function suggestedStart(s: DistributionSubtask): string {
+  if (!s.minStartDate) return s.startDate ?? '';
+  return !s.startDate || s.startDate < s.minStartDate ? s.minStartDate : s.startDate;
+}
 
 /** Feriados da sprint como mapa dia (número) -> rótulo. Aceita "yyyy-MM-dd" ou { day, label }. */
 export function sprintHolidayDays(view: DistributionView): Map<number, string | null> {
@@ -140,6 +145,9 @@ const WARNING_LABEL: Record<string, string> = {
   SUBTASK_NO_DATES: 'Sem datas',
   DATES_OUTSIDE_SPRINT: 'Fora da sprint',
   TASK_ON_HOLIDAY: 'Em feriado',
+  TASK_ON_WEEKEND: 'Em fim de semana',
+  TASK_ON_ABSENCE: 'Em ausência',
+  ASSIGNEE_OUT_OF_CAPACITY: 'Fora da capacidade',
   QA_BEFORE_DEV: 'QA antes do DEV',
   CODE_REVIEW_BEFORE_CODING: 'Code Review antes da Codificação',
 };

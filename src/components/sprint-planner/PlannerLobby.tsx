@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { errorMessage } from '@/lib/ceremony-api';
 import { cn } from '@/lib/utils';
 import { sprintPlanApi, type PlanSummary } from '@/lib/sprint-planner/api';
-import { STATUS_LABEL, STATUS_TONE, canDeleteStatus, formatHours, formatRange } from '@/lib/sprint-planner/format';
+import { STATUS_LABEL, STATUS_TONE, canDeleteStatus, formatHours, formatRange, todayIso } from '@/lib/sprint-planner/format';
 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ok'; plans: PlanSummary[] };
 
@@ -109,6 +109,7 @@ export function PlannerLobby({ squadId, canCreate, onCreate, reloadKey = 0 }: Pl
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="truncate text-[15px] font-bold text-foreground">{p.sprintName}</span>
                   <StatusChip tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</StatusChip>
+                  {p.endDate < todayIso() && <StatusChip tone="neutral">Sprint encerrada</StatusChip>}
                 </div>
                 <span className="text-[13px] text-muted-foreground">{formatRange(p.startDate, p.endDate)}</span>
               </div>
@@ -153,7 +154,7 @@ export function PlannerLobby({ squadId, canCreate, onCreate, reloadKey = 0 }: Pl
             <li><strong className="text-foreground">Capacidade</strong> · a liderança confere as horas DEV e QA de cada pessoa.</li>
             <li><strong className="text-foreground">Escopo</strong> · escolhe as tarefas refinadas até perto da capacidade e apresenta ao time.</li>
             <li><strong className="text-foreground">Distribuição</strong> · cada pessoa pega as suas subtarefas e marca as datas.</li>
-            <li><strong className="text-foreground">Revisar e enviar</strong> · confere pendências e grava no Jira.</li>
+            <li><strong className="text-foreground">Revisar e enviar</strong> · confere pendências e a prévia do que vai para o Jira. O envio ainda não está disponível.</li>
           </ol>
           <p className="flex items-start gap-2 border-t border-border pt-3 text-[13px] text-muted-foreground">
             <Users aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />

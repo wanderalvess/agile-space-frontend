@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingSkeleton, PAGE_CARD } from '@/components
 import { ModalButton, StatusChip, TabBar, useBelowBreakpoint } from '@/components/room-kit';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import type { DistributionPerson, DistributionView, PlanStatus } from '@/lib/sprint-planner/api';
+import type { DistributionPerson, DistributionSubtask, DistributionView, PlanStatus } from '@/lib/sprint-planner/api';
 import {
   allSubtasks, distributableTasks, ownershipOf, progressOf, warningTitle, type Ownership,
 } from '@/lib/sprint-planner/distribution';
@@ -20,6 +20,8 @@ import { useDistribution } from './useDistribution';
 type Tab = 'todas' | 'minhas' | 'disponiveis' | 'equipe';
 
 const TAB_OF: Record<Ownership, Exclude<Tab, 'todas'>> = { mine: 'minhas', free: 'disponiveis', other: 'equipe' };
+/** Concluída no Jira e sem dono não está disponível: ninguém precisa pegar. */
+const tabOf = (s: DistributionSubtask, me: string | null) => (s.done && !s.assigneeId ? 'equipe' : TAB_OF[ownershipOf(s, me)]);
 
 function PersonMeter({ p, me }: { p: DistributionPerson; me: boolean }) {
   const width = p.pct == null ? 0 : Math.min(100, Math.max(0, p.pct));
@@ -172,7 +174,7 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
 
   const jump = (key: string) => {
     const s = byKey.get(key);
-    setTabPick(mobile && s && view ? TAB_OF[ownershipOf(s, view.myAccountId)] : 'todas');
+    setTabPick(mobile && s && view ? tabOf(s, view.myAccountId) : 'todas');
     setTimeout(() => document.querySelector(`[data-testid="sub-${key}"]`)?.scrollIntoView({ block: 'center' }), 50);
   };
 
@@ -191,7 +193,7 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
 
   const all = allSubtasks(view);
   const counts = { minhas: 0, disponiveis: 0, equipe: 0 };
-  for (const s of all) counts[TAB_OF[ownershipOf(s, view.myAccountId)]] += 1;
+  for (const s of all) counts[tabOf(s, view.myAccountId)] += 1;
   const tabs: { id: Tab; label: string; count?: number }[] = [
     ...(mobile ? [] : [{ id: 'todas' as Tab, label: 'Todas', count: all.length }]),
     { id: 'minhas', label: 'Minhas', count: counts.minhas },
@@ -204,7 +206,7 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
   const progress = progressOf(view);
 
   const visibleTasks = tasks
-    .map((t) => ({ ...t, subtasks: t.subtasks.filter((s) => tab === 'todas' || TAB_OF[ownershipOf(s, view.myAccountId)] === tab) }))
+    .map((t) => ({ ...t, subtasks: t.subtasks.filter((s) => tab === 'todas' || tabOf(s, view.myAccountId) === tab) }))
     .filter((t) => t.subtasks.length > 0);
 
   return (
@@ -238,7 +240,7 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
           <p className="text-sm font-semibold text-foreground">{progress.withDates} de {progress.total} pessoas marcaram datas</p>
           {progress.missing.length > 0 && (
             <p className="text-sm text-muted-foreground">
-              Falta: {progress.missing.map((p) => `${p.name} (${p.role})`).join(' e ')}. Você vê tudo, mas só cada pessoa marca as próprias datas.
+              Falta: {progress.missing.map((p) => `${p.name} (${p.role})`).join(' e ')}. Cada pessoa marca as suas; a liderança também pode ajustar.
             </p>
           )}
         </section>
@@ -259,7 +261,7 @@ export function DistributionStep({ squadId, planId, planStatus }: DistributionSt
 
       <section aria-labelledby="dist-lista" className="flex flex-col gap-3">
         <h2 id="dist-lista" className="text-base font-bold text-foreground">Subtarefas do escopo</h2>
-        <TabBar tabs={tabs} value={tab} onChange={setTabPick} label="Filtrar subtarefas" idPrefix="dist" className="overflow-x-auto px-0" tabClassName="shrink-0 whitespace-nowrap" />
+        <TabBar tabs={tabs} value={tab} onChange={setTabPick} label="Filtrar subtarefas" idPrefix="dist" className="overflow-x-auto overflow-y-hidden px-0" tabClassName="shrink-0 whitespace-nowrap" />
         <div role="tabpanel" id={`dist-panel-${tab}`} aria-labelledby={`dist-tab-${tab}`} className="flex flex-col gap-4">
           {all.length === 0 ? (
             <EmptyState title="Nenhuma subtarefa para distribuir" description="As tarefas do escopo não têm subtarefas de DEV ou QA. Confira os tipos de subtarefa na etapa Capacidade." />
