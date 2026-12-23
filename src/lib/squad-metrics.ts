@@ -78,6 +78,38 @@ export function issuesOfSprint<T extends { sprintId?: string | null }>(issues: T
   return issues.filter(i => (i.sprintId || '') === sprintId);
 }
 
+type SprintRef = { sprintId?: string | null } | null | undefined;
+type SquadSprints = { activeSprintId?: string | null; sprintHistory?: { sprintId: string; closedAt?: string | null }[] | null } | null | undefined;
+
+/** Id da sprint atual da squad: a do placar ou, sem ele, a da configuração. '' quando não se sabe. */
+export function currentSprintIdOf(rollup: SprintRef, config?: SquadSprints): string {
+  const known = (id?: string | null) => (id && id !== 'UNMAPPED' ? id : '');
+  return known(rollup?.sprintId) || known(config?.activeSprintId);
+}
+
+/**
+ * Só as issues da sprint atual. O servidor devolve as de TODAS as sprints já sincronizadas: somar a lista inteira
+ * contava o trabalho de sprints encerradas como se fosse desta.
+ */
+export function issuesOfCurrentSprint<T extends { sprintId?: string | null }>(issues: T[], rollup: SprintRef, config?: SquadSprints): T[] {
+  return issuesOfSprint(issues, currentSprintIdOf(rollup, config));
+}
+
+/** Tira o que é de outra sprint já encerrada; o que ainda não começou, ou está sem sprint, continua (Cronograma). */
+export function withoutClosedSprints<T extends { sprintId?: string | null }>(issues: T[], rollup: SprintRef, config?: SquadSprints): T[] {
+  const current = currentSprintIdOf(rollup, config);
+  const closed = new Set((config?.sprintHistory ?? []).filter((h) => !!h.closedAt && h.sprintId !== current).map((h) => h.sprintId));
+  return closed.size === 0 ? issues : issues.filter((i) => !i.sprintId || !closed.has(i.sprintId));
+}
+
+/**
+ * Estimativa que é da própria tarefa. `estimateSec` de uma história já traz a soma das subtarefas: somar os dois na
+ * conta de uma pessoa contaria as mesmas horas duas vezes. É a mesma regra das tabelas por pessoa do servidor.
+ */
+export function ownEstimateSec(i: { ownOriginalEstimateSec?: number | null; estimateSec?: number | null }): number {
+  return i.ownOriginalEstimateSec ?? i.estimateSec ?? 0;
+}
+
 /** Dias úteis (seg–sex) entre duas datas, inclusive. */
 export function countWorkdays(from: Date, to: Date): number {
   const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());

@@ -79,8 +79,8 @@ export function SummaryTab({
   const [capacityDismissed, setCapacityDismissed] = useState(true);
 
   // Veredito da sprint: se o servidor não responder, o cartão da sprint segue como sempre (sem erro na tela).
-  const jiraDomain = useSquadStore((st) => st.config?.jiraDomain);
-  const photoSprintId = useSquadStore((st) => st.viewingSprintId ?? st.config?.activeSprintId ?? null);
+  const jiraDomain = useSquadStore((st) => (st.configSquadId === squadId ? st.config?.jiraDomain : undefined));
+  const photoSprintId = useSquadStore((st) => (st.configSquadId === squadId ? st.viewingSprintId ?? st.config?.activeSprintId ?? null : null));
   const projectKey = useSquadStore((st) => (st.configSquadId === squadId ? st.config?.jiraProjectKey ?? squadId : squadId));
   const cockpit = useJiraReport<CockpitData>(squadId ? `${squadId}|cockpit` : null, () => cockpitApi.get(squadId));
 
@@ -104,7 +104,8 @@ export function SummaryTab({
 
   // Capacidade: ninguém do time tem hora/dia definida (nem manual, nem calculada) — a sprint até aparece,
   // mas a capacidade sai torta. É um aviso dispensável de propósito: não é tarefa obrigatória de onboarding.
-  const capacityMissing = useMemo(() => isCapacityMissing(members), [members]);
+  // Só para a liderança: o servidor não manda as horas do time a quem não lidera, e para essa pessoa faltaria sempre.
+  const capacityMissing = useMemo(() => canOpenPeople && isCapacityMissing(members), [canOpenPeople, members]);
 
   useEffect(() => {
     if (!squadId) return;
@@ -196,7 +197,7 @@ export function SummaryTab({
               icon={Clock}
               title="A capacidade da sprint fica mais precisa com as horas do time."
               text={canManageTeam ? 'Leva 1 minuto e não precisa ser agora.' : 'Quem gerencia o time pode preencher.'}
-              action={canManageTeam ? { label: 'Configurar', href: '/squad/pessoas' } : undefined}
+              action={canManageTeam ? { label: 'Configurar', href: '/squad/pessoas/capacidade' } : undefined}
               dismissLabel="Dispensar aviso de capacidade"
               onDismiss={dismissCapacity}
             />

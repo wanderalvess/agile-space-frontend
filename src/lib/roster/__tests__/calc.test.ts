@@ -182,3 +182,10 @@ describe('KPIs', () => {
     expect(k).toEqual({ count: 0, totalRealPerDay: 0, totalRealPerWeek: 0, totalSuggestedPerDay: 0, customizedCount: 0 });
   });
 });
+
+describe('sprintHours com os dias da sprint', () => {
+  it('usa os dias úteis de verdade e, sem eles, a sprint padrão', () => {
+    expect(sprintHours(6, 8)).toBe(48);
+    expect(sprintHours(6, null)).toBe(60);
+  });
+});

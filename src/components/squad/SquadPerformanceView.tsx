@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { isWeekend } from '@/lib/date-utils';
-import { dailyDeltas, isDoneIssue, percentOf, sprintDays, workTypeBreakdown } from '@/lib/squad-metrics';
+import { dailyDeltas, isDoneIssue, issuesOfCurrentSprint, percentOf, sprintDays, workTypeBreakdown } from '@/lib/squad-metrics';
 import { fmtHoras } from '@/lib/metricas-pessoais';
 
 // Mínimo de horas registradas pelo time em um dia útil para o dia contar na "meta de ritmo".
@@ -55,7 +55,10 @@ export function SquadPerformanceView() {
   }, []);
 
   const activeRollup = viewingSprintId ? viewedRollup : rollup;
-  const activeIssues = viewingSprintId ? viewedIssuesSnapshot : issuesSnapshot;
+  const activeIssues = useMemo(
+    () => (viewingSprintId ? viewedIssuesSnapshot : issuesOfCurrentSprint(issuesSnapshot, rollup, config)),
+    [viewingSprintId, viewedIssuesSnapshot, issuesSnapshot, rollup, config],
+  );
 
   // Helper local date YYYY-MM-DD
   const getLocalDateStr = (d: Date) => {
@@ -104,7 +107,8 @@ export function SquadPerformanceView() {
         return { key: d, label: `${p[2]}/${p[1]}` };
       });
     } else {
-      dateKeys = getPastDates(30).filter((_, idx) => idx % 3 === 0).map(d => {
+      // Todos os dias: mostrar um a cada três sumia com as horas dos outros dois.
+      dateKeys = getPastDates(30).map(d => {
         const p = d.split('-');
         return { key: d, label: `${p[2]}/${p[1]}` };
       });
@@ -320,7 +324,7 @@ export function SquadPerformanceView() {
             <span className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground font-headline">
               {streakDays}
             </span>
-            <span className="text-xs font-bold text-muted-foreground">de 15 dias</span>
+            <span className="text-xs font-bold text-muted-foreground">dias úteis, nos últimos 15 dias</span>
           </div>
           <div className="mt-3 flex items-center gap-1">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
@@ -346,7 +350,7 @@ export function SquadPerformanceView() {
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                <XAxis dataKey="name" minTickGap={8} stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis yAxisId="left" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip

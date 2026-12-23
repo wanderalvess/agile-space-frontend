@@ -10,7 +10,7 @@ vi.mock('@/store/useSquadStore', () => ({
   useSquadStore: (sel: (s: unknown) => unknown) => sel({ activeSquadId: 'SQ', issuesSnapshot: issues }),
 }));
 
-import { PeopleMetrics, filterPeople, itemsOf } from '../PeopleMetrics';
+import { PeopleMetrics, filterPeople, itemsOf, readUntil } from '../PeopleMetrics';
 
 const p = (o: Partial<CockpitPessoa>): CockpitPessoa => ({
   nome: 'X', papel: 'Developer', horasLancadas: 10, horasEsperadas: 20, cargaPercentual: 80, emAndamento: 1, sinal: null,
@@ -70,5 +70,14 @@ describe('Como está cada pessoa?', () => {
     render(<PeopleMetrics squadId="SQ" />);
     expect(await screen.findByText(/Só a liderança da squad vê a visão pessoa a pessoa/)).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
+  });
+});
+
+describe('até quando as horas foram lidas', () => {
+  const horas = (detalhe: string) => ({ criterios: [{ id: 'horas', detalhe }] }) as unknown as CockpitData;
+  it('repete o período do servidor e não inventa um', () => {
+    expect(readUntil(horas('24 de 24 h esperadas até 10/12, já sem folgas e feriados.'))).toBe(' até 10/12');
+    expect(readUntil(horas('6 de 12 h esperadas de 09/12 a 10/12, já sem folgas e feriados.'))).toBe(' de 09/12 a 10/12');
+    expect(readUntil({ criterios: [] })).toBe('');
   });
 });

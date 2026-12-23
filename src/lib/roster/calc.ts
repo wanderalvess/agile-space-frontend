@@ -113,8 +113,9 @@ export function weeklyHours(hoursPerDay: number): number {
   return roundTo(hoursPerDay * WEEK_DAYS, 2);
 }
 
-export function sprintHours(hoursPerDay: number): number {
-  return roundTo(hoursPerDay * SPRINT_DAYS, 2);
+/** `workdays`: dias úteis da sprint de verdade; sem eles, a sprint padrão. */
+export function sprintHours(hoursPerDay: number, workdays?: number | null): number {
+  return roundTo(hoursPerDay * (workdays && workdays > 0 ? workdays : SPRINT_DAYS), 2);
 }
 
 /** Variação (%) das horas reais sobre as sugeridas; 0 quando não há sugestão para comparar. */

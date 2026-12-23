@@ -69,7 +69,7 @@ function PersonItems({ items, jiraDomain }: { items: SquadIssueSnapshot[]; jiraD
     <ul className="flex flex-col divide-y divide-border/60">
       {items.map((i) => {
         const url = i.jiraKey ? jiraIssueUrl(jiraDomain, i.jiraKey) : null;
-        const rem = (i as SquadIssueSnapshot & { ownRemainingSec?: number | null }).ownRemainingSec ?? i.remainingSec;
+        const rem = i.ownRemainingSec ?? i.remainingSec;
         return (
           <li key={i.jiraKey} className="grid grid-cols-[7rem_minmax(0,1fr)_8rem_5rem] items-baseline gap-3 py-1.5 text-[13px]">
             {url ? (
@@ -87,6 +87,13 @@ function PersonItems({ items, jiraDomain }: { items: SquadIssueSnapshot[]; jiraD
       })}
     </ul>
   );
+}
+
+/** " até 11/12": até que dia as horas foram lidas do Jira, como o servidor diz no critério "Horas lançadas". */
+export function readUntil(data: Pick<CockpitData, 'criterios'>): string {
+  const detalhe = data.criterios?.find((c) => c.id === 'horas')?.detalhe ?? '';
+  const m = / h esperadas ((?:até|de) [^,]+),/.exec(detalhe);
+  return m ? ` ${m[1]}` : '';
 }
 
 export function PeopleMetrics({ squadId, jiraDomain }: { squadId: string; jiraDomain?: string | null }) {
@@ -107,13 +114,15 @@ export function PeopleMetrics({ squadId, jiraDomain }: { squadId: string; jiraDo
   } else if ((data.pessoas ?? []).length === 0) {
     body = <p className="text-sm text-muted-foreground">Sem dado: a squad ainda não tem pessoas que lançam horas cadastradas com papel. Cadastre o time em Pessoas.</p>;
   } else {
+    const lidas = people.some((p) => p.horasEsperadas !== null);
+    const periodo = readUntil(data);
     const logged = people.reduce((a, p) => a + (p.horasLancadas ?? 0), 0);
     const expected = people.reduce((a, p) => a + (p.horasEsperadas ?? 0), 0);
     const over = people.filter((p) => (p.cargaPercentual ?? 0) > 120).length;
     body = (
       <>
         <p className="mb-3 text-[13px] text-muted-foreground">
-          {people.length} {people.length === 1 ? 'pessoa' : 'pessoas'} · {nf(logged, ' h')} lançadas de {nf(expected, ' h')} esperadas até hoje
+          {people.length} {people.length === 1 ? 'pessoa' : 'pessoas'} · {lidas ? `${nf(logged, ' h')} lançadas de ${nf(expected, ' h')} esperadas${periodo}` : 'as horas da sprint ainda não foram lidas do Jira'}
           {over > 0 && <> · <span className="font-semibold text-amber-700 dark:text-amber-400">{over} acima de 120% de carga</span></>}
         </p>
         <div className="overflow-x-auto">
