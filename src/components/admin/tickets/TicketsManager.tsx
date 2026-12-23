@@ -12,7 +12,7 @@ import { FOCUS_RING } from '@/components/room-kit/tokens';
 import { cn } from '@/lib/utils';
 import { Segmented } from '../Segmented';
 import { TicketDrawer } from './TicketDrawer';
-import { emptyTicketsCopy, filterTickets, statusCounts, statusMeta, ticketKind, type TicketFilter } from './ticket-utils';
+import { emptyTicketsCopy, filterTickets, needsTeam, statusCounts, statusMeta, ticketKind, type TicketFilter } from './ticket-utils';
 
 type Phase = 'loading' | 'ready' | 'error';
 
@@ -60,8 +60,8 @@ export function TicketsManager({ initialTicketId = null, onOpenCount }: { /** Ch
 
   const counts = useMemo(() => statusCounts(tickets), [tickets]);
 
-  // Avisa a barra lateral quantos estão abertos (a cada carga, resposta, mudança de status ou exclusão).
-  const openCount = counts.OPEN;
+  // Avisa a barra lateral quantos esperam o time (a cada carga, resposta, mudança de status ou exclusão).
+  const openCount = useMemo(() => tickets.filter(needsTeam).length, [tickets]);
   useEffect(() => {
     if (phase === 'ready') onOpenCount?.(openCount);
   }, [phase, openCount, onOpenCount]);
@@ -115,6 +115,7 @@ export function TicketsManager({ initialTicketId = null, onOpenCount }: { /** Ch
         >
           <span className="max-w-full truncate text-sm font-bold text-foreground">{ticketKind(t).title}</span>
           <span className="max-w-full truncate text-[13px] text-muted-foreground">{t.message}</span>
+          {t.status !== 'OPEN' && needsTeam(t) && <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">A pessoa respondeu</span>}
         </button>
       ),
     },
@@ -164,9 +165,9 @@ export function TicketsManager({ initialTicketId = null, onOpenCount }: { /** Ch
         <div className="flex flex-col gap-1">
           <span className="flex flex-wrap items-center gap-3">
             <h2 className="text-[22px] font-bold text-foreground">Chamados de suporte</h2>
-            {phase === 'ready' && counts.OPEN > 0 && (
+            {phase === 'ready' && openCount > 0 && (
               <StatusChip tone="warn" className="h-[26px] px-3">
-                {counts.OPEN} {counts.OPEN === 1 ? 'aberto' : 'abertos'}
+                {openCount} {openCount === 1 ? 'espera resposta' : 'esperam resposta'}
               </StatusChip>
             )}
           </span>
@@ -192,6 +193,12 @@ export function TicketsManager({ initialTicketId = null, onOpenCount }: { /** Ch
           note="Quem estiver no espaço vê o protocolo, o tipo, o assunto e o nome de quem abriu. O texto do chamado não vai."
           removedText="Webhook removido. Os chamados continuam nesta lista."
         />
+      )}
+
+      {phase === 'ready' && drawerOpen && openId && !selected && (
+        <p role="status" className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-[13px] text-muted-foreground">
+          O chamado do link não está mais na lista. Ele pode ter sido excluído.
+        </p>
       )}
 
       <DataToolbar

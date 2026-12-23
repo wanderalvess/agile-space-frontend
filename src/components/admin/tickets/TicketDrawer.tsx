@@ -13,7 +13,7 @@ import { useAuth } from '@/context/AuthContext';
 import { logSystemEvent } from '@/lib/audit';
 import { cn } from '@/lib/utils';
 import { shortWhen } from '../approvals/approvals-utils';
-import { MAX_REPLY_LENGTH, TICKET_STATUSES, canSubmit, replyIsAdmin, replyKindLabel, statusMeta, submitLabel, protocolOf, ticketKind } from './ticket-utils';
+import { MAX_REPLY_LENGTH, TICKET_STATUSES, canSubmit, effectiveStatus, replyIsAdmin, replyKindLabel, statusMeta, submitLabel, protocolOf, ticketKind } from './ticket-utils';
 
 type RepliesState = { phase: 'loading' } | { phase: 'error' } | { phase: 'ready'; items: SupportTicketReply[] };
 
@@ -39,7 +39,8 @@ function Body({
   const draftId = useId();
   const [replies, setReplies] = useState<RepliesState>({ phase: 'loading' });
   const [draft, setDraft] = useState('');
-  const [status, setStatus] = useState<SupportTicketStatus>(ticket.status);
+  /** Só o que a pessoa clicou; `null` = o status acompanha o que está escrito (ver effectiveStatus). */
+  const [picked, setPicked] = useState<SupportTicketStatus | null>(null);
   const [sending, setSending] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -61,20 +62,23 @@ function Body({
 
   const { type, title } = ticketKind(ticket);
   const meta = statusMeta(ticket.status);
-  const statusChanged = status !== ticket.status;
   const hasDraft = draft.trim().length > 0;
+  const status = effectiveStatus({ current: ticket.status, picked, hasDraft });
+  const statusChanged = status !== ticket.status;
   const ok = canSubmit({ draft, statusChanged, sending });
 
   const submit = async () => {
     if (!ok) return;
     setSending(true);
     let replied = false;
+    let answeredAs: SupportTicketStatus | null = null;
     try {
       if (hasDraft) {
-        const created = await supportApi.addReply(ticket.id, { message: draft.trim(), authorName: session?.name || session?.email });
+        const created = await supportApi.addReply(ticket.id, { message: draft.trim(), authorName: session?.name || session?.email, status });
         replied = true;
         setReplies((r) => (r.phase === 'ready' ? { phase: 'ready', items: [...r.items, created] } : r));
         setDraft('');
+        answeredAs = created.ticketStatus ?? null;
         void logSystemEvent({
           content: `Admin respondeu o chamado ${protocolOf(ticket)}: "${draft.trim().substring(0, 30)}..."`,
           type: 'admin',
@@ -83,9 +87,13 @@ function Body({
           module: 'SupportTickets',
         });
       }
-      if (statusChanged) {
-        onChanged(await supportApi.updateStatus(ticket.id, status));
+      if (answeredAs) {
+        // O servidor gravou resposta e status juntos.
+        onChanged({ ...ticket, status: answeredAs, awaitingTeam: false });
+      } else if (statusChanged) {
+        onChanged({ ...(await supportApi.updateStatus(ticket.id, status)), awaitingTeam: replied ? false : ticket.awaitingTeam });
       }
+      setPicked(null);
       toast.success('Chamado atualizado', {
         description: hasDraft && statusChanged ? 'Resposta enviada e status salvo' : hasDraft ? 'Resposta enviada' : 'Status salvo',
       });
@@ -199,7 +207,7 @@ function Body({
                   type="button"
                   aria-pressed={on}
                   disabled={sending}
-                  onClick={() => setStatus(s)}
+                  onClick={() => setPicked(s)}
                   className={cn(
                     'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[7px] px-2.5 text-[13px] font-semibold transition-colors duration-fast max-sm:h-10',
                     FOCUS_RING,
@@ -213,7 +221,10 @@ function Body({
             })}
           </div>
         </div>
-        <span className="text-xs text-muted-foreground">A pessoa vê: {statusMeta(status).userSees}</span>
+        <span aria-live="polite" className="text-xs text-muted-foreground">
+          {!picked && statusChanged ? 'Ao responder, o chamado passa para ' : 'A pessoa vê: '}
+          {statusMeta(status).userSees}
+        </span>
         <textarea
           id={draftId}
           aria-label="Sua resposta de governança"

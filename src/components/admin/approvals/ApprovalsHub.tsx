@@ -84,6 +84,9 @@ function LinkRow({ req, busy, onApprove, onReject }: { req: LinkRequest; busy: b
   );
 }
 
+/** O pedido vem da tela de login, sem sessão: pode citar um e-mail que não tem conta. */
+const NO_ACCOUNT_TEXT = 'Nenhuma conta com este e-mail quando o pedido chegou. O link só funciona se a conta existir: confira em Usuários.';
+
 function ResetRow({ req, busy, onApprove }: { req: PasswordResetRequest; busy: boolean; onApprove: () => void }) {
   return (
     <ApprovalListRow
@@ -91,7 +94,7 @@ function ResetRow({ req, busy, onApprove }: { req: PasswordResetRequest; busy: b
       tone="warn"
       who={req.userName || req.userEmail}
       kind={`Redefinição de senha · ${req.userEmail}`}
-      detail="Pedido feito na tela de login."
+      detail={req.userName ? 'Pedido feito na tela de login.' : NO_ACCOUNT_TEXT}
       when={`Solicitado em: ${fullWhen(req.requestedAt) || 'Desconhecido'}`}
       actions={<ApproveResetButton busy={busy} onClick={onApprove} />}
     />
@@ -323,6 +326,7 @@ export function ApprovalsHub() {
                           <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" strokeWidth={1.5} aria-hidden="true" />
                           Solicitado em: {fullWhen(req.requestedAt) || 'Desconhecido'}
                         </span>
+                        {!req.userName && <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">{NO_ACCOUNT_TEXT}</span>}
                       </div>
                       <button
                         type="button"

@@ -267,7 +267,8 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
   saveSquadConfig: async (squadId, updates) => {
     // Detecta a transição false->true de rankingEnabled pra forçar uma sync
     // FULL seguinte (backfill de issueWorklogCache pra partição inteira).
-    const current = get().config;
+    // Só vale a config DESTA squad: logo depois de trocar de squad a store ainda guarda a anterior, e o nome dela iria junto.
+    const current = get().configSquadId === squadId ? get().config : null;
     const rankingJustEnabled = updates.rankingEnabled === true && !current?.rankingEnabled;
     // Só vai o que foi informado: o servidor preserva o resto. Vazio nunca apaga a chave do projeto nem a JQL.
     const projectKey = updates.jiraProjectKey?.trim();
@@ -290,7 +291,7 @@ export const useSquadStore = create<SquadStoreState>()((set, get) => ({
       updatedAt: new Date().toISOString(),
     };
     await squadApi.saveSquad(squadId, payload);
-    set(state => ({ config: { ...(state.config as SquadConfig), ...payload } }));
+    set(state => ({ config: { ...(state.configSquadId === squadId ? state.config : null), ...payload } as SquadConfig, configSquadId: squadId }));
   },
 
   // O motor de sync (full/delta, parsing de sprint, métricas por pessoa, freios

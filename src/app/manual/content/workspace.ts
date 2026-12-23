@@ -34,7 +34,7 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   {
     kind: 'step',
     title: 'Conta',
-    text: 'No topo, o que falta ligar para o Portal ficar completo. São três subabas. **Perfil** é a mesma ficha do Meu perfil do menu: nome, foto, cargo, squads, a conexão com o Jira (o único lugar onde o token se informa), senha e aparência. Cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. **Notificações** reúne os seus avisos. **Conexões** mostra se o Jira está conectado e guarda os dados do TDN, a Agenda do Google e as suas chaves de API pessoais.',
+    text: 'No topo, o que falta ligar para o Portal ficar completo. São três subabas. **Perfil** é a mesma ficha do Meu perfil do menu: nome, foto, cargo, squads, a conexão com o Jira (o único lugar onde o token se informa), senha e aparência. Cargo e squad vêm do Jira, do convite ou de um pedido de vínculo aprovado, e você não escolhe papéis de liderança sozinho. Entre Desenvolvedor(a) e Analista de QA você mesmo troca, na linha **Cargo**, sem pedir a ninguém. **Notificações** reúne os seus avisos. **Conexões** mostra se o Jira está conectado e guarda os dados do TDN, a Agenda do Google e as suas chaves de API pessoais.',
   },
   { kind: 'h2', text: 'Meu trabalho: o que você fez, no Jira e fora dele' },
   {

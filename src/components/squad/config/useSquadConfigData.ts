@@ -12,7 +12,9 @@ export function useSquadConfigData() {
   const { squadId } = useActiveSquad();
   const { isLeadership } = useUserContext();
   const { settings: jiraSettings } = useJiraSettings();
-  const config = useSquadStore((s) => s.config);
+  // Ao trocar de squad a store ainda guarda a anterior por um instante: nunca mostrar (nem gravar) a de outra.
+  const config = useSquadStore((s) => (s.configSquadId === squadId ? s.config : null));
+  const [failedFor, setFailedFor] = useState<string | null>(null);
   const issuesSnapshot = useSquadStore((s) => s.issuesSnapshot);
   const fetchSquad = useSquadStore((s) => s.fetchSquad);
   const fetchSquadDetail = useSquadStore((s) => s.fetchSquadDetail);
@@ -20,11 +22,13 @@ export function useSquadConfigData() {
 
   useEffect(() => {
     if (!squadId) return;
-    fetchSquad(squadId);
+    let alive = true;
+    void Promise.resolve(fetchSquad(squadId)).then((ok) => { if (alive) setFailedFor(ok === false ? squadId : null); });
     fetchSquadDetail(squadId);
+    return () => { alive = false; };
   }, [squadId, fetchSquad, fetchSquadDetail]);
 
-  return { squadId, config, issuesSnapshot, saveSquadConfig, jiraSettings, isLeadership: !!isLeadership };
+  return { squadId, config, issuesSnapshot, saveSquadConfig, jiraSettings, isLeadership: !!isLeadership, loadFailed: !!squadId && failedFor === squadId && !config };
 }
 
 /** Chave que muda a cada "Cancelar"/"Salvar": remonta o formulário da seção a partir do que está salvo. */

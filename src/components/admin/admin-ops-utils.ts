@@ -3,6 +3,7 @@
  * Ficam aqui, fora dos componentes, para serem testadas sem montar a tela.
  */
 import type { ModuleKey } from '@/lib/modules-registry';
+import { parseServerTime } from '@/lib/server-time';
 
 /* ------------------------------------------------------------------ CSV */
 
@@ -146,9 +147,9 @@ export function filterSessions(sessions: AdminSession[], filters: SessionFilters
     const matchType = filters.type === 'all' || s.type === filters.type;
     let matchDate = true;
     if (limitDays != null) {
-      const created = s.createdAt ? new Date(s.createdAt).getTime() : NaN;
+      const created = parseServerTime(s.createdAt) ?? NaN;
       // Sessão sem data (histórico antigo) não entra num recorte de período.
-      matchDate = Number.isFinite(created) && Math.ceil(Math.abs(now.getTime() - created) / 86_400_000) <= limitDays;
+      matchDate = Number.isFinite(created) && now.getTime() - created <= limitDays * 86_400_000;
     }
     return matchSearch && matchType && matchDate;
   });
@@ -164,7 +165,7 @@ export function sortSessions(sessions: AdminSession[], sort: SessionSort | null)
   const list = [...sessions];
   if (!sort) return list;
   const value = (s: AdminSession): number | string => {
-    if (sort.key === 'createdAt') return s.createdAt ? new Date(s.createdAt).getTime() || 0 : 0;
+    if (sort.key === 'createdAt') return parseServerTime(s.createdAt) ?? 0;
     if (sort.key === 'participantCount') return s.participantCount ?? 0;
     return String(s[sort.key] ?? '').toLowerCase();
   };
