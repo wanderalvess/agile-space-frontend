@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.60.0",
+    "date": "23 de Dezembro, 2026",
+    "title": "Tema Azul e textos neutros",
+    "description": "O portal deixou de trazer o nome da empresa escrito no código.",
+    "changes": [
+      "O tema Corporativo agora se chama Azul. Quem já usava continua com ele, sem precisar escolher de novo.",
+      "Exemplos de e-mail e de endereço nas telas ficaram neutros.",
+      "Capas de Reviews antigas continuam aparecendo."
+    ]
+  },
+  {
     "tag": "v4.59.0",
     "date": "23 de Dezembro, 2026",
     "title": "Senhas mais protegidas, aviso de sprint que cresce e contas iguais em toda a Squad",
