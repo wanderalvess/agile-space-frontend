@@ -9,9 +9,7 @@ import {
   User,
   Copy,
   Trash2,
-  Paperclip,
   Plus,
-  X,
   ChevronRight,
   Menu,
   Download,
@@ -39,6 +37,8 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { authFetch } from '@/lib/auth-client';
+import { ConfirmDialog } from '@/components/room-kit';
+import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background';
 
@@ -47,7 +47,8 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp?: number;
-  docs?: KnowledgeDocument[];
+  /** Só o que a lista mostra: guardar o documento inteiro inchava cada conversa. */
+  docs?: Pick<KnowledgeDocument, 'id' | 'title' | 'category'>[];
   tdnResults?: TdnSearchResult[];
 }
 
@@ -79,6 +80,9 @@ function ChatContent({ chatId }: { chatId: string }) {
   const { session } = useAuth();
   const { settings: tdnSettings } = useTdnSettings();
   const [userApiKey, setUserApiKey] = useState<string | null>(null);
+  // Não conseguimos ler as configurações: é diferente de "a pessoa não tem chave".
+  const [keyError, setKeyError] = useState(false);
+  const [toDelete, setToDelete] = useState<KnowledgeConversationDTO | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -106,8 +110,10 @@ function ChatContent({ chatId }: { chatId: string }) {
       if (!session) return;
       try {
         const settings = await knowledgeChatApi.getAiSettings();
-        if (isMounted.current) setUserApiKey(settings.byokApiKey || null);
-      } catch (e) {}
+        if (isMounted.current) { setUserApiKey(settings.byokApiKey || null); setKeyError(false); }
+      } catch {
+        if (isMounted.current) setKeyError(true);
+      }
     }
     loadKey();
   }, [session]);
@@ -173,13 +179,12 @@ function ChatContent({ chatId }: { chatId: string }) {
     }
   };
 
-  const deleteConversation = async (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
+  const deleteConversation = async (id: string) => {
     try {
       await knowledgeChatApi.deleteConversation(id);
       if (id === chatId) router.push('/knowledge/chat/new');
       setConversations(prev => prev.filter(c => c.id !== id));
-      toast({ title: "Removido", description: "Sessão deletada." });
+      toast({ title: "Conversa excluída" });
     } catch (e) {
       toast({ title: "Não foi possível excluir", description: "A conversa continua na lista. Tente de novo.", variant: "destructive" });
     }
@@ -252,9 +257,11 @@ function ChatContent({ chatId }: { chatId: string }) {
 
         let content = '';
         if (localResults.length > 0 || tdnResults.length > 0) {
-          content = `Sua chave de acesso ao motor não está configurada, então realizei uma busca diretamente nas suas bases de conhecimento (Local e TDN). Aqui estão os documentos mais relevantes encontrados:`;
+          content = `Estes são os documentos mais próximos da sua pergunta. É uma busca, sem resposta escrita pelo assistente.`;
         } else {
-          content = `Sua chave de acesso ao motor não está configurada e não encontramos resultados diretos na Base Local nem no TDN. Por favor, configure sua chave de API nas configurações.`;
+          content = tdnSettings?.baseUrl && tdnSettings?.token
+            ? `Não encontrei documentos sobre isso na base nem no TDN. Tente outras palavras.`
+            : `Não encontrei documentos sobre isso na base. Tente outras palavras.`;
         }
 
         const assistantMsg: ChatMessage = {
@@ -262,7 +269,7 @@ function ChatContent({ chatId }: { chatId: string }) {
           role: 'assistant',
           content,
           timestamp: Date.now(),
-          docs: localResults,
+          docs: localResults.map(({ id, title, category }) => ({ id, title, category })),
           tdnResults
         };
 
@@ -391,11 +398,11 @@ function ChatContent({ chatId }: { chatId: string }) {
                     </button>
                     <button
                       type="button"
-                      onClick={(e) => deleteConversation(e, conv.id)}
+                      onClick={() => setToDelete(conv)}
                       aria-label={`Excluir a conversa ${conv.title}`}
-                      className={cn("absolute right-2 top-2.5 rounded-md p-1.5 text-muted-foreground opacity-0 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 motion-safe:transition-opacity", FOCUS)}
+                      className={cn("absolute right-2 top-2.5 rounded-md p-1.5 text-muted-foreground hover:text-destructive", FOCUS)}
                     >
-                      <X className="h-4 w-4" aria-hidden="true" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </li>
                 ))}
@@ -407,9 +414,10 @@ function ChatContent({ chatId }: { chatId: string }) {
             <Button
               variant="ghost"
               onClick={() => setMessages([])}
+              title="Tira as mensagens da tela. A conversa guardada não muda."
               className={cn("mb-4 h-10 w-full gap-2 rounded-[10px] text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive", FOCUS)}
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" /> Limpar conversa
+              <Trash2 className="h-4 w-4" aria-hidden="true" /> Limpar a tela
             </Button>
             <div className="flex items-center gap-3 px-2">
               <InitialsAvatar name={session?.name} userId={session?.id} className="h-8 w-8 text-xs" />
@@ -441,14 +449,22 @@ function ChatContent({ chatId }: { chatId: string }) {
                 <ScrollArea className="flex-1">
                   <ul className="space-y-1">
                     {conversations.map((conv) => (
-                      <li key={conv.id}>
+                      <li key={conv.id} className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => router.push(`/knowledge/chat/${conv.id}`)}
                           aria-current={chatId === conv.id ? 'page' : undefined}
-                          className={cn("block w-full rounded-xl p-3 text-left text-sm font-semibold", FOCUS, chatId === conv.id ? "border border-border bg-background text-primary [.theme-totvs:not(.dark)_&]:text-foreground" : "text-foreground hover:bg-muted/60")}
+                          className={cn("block min-w-0 flex-1 truncate rounded-xl p-3 text-left text-sm font-semibold", FOCUS, chatId === conv.id ? "border border-border bg-background text-primary [.theme-totvs:not(.dark)_&]:text-foreground" : "text-foreground hover:bg-muted/60")}
                         >
                           {conv.title}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setToDelete(conv)}
+                          aria-label={`Excluir a conversa ${conv.title}`}
+                          className={cn("shrink-0 rounded-md p-3 text-muted-foreground hover:text-destructive", FOCUS)}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </li>
                     ))}
@@ -458,9 +474,10 @@ function ChatContent({ chatId }: { chatId: string }) {
                   <Button
                     variant="ghost"
                     onClick={() => setMessages([])}
+              title="Tira as mensagens da tela. A conversa guardada não muda."
                     className={cn("h-10 w-full gap-2 rounded-[10px] text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive", FOCUS)}
                   >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" /> Limpar conversa
+                    <Trash2 className="h-4 w-4" aria-hidden="true" /> Limpar a tela
                   </Button>
                 </div>
               </div>
@@ -529,7 +546,9 @@ function ChatContent({ chatId }: { chatId: string }) {
                       ? "rounded-tr-md bg-muted"
                       : "rounded-tl-md border border-border bg-card"
                   )}>
-                    <div className="whitespace-pre-wrap break-words">{m.content}</div>
+                    {m.role === 'assistant'
+                      ? <MarkdownRenderer content={m.content} />
+                      : <div className="whitespace-pre-wrap break-words">{m.content}</div>}
 
                     {/* Documentos e resultados */}
                     {(m.docs || m.tdnResults) && (
@@ -604,13 +623,18 @@ function ChatContent({ chatId }: { chatId: string }) {
                     )}
 
                     {/* Aviso: sem chave de IA */}
-                    {m.role === 'assistant' && (m.docs || m.tdnResults) && !userApiKey && (
+                    {m.role === 'assistant' && (m.docs || m.tdnResults) && !userApiKey && keyError && (
+                      <p role="alert" className="mt-5 rounded-xl border border-destructive/35 bg-destructive/10 p-4 text-sm leading-relaxed text-foreground">
+                        Não foi possível ler as suas configurações do assistente, então fiz só a busca. Recarregue a página para tentar de novo.
+                      </p>
+                    )}
+                    {m.role === 'assistant' && (m.docs || m.tdnResults) && !userApiKey && !keyError && (
                       <div role="note" className="mt-5 space-y-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-foreground">
                         <div className="flex items-center gap-2">
                           <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-                          <span className="text-sm font-semibold text-foreground">Busca simples ativa</span>
+                          <span className="text-sm font-semibold text-foreground">Só busca, sem resposta do assistente</span>
                         </div>
-                        <p className="text-sm leading-relaxed text-foreground">Sua chave de acesso ao assistente não foi detectada. Estou operando no modo de busca indexada. Para análise avançada, configure sua chave.</p>
+                        <p className="text-sm leading-relaxed text-foreground">O portal não tem uma chave de IA própria. Para o assistente ler os documentos e escrever a resposta, cadastre a sua chave do Google Gemini.</p>
                         <Button
                           variant="outline"
                           size="sm"
@@ -657,15 +681,6 @@ function ChatContent({ chatId }: { chatId: string }) {
           <div className="mx-auto w-full max-w-4xl">
             <form onSubmit={onFormSubmit} className="relative">
               <div className="relative flex items-center rounded-full border-2 border-border bg-card p-1.5 pl-3 motion-safe:transition-shadow focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/40">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Anexar arquivo"
-                  className={cn("h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground", FOCUS)}
-                >
-                  <Paperclip className="h-4 w-4" aria-hidden="true" />
-                </Button>
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -684,11 +699,22 @@ function ChatContent({ chatId }: { chatId: string }) {
               </div>
             </form>
             <p className="mt-3 text-center text-[0.8125rem] text-muted-foreground">
-              Assistente de Agilidade
+              {userApiKey
+                ? 'A sua pergunta e trechos dos documentos da base são enviados ao Google Gemini, com a sua chave.'
+                : 'Sem chave de IA cadastrada: a pergunta vira uma busca nos documentos.'}
             </p>
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(open) => { if (!open) setToDelete(null); }}
+        tone="danger"
+        title="Excluir a conversa?"
+        description={`"${toDelete?.title ?? ''}" sai do seu histórico. Não há como recuperar.`}
+        confirmLabel="Excluir"
+        onConfirm={() => { if (toDelete) void deleteConversation(toDelete.id); setToDelete(null); }}
+      />
     </div>
   );
 }

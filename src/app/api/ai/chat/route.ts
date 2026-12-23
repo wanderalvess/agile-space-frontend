@@ -13,7 +13,17 @@ export const runtime = 'nodejs';
 // compartilhá-lo entre usuários vazaria documentos que o próximo usuário não poderia ver.
 const serverContextCache = new Map<string, { data: string; lastFetch: number }>();
 const CONTEXT_CACHE_MAX_ENTRIES = 200;
-const CONTEXT_CACHE_TTL = 1000 * 60 * 15; // 15 minutos
+// Curto de propósito: um documento apagado ou editado não pode continuar sendo citado por muito tempo.
+const CONTEXT_CACHE_TTL = 1000 * 60 * 2;
+
+/** Traduz a recusa do Google (chave inválida, cota) para uma frase que diz o que fazer; null quando a falha é outra. */
+function providerFailure(statusCode: unknown, message: string): string | null {
+  if (statusCode === 429) return 'O limite de uso da sua chave do Google Gemini acabou por agora. Espere um pouco e tente de novo.';
+  if (statusCode === 401 || statusCode === 403 || /api key/i.test(message)) {
+    return 'O Google recusou a sua chave do Gemini. Confira a chave em Conhecimento, na aba Ajustes.';
+  }
+  return null;
+}
 
 type AiProvider = 'gemini' | 'lynn';
 
@@ -134,7 +144,8 @@ export async function POST(req: NextRequest) {
         error: "Configuração Necessária",
         message: resolved.error
       }), {
-        status: 401,
+        // Nunca 401 aqui: no navegador, 401 numa rota do portal encerra a sessão da pessoa.
+        status: 422,
         headers: { 'Content-Type': 'application/json' },
       });
     }
@@ -242,13 +253,14 @@ Responda sempre em Markdown limpo, profissional e estruturado.`;
   } catch (error: any) {
     // Só nome/status: o objeto de erro do SDK carrega o prompt inteiro (documentos da base) e iria para o log.
     console.error('Erro na API de Chat:', error?.name, error?.statusCode ?? '', String(error?.message || '').slice(0, 300));
-    const errorMessage = String(error?.message || 'Erro interno no motor de processamento RAG').slice(0, 500);
-    
-    return new Response(JSON.stringify({ 
-      error: "Falha na Geração", 
-      message: errorMessage 
+    const raw = String(error?.message || 'Erro interno no motor de processamento RAG').slice(0, 500);
+    const known = providerFailure(error?.statusCode ?? error?.lastError?.statusCode, raw);
+
+    return new Response(JSON.stringify({
+      error: "Falha na Geração",
+      message: known ?? raw
     }), {
-      status: 500,
+      status: known ? 422 : 500,
       headers: { 'Content-Type': 'application/json' },
     });
   }

@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DevToolPage } from '@/components/devtools/DevToolPage';
 import { ToolPane } from '@/components/devtools/ToolPane';
 import { RequestEditor } from '@/components/devtools/http/RequestEditor';
+import { reindentJson } from '@/lib/json-raw';
 import {
   buildUrl, defaultHeaders, emptyKv, headersToObject, methodHasBody, parseCurl, type RequestModel,
 } from '@/lib/devtools/http-request';
@@ -81,7 +82,8 @@ export default function ApiClientPage() {
       let pretty = text;
       let isJson = false;
       try {
-        pretty = JSON.stringify(JSON.parse(text), null, 2);
+        JSON.parse(text);
+        pretty = reindentJson(text, 2);
         isJson = true;
       } catch {
         /* corpo não é JSON: exibe cru */
@@ -100,7 +102,8 @@ export default function ApiClientPage() {
       // fetch não distingue CORS de rede fora do ar: ambos viram TypeError genérico
       setError('Falha na requisição: o servidor não respondeu ou o navegador bloqueou o acesso (CORS ou política de segurança do Portal, que só libera alguns destinos). Para esses casos, use cURL ou Postman.');
     } finally {
-      setLoading(false);
+      // Enviou de novo antes de a primeira voltar: quem manda no "carregando" é o envio atual.
+      if (abortRef.current === ctrl) setLoading(false);
     }
   };
 

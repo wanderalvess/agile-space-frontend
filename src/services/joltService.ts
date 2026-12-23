@@ -5,12 +5,15 @@
  */
 
 import { authFetch } from '@/lib/auth-client';
+import { rawProperty } from '@/lib/json-raw';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
 
 export interface JoltBackendTransformResult {
   success: boolean;
   output: unknown;
+  /** A saída como o servidor escreveu: 12345678901234567890 e 1.0 não passam pelo JavaScript. */
+  outputText?: string;
   executionTimeMs: number;
   error?: string;
 }
@@ -34,17 +37,18 @@ export async function readApiError(res: Response, fallback: string): Promise<str
 }
 
 /**
- * Executa a transformação no servidor. `signal` permite abandonar a chamada (ex.: a pessoa trocou de layout
+ * Executa a transformação no servidor. Entrada e spec vão como texto (JSON já conferido por quem chama), para número
+ * grande e casa decimal chegarem inteiros. `signal` permite abandonar a chamada (ex.: a pessoa trocou de layout
  * enquanto executava): a resposta atrasada não deve aparecer na tela.
  */
 export async function transformJoltBackend(
-  input: unknown,
-  spec: unknown,
+  inputText: string,
+  specText: string,
   signal?: AbortSignal,
 ): Promise<JoltBackendTransformResult> {
   const res = await authFetch(`${API_BASE_URL}/jolt/transform`, {
     method: 'POST',
-    body: JSON.stringify({ input, spec }),
+    body: `{"input":${inputText},"spec":${specText}}`,
     signal,
   });
 
@@ -53,5 +57,8 @@ export async function transformJoltBackend(
     throw new Error(await readApiError(res, 'Não foi possível executar a transformação'));
   }
 
-  return res.json();
+  const text = await res.text();
+  const result = JSON.parse(text) as JoltBackendTransformResult;
+  const outputText = rawProperty(text, 'output');
+  return outputText === null ? result : { ...result, outputText };
 }

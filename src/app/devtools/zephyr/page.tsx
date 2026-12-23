@@ -49,10 +49,10 @@ export default function ZephyrPage() {
   const [testCaseData, setTestCaseData] = useState<ZephyrTestCase | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const [passCount, setPassCount] = useState(12);
-  const [failCount, setFailCount] = useState(2);
-  const [blockedCount, setBlockedCount] = useState(1);
-  const [unexecutedCount, setUnexecutedCount] = useState(5);
+  const [passCount, setPassCount] = useState(0);
+  const [failCount, setFailCount] = useState(0);
+  const [blockedCount, setBlockedCount] = useState(0);
+  const [unexecutedCount, setUnexecutedCount] = useState(0);
 
   const fetchTestCase = async () => {
     if (!testCaseKey.trim()) {

@@ -21,6 +21,8 @@ const PRESETS: { exp: string; desc: string }[] = [
 ];
 
 const FIELDS = ['minuto (0-59)', 'hora (0-23)', 'dia do mês (1-31)', 'mês (1-12)', 'dia da semana (0-6, dom=0)'];
+/** Com seis campos (Spring, Quartz) o primeiro são os segundos. */
+const FIELDS_WITH_SECONDS = ['segundo (0-59)', ...FIELDS];
 const NEXT_COUNT = 10;
 
 // Traduz a expressão e calcula as próximas execuções; qualquer falha vira mensagem.
@@ -41,6 +43,8 @@ export default function CronDecoderPage() {
   const [expression, setExpression] = useState('*/15 * * * *');
   const [copied, setCopied] = useState(false);
   const { text, dates, error } = useMemo(() => decode(expression), [expression]);
+  const parts = expression.trim().split(/\s+/);
+  const fields = parts.length === 6 ? FIELDS_WITH_SECONDS : FIELDS;
 
   const copy = async () => {
     try {
@@ -75,10 +79,10 @@ export default function CronDecoderPage() {
               </Button>
             </div>
 
-            <div className="grid grid-cols-5 gap-1 text-center">
-              {FIELDS.map((f, i) => (
+            <div className={cn('grid gap-1 text-center', fields.length === 6 ? 'grid-cols-6' : 'grid-cols-5')}>
+              {fields.map((f, i) => (
                 <div key={f} className="rounded-lg border border-border bg-background px-1 py-1.5">
-                  <p className="font-code text-xs font-bold text-primary">{expression.trim().split(/\s+/)[i] ?? '·'}</p>
+                  <p className="font-code text-xs font-bold text-primary">{parts[i] ?? '·'}</p>
                   <p className="text-xs font-semibold leading-tight text-muted-foreground">{f}</p>
                 </div>
               ))}

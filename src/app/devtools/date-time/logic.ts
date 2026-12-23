@@ -1,5 +1,7 @@
 // Lógica de data e hora (funções puras, testáveis).
 
+import { plural } from '@/lib/plural';
+
 export const ZONES: { id: string; label: string }[] = [
   { id: 'UTC', label: 'UTC' },
   { id: 'America/Sao_Paulo', label: 'São Paulo' },
@@ -10,11 +12,24 @@ export const ZONES: { id: string; label: string }[] = [
   { id: 'Asia/Tokyo', label: 'Tóquio' },
 ];
 
+/** Data local; null se não existir (31/02, 25:00), em vez de "rolar" para o dia seguinte. */
+function localDate(y: number, m: number, d: number, hh: number, mm: number, ss: number): Date | null {
+  const date = new Date(y, m - 1, d, hh, mm, ss);
+  const same = date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+  return same && hh < 24 && mm < 60 && ss < 60 ? date : null;
+}
+
 // Interpreta timestamp (segundos ou milissegundos) ou uma data textual (ISO etc.).
 // Heurística: números com valor absoluto < 1e11 são segundos (até o ano 5138); acima, milissegundos.
+// Datas sem fuso valem no horário deste computador, inclusive "2024-01-15" (o JavaScript leria como UTC e, no Brasil,
+// mostraria o dia anterior). Com barras vale a ordem brasileira: 01/02/2024 é 1º de fevereiro.
 export function parseMoment(input: string): Date | null {
   const s = input.trim();
   if (!s) return null;
+  const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (br) return localDate(+br[3], +br[2], +br[1], +(br[4] ?? 0), +(br[5] ?? 0), +(br[6] ?? 0));
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return localDate(+iso[1], +iso[2], +iso[3], 0, 0, 0);
   if (/^-?\d+(\.\d+)?$/.test(s)) {
     const n = Number(s);
     const d = new Date(Math.abs(n) < 1e11 ? n * 1000 : n);
@@ -48,5 +63,5 @@ export function describePeriod(a: Date, b: Date): { text: string; totalDays: num
   const days = Math.floor(ms / 86_400_000);
   const hours = Math.floor((ms % 86_400_000) / 3_600_000);
   const minutes = Math.floor((ms % 3_600_000) / 60_000);
-  return { text: `${days} dias, ${hours} horas e ${minutes} minutos`, totalDays: ms / 86_400_000 };
+  return { text: `${plural(days, 'dia', 'dias')}, ${plural(hours, 'hora', 'horas')} e ${plural(minutes, 'minuto', 'minutos')}`, totalDays: ms / 86_400_000 };
 }

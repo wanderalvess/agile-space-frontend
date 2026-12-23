@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/verify-auth';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { resolveSafeHost } from '@/lib/ssrf-guard';
+import { proxiedStatus, upstreamAuthMessage } from '@/lib/proxied-status';
 
 // Chave de caso de teste do Zephyr (ex.: PROJ-T123): só letras, números, hífen e sublinhado.
 const TEST_CASE_KEY = /^[A-Za-z0-9_-]{1,64}$/;
@@ -81,7 +82,10 @@ export async function POST(request: NextRequest) {
       } catch (_) {
         if (text) errorMsg += `: ${text.slice(0, MAX_UPSTREAM_TEXT)}`;
       }
-      return NextResponse.json({ error: errorMsg }, { status: response.status });
+      return NextResponse.json(
+        { error: upstreamAuthMessage(response.status, 'Jira') ?? errorMsg },
+        { status: proxiedStatus(response.status) },
+      );
     }
 
     const testCaseData = await response.json();

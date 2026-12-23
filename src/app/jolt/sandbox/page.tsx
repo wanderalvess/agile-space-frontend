@@ -13,6 +13,7 @@ import { FOCUS_RING } from '@/components/room-kit/tokens';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { transformJoltBackend } from '@/services/joltService';
+import { reindentJson } from '@/lib/json-raw';
 import { checkJson, describeProblem, formatJson, tryFixJson } from '@/lib/jolt-json';
 import { SHORTCUT_LABEL } from '@/lib/jolt-shortcuts';
 import { parseLayoutData, parseLayoutText } from '@/lib/jolt-maintenance';
@@ -383,14 +384,14 @@ export default function JoltSandboxPage() {
     setRunError(null);
     setPane('saida');
     try {
-      const result = await transformJoltBackend(parsedInput.value, parsedSpec.value, controller.signal);
+      const result = await transformJoltBackend(inputText, specText, controller.signal);
       if (myRun !== runId.current) return; // resposta atrasada de uma execução abandonada
       if (!result.success) {
         setRunError(result.error || 'O servidor não conseguiu executar esta spec.');
         setRun('err');
         return;
       }
-      setOutputText(JSON.stringify(result.output, null, 2));
+      setOutputText(reindentJson(result.outputText ?? JSON.stringify(result.output ?? null), 2));
       setElapsedMs(result.executionTimeMs ?? null);
       setRun('ok');
     } catch (e) {

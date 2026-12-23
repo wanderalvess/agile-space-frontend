@@ -338,8 +338,8 @@ describe('Sandbox', () => {
     fireEvent.click(button);
     await flush();
     expect(h.transform).toHaveBeenCalledTimes(1);
-    expect(h.transform.mock.calls[0][0]).toEqual({ a: 1 });
-    expect(h.transform.mock.calls[0][1]).toEqual([{ operation: 'shift', spec: { a: 'b' } }]);
+    expect(JSON.parse(h.transform.mock.calls[0][0])).toEqual({ a: 1 });
+    expect(JSON.parse(h.transform.mock.calls[0][1])).toEqual([{ operation: 'shift', spec: { a: 'b' } }]);
 
     await act(async () => finish({ success: true, output: { b: 1 }, executionTimeMs: 41 }));
     expect(await screen.findByText('41 ms')).toBeTruthy();

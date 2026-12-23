@@ -9,18 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DevToolPage } from '@/components/devtools/DevToolPage';
 import { ToolPane } from '@/components/devtools/ToolPane';
 import { SelectField } from '@/components/room-kit';
-
-type Action = 'visit' | 'type' | 'click' | 'assert' | 'intercept';
-type SelectorStrategy = 'data-cy' | 'data-testid' | 'id' | 'role';
-type Language = 'ts' | 'js';
-type Framework = 'cypress' | 'playwright';
-
-interface TestStep {
-  action: Action;
-  target: string;
-  value?: string;
-  expected?: string;
-}
+import { generateAutomation, type Framework, type Language, type SelectorStrategy, type TestStep } from './generate';
 
 const INITIAL_STEPS: TestStep[] = [
   { action: 'visit', target: '/login' },
@@ -43,63 +32,10 @@ export default function AutomationPage() {
   const updateStep = (index: number, field: keyof TestStep, value: string) =>
     setSteps(prev => prev.map((s, i) => (i === index ? { ...s, [field]: value } : s)));
 
-  const code = useMemo(() => {
-    const getSelector = (name: string) => {
-      if (name.startsWith('/') || name.startsWith('http')) return name;
-      if (selectorStrategy === 'data-cy') return `[data-cy="${name}"]`;
-      if (selectorStrategy === 'data-testid') return `[data-testid="${name}"]`;
-      if (selectorStrategy === 'id') return `#${name}`;
-      return name;
-    };
-
-    const lines: string[] = [];
-    if (framework === 'cypress') {
-      lines.push(`// Automação Cypress - ${testTitle}`);
-      lines.push(`// Linguagem: ${language.toUpperCase()} | Estratégia de Seletor: ${selectorStrategy}`);
-      lines.push(``);
-      lines.push(`describe('${testTitle}', () => {`);
-      lines.push(`  beforeEach(() => {`);
-      lines.push(`    cy.visit('${baseUrl}');`);
-      lines.push(`  });`);
-      lines.push(``);
-      lines.push(`  it('deve executar o fluxo completo com sucesso', () => {`);
-      steps.forEach(st => {
-        if (st.action === 'visit') lines.push(`    cy.visit('${st.target}');`);
-        else if (st.action === 'type') lines.push(`    cy.get('${getSelector(st.target)}').clear().type('${st.value || ''}');`);
-        else if (st.action === 'click') lines.push(`    cy.get('${getSelector(st.target)}').click();`);
-        else if (st.action === 'assert') lines.push(`    cy.url().should('include', '${st.target}');`);
-        else if (st.action === 'intercept') lines.push(`    cy.intercept('POST', '${st.target}', { statusCode: 200, body: ${st.value || '{}'} }).as('apiMock');`);
-      });
-      lines.push(`  });`);
-      lines.push(`});`);
-    } else {
-      lines.push(`// Automação Playwright - ${testTitle}`);
-      lines.push(`// Linguagem: ${language.toUpperCase()} | Estratégia de Seletor: ${selectorStrategy}`);
-      lines.push(``);
-      lines.push(`import { test, expect } from '@playwright/test';`);
-      lines.push(``);
-      lines.push(`test.describe('${testTitle}', () => {`);
-      lines.push(`  test('deve executar o fluxo completo com sucesso', async ({ page }) => {`);
-      steps.forEach(st => {
-        if (st.action === 'visit') {
-          lines.push(`    await page.goto('${baseUrl}${st.target}');`);
-        } else if (st.action === 'type') {
-          if (selectorStrategy === 'role') lines.push(`    await page.getByRole('textbox', { name: '${st.target}' }).fill('${st.value || ''}');`);
-          else lines.push(`    await page.locator('${getSelector(st.target)}').fill('${st.value || ''}');`);
-        } else if (st.action === 'click') {
-          if (selectorStrategy === 'role') lines.push(`    await page.getByRole('button', { name: '${st.target}' }).click();`);
-          else lines.push(`    await page.locator('${getSelector(st.target)}').click();`);
-        } else if (st.action === 'assert') {
-          lines.push(`    await expect(page).toHaveURL(new RegExp('${st.target}'));`);
-        } else if (st.action === 'intercept') {
-          lines.push(`    await page.route('**${st.target}*', route => route.fulfill({ status: 200, body: JSON.stringify(${st.value || '{}'}) }));`);
-        }
-      });
-      lines.push(`  });`);
-      lines.push(`});`);
-    }
-    return lines.join('\n');
-  }, [framework, testTitle, language, selectorStrategy, baseUrl, steps]);
+  const code = useMemo(
+    () => generateAutomation({ framework, title: testTitle, language, selector: selectorStrategy, baseUrl, steps }),
+    [framework, testTitle, language, selectorStrategy, baseUrl, steps],
+  );
 
   return (
     <DevToolPage toolId="automation">

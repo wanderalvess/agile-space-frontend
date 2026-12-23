@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Globe, Loader2, MapPin, RefreshCw, Search, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,13 +37,14 @@ const geoLines = (g: GeoData) =>
 export default function IpAnalyzerPage() {
   const [input, setInput] = useState('');
   const [mine, setMine] = useState<GeoData | null>(null);
-  const [mineLoading, setMineLoading] = useState(true);
+  const [mineLoading, setMineLoading] = useState(false);
   const [mineError, setMineError] = useState<string | null>(null);
   const [lookup, setLookup] = useState<GeoData | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
-  const loadMine = useCallback(async () => {
+  // Só quando a pessoa pede: abrir a tela não manda o IP de ninguém para fora.
+  const loadMine = async () => {
     setMineLoading(true);
     setMineError(null);
     try {
@@ -54,9 +55,7 @@ export default function IpAnalyzerPage() {
     } finally {
       setMineLoading(false);
     }
-  }, []);
-
-  useEffect(() => { loadMine(); }, [loadMine]);
+  };
 
   // Análise local (instantânea) do que foi digitado
   const analysis = useMemo(() => (input.trim() ? analyzeIpv4(input) : null), [input]);
@@ -138,9 +137,11 @@ export default function IpAnalyzerPage() {
           <section className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-bold text-muted-foreground">Seu IP público</h2>
-              <Button variant="ghost" size="icon" onClick={loadMine} disabled={mineLoading} className="h-7 w-7 rounded-lg" aria-label="Atualizar" title="Atualizar">
-                <RefreshCw className={mineLoading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
-              </Button>
+              {(mine || mineError) && (
+                <Button variant="ghost" size="icon" onClick={loadMine} disabled={mineLoading} className="h-7 w-7 rounded-lg" aria-label="Consultar de novo" title="Consultar de novo">
+                  <RefreshCw className={mineLoading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+                </Button>
+              )}
             </div>
             {mineLoading ? (
               <div className="h-12 animate-pulse rounded-xl bg-muted" />
@@ -165,7 +166,14 @@ export default function IpAnalyzerPage() {
                   ))}
                 </ul>
               </div>
-            ) : null}
+            ) : (
+              <div className="space-y-2">
+                <Button variant="outline" onClick={loadMine} className="h-9 gap-1.5 rounded-xl text-xs font-bold">
+                  <Globe className="h-3.5 w-3.5" /> Mostrar meu IP
+                </Button>
+                <p className="text-xs font-medium text-muted-foreground">Consulta o serviço público ipapi.co, que recebe o seu IP para responder.</p>
+              </div>
+            )}
             <p className="text-xs font-medium text-muted-foreground">
               Com VPN ou proxy corporativo (Netskope, Zscaler, Cloudflare WARP), o IP e a localização mostrados são os do túnel, não os da sua máquina. É esse IP que deve entrar em liberações de firewall na nuvem. Dados: ipapi.co.
             </p>

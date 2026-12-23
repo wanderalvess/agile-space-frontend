@@ -238,6 +238,13 @@ function convertConfluenceImages(html: string): string {
   });
 }
 
+/** Rodapé com a origem do documento, em HTML (o conteúdo do artigo é HTML: em Markdown, os sinais apareciam na tela). */
+export function tdnSourceHtml(space: string | undefined, link: string | undefined): string {
+  const safe = link && /^https?:\/\//i.test(link) ? escapeHtmlAttr(link) : '';
+  const origin = safe ? `<br>Link original: <a href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>` : '';
+  return `<hr><p><em>Documento importado do TDN (${escapeHtmlAttr(space || 'Wiki')})${origin}</em></p>`;
+}
+
 type TdnDocInput = { id: string; title: string; content: string; space?: string; link: string; labels?: string[] };
 
 /**
@@ -262,8 +269,7 @@ export async function importTdnToKnowledgeBase(
   const cleanContent = parseConfluenceMacros(tdnDoc.content);
 
   // Add source info to content
-  const sourceInfo = `\n\n---\n*Documento importado do TDN (${tdnDoc.space})*\n*Link original: [${tdnDoc.link}](${tdnDoc.link})*`;
-  const content = cleanContent + sourceInfo;
+  const content = cleanContent + tdnSourceHtml(tdnDoc.space, tdnDoc.link);
   
   const newDoc: any = {
     tdnId: tdnDoc.id,

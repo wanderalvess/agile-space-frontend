@@ -180,7 +180,34 @@ describe('Assistente virtual', () => {
     expect(h.push).toHaveBeenCalledWith('/knowledge/chat/c1');
     h.chatApi.deleteConversation.mockResolvedValue(undefined);
     fireEvent.click(screen.getByRole('button', { name: 'Excluir a conversa Deploy em produção' }));
+    expect(h.chatApi.deleteConversation).not.toHaveBeenCalled(); // pede confirmação antes
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(h.chatApi.deleteConversation).toHaveBeenCalledWith('c1'));
+  });
+
+  it('sem chave: mostra só os documentos, guarda a conversa enxuta e explica o modo de busca', async () => {
+    h.api.semanticSearch.mockResolvedValue({ content: [{ id: 'd1', title: 'Guia de deploy', category: 'Wiki', content: 'texto enorme', embedding: [1, 2] }] });
+    h.chatApi.createConversation.mockResolvedValue({ id: 'c9', title: 'x' });
+    h.chatApi.appendMessage.mockResolvedValue({});
+    await renderChat();
+    expect(screen.queryByRole('button', { name: 'Anexar arquivo' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Sua pergunta'), { target: { value: 'deploy' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar pergunta' }));
+    expect(await screen.findByText('Só busca, sem resposta do assistente')).toBeTruthy();
+    await waitFor(() => expect(h.chatApi.appendMessage).toHaveBeenCalledTimes(2));
+    expect(h.chatApi.appendMessage.mock.calls[1][1].docs).toEqual([{ id: 'd1', title: 'Guia de deploy', category: 'Wiki' }]);
+  });
+
+  it('falha ao ler as configurações não vira "você não tem chave"', async () => {
+    h.chatApi.getAiSettings.mockRejectedValue(new Error('fora do ar'));
+    h.api.semanticSearch.mockResolvedValue({ content: [{ id: 'd1', title: 'Guia de deploy' }] });
+    h.chatApi.createConversation.mockResolvedValue({ id: 'c9', title: 'x' });
+    h.chatApi.appendMessage.mockResolvedValue({});
+    await renderChat();
+    fireEvent.change(screen.getByLabelText('Sua pergunta'), { target: { value: 'deploy' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar pergunta' }));
+    expect(await screen.findByText(/Não foi possível ler as suas configurações/)).toBeTruthy();
+    expect(screen.queryByText('Só busca, sem resposta do assistente')).toBeNull();
   });
 });
 

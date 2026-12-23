@@ -67,6 +67,16 @@ export const useKnowledgeStore = create<KnowledgeStore>()(
     }),
     {
       name: 'agile-space-knowledge-store',
+      // Os documentos ficam só na memória: a base inteira no localStorage estourava a cota (e a busca falhava)
+      // e continuava no computador depois de a pessoa sair.
+      partialize: ({ sessions, activeSessionId }) => ({ sessions, activeSessionId }),
+      // Limpa também a cópia que versões anteriores deixaram gravada.
+      merge: (saved, current) => {
+        const s = (saved ?? {}) as Partial<KnowledgeStore>;
+        return { ...current, sessions: s.sessions ?? [], activeSessionId: s.activeSessionId ?? null };
+      },
+      version: 1,
+      migrate: (saved) => saved as KnowledgeStore,
     }
   )
 );

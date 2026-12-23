@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { DevToolPage } from '@/components/devtools/DevToolPage';
 import { ConfirmDialog } from '@/components/room-kit';
+import { plural } from '@/lib/plural';
 
 /*
  * Cofre LOCAL, zero-knowledge:
@@ -80,18 +81,22 @@ export default function SecretVaultPage() {
   const [secret, setSecret] = useState('');
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [unreadable, setUnreadable] = useState(0);
+  const [toRemove, setToRemove] = useState<PlainItem | null>(null);
 
   useEffect(() => { setStore(loadStore()); setReady(true); }, []);
 
   // Descriptografa todos os itens com a chave em memória.
   const decryptAll = useCallback(async (k: CryptoKey, s: Store): Promise<PlainItem[]> => {
     const out: PlainItem[] = [];
+    let broken = 0;
     for (const it of s.items) {
       try {
         const { label: l, secret: v } = JSON.parse(await decrypt(k, it.iv, it.ct)) as { label: string; secret: string };
         out.push({ id: it.id, label: l, secret: v, createdAt: it.createdAt });
-      } catch { /* item corrompido: ignora */ }
+      } catch { broken += 1; }
     }
+    setUnreadable(broken);
     return out;
   }, []);
 
@@ -147,6 +152,7 @@ export default function SecretVaultPage() {
     if (!store) return;
     const next: Store = { ...store, items: store.items.filter(i => i.id !== id) };
     if (saveStore(next)) { setStore(next); setItems(prev => prev.filter(i => i.id !== id)); }
+    else toast({ title: 'Não foi possível excluir', description: 'O armazenamento local do navegador falhou.', variant: 'destructive' });
   };
 
   const copy = async (it: PlainItem) => {
@@ -217,6 +223,11 @@ export default function SecretVaultPage() {
 
           <section className={`${card} p-4`}>
             <h2 className="mb-3 text-xs font-bold text-muted-foreground">Segredos guardados ({items.length})</h2>
+            {unreadable > 0 && (
+              <p role="alert" className="mb-3 text-xs font-semibold text-destructive">
+                {plural(unreadable, 'segredo não pôde ser lido', 'segredos não puderam ser lidos')}: os dados gravados neste navegador estão danificados. Nada foi apagado.
+              </p>
+            )}
             {items.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhum segredo ainda.</p>
             ) : (
@@ -232,7 +243,7 @@ export default function SecretVaultPage() {
                         <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Copiar" onClick={() => void copy(it)}>
                           {copiedId === it.id ? <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
                         </Button>
-                        <Button type="button" variant="ghost" size="icon" className="h-7 w-7 hover:text-destructive" aria-label="Excluir" onClick={() => removeItem(it.id)}>
+                        <Button type="button" variant="ghost" size="icon" className="h-7 w-7 hover:text-destructive" aria-label="Excluir" onClick={() => setToRemove(it)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
@@ -246,6 +257,15 @@ export default function SecretVaultPage() {
           </section>
         </div>
       )}
+      <ConfirmDialog
+        open={toRemove !== null}
+        onOpenChange={(open) => { if (!open) setToRemove(null); }}
+        tone="danger"
+        title="Excluir o segredo?"
+        description={`"${toRemove?.label ?? ''}" some deste navegador. Não há como recuperar.`}
+        confirmLabel="Excluir"
+        onConfirm={() => { if (toRemove) removeItem(toRemove.id); setToRemove(null); }}
+      />
       <ConfirmDialog
         open={confirmDestroy}
         onOpenChange={setConfirmDestroy}

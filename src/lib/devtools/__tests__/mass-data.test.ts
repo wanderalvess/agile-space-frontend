@@ -107,3 +107,16 @@ describe('Massa de Dados: conjuntos salvos', () => {
     expect(describeConfig(cfg({ kind: 'cnpj', cnpjAlfa: true, qty: 20 }))).toBe('20 CNPJs alfanuméricos');
   });
 });
+
+describe('lotes grandes e sem máscara', () => {
+  it('250 filiais saem com a mesma raiz e números em sequência', () => {
+    const rows = generateMass({ ...DEFAULT_CONFIG, kind: 'cnpj', filiais: true, mask: false, qty: 250 });
+    expect(rows).toHaveLength(250);
+    expect(new Set(rows.map((r) => r.cnpj.slice(0, 8))).size).toBe(1);
+    expect(rows[249].cnpj.slice(8, 12)).toBe('0250');
+  });
+  it('pessoa sem máscara: CPF, RG e telefone só com números', () => {
+    const [p] = generateMass({ ...DEFAULT_CONFIG, kind: 'pessoa', mask: false, qty: 1 });
+    for (const field of ['cpf', 'rg', 'telefone']) expect(p[field]).toMatch(/^\d+$/);
+  });
+});

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolveSafeHost } from '@/lib/ssrf-guard';
 import { requireAuth } from '@/lib/verify-auth';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { proxiedStatus, upstreamAuthMessage } from '@/lib/proxied-status';
 
 export async function POST(req: NextRequest) {
   // Sem login a rota virava um relay aberto para qualquer servidor Confluence.
@@ -51,11 +52,11 @@ export async function POST(req: NextRequest) {
     if (!response.ok) {
       const errorText = await response.text();
       return NextResponse.json(
-        { 
-          error: `Erro ao buscar conteúdo TDN: ${response.status}`, 
-          details: errorText.substring(0, 500) 
-        }, 
-        { status: response.status }
+        {
+          error: upstreamAuthMessage(response.status, 'TDN') ?? `Erro ao buscar conteúdo TDN: ${response.status}`,
+          details: errorText.substring(0, 500)
+        },
+        { status: proxiedStatus(response.status) }
       );
     }
 

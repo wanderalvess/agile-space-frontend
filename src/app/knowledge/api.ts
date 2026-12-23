@@ -1,5 +1,6 @@
 import { KnowledgeDocument, KnowledgeVersion } from '@/lib/knowledge-types';
 import { authFetch } from '@/lib/auth-client';
+import { useKnowledgeStore } from '@/lib/knowledge-store';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002/api';
 
@@ -42,6 +43,9 @@ async function errorMessage(res: Response, fallback: string): Promise<string> {
   return fallback;
 }
 
+/** Depois de gravar, a busca por palavra não pode continuar respondendo com a cópia antiga. */
+const forgetCachedDocs = () => useKnowledgeStore.getState().clearDocsCache();
+
 export const knowledgeApi = {
   async listDocuments(query?: string, tags?: string[], page = 0, size = 50, status?: string): Promise<PageResponse<KnowledgeDocument>> {
     const params = new URLSearchParams();
@@ -69,6 +73,7 @@ export const knowledgeApi = {
       body: JSON.stringify(embedding ? { ...doc, embedding } : doc),
     });
     if (!res.ok) throw new Error(await errorMessage(res, 'Falha ao salvar documento'));
+    forgetCachedDocs();
     return res.json();
   },
 
@@ -79,6 +84,7 @@ export const knowledgeApi = {
       body: JSON.stringify(embedding ? { ...doc, embedding } : doc),
     });
     if (!res.ok) throw new Error(await errorMessage(res, 'Falha ao atualizar documento'));
+    forgetCachedDocs();
     return res.json();
   },
 
@@ -93,6 +99,7 @@ export const knowledgeApi = {
       body: JSON.stringify({ ...rest, status }),
     });
     if (!res.ok) throw new Error(await errorMessage(res, 'Falha ao mudar o estado do documento'));
+    forgetCachedDocs();
     return res.json();
   },
 
@@ -104,6 +111,7 @@ export const knowledgeApi = {
     if (res.status === 403) throw new Error(await errorMessage(res, 'Só o autor ou a liderança editam este documento.'));
     if (res.status === 404) throw new Error('Documento não encontrado.');
     if (!res.ok) throw new Error('Falha ao apagar o documento');
+    forgetCachedDocs();
   },
 
   async listVersions(id: string): Promise<KnowledgeVersion[]> {
@@ -125,6 +133,7 @@ export const knowledgeApi = {
   async restoreVersion(id: string, versionNumber: number): Promise<KnowledgeDocument> {
     const res = await authFetch(`${API_BASE_URL}/knowledge/${id}/versions/${versionNumber}/restore`, { method: 'POST' });
     if (!res.ok) throw new Error(await errorMessage(res, 'Falha ao restaurar a versão'));
+    forgetCachedDocs();
     const restored: KnowledgeDocument = await res.json();
     const embedding = restored.content ? await tryEmbed(`${restored.title ?? ''}
 
