@@ -51,7 +51,7 @@ export function HealthCheckRadarChart({ stats, previous, currentLabel = 'Este ra
       <div
         role="img"
         aria-label={`Gráfico radar da nota de clima por dimensão, de 0 a 10: ${stats.map((s) => `${s.title} ${formatScore(s.score)}`).join(', ')}`}
-        className="mx-auto w-full max-w-[560px] [--health-accent:hsl(var(--primary))] [.theme-totvs:not(.dark)_&]:[--health-accent:hsl(var(--foreground))]"
+        className="mx-auto w-full max-w-[560px] [--health-accent:hsl(var(--primary))] [.theme-azul:not(.dark)_&]:[--health-accent:hsl(var(--foreground))]"
         style={{ height }}
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -81,7 +81,7 @@ export function HealthCheckRadarChart({ stats, previous, currentLabel = 'Este ra
       </div>
       {previous && (
         <p className="m-0 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
-          <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-5 bg-primary [.theme-totvs:not(.dark)_&]:bg-foreground" /> {currentLabel}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-5 bg-primary [.theme-azul:not(.dark)_&]:bg-foreground" /> {currentLabel}</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-muted-foreground" /> {previous.label}</span>
         </p>
       )}

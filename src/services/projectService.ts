@@ -178,7 +178,7 @@ export const projectService = {
   },
 
   /**
-   * Sincroniza um projeto via API Profields do Jira TOTVS
+   * Sincroniza um projeto via API Profields do Jira da empresa
    */
   async syncProjectProfields(projectKey: string, domain?: string, jiraToken?: string): Promise<ProjectDetail> {
     return callProfieldsSync(`/projects/sync/${encodeURIComponent(projectKey)}`, domain, jiraToken);

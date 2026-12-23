@@ -42,7 +42,7 @@ function HowContent() {
           {HOW_STEPS.map((s, i) => (
             <li key={s.title} className="flex flex-col gap-1 rounded-xl border border-border bg-muted/40 px-3.5 py-3">
               <span className="flex items-center gap-2 text-sm font-bold text-foreground">
-                <span aria-hidden="true" className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-primary/10 text-xs text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+                <span aria-hidden="true" className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-primary/10 text-xs text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
                   {i + 1}
                 </span>
                 {s.title}

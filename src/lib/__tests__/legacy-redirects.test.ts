@@ -28,7 +28,10 @@ describe('redirects das rotas antigas', () => {
   });
 
   it('o next.config publica exatamente essas regras', async () => {
-    expect(await nextConfig.redirects?.()).toEqual(LEGACY_REDIRECTS);
+    const [capa, ...resto] = (await nextConfig.redirects?.()) ?? [];
+    expect(resto).toEqual(LEGACY_REDIRECTS);
+    // A foto de capa mudou de nome: o endereço antigo, gravado em Reviews, leva à nova.
+    expect(capa).toMatchObject({ destination: '/showcase/fundo-sede.webp', permanent: false });
   });
 
   it('nenhuma regra é permanente sem destino nem laço (origem diferente do destino)', () => {

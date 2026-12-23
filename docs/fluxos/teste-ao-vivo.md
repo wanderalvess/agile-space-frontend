@@ -40,7 +40,7 @@ Use **sempre um banco novo** (`portal_test`); não use o `espacoagil`, que é o 
 ```bash
 export DB_URL=jdbc:postgresql://localhost:5432/portal_test
 export APP_ENCRYPTION_SECRET='AgileSpaceDevMasterKey2026LocalOnly#AES'
-export ALLOWED_EMAIL_DOMAIN='totvs.com.br,ext.totvs.com.br'
+export ALLOWED_EMAIL_DOMAIN='example.com,ext.example.com'
 export ALLOWED_ORIGINS='http://localhost:9002,http://127.0.0.1:9002'
 mvn -o spring-boot:run -Dmaven.test.skip=true "-Dspring-boot.run.jvmArguments=-Duser.timezone=UTC"
 ```

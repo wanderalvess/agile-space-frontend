@@ -246,7 +246,7 @@ export function RoomWelcome({ deck, maxHours, deckLabel, roomTeam, participants,
             <div className="flex max-w-[360px] flex-col items-center gap-2.5 px-4">
               <span className="text-xs font-bold tracking-[0.08em] text-muted-foreground">PRIMEIRA NA MESA</span>
               <span className="line-clamp-2 text-base font-semibold leading-snug">
-                {ready.firstKey && <span className="text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{ready.firstKey} · </span>}
+                {ready.firstKey && <span className="text-primary [.theme-azul:not(.dark)_&]:text-foreground">{ready.firstKey} · </span>}
                 {ready.firstTitle}
               </span>
               <button type="button" onClick={ready.onStart} className={cn(BTN, 'mt-1 w-auto bg-primary px-5 font-semibold text-primary-foreground room-glow hover:bg-primary/90', FOCUS_RING)}>
@@ -319,7 +319,7 @@ export function RoomWelcome({ deck, maxHours, deckLabel, roomTeam, participants,
           <div className="flex items-center">
             <h2 id="room-welcome-config" className="m-0 flex-1 text-sm font-semibold">Como a sessão está</h2>
             {onOpenSettings && (
-              <button type="button" onClick={onOpenSettings} className={cn('rounded text-[13px] font-medium text-primary underline-offset-2 hover:underline [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}>
+              <button type="button" onClick={onOpenSettings} className={cn('rounded text-[13px] font-medium text-primary underline-offset-2 hover:underline [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}>
                 Ajustar
               </button>
             )}

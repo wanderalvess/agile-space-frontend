@@ -105,7 +105,7 @@ export function EstimateAccuracy({ squadId, jiraDomain }: { squadId: string; jir
                     return (
                       <li key={i.chave} className="min-w-0 break-words text-sm text-foreground">
                         {url ? (
-                          <a href={url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground">
+                          <a href={url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground">
                             {i.chave}<span className="sr-only"> (abre no Jira)</span>
                           </a>
                         ) : (

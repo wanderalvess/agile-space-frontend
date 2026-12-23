@@ -155,7 +155,7 @@ export function ShowcaseTour({ open, onClose }: ShowcaseTourProps) {
           style={tooltipStyle}
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2 text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+            <div className="flex items-center gap-2 text-primary [.theme-azul:not(.dark)_&]:text-foreground">
               <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               <span className="text-xs font-semibold tabular-nums">{stepIndex + 1} / {STEPS.length}</span>
             </div>

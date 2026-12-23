@@ -88,7 +88,7 @@ function TagChip({ tag, type }: { tag: string; type?: string | null }) {
         t === 'major'
           ? 'bg-primary text-primary-foreground'
           : t === 'minor'
-            ? cn(BRAND_TINT, 'text-primary [.theme-totvs:not(.dark)_&]:text-foreground')
+            ? cn(BRAND_TINT, 'text-primary [.theme-azul:not(.dark)_&]:text-foreground')
             : 'border border-border bg-muted text-muted-foreground',
       )}
     >
@@ -405,7 +405,7 @@ export function ChangelogManager() {
             <li key={release.id || release.tag} className={cn(PAGE_CARD, 'p-5 transition-colors hover:border-primary/30')}>
               <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div className="flex min-w-0 items-start gap-4">
-                  <span aria-hidden="true" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-muted text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+                  <span aria-hidden="true" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-muted text-primary [.theme-azul:not(.dark)_&]:text-foreground">
                     <ReleaseIcon name={release.iconName || release.icon?.name} />
                   </span>
                   <div className="flex min-w-0 flex-col gap-1">
@@ -548,7 +548,7 @@ export function ChangelogManager() {
                     className={cn(
                       'flex h-9 items-center gap-2 rounded-xl border px-3 text-[13px] font-semibold transition-colors',
                       FOCUS_RING,
-                      on ? 'border-primary/60 bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                      on ? 'border-primary/60 bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                     )}
                   >
                     <ReleaseIcon name={icon.name} className="h-4 w-4" />
@@ -562,7 +562,7 @@ export function ChangelogManager() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <span className={FIELD_LABEL}>Lista de alterações ({formChanges.length})</span>
-              <ModalButton variant="ghost" className="h-8 gap-1.5 px-2.5 text-[13px] text-primary [.theme-totvs:not(.dark)_&]:text-foreground" onClick={() => setShowBulkAdd(!showBulkAdd)}>
+              <ModalButton variant="ghost" className="h-8 gap-1.5 px-2.5 text-[13px] text-primary [.theme-azul:not(.dark)_&]:text-foreground" onClick={() => setShowBulkAdd(!showBulkAdd)}>
                 <FileText className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                 {showBulkAdd ? 'Ocultar inserção em lote' : 'Inserir em lote'}
               </ModalButton>

@@ -3,8 +3,8 @@ import { parseConfluenceMacros, tdnSourceHtml } from '../tdnService';
 
 describe('tdnSourceHtml', () => {
   it('é HTML com link, sem sobrar sinais de Markdown', () => {
-    const html = tdnSourceHtml('LRM', 'https://tdn.totvs.com/x?a=1&b=2');
-    expect(html).toContain('<a href="https://tdn.totvs.com/x?a=1&amp;b=2"');
+    const html = tdnSourceHtml('LRM', 'https://tdn.example.com/x?a=1&b=2');
+    expect(html).toContain('<a href="https://tdn.example.com/x?a=1&amp;b=2"');
     expect(html).not.toMatch(/\*|\]\(/);
   });
   it('não cria link com endereço perigoso nem deixa escapar do atributo', () => {

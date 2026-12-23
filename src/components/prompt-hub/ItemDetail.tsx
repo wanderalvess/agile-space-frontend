@@ -134,7 +134,7 @@ export function ItemDetail({ item, mode, onPatch, onDeleted, onSelectTag, Title 
                 href={docLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 break-all font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+                className="inline-flex items-center gap-1 break-all font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground"
               >
                 {docLink}
                 <ExternalLink className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />

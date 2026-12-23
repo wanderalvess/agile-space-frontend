@@ -115,11 +115,11 @@ describe('validação', () => {
 
 describe('endereço do link', () => {
   it('aceita http, https e mailto; completa https:// quando falta', () => {
-    expect(normalizeLinkHref('https://tdn.totvs.com/')).toBe('https://tdn.totvs.com/');
+    expect(normalizeLinkHref('https://tdn.example.com/')).toBe('https://tdn.example.com/');
     expect(normalizeLinkHref('http://localhost:3000/x')).toBe('http://localhost:3000/x');
-    expect(normalizeLinkHref(' tdn.totvs.com/pages ')).toBe('https://tdn.totvs.com/pages');
-    expect(normalizeLinkHref('mailto:ana@totvs.com.br')).toBe('mailto:ana@totvs.com.br');
-    expect(normalizeLinkHref('ana@totvs.com.br')).toBe('mailto:ana@totvs.com.br');
+    expect(normalizeLinkHref(' tdn.example.com/pages ')).toBe('https://tdn.example.com/pages');
+    expect(normalizeLinkHref('mailto:ana@example.com')).toBe('mailto:ana@example.com');
+    expect(normalizeLinkHref('ana@example.com')).toBe('mailto:ana@example.com');
   });
 
   it('recusa esquemas perigosos e texto solto', () => {

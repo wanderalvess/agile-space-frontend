@@ -117,9 +117,9 @@ function ImportDialogBody({ open, onOpenChange, hasContent, onImport }: ImportDi
             )}
           >
             {busy ? (
-              <Loader2 className="h-7 w-7 text-primary motion-safe:animate-spin [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+              <Loader2 className="h-7 w-7 text-primary motion-safe:animate-spin [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <Upload className="h-7 w-7 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+              <Upload className="h-7 w-7 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
             )}
             <p className="text-[15px] font-bold text-foreground" role={busy ? 'status' : undefined}>
               {busy ? 'Importando o arquivo…' : 'Arraste o arquivo para cá'}

@@ -72,7 +72,7 @@ function ModeCard({ mode }: { mode: Mode }) {
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm transition-colors duration-base hover:border-primary/50">
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+        <span aria-hidden="true" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
           <Icon className="h-[22px] w-[22px]" strokeWidth={1.5} />
         </span>
         <div className="flex flex-col gap-0.5">
@@ -87,7 +87,7 @@ function ModeCard({ mode }: { mode: Mode }) {
           <ul className="flex flex-col gap-2">
             {mode.when.map((w) => (
               <li key={w} className="flex gap-2 text-sm leading-snug text-foreground">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.8} aria-hidden="true" />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.8} aria-hidden="true" />
                 {w}
               </li>
             ))}

@@ -61,7 +61,7 @@ function TagsField({ tags, onChange }: { tags: readonly string[]; onChange: (tag
       {tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Etiquetas do artigo">
           {tags.map((tag) => (
-            <li key={tag} className="inline-flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-1 text-[13px] text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+            <li key={tag} className="inline-flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-1 text-[13px] text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
               {tag}
               <button
                 type="button"

@@ -77,7 +77,7 @@ export function RitualsSection({ history, loading, failed = false, onRetry, now 
                     <span className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-110">
                       <IconTile icon={TOOL_ICON[r.key]} size="lg" />
                     </span>
-                    <span className="flex min-w-0 flex-1 items-center gap-1.5 text-lg font-bold leading-tight transition-colors group-hover:text-primary 2xl:text-xl [.theme-totvs:not(.dark)_&]:group-hover:text-foreground">
+                    <span className="flex min-w-0 flex-1 items-center gap-1.5 text-lg font-bold leading-tight transition-colors group-hover:text-primary 2xl:text-xl [.theme-azul:not(.dark)_&]:group-hover:text-foreground">
                       {r.title}
                       {/* A setinha só aparece em tela larga: abaixo disso ela reservaria espaço e quebraria o nome em duas linhas. */}
                       <ArrowUpRight aria-hidden="true" className="hidden h-4 w-4 shrink-0 -translate-x-0.5 translate-y-0.5 text-primary opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 2xl:block" strokeWidth={1.75} />
@@ -96,7 +96,7 @@ export function RitualsSection({ history, loading, failed = false, onRetry, now 
                     </span>
                   ))}
                 </span>
-                <span className="relative inline-flex h-10 w-full items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground transition-opacity group-hover:opacity-90 [.theme-totvs:not(.dark)_&]:text-foreground">
+                <span className="relative inline-flex h-10 w-full items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground transition-opacity group-hover:opacity-90 [.theme-azul:not(.dark)_&]:text-foreground">
                   Ver sessões de {r.title.toLowerCase()}
                 </span>
               </Link>

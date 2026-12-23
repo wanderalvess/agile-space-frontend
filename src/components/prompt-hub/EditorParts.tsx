@@ -92,7 +92,7 @@ export function SimilarItems({ similar }: { similar: SimilarPrompt[] }) {
               href={`/prompt-hub/${encodeURIComponent(item.id)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+              className="rounded-md text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground"
             >
               Abrir
             </Link>
@@ -143,7 +143,7 @@ export function TagsField({
       {tags.length > 0 && (
         <ul className="flex flex-wrap items-center gap-1.5">
           {tags.map(tag => (
-            <li key={tag} className="inline-flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-1 text-[13px] text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+            <li key={tag} className="inline-flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-1 text-[13px] text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
               {tag}
               <button
                 type="button"

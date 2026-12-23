@@ -115,7 +115,7 @@ export function SystemConfigManager() {
 
       {phase === 'loading' && (
         <div role="status" aria-busy="true" className="flex h-64 flex-col items-center justify-center gap-3 text-sm font-semibold text-muted-foreground">
-          <Loader2 className="h-8 w-8 animate-spin text-primary motion-reduce:animate-none [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary motion-reduce:animate-none [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
           Carregando preferências do sistema...
         </div>
       )}
@@ -260,7 +260,7 @@ export function SystemConfigManager() {
                 <span
                   className={cn(
                     'inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold',
-                    errors.primaryColor ? 'bg-muted text-muted-foreground' : !color && 'bg-primary/15 text-primary [.theme-totvs:not(.dark)_&]:text-foreground',
+                    errors.primaryColor ? 'bg-muted text-muted-foreground' : !color && 'bg-primary/15 text-primary [.theme-azul:not(.dark)_&]:text-foreground',
                   )}
                   style={color ? { backgroundColor: `hsl(${form.primaryColor.trim().replace(/\s+/g, ' ')} / 0.16)`, color } : undefined}
                 >

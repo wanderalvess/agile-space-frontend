@@ -37,7 +37,7 @@ function FilterPill({ active, label, count, onClick }: { active: boolean; label:
       onClick={onClick}
       className={cn(
         'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        active ? 'border-primary/50 bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent'
+        active ? 'border-primary/50 bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent'
       )}
     >
       {label} <span className="tabular-nums">{count}</span>
@@ -131,7 +131,7 @@ export function ImportDialog({ importer }: { importer: ReturnType<typeof useRost
                     </span>
                     <span className="text-[13px] tabular-nums text-muted-foreground">{formatHours(row.currentCapacity)}h</span>
                     <span className="flex flex-col">
-                      <span className="text-sm font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{formatHours(row.importedCapacity)}h</span>
+                      <span className="text-sm font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{formatHours(row.importedCapacity)}h</span>
                       {row.capacityKept && <span className="text-xs text-muted-foreground">mantido</span>}
                     </span>
                     <StatusCell row={row} />

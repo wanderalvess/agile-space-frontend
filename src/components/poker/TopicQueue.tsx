@@ -216,7 +216,7 @@ export function TopicQueue({
             className={cn('flex min-w-0 flex-col items-start gap-1 rounded-md text-left', FOCUS_RING)}
           >
             <span className="flex w-full min-w-0 items-center gap-1.5 text-xs">
-              {isValidJiraKey(issue.key) && <span className="font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{issue.key}</span>}
+              {isValidJiraKey(issue.key) && <span className="font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{issue.key}</span>}
               {issue.jiraType && <span className="truncate text-muted-foreground">{issue.jiraType}</span>}
             </span>
             <span
@@ -389,7 +389,7 @@ export function TopicQueue({
             className={cn(
               'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-fast',
               FOCUS_RING,
-              sort !== 'none' ? 'border-primary/60 bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-foreground hover:bg-accent'
+              sort !== 'none' ? 'border-primary/60 bg-primary/10 text-primary [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-foreground hover:bg-accent'
             )}
           >
             <ArrowUpDown className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />

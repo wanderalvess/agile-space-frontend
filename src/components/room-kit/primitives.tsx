@@ -105,7 +105,7 @@ export const IconButton = React.forwardRef<
       size === 'sm' ? 'h-8 w-8 max-sm:h-11 max-sm:w-11' : 'h-9 w-9 max-sm:h-11 max-sm:w-11',
       text && 'min-[2200px]:w-auto min-[2200px]:gap-2 min-[2200px]:px-3',
       pressed
-        ? 'border-primary/60 bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground'
+        ? 'border-primary/60 bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground'
         : 'border-border bg-transparent text-foreground hover:bg-accent',
       className
     )}

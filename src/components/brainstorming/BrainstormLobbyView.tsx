@@ -78,7 +78,7 @@ function StepList({ phase }: { phase: BrainstormLobbyRow['phase'] }) {
             aria-current={on ? 'step' : undefined}
             className={cn(
               'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold xl:h-10 xl:rounded-[10px] xl:text-[13px]',
-              on ? 'border-primary/50 bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground' : done ? 'border-border text-foreground' : 'border-border text-muted-foreground'
+              on ? 'border-primary/50 bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground' : done ? 'border-border text-foreground' : 'border-border text-muted-foreground'
             )}
           >
             {done && <Check className="h-3 w-3" strokeWidth={2} aria-hidden="true" />}

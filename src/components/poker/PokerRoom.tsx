@@ -1124,7 +1124,7 @@ const PokerRoomComponent = ({
               {activeIssueId && !sessionStartedAt && (
                 <section aria-label="Início do refinamento" className="room-rise flex flex-col items-stretch justify-between gap-3 rounded-[14px] border border-primary/40 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center">
                   <div className="flex items-center gap-3">
-                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary ring-1 ring-inset ring-primary/25 dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary ring-1 ring-inset ring-primary/25 dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
                       <Clock className="h-5 w-5" strokeWidth={1.5} />
                     </span>
                     <h2 className="m-0 text-[15px] font-semibold">{isCurrentUserFacilitator ? 'Tudo pronto para começar' : 'Aguardando o facilitador iniciar o refinamento'}</h2>

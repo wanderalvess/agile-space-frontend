@@ -27,11 +27,11 @@ function posOf(e: Editor, needle: string): number {
 
 describe('link no editor', () => {
   it('lê o endereço e o texto quando o cursor está dentro de um link', () => {
-    const e = make('<p>Veja o <a href="https://tdn.totvs.com/">glossário do Jolt</a> hoje.</p>');
+    const e = make('<p>Veja o <a href="https://tdn.example.com/">glossário do Jolt</a> hoje.</p>');
     e.commands.setTextSelection(posOf(e, 'glossário') + 3);
     const ctx = readLinkContext(e);
     expect(ctx.hasLink).toBe(true);
-    expect(ctx.initial).toEqual({ href: 'https://tdn.totvs.com/', text: 'glossário do Jolt' });
+    expect(ctx.initial).toEqual({ href: 'https://tdn.example.com/', text: 'glossário do Jolt' });
   });
 
   it('com texto selecionado e sem link, devolve o texto e hasLink falso', () => {
@@ -45,15 +45,15 @@ describe('link no editor', () => {
     const e = make('<p>Manual de uso</p>');
     const from = posOf(e, 'Manual');
     e.commands.setTextSelection({ from, to: from + 6 });
-    applyLink(e, { href: 'https://tdn.totvs.com', text: '' });
-    expect(e.getHTML()).toContain('<a target="_blank" rel="noopener noreferrer nofollow" href="https://tdn.totvs.com">Manual</a> de uso');
+    applyLink(e, { href: 'https://tdn.example.com', text: '' });
+    expect(e.getHTML()).toContain('<a target="_blank" rel="noopener noreferrer nofollow" href="https://tdn.example.com">Manual</a> de uso');
   });
 
   it('troca o texto da seleção quando o texto do link é outro', () => {
     const e = make('<p>Manual de uso</p>');
     const from = posOf(e, 'Manual');
     e.commands.setTextSelection({ from, to: from + 6 });
-    applyLink(e, { href: 'https://tdn.totvs.com', text: 'Guia' });
+    applyLink(e, { href: 'https://tdn.example.com', text: 'Guia' });
     expect(e.getText()).toBe('Guia de uso');
     expect(e.getHTML()).toContain('>Guia</a>');
   });
@@ -61,12 +61,12 @@ describe('link no editor', () => {
   it('sem seleção insere o texto (ou o próprio endereço) já com o link', () => {
     const e = make('<p>Fim</p>');
     e.commands.setTextSelection(1);
-    applyLink(e, { href: 'mailto:ana@totvs.com.br', text: '' });
-    expect(e.getHTML()).toContain('>mailto:ana@totvs.com.br</a>');
+    applyLink(e, { href: 'mailto:ana@example.com', text: '' });
+    expect(e.getHTML()).toContain('>mailto:ana@example.com</a>');
   });
 
   it('remove o link inteiro e mantém o texto', () => {
-    const e = make('<p>Veja <a href="https://tdn.totvs.com/">o glossário</a>.</p>');
+    const e = make('<p>Veja <a href="https://tdn.example.com/">o glossário</a>.</p>');
     e.commands.setTextSelection(posOf(e, 'glossário') + 2);
     readLinkContext(e);
     removeLink(e);

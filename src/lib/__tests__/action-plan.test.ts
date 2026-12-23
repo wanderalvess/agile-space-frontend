@@ -302,16 +302,16 @@ describe('linhas do lobby', () => {
 
 describe('pessoas da squad', () => {
   const members = [
-    { displayName: 'Diego Alves', email: 'diego@totvs.com.br', claimedByUid: 'u-diego' },
-    { displayName: 'Ana Ribeiro', email: 'ana@totvs.com.br' },
-    { displayName: 'ana ribeiro', email: 'ANA@totvs.com.br' },
-    { displayName: '', email: 'sem.nome@totvs.com.br' },
+    { displayName: 'Diego Alves', email: 'diego@example.com', claimedByUid: 'u-diego' },
+    { displayName: 'Ana Ribeiro', email: 'ana@example.com' },
+    { displayName: 'ana ribeiro', email: 'ANA@example.com' },
+    { displayName: '', email: 'sem.nome@example.com' },
     { displayName: '  ', email: '' },
   ];
 
   it('ordena, tira repetidos e usa o e-mail quando falta o nome', () => {
     const people = toPlanPeople(members);
-    expect(people.map((p) => p.name)).toEqual(['Ana Ribeiro', 'Diego Alves', 'sem.nome@totvs.com.br']);
+    expect(people.map((p) => p.name)).toEqual(['Ana Ribeiro', 'Diego Alves', 'sem.nome@example.com']);
     expect(people.find((p) => p.name === 'Diego Alves')?.userId).toBe('u-diego');
     expect(toPlanPeople(null)).toEqual([]);
   });

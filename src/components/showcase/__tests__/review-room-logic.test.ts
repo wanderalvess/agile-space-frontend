@@ -341,7 +341,7 @@ describe('histórico do hub', () => {
 describe('entrar por ID ou link', () => {
   it('aceita o ID puro (com a caixa original) ou o link colado', () => {
     expect(parseJoinInput('  AbC-123 ')).toEqual({ id: 'AbC-123', fromLink: false });
-    expect(parseJoinInput('https://portal.totvs.com.br/showcase/7c1e5f0a-93b4?setup=1')).toEqual({ id: '7c1e5f0a-93b4', fromLink: true });
+    expect(parseJoinInput('https://portal.example.com/showcase/7c1e5f0a-93b4?setup=1')).toEqual({ id: '7c1e5f0a-93b4', fromLink: true });
     expect(parseJoinInput('Veja http://localhost:9002/showcase/XyZ9 agora')).toEqual({ id: 'XyZ9', fromLink: true });
   });
   it('vazio não entra', () => {

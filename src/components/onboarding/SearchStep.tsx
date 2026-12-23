@@ -36,7 +36,7 @@ export function SearchStep({ query, onQueryChange, phase, results, searchedText,
           Buscar squad, projeto ou pessoa
         </Label>
         <div className="relative">
-          <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} />
+          <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} />
           <Input
             id="busca"
             value={query}

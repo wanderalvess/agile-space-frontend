@@ -41,7 +41,7 @@ function ItemRow({ i, jiraDomain }: { i: MeuItem; jiraDomain?: string | null }) 
     <tr className="border-b border-border/60 align-top last:border-0">
       <th scope="row" className="min-w-0 break-words py-2 pr-3 font-medium text-foreground">
         {url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground">
             {i.chave}<span className="sr-only"> (abre no Jira)</span>
           </a>
         ) : (

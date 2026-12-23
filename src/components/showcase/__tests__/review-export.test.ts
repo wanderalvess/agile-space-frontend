@@ -94,7 +94,7 @@ describe('exportação', () => {
 });
 
 describe('paleta do PDF', () => {
-  it('é a da TOTVS (azul institucional e ciano), sem violeta', () => {
+  it('é a da empresa (azul institucional e ciano), sem violeta', () => {
     expect(PDF_COLORS.navy).toEqual([0, 34, 51]);
     expect(PDF_COLORS.cyan).toEqual([0, 219, 255]);
     const violet = [[76, 29, 149], [139, 92, 246], [124, 58, 237], [216, 180, 254]];

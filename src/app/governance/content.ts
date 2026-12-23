@@ -62,7 +62,7 @@ export const SESSION_CARDS: SessionCard[] = [
   {
     id: 'entrada',
     title: 'Entrada',
-    text: 'Com e-mail e senha. O cadastro só aceita e-mails dos domínios autorizados pelo servidor (em produção, totvs.com.br e ext.totvs.com.br).',
+    text: 'Com e-mail e senha. O cadastro só aceita e-mails dos domínios autorizados pelo servidor (em produção, os domínios da empresa).',
     icon: 'login',
   },
   {

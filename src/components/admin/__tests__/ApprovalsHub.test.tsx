@@ -41,15 +41,15 @@ import { ApprovalsHub } from '../approvals/ApprovalsHub';
 
 const pendingLink = {
   id: 'l1',
-  requester: { id: 'u1', name: 'Marina Costa', email: 'marina@totvs.com.br' },
+  requester: { id: 'u1', name: 'Marina Costa', email: 'marina@example.com' },
   projectKey: 'DDWMISSI',
   memberId: 'DDWMISSI_acc1',
   memberName: 'Marina C.',
-  emailInJira: 'marina.costa@totvs.com.br',
+  emailInJira: 'marina.costa@example.com',
   status: 'PENDING' as const,
   createdAt: '2026-10-14T10:00:00Z',
 };
-const pendingReset = { id: 'r1', userEmail: 'joao@totvs.com.br', userName: 'João', status: 'PENDING', requestedAt: '2026-10-14T11:00:00Z' };
+const pendingReset = { id: 'r1', userEmail: 'joao@example.com', userName: 'João', status: 'PENDING', requestedAt: '2026-10-14T11:00:00Z' };
 
 beforeEach(() => {
   Object.values(mocks).forEach((m) => m.mockReset());

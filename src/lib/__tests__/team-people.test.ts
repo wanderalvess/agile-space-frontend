@@ -3,10 +3,10 @@ import { latestSyncAt, mergeTeamPeople } from '../team-people';
 
 describe('mergeTeamPeople', () => {
   it('une as duas listas sem repetir quem está nas duas (por e-mail, sem diferenciar maiúsculas)', () => {
-    const jira = [{ displayName: 'Tom Novo', email: 'tom.novo@totvs.com.br', jiraAccountId: 'u-tom' }];
+    const jira = [{ displayName: 'Tom Novo', email: 'tom.novo@example.com', jiraAccountId: 'u-tom' }];
     const roster = [
-      { displayName: 'Tom Novo', email: 'TOM.NOVO@totvs.com.br', roleName: 'Developer' },
-      { displayName: 'Marta Mestra', email: 'marta.am@totvs.com.br', roleName: 'Agile Master' },
+      { displayName: 'Tom Novo', email: 'TOM.NOVO@example.com', roleName: 'Developer' },
+      { displayName: 'Marta Mestra', email: 'marta.am@example.com', roleName: 'Agile Master' },
     ];
     const people = mergeTeamPeople(jira, roster);
     expect(people.map((p) => p.displayName)).toEqual(['Tom Novo', 'Marta Mestra']);
@@ -16,16 +16,16 @@ describe('mergeTeamPeople', () => {
   it('reconhece a mesma pessoa pela conta do Jira quando o e-mail falta de um lado', () => {
     const people = mergeTeamPeople(
       [{ displayName: 'Ana', jiraAccountId: 'acc-1' }],
-      [{ displayName: 'Ana Souza', email: 'ana@totvs.com.br', jiraAccountId: 'acc-1' }],
+      [{ displayName: 'Ana Souza', email: 'ana@example.com', jiraAccountId: 'acc-1' }],
     );
     expect(people).toHaveLength(1);
-    expect(people[0].email).toBe('ana@totvs.com.br');
+    expect(people[0].email).toBe('ana@example.com');
   });
 
   it('homônimos com e-mails diferentes continuam sendo duas pessoas', () => {
     const people = mergeTeamPeople(
-      [{ displayName: 'João Silva', email: 'joao.a@totvs.com.br' }],
-      [{ displayName: 'João Silva', email: 'joao.b@totvs.com.br' }],
+      [{ displayName: 'João Silva', email: 'joao.a@example.com' }],
+      [{ displayName: 'João Silva', email: 'joao.b@example.com' }],
     );
     expect(people).toHaveLength(2);
   });
@@ -36,8 +36,8 @@ describe('mergeTeamPeople', () => {
   });
 
   it('o caso do teste: 3 do Jira + 6 do cadastro, 1 em comum = 8 pessoas', () => {
-    const jira = ['rita', 'tom', 'zeca'].map((n) => ({ displayName: n, email: `${n}@totvs.com.br` }));
-    const roster = ['davi', 'gui', 'lia', 'marta', 'quin', 'tom'].map((n) => ({ displayName: n, email: `${n}@totvs.com.br` }));
+    const jira = ['rita', 'tom', 'zeca'].map((n) => ({ displayName: n, email: `${n}@example.com` }));
+    const roster = ['davi', 'gui', 'lia', 'marta', 'quin', 'tom'].map((n) => ({ displayName: n, email: `${n}@example.com` }));
     expect(mergeTeamPeople(jira, roster)).toHaveLength(8);
   });
 

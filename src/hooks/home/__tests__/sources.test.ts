@@ -93,14 +93,14 @@ describe('avisos', () => {
       body: [
         {
           id: 'a1', title: 'Manutenção', content: 'Sábado 22h', type: 'MAINTENANCE', audienceType: 'ALL', audienceSquadIds: [], audienceRoles: [],
-          validFrom: iso(2), validUntil: null, link: '/changelog', createdBy: 'admin@totvs.com.br', createdByName: 'Admin', createdAt: iso(2), dismissed: false,
+          validFrom: iso(2), validUntil: null, link: '/changelog', createdBy: 'admin@example.com', createdByName: 'Admin', createdAt: iso(2), dismissed: false,
         },
       ],
     });
     const list = await fetchAnnouncements(NOW);
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ id: 'a1', kind: 'maintenance', publishedBy: 'Admin', learnMoreUrl: '/changelog', serverManaged: true, audienceLabel: 'para todas as squads' });
-    expect(JSON.stringify(list)).not.toContain('admin@totvs');
+    expect(JSON.stringify(list)).not.toContain('admin@example');
     expect(mocks.getAnnouncements).not.toHaveBeenCalled();
   });
 

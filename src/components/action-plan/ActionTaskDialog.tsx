@@ -336,7 +336,7 @@ export function ActionTaskDialog({ boardId, task, isOpen, onClose, totalTasks, o
                       onClick={() => set('status', status)}
                       className={cn(
                         'inline-flex h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-11',
-                        on ? 'border-primary/60 bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent/60',
+                        on ? 'border-primary/60 bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent/60',
                       )}
                     >
                       {STATUS_LABEL[status]}

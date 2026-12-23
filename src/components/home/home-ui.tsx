@@ -6,11 +6,11 @@ import { moduleIcon } from '@/lib/modules-registry';
 /**
  * Peças visuais da Home. Só tokens semânticos (background, card, border, primary...), para o desenho valer
  * nos 7 temas em claro e escuro. Efeitos de brilho ficam fora do tema "leitura" (seletor de classe do <html>, sem JS).
- * Texto nunca leva degradê (regra da marca TOTVS).
+ * Texto nunca leva degradê (regra da marca).
  */
 
-/** Texto sobre o tom da cor de destaque. No TOTVS claro (ciano) o primário não tem contraste: usa o texto padrão. */
-export const TINT_TEXT = 'text-primary [.theme-totvs:not(.dark)_&]:text-foreground';
+/** Texto sobre o tom da cor de destaque. No Azul claro (ciano) o primário não tem contraste: usa o texto padrão. */
+export const TINT_TEXT = 'text-primary [.theme-azul:not(.dark)_&]:text-foreground';
 export const TINT_BG = 'bg-primary/10';
 
 /** Ícone de linha de cada ritual. */

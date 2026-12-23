@@ -33,9 +33,9 @@ describe('ThemeSettings compact', () => {
     const group = screen.getByRole('radiogroup', { name: 'Tema' });
     expect(within(group).getAllByRole('radio')).toHaveLength(THEME_VARIANTS.length);
     expect(within(group).getByRole('radio', { name: 'Espaço Clássico' }).getAttribute('aria-checked')).toBe('true');
-    expect(within(group).getByRole('radio', { name: 'Corporativo' }).getAttribute('aria-checked')).toBe('false');
-    fireEvent.click(within(group).getByRole('radio', { name: 'Corporativo' }));
-    expect(h.setVariant).toHaveBeenCalledWith('totvs');
+    expect(within(group).getByRole('radio', { name: 'Azul' }).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(within(group).getByRole('radio', { name: 'Azul' }));
+    expect(h.setVariant).toHaveBeenCalledWith('azul');
   });
 
   it('com quantidade ímpar de temas, o último ocupa as duas colunas', () => {

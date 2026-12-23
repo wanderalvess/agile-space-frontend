@@ -22,8 +22,8 @@ describe('toSafeUrl', () => {
   });
 
   it('mantém http/https e completa link sem esquema', () => {
-    expect(toSafeUrl('https://tdn.totvs.com/x')).toBe('https://tdn.totvs.com/x');
-    expect(toSafeUrl('tdn.totvs.com/x')).toBe('https://tdn.totvs.com/x');
+    expect(toSafeUrl('https://tdn.example.com/x')).toBe('https://tdn.example.com/x');
+    expect(toSafeUrl('tdn.example.com/x')).toBe('https://tdn.example.com/x');
     expect(toSafeUrl('//cdn.exemplo.com/a.png')).toBe('https://cdn.exemplo.com/a.png');
     expect(toSafeUrl('')).toBe('');
     expect(toSafeUrl(null)).toBe('');

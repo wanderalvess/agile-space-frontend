@@ -96,7 +96,7 @@ function DeckFan({ sample, selected }: { sample: readonly string[]; selected: bo
           key={v}
           className={cn(
             'absolute top-0 flex h-[50px] w-9 items-start justify-start rounded-md border bg-card p-1.5 text-[13px] font-bold leading-none tabular-nums shadow-sm',
-            selected ? 'border-primary text-primary [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-card-foreground'
+            selected ? 'border-primary text-primary [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-card-foreground'
           )}
           style={{ left: i * 26, top: Math.abs(i - (sample.length - 1) / 2) * 2, transform: `rotate(${(i - (sample.length - 1) / 2) * 6}deg)` }}
         >

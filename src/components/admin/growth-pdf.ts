@@ -2,13 +2,13 @@ import { plural } from '@/lib/plural';
 /**
  * PDF de uma página (A4 retrato) com o resumo executivo de uso do portal: texto real (não imagem),
  * pensado para imprimir ou anexar num e-mail para a liderança. Mesmo princípio do relatório do
- * Sprint Review. O cabeçalho usa o azul-escuro da marca TOTVS (#002233), igual em qualquer tema:
+ * Sprint Review. O cabeçalho usa o azul-escuro da paleta (#002233), igual em qualquer tema:
  * o PDF não herda a cor do tema escolhido na tela.
  */
 import jsPDF from 'jspdf';
 import { barPercent, formatDecimal, formatDuration, formatInt, type GrowthMetrics } from './admin-platform-utils';
 
-/** Azul-escuro do guia de marca TOTVS (#002233). */
+/** Azul-escuro da paleta do portal (#002233). */
 export const PDF_BRAND_RGB: [number, number, number] = [0, 34, 51];
 const PDF_INK: [number, number, number] = [15, 23, 42];
 const PDF_TEXT: [number, number, number] = [51, 65, 85];

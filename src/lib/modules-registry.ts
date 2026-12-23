@@ -32,7 +32,7 @@ import {
  * Módulo novo entra aqui e aparece nos lugares certos; nenhuma tela mantém lista própria.
  *
  * Ícones: linha de 1,5, um por módulo, sem repetir entre módulos (o teste do registro garante).
- * Sem foguete, sem logo de produto TOTVS.
+ * Sem foguete, sem logo de produto.
  */
 
 export type ModuleKey =

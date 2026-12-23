@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type ResolvedThemeMode = 'light' | 'dark';
-export type ThemeVariant = 'default' | 'nebula' | 'cyberpunk' | 'midnight' | 'nordic' | 'totvs' | 'leitura';
+export type ThemeVariant = 'default' | 'nebula' | 'cyberpunk' | 'midnight' | 'nordic' | 'azul' | 'leitura';
 
 /** Tema padrão do portal para quem ainda não escolheu um (cada pessoa troca depois de logar). */
 export const DEFAULT_THEME_VARIANT: ThemeVariant = 'default';
@@ -85,7 +85,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
 
     // List of all variants to clean up
-    const variants: ThemeVariant[] = ['default', 'nebula', 'cyberpunk', 'midnight', 'nordic', 'totvs', 'leitura'];
+    const variants: ThemeVariant[] = ['default', 'nebula', 'cyberpunk', 'midnight', 'nordic', 'azul', 'leitura'];
     
     // Remove all variant classes
     variants.forEach((v) => {

@@ -12,7 +12,7 @@ import type { SquadIssueSnapshot } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { timeAgo } from './SprintCard';
 
-const LINK = 'rounded-md text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground max-sm:min-h-11';
+const LINK = 'rounded-md text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground max-sm:min-h-11';
 
 const DOT: Record<AttentionTone, string> = {
   danger: 'bg-rose-500',

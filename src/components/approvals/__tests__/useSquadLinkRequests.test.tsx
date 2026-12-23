@@ -24,11 +24,11 @@ import { useApprovalAccess, useSquadLinkRequests } from '../useSquadLinkRequests
 
 const req = (id: string, status: SquadLinkRequest['status'] = 'PENDING'): SquadLinkRequest => ({
   id,
-  requester: { id: `u-${id}`, name: `Pessoa ${id}`, email: `${id}@totvs.com.br` },
+  requester: { id: `u-${id}`, name: `Pessoa ${id}`, email: `${id}@example.com` },
   projectKey: 'DDWMISSI',
   kind: 'CONTRIBUTOR',
   requestedRoleName: 'Developer',
-  emailInJira: `${id}@totvs.com.br`,
+  emailInJira: `${id}@example.com`,
   status,
   createdAt: '2026-10-17T12:00:00Z',
 });

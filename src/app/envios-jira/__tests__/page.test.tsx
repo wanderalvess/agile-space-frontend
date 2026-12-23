@@ -31,7 +31,7 @@ const job = (id: string, status: JiraPublishJob['status'], extra: Partial<JiraPu
   ...extra,
 });
 
-const queueOf = (jobs: JiraPublishJob[]): JiraPublishSquadQueue => ({ squadId: 'DDWMISSI', jiraDomain: 'jiraproducao.totvs.com.br', jobs });
+const queueOf = (jobs: JiraPublishJob[]): JiraPublishSquadQueue => ({ squadId: 'DDWMISSI', jiraDomain: 'jiraproducao.example.com', jobs });
 
 beforeEach(() => {
   Object.values(api).forEach(m => m.mockReset());

@@ -211,11 +211,13 @@ const DOC_URL_REGEX = /https?:\/\/[^\s"'<>\[\]|()]+/gi;
 const TECH_DOC_LABEL = /(?:documenta[çc][ãa]o|documento|doc\.?|especifica[çc][ãa]o)\s+t[ée]cnic[ao]/gi;
 // Sem rótulo explícito, só conta como documento técnico link de editor de documento.
 const TECH_DOC_HOST = /docs\.google\.com\/document|sharepoint\.com|\/wiki\/|confluence|\.docx?(?:$|[?#])/i;
-const isTdnUrl = (url: string) => /\/\/tdn\.totvs\.com/i.test(url);
+/** Endereço do TDN (configuração do servidor). Vazio = nenhum link é tratado como TDN. */
+const TDN_HOST = (process.env.NEXT_PUBLIC_TDN_HOST || '').toLowerCase();
+const isTdnUrl = (url: string) => !!TDN_HOST && url.toLowerCase().includes(`//${TDN_HOST}`);
 
 /**
  * Infere os links de Documento Técnico e TDN a partir do texto da issue
- * (descrição + comentários). TDN é qualquer link de tdn.totvs.com. Documento
+ * (descrição + comentários). TDN é qualquer link do endereço configurado em NEXT_PUBLIC_TDN_HOST. Documento
  * técnico é o primeiro link logo depois de um rótulo "Documento/Documentação
  * técnica"; sem rótulo, o primeiro link de Google Docs/SharePoint/Confluence.
  */
@@ -313,7 +315,7 @@ const SECTION_ALIASES = {
   other: [
     'PONTOS?\\s+DE\\s+ATEN[ÇC][ÃA]O', 'DOCUMENTA[ÇC][ÃA]O(?:\\s+E\\s+EVID[ÊE]NCIAS)?',
     'DADOS\\s+T[ÉE]CNICOS(?:\\s+E\\s+LINKS)?', 'V[ÍI]DEO', 'EVID[ÊE]NCIAS?',
-    // Seções fixas de um template de ticket real (TOTVS) — não são nenhum
+    // Seções fixas de um template de ticket real — não são nenhum
     // dos 3 campos, só cabeçalho de container; sem eles entram como conteúdo
     // do Problema/Solução/Critério da seção anterior.
     'ROTINA', 'VERS[ÃA]O\\s+PARA\\s+TESTE', 'TABELAS\\s+UTILIZADAS',

@@ -31,8 +31,8 @@ describe('página do convite sem login', () => {
   });
 
   it('convite endereçado diz com qual e-mail entrar, sem expor o e-mail inteiro', () => {
-    render(<InviteAcceptView {...common} view="visitante" invite={{ ...preview, emailMasked: 'a••••@totvs.com.br' }} onSignIn={vi.fn()} onSignUp={vi.fn()} />);
-    expect(screen.getByText(/a••••@totvs.com.br/)).toBeTruthy();
+    render(<InviteAcceptView {...common} view="visitante" invite={{ ...preview, emailMasked: 'a••••@example.com' }} onSignIn={vi.fn()} onSignUp={vi.fn()} />);
+    expect(screen.getByText(/a••••@example.com/)).toBeTruthy();
   });
 
   it('link vencido ou já usado mostra mensagem clara em vez do convite', () => {
@@ -42,9 +42,9 @@ describe('página do convite sem login', () => {
   });
 
   it('logado continua vendo Aceitar Convite', () => {
-    render(<InviteAcceptView {...common} view="normal" invite={preview} email="ana@totvs.com.br" />);
+    render(<InviteAcceptView {...common} view="normal" invite={preview} email="ana@example.com" />);
     expect(screen.getByText('Aceitar Convite')).toBeTruthy();
-    expect(screen.getByText(/Entrando como ana@totvs.com.br/)).toBeTruthy();
+    expect(screen.getByText(/Entrando como ana@example.com/)).toBeTruthy();
   });
 });
 

@@ -107,7 +107,7 @@ function EvolutionCard({ rows }: { rows: HealthRow[] }) {
         </p>
       ) : (
         <>
-          <div className="w-full [--health-accent:hsl(var(--primary))] [.theme-totvs:not(.dark)_&]:[--health-accent:hsl(var(--foreground))]" style={{ height: 160 }} role="img" aria-label={`Nota de clima dos ${points.length} últimos radares: ${points.map((p) => formatScore(p.score)).join(', ')}`}>
+          <div className="w-full [--health-accent:hsl(var(--primary))] [.theme-azul:not(.dark)_&]:[--health-accent:hsl(var(--foreground))]" style={{ height: 160 }} role="img" aria-label={`Nota de clima dos ${points.length} últimos radares: ${points.map((p) => formatScore(p.score)).join(', ')}`}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 12, right: 12, bottom: 0, left: -12 }}>
                 <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeDasharray="3 3" />

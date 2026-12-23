@@ -79,7 +79,7 @@ export class InviteApiError extends Error {
 /**
  * "Esse convite é para outro e-mail". Hoje o `GET /invites/{token}` responde 404 genérico a quem não é o
  * destinatário, então isto nunca é verdade; liga sozinho quando o backend passar a responder
- * `403 { code: 'INVITE_OTHER_EMAIL', invitedEmailMasked: 'c••••@totvs.com.br' }`.
+ * `403 { code: 'INVITE_OTHER_EMAIL', invitedEmailMasked: 'c••••@example.com' }`.
  */
 export function isOtherEmailError(err: unknown): err is InviteApiError {
   return err instanceof InviteApiError && err.status === 403 && err.code === INVITE_OTHER_EMAIL;

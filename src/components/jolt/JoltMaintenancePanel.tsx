@@ -140,7 +140,7 @@ export function JoltMaintenancePanel({ open, onOpenChange, specText, inputText, 
       >
         <SheetHeader className="shrink-0 space-y-1 border-b border-border px-6 py-5 text-left">
           <SheetTitle className="flex items-center gap-2 text-[22px] font-bold leading-tight tracking-tight">
-            <Wrench className="h-5 w-5 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <Wrench className="h-5 w-5 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
             Manutenção da spec
           </SheetTitle>
           <SheetDescription className="text-sm leading-relaxed">
@@ -413,7 +413,7 @@ function MappingRow({ mapping, editing, confirming, onEdit, onAskRemove, onChang
       <div className="flex items-center gap-2.5">
         <span className="flex min-w-0 flex-1 items-center gap-2 font-code text-[13px]">
           <span className="truncate text-muted-foreground" title={mapping.source}>{mapping.source}</span>
-          <span aria-hidden="true" className="text-primary [.theme-totvs:not(.dark)_&]:text-foreground">→</span>
+          <span aria-hidden="true" className="text-primary [.theme-azul:not(.dark)_&]:text-foreground">→</span>
           <strong className="truncate font-semibold text-foreground" title={original}>{original}</strong>
           {mapping.conditional && <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-sans text-xs text-muted-foreground">condicional</span>}
         </span>

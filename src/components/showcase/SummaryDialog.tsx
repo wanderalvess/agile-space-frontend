@@ -140,7 +140,7 @@ export function SummaryDialog({ open, onClose, tasks, sessionName, session, onEx
                 <div key={t.id} className="rounded-2xl border border-border bg-muted/20 p-4 transition-colors hover:border-primary/40">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-1.5 text-xs font-bold text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground" title={t.key}>
+                      <span className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-1.5 text-xs font-bold text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground" title={t.key}>
                         {t.key.split('-').pop()}
                       </span>
                       <div className="min-w-0">

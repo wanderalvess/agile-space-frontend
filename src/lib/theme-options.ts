@@ -11,7 +11,7 @@ export const THEME_MODES: { id: ThemeMode; name: string; icon: LucideIcon; activ
 
 export const THEME_VARIANTS: { id: ThemeVariant; name: string; icon: LucideIcon; color: string }[] = [
   { id: 'midnight', name: 'Midnight Tech', icon: Terminal, color: 'text-blue-500' },
-  { id: 'totvs', name: 'Corporativo', icon: Hexagon, color: 'text-cyan-500' },
+  { id: 'azul', name: 'Azul', icon: Hexagon, color: 'text-cyan-500' },
   { id: 'leitura', name: 'Leitura confortável', icon: BookOpen, color: 'text-slate-500' },
   { id: 'default', name: 'Espaço Clássico', icon: Orbit, color: 'text-orange-500' },
   { id: 'nebula', name: 'Nebulosa Cósmica', icon: Sparkles, color: 'text-violet-500' },
@@ -52,7 +52,7 @@ export const THEME_SWATCHES: Record<ThemeVariant, { light: ThemeSwatch; dark: Th
     light: { background: '140 15% 98%', card: '140 10% 95%', foreground: '155 50% 10%', primary: '155 50% 25%' },
     dark: { background: '155 20% 8%', card: '155 15% 12%', foreground: '140 20% 95%', primary: '156 51% 46%' },
   },
-  totvs: {
+  azul: {
     light: { background: '200 28% 96%', card: '0 0% 100%', foreground: '200 100% 10%', primary: '189 100% 50%' },
     dark: { background: '200 100% 10%', card: '203 75% 16%', foreground: '195 80% 97%', primary: '189 100% 50%' },
   },

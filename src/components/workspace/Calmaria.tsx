@@ -144,7 +144,7 @@ export function Calmaria() {
         {/* Header */}
         <div className="flex items-center justify-between mb-4 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-[10px] bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground flex items-center justify-center">
+            <div className="w-8 h-8 rounded-[10px] bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground flex items-center justify-center">
               <Moon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
             </div>
              <span className="text-sm font-bold text-foreground">Calmaria</span>

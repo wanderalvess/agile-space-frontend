@@ -40,7 +40,7 @@ Sobre o cenário, a coluna usa o cartão do tema a 80% com `backdrop-blur-sm` (`
 
 `__tests__/retro-scene-contrast.test.ts` lê os tokens reais do `globals.css` (`:root`, `.dark`, `.theme-x`, `.dark.theme-x`, `.theme-x:not(.dark)`), monta as cores que o cenário pode pôr por baixo (`s1` a `s4`, `ac`, `wh`, `ln`, `st`, as mesmas variáveis do CSS), aplica o painel a 80% e exige **4,5:1 (AA) para texto e para texto secundário no pior caso**, nos 7 temas x claro/escuro (Leitura fica de fora: sem cenário). Se mudar uma variável do `.retro-scene` ou o `--primary` de um tema, o teste avisa.
 
-Valores medidos (pior caso, texto / secundário): padrão claro 14,2 / 8,3, padrão escuro 12,8 / 8,5, TOTVS escuro 8,2 / 5,7 (o mais apertado), Nórdica claro 11,4 / 7,0.
+Valores medidos (pior caso, texto / secundário): padrão claro 14,2 / 8,3, padrão escuro 12,8 / 8,5, Azul escuro 8,2 / 5,7 (o mais apertado), Nórdica claro 11,4 / 7,0.
 
 ## Como adicionar um formato (e o cenário dele)
 
@@ -50,7 +50,7 @@ Valores medidos (pior caso, texto / secundário): padrão claro 14,2 / 8,3, padr
    - Três camadas `<g class='p1'>` (longe), `p2` e `p3` (perto): a paralaxe do Completo desloca cada uma.
    - Só as classes do tema: preenchimento `f1`..`f4` (do mais claro ao mais forte, misturando `--primary` com o fundo), `fa` (destaque), `fw` (branco do tema), `fl` (linha), traços `sl` e `sa`. Estilo inline só com `var(--...)`; nada de hexadecimal, `rgb()`, texto, `<image>`, filtro ou `<use>`.
    - Movimento: `dr` (deriva 26 px em 28 s), `bob` (sobe e desce 6 px em 7 s), `tw` (pisca 100% a 35% em 5 s). Só em elementos que a metáfora move; marque `animado: true`.
-   - Peso: menos de 8 KB (o maior hoje tem 6,2 KB). Ilustração original e abstrata, sem pessoas, marcas ou produtos TOTVS.
+   - Peso: menos de 8 KB (o maior hoje tem 6,2 KB). Ilustração original e abstrata, sem pessoas, marcas ou produtos da empresa.
 4. `npx vitest run src/lib/__tests__/retro-format-themes.test.ts`: confere os ids de coluna, os textos, o peso, as classes e a ausência de cor fixa. Os cenários de hoje foram gerados por um script de design fora do repositório; os arquivos em `scenes/` são a fonte da verdade daqui em diante.
 
 ## Cenário diferente do formato

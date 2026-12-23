@@ -29,18 +29,18 @@ describe('getFieldErrors', () => {
   });
 
   it('cadastro válido não bloqueia', () => {
-    const errors = getFieldErrors('register', { name: 'Ana', email: 'ana@totvs.com.br', password: 'Senha1234', confirm: 'Senha1234' });
+    const errors = getFieldErrors('register', { name: 'Ana', email: 'ana@example.com', password: 'Senha1234', confirm: 'Senha1234' });
     expect(hasBlockingError('register', errors)).toBe(false);
   });
 
   it('o pedido de reset só olha o e-mail', () => {
-    const errors = getFieldErrors('forgot', { ...empty, email: 'ana@totvs.com.br' });
+    const errors = getFieldErrors('forgot', { ...empty, email: 'ana@example.com' });
     expect(hasBlockingError('forgot', errors)).toBe(false);
     expect(hasBlockingError('forgot', getFieldErrors('forgot', { ...empty, email: 'ana' }))).toBe(true);
   });
 
   it('ignora espaços ao redor do e-mail', () => {
-    expect(getFieldErrors('register', { ...empty, email: '  ana@totvs.com.br ' }).email).toBeUndefined();
+    expect(getFieldErrors('register', { ...empty, email: '  ana@example.com ' }).email).toBeUndefined();
   });
 });
 

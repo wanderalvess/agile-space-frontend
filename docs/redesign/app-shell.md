@@ -127,7 +127,7 @@ Regras:
 1. **Um ícone por módulo**, sempre o do registro (o teste `modules-registry.test.ts` falha se dois módulos usarem o mesmo ícone). Não importe `Rocket`, `Layers` etc. direto para representar um módulo.
 2. **Um nome por módulo**: use `moduleLabel(key)` em títulos, menus, migalhas e textos de busca. Nome antigo vai em `aliases` (a busca acha "Biblioteca de IA", "governança", "5W2H").
 3. Módulo novo entra no registro e aparece sozinho na busca, na paleta de comandos e (se tiver `home`) no cartão "Todos os módulos".
-4. Ícone de linha de 1,5 (`strokeWidth={1.5}`), tokens de cor semânticos, sem logo de produto TOTVS, sem degradê.
+4. Ícone de linha de 1,5 (`strokeWidth={1.5}`), tokens de cor semânticos, sem logo de produtos da empresa, sem degradê.
 
 Quem lê do registro hoje: Home (`components/home/modules.ts`, `RitualsSection`, `home-ui` `TOOL_ICON`), `lib/integration-catalog.ts`, `components/workspace/CommandPalette.tsx`, menu da conta (`ProfileMenu`), `AppHeader`, `AppFooter`, `ModuleSearch`.
 
@@ -159,4 +159,4 @@ Na prática:
 6. Ícones de módulo só do registro. Texto com no mínimo 12 px (`text-xs`).
 7. Tela de bancada (editor, painéis lado a lado): dê ao miolo uma altura da janela, como `h-[max(40rem,calc(100dvh-14rem))]` com `overflow-hidden`, e deixe cada painel rolar sozinho; o rodapé fica abaixo da dobra.
 8. Hub de cerimônia: `ToolHubLayout` com `module="..."` (nome e ícone vêm do registro).
-9. Confira 1920, 1440, 1366, 1024 e 375 px; temas padrão, Midnight e TOTVS em claro e escuro; com 1 e com 3 vínculos.
+9. Confira 1920, 1440, 1366, 1024 e 375 px; temas padrão, Midnight e Azul em claro e escuro; com 1 e com 3 vínculos.

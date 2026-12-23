@@ -668,7 +668,7 @@ function KBExplorerContent() {
                           Rótulos
                         </span>
                         {selectedTags.length > 0 && (
-                          <button onClick={() => setSelectedTags([])} className="text-xs font-medium text-primary [.theme-totvs:not(.dark)_&]:text-foreground hover:underline">
+                          <button onClick={() => setSelectedTags([])} className="text-xs font-medium text-primary [.theme-azul:not(.dark)_&]:text-foreground hover:underline">
                             Limpar
                           </button>
                         )}
@@ -778,7 +778,7 @@ function KBExplorerContent() {
                       <section className="overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-br from-card via-card to-muted/20 p-6 sm:p-8">
                         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                           <div className="max-w-2xl space-y-2.5">
-                            <div className="inline-flex items-center gap-2 font-mono text-xs tracking-normal text-primary [.theme-totvs:not(.dark)_&]:text-foreground font-semibold">
+                            <div className="inline-flex items-center gap-2 font-mono text-xs tracking-normal text-primary [.theme-azul:not(.dark)_&]:text-foreground font-semibold">
                               <ModuleIcon module="knowledge" className="h-3.5 w-3.5" />
                               Wiki Space
                             </div>
@@ -801,7 +801,7 @@ function KBExplorerContent() {
                             </div>
                             <div className="h-7 w-[1px] bg-border/80" />
                             <div className="text-right">
-                              <span className="block font-mono text-xl font-bold text-primary [.theme-totvs:not(.dark)_&]:text-foreground leading-none">
+                              <span className="block font-mono text-xl font-bold text-primary [.theme-azul:not(.dark)_&]:text-foreground leading-none">
                                 {(documents?.reduce((acc, d) => acc + (d.byteSize || 0), 0) / 1024 / 1024).toFixed(1)}
                               </span>
                               <span className="text-xs font-medium tracking-normal text-muted-foreground">
@@ -938,7 +938,7 @@ function KBExplorerContent() {
                                         <div className="flex flex-col gap-1">
                                           <span className="text-sm font-medium text-foreground flex items-center gap-1.5">
                                             {docItem.tdnId ? (
-                                              <FileUp className="h-3.5 w-3.5 text-primary [.theme-totvs:not(.dark)_&]:text-foreground shrink-0" />
+                                              <FileUp className="h-3.5 w-3.5 text-primary [.theme-azul:not(.dark)_&]:text-foreground shrink-0" />
                                             ) : (
                                               <FileText className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                                             )}

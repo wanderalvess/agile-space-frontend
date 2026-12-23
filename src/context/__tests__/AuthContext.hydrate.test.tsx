@@ -47,7 +47,7 @@ describe('AuthProvider - checagem da sessão ao abrir a página', () => {
   it('429 passageiro não manda a pessoa ao login: tenta de novo e entra', async () => {
     authFetch
       .mockResolvedValueOnce(res(429, undefined, { 'Retry-After': '0' }))
-      .mockResolvedValueOnce(res(200, { id: 'u1', token: 't', email: 'a@totvs.com.br', name: 'Ana', role: 'MEMBER' }));
+      .mockResolvedValueOnce(res(200, { id: 'u1', token: 't', email: 'a@example.com', name: 'Ana', role: 'MEMBER' }));
     render(<AuthProvider><Probe /></AuthProvider>);
     await waitFor(() => expect(screen.getByTestId('estado').textContent).toBe('logado'), { timeout: 5000 });
     expect(authFetch).toHaveBeenCalledTimes(2);

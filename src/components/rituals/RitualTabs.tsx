@@ -46,7 +46,7 @@ export function RitualTabs({ current }: { current: RitualKind }) {
                 aria-current={on ? 'page' : undefined}
                 className={cn(
                   'inline-flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-sm font-semibold transition-colors',
-                  on ? 'bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                  on ? 'bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                   FOCUS_RING,
                 )}
               >

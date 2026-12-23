@@ -24,7 +24,7 @@ function parseBlocks(css: string): Map<string, Record<string, string>> {
 }
 
 const BLOCKS = parseBlocks(CSS);
-const THEMES = ['default', 'midnight', 'totvs', 'leitura', 'nebula', 'cyberpunk', 'nordic'] as const;
+const THEMES = ['default', 'midnight', 'azul', 'leitura', 'nebula', 'cyberpunk', 'nordic'] as const;
 type Theme = (typeof THEMES)[number];
 
 /** Tokens efetivos no <html> na ordem da cascata do globals.css. */
@@ -43,7 +43,7 @@ const hex = (h: string): Rgb => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3
 /** Cor que o texto `text-primary` realmente tem: a regra central do Corporativo claro troca por `foreground`. */
 function brandTextColor(theme: Theme, dark: boolean): Rgb {
   const t = tokens(theme, dark);
-  return theme === 'totvs' && !dark ? rgb(t, '--foreground') : rgb(t, '--primary');
+  return theme === 'azul' && !dark ? rgb(t, '--foreground') : rgb(t, '--primary');
 }
 
 /** Os 14 casos (7 temas x claro/escuro) no formato do it.each. */
@@ -52,13 +52,13 @@ const CASES: Array<[string, Theme, boolean]> = THEMES.flatMap((theme) =>
 );
 
 describe('regra central do texto de marca no Corporativo claro', () => {
-  it('o globals.css tem a regra que troca text-primary por foreground só no totvs claro', () => {
-    expect(CSS).toMatch(/\.theme-totvs:not\(\.dark\) :is\(\[class~="text-primary"\]/);
-    expect(CSS).toMatch(/\.theme-totvs:not\(\.dark\) :is\([^)]*\) \{\s*color: hsl\(var\(--foreground\)\);/);
+  it('o globals.css tem a regra que troca text-primary por foreground só no azul claro', () => {
+    expect(CSS).toMatch(/\.theme-azul:not\(\.dark\) :is\(\[class~="text-primary"\]/);
+    expect(CSS).toMatch(/\.theme-azul:not\(\.dark\) :is\([^)]*\) \{\s*color: hsl\(var\(--foreground\)\);/);
   });
 
-  it('sem a regra o azul TOTVS no claro dá menos de 2:1 (o defeito medido: 1,6 a 1,7)', () => {
-    const t = tokens('totvs', false);
+  it('sem a regra o azul claro no claro dá menos de 2:1 (o defeito medido: 1,6 a 1,7)', () => {
+    const t = tokens('azul', false);
     expect(contrastRatio(rgb(t, '--primary'), rgb(t, '--background'))).toBeLessThan(2);
     expect(contrastRatio(rgb(t, '--primary'), rgb(t, '--card'))).toBeLessThan(2);
   });

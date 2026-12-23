@@ -41,7 +41,7 @@ function ToolCard({ card, starred, onToggle }: { card: HubCard; starred: boolean
       )}
     >
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
           <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
         </span>
         <h3 className="min-w-0 flex-1 text-base font-bold text-foreground">

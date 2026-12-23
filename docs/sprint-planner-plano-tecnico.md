@@ -427,11 +427,11 @@ Visual: tokens do `room-kit/tokens.ts`, PT-BR, sem a palavra "engenharia", regra
 **Riscos**
 1. **Sync atual apagar o backlog** do planner ao reconciliar a JQL da squad (2.2). Mitigação: flag `in_planner_backlog` respeitada na remoção, ou tabela própria.
 2. **Estimativa agregada na pai** (`SquadSyncService.java:542-543`): quem usar `estimate_sec` da pai recebe soma das subtarefas. O planner usa só `own_*` e o título.
-3. **IDs de issuetype por instância**: 10036/12300/10013/10069/10063 vêm do Jira atual da TOTVS; na instalação Azure nova podem mudar. A semente deve casar por id e, na falta, por nome, e o AM confirma.
+3. **IDs de issuetype por instância**: 10036/12300/10013/10069/10063 vêm do Jira atual da empresa; na instalação Azure nova podem mudar. A semente deve casar por id e, na falta, por nome, e o AM confirma.
 4. **Status "Refinamento Concluído" por nome**: acento e nome podem variar por projeto; preferir status id configurável por squad.
 5. Título editado à mão fora do padrão do Poker → item "sem horas no título"; mostrar e deixar contar pelas subtarefas.
 6. Concorrência na Distribuição (dois DEVs, encadeamento empurrando QA): `@Version` + 409 + refetch.
-7. Rate limit do Jira Server/DC da TOTVS desconhecido; lotes de 50 e intervalo de 5 min por squad.
+7. Rate limit do Jira Server/DC da empresa desconhecido; lotes de 50 e intervalo de 5 min por squad.
 8. Credencial: sync usa o token do dono do sync da squad (`syncOwnerUserId`); se ele sair, o planner para. Mesmo risco do sync atual.
 9. Datas como `varchar` no snapshot vs `date` nas tabelas novas: converter na borda.
 10. Limite de 300 req/min por IP do backend pode atingir a sala com muitos refetches; o evento WS deve carregar `scope` para refetch parcial.

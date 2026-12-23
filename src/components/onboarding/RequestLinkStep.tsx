@@ -149,7 +149,7 @@ export function RequestLinkStep({ target, defaultEmail, onBack, onSent }: Props)
                     )}
                   >
                     {r}
-                    {on && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} />}
+                    {on && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} />}
                   </button>
                 );
               })}

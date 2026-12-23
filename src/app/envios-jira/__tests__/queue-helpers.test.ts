@@ -62,7 +62,7 @@ describe('fila de envios ao Jira: ações permitidas', () => {
 
 describe('fila de envios ao Jira: textos', () => {
   it('monta o link da issue no Jira e recusa chave ou domínio estranhos', () => {
-    expect(jiraIssueUrl('jiraproducao.totvs.com.br', 'ddwmissi-5909')).toBe('https://jiraproducao.totvs.com.br/browse/DDWMISSI-5909');
+    expect(jiraIssueUrl('jiraproducao.example.com', 'ddwmissi-5909')).toBe('https://jiraproducao.example.com/browse/DDWMISSI-5909');
     expect(jiraIssueUrl('https://jira.x.com/', 'DDW-1')).toBe('https://jira.x.com/browse/DDW-1');
     expect(jiraIssueUrl(null, 'DDW-1')).toBeNull();
     expect(jiraIssueUrl('jira.x.com', 'nao e chave')).toBeNull();

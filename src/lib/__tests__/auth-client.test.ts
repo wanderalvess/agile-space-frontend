@@ -60,7 +60,7 @@ describe('auth-client - troca de usuário no mesmo navegador', () => {
   });
 
   it('apaga o token pessoal do Jira (PAT) no logout e na troca de conta, e preserva o token de sessão', () => {
-    localStorage.setItem('agile_jira_config_u1', JSON.stringify({ domain: 'jira.totvs.com.br', token: 'PAT-SECRETO' }));
+    localStorage.setItem('agile_jira_config_u1', JSON.stringify({ domain: 'jira.example.com', token: 'PAT-SECRETO' }));
     localStorage.setItem('agileSpace_jira_config', JSON.stringify({ domain: 'x', token: 'PAT-LEGADO' }));
     localStorage.setItem('agile_tdn_config_u1', '{}');
     setAuthToken('sessao');

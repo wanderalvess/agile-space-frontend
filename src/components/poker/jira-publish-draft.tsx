@@ -167,7 +167,7 @@ export function JiraPublishEditor({ draft, onChange, idPrefix }: { draft: JiraDr
         <div className="flex flex-wrap items-center gap-2.5">
           <label id={`${idPrefix}-rename`} className="flex items-center gap-2.5 text-sm font-semibold">
             <input type="checkbox" className={CHECK} checked={draft.renameEnabled} onChange={(e) => onChange({ ...draft, renameEnabled: e.target.checked })} />
-            Renomear a issue pai <span className="font-mono text-xs text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{preview.parentKey}</span>
+            Renomear a issue pai <span className="font-mono text-xs text-primary [.theme-azul:not(.dark)_&]:text-foreground">{preview.parentKey}</span>
           </label>
           <span className="flex-1" />
           <span className="text-xs text-muted-foreground">Só o título muda; nenhum outro campo</span>

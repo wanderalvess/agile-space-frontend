@@ -157,7 +157,7 @@ describe('limpeza da marcação do Jira e limite da sugestão', () => {
     expect(problemOf('Antes !print.png! depois')).toBe('Antes depois');
     expect(problemOf('Antes _image-2026-02-03.png|width=707,height=126!_ depois')).toBe('Antes depois');
     expect(problemOf('Como _Gestor de Varejo_')).toBe('Como Gestor de Varejo');
-    expect(problemOf('veja [o manual|https://tdn.totvs.com/x]')).toBe('veja o manual');
+    expect(problemOf('veja [o manual|https://tdn.example.com/x]')).toBe('veja o manual');
     expect(problemOf('tabela PROCESSO_CARGA_INT e arquivo.png')).toBe('tabela PROCESSO_CARGA_INT e arquivo.png');
   });
 

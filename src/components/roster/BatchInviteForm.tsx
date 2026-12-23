@@ -92,7 +92,7 @@ hugo@parceiro.com;QA`}
   if (batch.phase === 'running') {
     return (
       <div role="status" className="flex flex-col items-center gap-3 py-10 text-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary motion-reduce:animate-none [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={ICON_STROKE} aria-hidden="true" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary motion-reduce:animate-none [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={ICON_STROKE} aria-hidden="true" />
         <span className="text-sm font-semibold text-foreground">Gerando links: {batch.progress.done} de {batch.progress.total}</span>
         <span className="text-xs text-muted-foreground">Três de cada vez, para não passar do limite de requisições do servidor.</span>
       </div>

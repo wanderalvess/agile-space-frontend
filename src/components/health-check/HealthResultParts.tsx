@@ -170,7 +170,7 @@ export function FocusCard({ focus, planCreated, onPlan }: { focus: DimensionStat
   return (
     <section aria-label="Sugestão de foco" className={cn(CARD, 'flex flex-col gap-3 border-l-4 border-l-primary')}>
       <h2 className="m-0 flex items-center gap-2 text-base font-bold">
-        <Target className="h-4 w-4 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" /> Sugestão de foco
+        <Target className="h-4 w-4 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" /> Sugestão de foco
       </h2>
       <p className="m-0 text-sm leading-relaxed">
         {focus ? (

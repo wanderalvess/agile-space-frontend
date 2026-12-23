@@ -100,7 +100,7 @@ function LinkDialogBody({ open, onOpenChange, initial, hasLink, onApply, onRemov
               setHref(e.target.value);
               if (error) setError('');
             }}
-            placeholder="https://tdn.totvs.com/"
+            placeholder="https://"
             autoComplete="off"
             inputMode="url"
             aria-invalid={error ? true : undefined}

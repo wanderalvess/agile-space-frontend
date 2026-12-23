@@ -36,7 +36,7 @@ function PokerArt() {
       <motion.span
         variants={{ hover: { y: -4 } }}
         transition={SOFT}
-        className="absolute z-10 flex h-[84px] w-[58px] flex-col items-center justify-between rounded-xl border border-primary/40 bg-primary p-2 text-2xl font-bold text-primary-foreground shadow-xl shadow-primary/25 [.theme-totvs:not(.dark)_&]:text-foreground"
+        className="absolute z-10 flex h-[84px] w-[58px] flex-col items-center justify-between rounded-xl border border-primary/40 bg-primary p-2 text-2xl font-bold text-primary-foreground shadow-xl shadow-primary/25 [.theme-azul:not(.dark)_&]:text-foreground"
       >
         <span className="self-start text-xs leading-none opacity-80">5</span>
         <span className="leading-none">5</span>
@@ -82,7 +82,7 @@ function ShowcaseArt() {
     >
       <span className="flex items-start justify-between">
         <span className="flex flex-col">
-          <span className="text-xs font-bold uppercase leading-none tracking-wide text-primary [.theme-totvs:not(.dark)_&]:text-foreground">Review da sprint</span>
+          <span className="text-xs font-bold uppercase leading-none tracking-wide text-primary [.theme-azul:not(.dark)_&]:text-foreground">Review da sprint</span>
           <span className="mt-1 text-xs font-bold uppercase leading-none tracking-tight text-foreground">Entregas</span>
         </span>
         <span className="flex gap-0.5" aria-hidden="true">
@@ -93,7 +93,7 @@ function ShowcaseArt() {
       </span>
       <span className="flex items-end justify-between border-t border-border pt-2">
         <span className="h-1.5 w-16 rounded-full bg-muted" />
-        <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground">Teatro</span>
+        <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground">Teatro</span>
       </span>
     </motion.span>
   );
@@ -140,7 +140,7 @@ function BrainArt() {
       <motion.span
         variants={{ hover: { y: -5 } }}
         transition={SOFT}
-        className="absolute z-10 flex h-10 w-[116px] items-center justify-center rounded-full border border-primary/40 bg-primary px-3 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/25 [.theme-totvs:not(.dark)_&]:text-foreground"
+        className="absolute z-10 flex h-10 w-[116px] items-center justify-center rounded-full border border-primary/40 bg-primary px-3 text-xs font-bold text-primary-foreground shadow-lg shadow-primary/25 [.theme-azul:not(.dark)_&]:text-foreground"
       >
         Mais votada
       </motion.span>

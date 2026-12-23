@@ -133,7 +133,7 @@ export function RoomTimer({
               <DropdownMenuItem
                 key={d}
                 onClick={() => onSetDuration(d)}
-                className={cn('text-sm tabular-nums max-sm:min-h-11', initial === d && 'font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground')}
+                className={cn('text-sm tabular-nums max-sm:min-h-11', initial === d && 'font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground')}
               >
                 {d / 60} {d === 60 ? 'minuto' : 'minutos'}
               </DropdownMenuItem>

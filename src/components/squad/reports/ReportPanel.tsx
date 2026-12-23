@@ -391,7 +391,7 @@ export function ReportPanel({ id, ctx, className, showConclusion = true, showWhe
                 <p className="mt-3 text-[13px]">
                   <Link
                     href={questionHref('discrepancias', { tipo: SEM_ESTIMATIVA })}
-                    className="font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+                    className="font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
                   >
                     Ver itens sem estimativa
                   </Link>

@@ -19,11 +19,11 @@ const none: ApprovalAccess = { canApprove: false, canApproveLeadership: false };
 
 const req = (over: Partial<SquadLinkRequest> = {}): SquadLinkRequest => ({
   id: 'r1',
-  requester: { id: 'u1', name: 'Ana Paula', email: 'ana@totvs.com.br' },
+  requester: { id: 'u1', name: 'Ana Paula', email: 'ana@example.com' },
   projectKey: 'DDWMISSI',
   kind: 'CONTRIBUTOR',
   requestedRoleName: 'Developer',
-  emailInJira: 'ana.n@totvs.com.br',
+  emailInJira: 'ana.n@example.com',
   status: 'PENDING',
   createdAt: '2026-10-17T12:00:00Z',
   ...over,
@@ -89,8 +89,8 @@ describe('textos do pedido', () => {
   });
 
   it('o detalhe mostra a linha pedida, o e-mail do Jira e a mensagem', () => {
-    expect(requestDetail(req({ memberName: 'Ana P.', message: 'oi' }))).toBe('Pede para assumir a linha “Ana P.” do time. E-mail no Jira: ana.n@totvs.com.br. “oi”');
-    expect(requestDetail(req())).toBe('Não aparece na lista do time. E-mail no Jira: ana.n@totvs.com.br.');
+    expect(requestDetail(req({ memberName: 'Ana P.', message: 'oi' }))).toBe('Pede para assumir a linha “Ana P.” do time. E-mail no Jira: ana.n@example.com. “oi”');
+    expect(requestDetail(req())).toBe('Não aparece na lista do time. E-mail no Jira: ana.n@example.com.');
   });
 });
 

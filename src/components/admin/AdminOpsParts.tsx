@@ -77,7 +77,7 @@ export function ChipGroup<T extends string>({
               'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-semibold transition-colors duration-fast max-sm:h-11',
               FOCUS_RING,
               on
-                ? cn('border-primary/50 text-primary [.theme-totvs:not(.dark)_&]:text-foreground', BRAND_TINT)
+                ? cn('border-primary/50 text-primary [.theme-azul:not(.dark)_&]:text-foreground', BRAND_TINT)
                 : 'border-border bg-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground',
             )}
           >

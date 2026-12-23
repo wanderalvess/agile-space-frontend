@@ -15,7 +15,7 @@ const failedJob: JiraPublishJob = {
 
 function setup(over: Partial<React.ComponentProps<typeof JiraJobCard>> = {}) {
   const handlers = { onRetry: vi.fn(), onVerify: vi.fn(), onDiscard: vi.fn(), onToggleLog: vi.fn() };
-  render(<ul><JiraJobCard job={failedJob} jiraDomain="jiraproducao.totvs.com.br" logOpen={false} {...handlers} {...over} /></ul>);
+  render(<ul><JiraJobCard job={failedJob} jiraDomain="jiraproducao.example.com" logOpen={false} {...handlers} {...over} /></ul>);
   return handlers;
 }
 
@@ -28,7 +28,7 @@ describe('JiraJobCard', () => {
     expect(screen.getByText('2 tentativas')).toBeTruthy();
     expect(screen.getByText('1/2 passos')).toBeTruthy();
     const link = screen.getByRole('link', { name: /DDWMISSI-5909/ });
-    expect(link.getAttribute('href')).toBe('https://jiraproducao.totvs.com.br/browse/DDWMISSI-5909');
+    expect(link.getAttribute('href')).toBe('https://jiraproducao.example.com/browse/DDWMISSI-5909');
     expect(screen.getByText(/por Wanderson/)).toBeTruthy();
   });
 

@@ -58,20 +58,20 @@ describe('parseBatchInvites', () => {
   it('lê e-mail;papel com cabeçalho e valida cada linha', () => {
     const csv = [
       'e-mail;papel',
-      'carla.mendes@totvs.com.br;Developer',
-      'diego.alves@totvs.com.br;UX/Designer',
+      'carla.mendes@example.com;Developer',
+      'diego.alves@example.com;UX/Designer',
       'iara.lopes;Developer',
-      'jonas.reis@totvs.com.br;Agile Master',
-      'Carla.Mendes@totvs.com.br;QA',
+      'jonas.reis@example.com;Agile Master',
+      'Carla.Mendes@example.com;QA',
     ].join('\r\n');
     const r = parseBatchInvites(csv);
     if (typeof r === 'string') throw new Error(r);
     expect(r.rows.map((x) => [x.email, x.role, x.validation, x.line])).toEqual([
-      ['carla.mendes@totvs.com.br', 'Developer', 'ready', 2],
-      ['diego.alves@totvs.com.br', 'UX/Designer', 'ready', 3],
+      ['carla.mendes@example.com', 'Developer', 'ready', 2],
+      ['diego.alves@example.com', 'UX/Designer', 'ready', 3],
       ['iara.lopes', 'Developer', 'invalid-email', 4],
-      ['jonas.reis@totvs.com.br', null, 'role-not-allowed', 5],
-      ['carla.mendes@totvs.com.br', 'QA', 'duplicate', 6],
+      ['jonas.reis@example.com', null, 'role-not-allowed', 5],
+      ['carla.mendes@example.com', 'QA', 'duplicate', 6],
     ]);
   });
 

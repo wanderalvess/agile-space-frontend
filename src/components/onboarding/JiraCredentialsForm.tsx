@@ -77,7 +77,7 @@ export function JiraCredentialsForm({
             id="jira-dominio"
             value={domain}
             onChange={(e) => onDomainChange(e.target.value)}
-            placeholder="jiraproducao.totvs.com.br"
+            placeholder="jira.suaempresa.com.br"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -156,7 +156,7 @@ export function JiraCredentialsForm({
         <ol className="flex flex-col gap-2.5">
           {TOKEN_STEPS.map((text, i) => (
             <li key={text} className="flex gap-2.5">
-              <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+              <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
                 {i + 1}
               </span>
               <span className="text-[13px] leading-relaxed text-muted-foreground">{text}</span>
@@ -176,7 +176,7 @@ export function JiraCredentialsForm({
             <button
               type="button"
               onClick={skipAction.onClick}
-              className="rounded-sm text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+              className="rounded-sm text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground"
             >
               {skipAction.label}
             </button>

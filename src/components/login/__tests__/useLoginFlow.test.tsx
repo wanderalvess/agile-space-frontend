@@ -27,7 +27,7 @@ async function signUp(activeProjectId: string | null) {
   act(() => result.current.switchMode('register'));
   act(() => {
     result.current.setters.name('Ana Lima');
-    result.current.setters.email('ana.lima@totvs.com.br');
+    result.current.setters.email('ana.lima@example.com');
     result.current.setters.password('SenhaForte123');
     result.current.setters.confirm('SenhaForte123');
   });

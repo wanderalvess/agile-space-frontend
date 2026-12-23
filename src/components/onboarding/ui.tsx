@@ -105,7 +105,7 @@ export function SmallButton({ className, ...props }: React.ComponentProps<typeof
   return <Button type="button" variant="outline" className={cn('h-8 rounded-[10px] px-3 text-[13px] font-semibold', className)} {...props} />;
 }
 
-/** Texto de marca legível em todos os temas (no TOTVS claro vira o texto padrão). */
+/** Texto de marca legível em todos os temas (no Azul claro vira o texto padrão). */
 export const BRAND_LINK = cn('rounded-sm text-sm font-semibold hover:underline', BRAND_TEXT, FOCUS_RING);
 
 /** Lista com borda, separadores e rolagem opcional. */

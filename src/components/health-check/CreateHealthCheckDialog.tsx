@@ -617,7 +617,7 @@ export function CreateHealthCheckDialog({ open, onOpenChange, onCreateBoard, isC
             <ol className="m-0 flex list-none flex-col gap-2 p-0">
               {dimensions.map((d, i) => (
                 <li key={d.key} className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-3">
-                  <span aria-hidden="true" className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold tabular-nums text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">{i + 1}</span>
+                  <span aria-hidden="true" className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold tabular-nums text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">{i + 1}</span>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <input
                       value={d.title}

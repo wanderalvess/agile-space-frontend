@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { JiraCredentialsForm } from '../JiraCredentialsForm';
 
 const props = {
-  domain: 'jiraproducao.totvs.com.br',
+  domain: 'jiraproducao.example.com',
   keys: 'DDWMISSI',
   token: '',
   errors: {},

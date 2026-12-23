@@ -295,7 +295,7 @@ export function FinishSessionDialog({ open, onOpenChange, issues, rounds, onConf
 
         {jira && withKey > 0 && (
           <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 px-3.5 py-3">
-            <span aria-hidden="true" className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+            <span aria-hidden="true" className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-primary/10 text-primary [.theme-azul:not(.dark)_&]:text-foreground">
               <Send className="h-4 w-4" strokeWidth={1.5} />
             </span>
             <span className="flex flex-col gap-0.5">

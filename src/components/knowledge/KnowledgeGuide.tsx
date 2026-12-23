@@ -32,14 +32,14 @@ export function KnowledgeGuide({ open, onOpenChange }: KnowledgeGuideProps) {
     {
       title: "Busca Inteligente",
       icon: Search,
-      color: "text-primary [.theme-totvs:not(.dark)_&]:text-foreground",
+      color: "text-primary [.theme-azul:not(.dark)_&]:text-foreground",
       bg: "bg-primary/10 dark:bg-primary/15",
       description: "Encontre informações de forma simples e direta pelo significado. O sistema compreende o contexto da sua pergunta e vasculha toda a base de conhecimento."
     },
     {
       title: "Gestão de Ativos",
       icon: Database,
-      color: "text-primary [.theme-totvs:not(.dark)_&]:text-foreground",
+      color: "text-primary [.theme-azul:not(.dark)_&]:text-foreground",
       bg: "bg-primary/10 dark:bg-primary/15",
       description: "Centralize manuais, documentos de processos e rotinas da squad. Transforme arquivos estáticos em uma base de consulta viva e interativa."
     },
@@ -62,12 +62,12 @@ export function KnowledgeGuide({ open, onOpenChange }: KnowledgeGuideProps) {
           </div>
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-4">
-               <Badge variant="outline" className="border-primary/50 text-primary [.theme-totvs:not(.dark)_&]:text-foreground bg-primary/10 text-xs font-bold tracking-normal px-3 py-1">
+               <Badge variant="outline" className="border-primary/50 text-primary [.theme-azul:not(.dark)_&]:text-foreground bg-primary/10 text-xs font-bold tracking-normal px-3 py-1">
                   Base de Conhecimento
                </Badge>
             </div>
             <SheetTitle className="text-3xl font-bold tracking-tighter text-foreground flex items-center gap-3">
-               <BrainCircuit className="h-6 w-6 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" />
+               <BrainCircuit className="h-6 w-6 text-primary [.theme-azul:not(.dark)_&]:text-foreground" />
                Guia da Base de Conhecimento
             </SheetTitle>
             <SheetDescription className="text-muted-foreground font-medium text-xs mt-2">
@@ -114,10 +114,10 @@ export function KnowledgeGuide({ open, onOpenChange }: KnowledgeGuideProps) {
             {/* ALERT BOX */}
             <div className="p-6 bg-primary rounded-2xl text-primary-foreground shadow-xl shadow-primary/20 flex gap-4 items-center">
                <div className="w-12 h-12 bg-card/10 rounded-xl flex items-center justify-center shrink-0">
-                  <ShieldCheck className="h-6 w-6 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" />
+                  <ShieldCheck className="h-6 w-6 text-primary [.theme-azul:not(.dark)_&]:text-foreground" />
                </div>
                <div className="space-y-1">
-                  <p className="text-xs font-bold tracking-normal text-primary [.theme-totvs:not(.dark)_&]:text-foreground">Privacidade Total</p>
+                  <p className="text-xs font-bold tracking-normal text-primary [.theme-azul:not(.dark)_&]:text-foreground">Privacidade Total</p>
                   <p className="text-xs font-medium leading-relaxed opacity-90">
                      "Seus dados são processados de forma isolada. A Portal Tech V&D não utiliza seu conhecimento para treinar modelos globais."
                   </p>
@@ -131,7 +131,7 @@ export function KnowledgeGuide({ open, onOpenChange }: KnowledgeGuideProps) {
                  asChild
                >
                  <a href="/manual#knowledge">
-                   <Zap className="h-4 w-4 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" /> Acessar Manual Completo
+                   <Zap className="h-4 w-4 text-primary [.theme-azul:not(.dark)_&]:text-foreground" /> Acessar Manual Completo
                  </a>
                </Button>
             </div>

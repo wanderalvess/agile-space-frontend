@@ -32,14 +32,14 @@ afterEach(cleanup);
 describe('SystemConfigProvider', () => {
   it('guarda só nome da empresa e cor primária; chaves antigas do servidor são ignoradas', async () => {
     mocks.getSystemConfig.mockResolvedValue({
-      companyName: 'TOTVS Tech',
+      companyName: 'Empresa Tech',
       primaryColor: '#123456',
       logoUrl: 'https://x/logo.png',
       allowAnonymous: 'false',
       maintenanceMode: 'true',
     });
     renderProvider();
-    expect(await loaded()).toEqual({ companyName: 'TOTVS Tech', primaryColor: '#123456' });
+    expect(await loaded()).toEqual({ companyName: 'Empresa Tech', primaryColor: '#123456' });
   });
 
   it('sem resposta do servidor, usa os padrões', async () => {

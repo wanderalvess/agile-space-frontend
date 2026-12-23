@@ -231,7 +231,7 @@ function ActionCard({
           </button>
         )}
         {!hidden && !isEditing && idea.content.length > 100 && (
-          <button type="button" onClick={() => setIsExpanded((v) => !v)} aria-expanded={isExpanded} className="mt-1.5 rounded text-xs font-semibold text-primary hover:underline [.theme-totvs:not(.dark)_&]:text-foreground">
+          <button type="button" onClick={() => setIsExpanded((v) => !v)} aria-expanded={isExpanded} className="mt-1.5 rounded text-xs font-semibold text-primary hover:underline [.theme-azul:not(.dark)_&]:text-foreground">
             {isExpanded ? 'Ver menos' : 'Ver tudo'}
           </button>
         )}

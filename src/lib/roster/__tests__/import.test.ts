@@ -21,9 +21,9 @@ const m = (over: Partial<SquadMember>): SquadMember => ({
 });
 
 const team: SquadMember[] = [
-  m({ jiraAccountId: 'ana.ribeiro', displayName: 'Ana Ribeiro', email: 'ana.ribeiro@totvs.com.br', role: 'Developer', capacityHoursPerDay: 5.5 }),
-  m({ jiraAccountId: 'bruno', displayName: 'Bruno Teixeira', email: 'bruno@totvs.com.br', role: 'QA', capacityHoursPerDay: 6.5 }),
-  m({ jiraAccountId: 'carla', displayName: 'Carla Mendes', email: 'carla@totvs.com.br', role: 'Developer', capacityHoursPerDay: 7 }),
+  m({ jiraAccountId: 'ana.ribeiro', displayName: 'Ana Ribeiro', email: 'ana.ribeiro@example.com', role: 'Developer', capacityHoursPerDay: 5.5 }),
+  m({ jiraAccountId: 'bruno', displayName: 'Bruno Teixeira', email: 'bruno@example.com', role: 'QA', capacityHoursPerDay: 6.5 }),
+  m({ jiraAccountId: 'carla', displayName: 'Carla Mendes', email: 'carla@example.com', role: 'Developer', capacityHoursPerDay: 7 }),
 ];
 
 const ok = (r: ReturnType<typeof parseRosterImport>): ImportParseResult => {
@@ -33,8 +33,8 @@ const ok = (r: ReturnType<typeof parseRosterImport>): ImportParseResult => {
 
 describe('findMemberMatch', () => {
   it('ID vence e-mail, e-mail vence nome', () => {
-    expect(findMemberMatch(team, { id: 'BRUNO', email: 'ana.ribeiro@totvs.com.br', name: 'Carla Mendes' })).toMatchObject({ by: 'id', member: { jiraAccountId: 'bruno' } });
-    expect(findMemberMatch(team, { id: '', email: 'ANA.RIBEIRO@totvs.com.br', name: 'Carla Mendes' })).toMatchObject({ by: 'email', member: { jiraAccountId: 'ana.ribeiro' } });
+    expect(findMemberMatch(team, { id: 'BRUNO', email: 'ana.ribeiro@example.com', name: 'Carla Mendes' })).toMatchObject({ by: 'id', member: { jiraAccountId: 'bruno' } });
+    expect(findMemberMatch(team, { id: '', email: 'ANA.RIBEIRO@example.com', name: 'Carla Mendes' })).toMatchObject({ by: 'email', member: { jiraAccountId: 'ana.ribeiro' } });
     expect(findMemberMatch(team, { id: 'zzz', email: 'nao@existe.com', name: 'carla  mendes'.replace('  ', ' ') })).toMatchObject({ by: 'name', member: { jiraAccountId: 'carla' } });
   });
 
@@ -49,8 +49,8 @@ describe('parseRosterImport', () => {
   it('lê planilha com vírgula (a que a própria tela exporta)', () => {
     const csv = [
       'JiraAccountId,Nome,Email,Funcao,Horas_Sugeridas_Sistema_Dia,Horas_Reais_Gestor_Dia,Fonte_Carga_Horaria,Observacoes',
-      '"ana.ribeiro","Ana Ribeiro","ana.ribeiro@totvs.com.br","Developer",6,6,"MANUAL_OVERRIDE","ok"',
-      '"bruno","Bruno Teixeira","bruno@totvs.com.br","QA",6.5,6.5,"SYSTEM",""',
+      '"ana.ribeiro","Ana Ribeiro","ana.ribeiro@example.com","Developer",6,6,"MANUAL_OVERRIDE","ok"',
+      '"bruno","Bruno Teixeira","bruno@example.com","QA",6.5,6.5,"SYSTEM",""',
     ].join('\n');
     const r = ok(parseRosterImport(csv, team, 6));
     expect(r.delimiter).toBe(',');
@@ -67,7 +67,7 @@ describe('parseRosterImport', () => {
       'JiraAccountId;Nome;Email;Funcao;Horas_Sugeridas_Sistema_Dia;Horas_Reais_Gestor_Dia',
       ';Linha Quebrada;sem-email;Developer;;abc',
       'bruno;Bruno Teixeira;sem-email;QA;;7',
-      ';Nova Pessoa;nova@totvs.com.br;Developer;;6',
+      ';Nova Pessoa;nova@example.com;Developer;;6',
     ].join('\n');
     const r = ok(parseRosterImport(csv, team, 6));
     expect(r.skipped).toBe(1);
@@ -76,18 +76,18 @@ describe('parseRosterImport', () => {
       ['Nova Pessoa', 'new'],
     ]);
     // o e-mail inválido da linha de quem já existe não sobrescreve o e-mail cadastrado
-    expect(r.rows[0].email).toBe('bruno@totvs.com.br');
+    expect(r.rows[0].email).toBe('bruno@example.com');
   });
 
   it('lê planilha do Excel em português (; e vírgula decimal)', () => {
-    const csv = ['JiraAccountId;Nome;Email;Funcao;Horas_Sugeridas_Sistema_Dia;Horas_Reais_Gestor_Dia', 'carla;Carla Mendes;carla@totvs.com.br;Developer;6;7,5'].join('\r\n');
+    const csv = ['JiraAccountId;Nome;Email;Funcao;Horas_Sugeridas_Sistema_Dia;Horas_Reais_Gestor_Dia', 'carla;Carla Mendes;carla@example.com;Developer;6;7,5'].join('\r\n');
     const r = ok(parseRosterImport(csv, team, 6));
     expect(r.delimiter).toBe(';');
     expect(r.rows[0]).toMatchObject({ jiraAccountId: 'carla', importedCapacity: 7.5, status: 'changed', matchedBy: 'id', currentCapacity: 7 });
   });
 
   it('pelo cabeçalho, a ordem das colunas pode ser outra', () => {
-    const csv = ['Horas;Nome;E-mail', '8;Bruno Teixeira;bruno@totvs.com.br'].join('\n');
+    const csv = ['Horas;Nome;E-mail', '8;Bruno Teixeira;bruno@example.com'].join('\n');
     const r = ok(parseRosterImport(csv, team, 6));
     expect(r.rows[0]).toMatchObject({ jiraAccountId: 'bruno', matchedBy: 'email', importedCapacity: 8, capacityKept: false, status: 'changed' });
   });
@@ -128,7 +128,7 @@ describe('parseRosterImport', () => {
     const csv = [
       'id;nome;email;funcao;sug;real',
       'ana.ribeiro;;;;;5,5',
-      ';;bruno@totvs.com.br;;;6,5',
+      ';;bruno@example.com;;;6,5',
       ';Carla Mendes;;;;8',
       ';Pessoa Nova;;;;6',
     ].join('\n');
@@ -168,7 +168,7 @@ describe('exportação e modelo', () => {
     ]);
     expect(csv.startsWith('﻿JiraAccountId,Nome')).toBe(true);
     const { rows } = parseCsv(csv);
-    expect(rows[1]).toEqual(['ana.ribeiro', 'Ana Ribeiro', 'ana.ribeiro@totvs.com.br', 'Developer', '6', '5.5', 'MANUAL_OVERRIDE', 'Silva, Ana']);
+    expect(rows[1]).toEqual(['ana.ribeiro', 'Ana Ribeiro', 'ana.ribeiro@example.com', 'Developer', '6', '5.5', 'MANUAL_OVERRIDE', 'Silva, Ana']);
   });
 
   it('o modelo baixado volta pelo importador (com ; e vírgula decimal)', () => {
@@ -195,9 +195,9 @@ describe('pessoas duplicadas na planilha', () => {
   });
 
   it('reimportar quem já está na squad reaproveita o ID existente e grava o e-mail normalizado', () => {
-    const r = ok(parseRosterImport(csv([';Ana Ribeiro; ANA.RIBEIRO@totvs.com.br ;Developer;5,5']), team, 6));
+    const r = ok(parseRosterImport(csv([';Ana Ribeiro; ANA.RIBEIRO@example.com ;Developer;5,5']), team, 6));
     expect(r.rows[0]).toMatchObject({ status: 'unchanged', matchedBy: 'email', jiraAccountId: 'ana.ribeiro' });
-    expect(buildImportMembers(r.rows, 'S', 6, () => 6)[0]).toMatchObject({ jiraAccountId: 'ana.ribeiro', email: 'ana.ribeiro@totvs.com.br' });
+    expect(buildImportMembers(r.rows, 'S', 6, () => 6)[0]).toMatchObject({ jiraAccountId: 'ana.ribeiro', email: 'ana.ribeiro@example.com' });
   });
 
   it('quem é novo ganha o e-mail em minúsculas como ID (a mesma chave do cadastro manual)', () => {

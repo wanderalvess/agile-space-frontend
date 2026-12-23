@@ -174,7 +174,7 @@ const AsyncPokerRoomComponent = ({
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
               {pendingIssues.length === 0 && completedIssues.length === 0 ? (
                 <section className="flex flex-col items-center gap-5 py-24 text-center">
-                  <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/25 [.theme-totvs:not(.dark)_&]:text-foreground">
+                  <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/25 [.theme-azul:not(.dark)_&]:text-foreground">
                     <ModuleIcon module="poker" className="h-8 w-8" />
                   </span>
                   <h2 className="m-0 text-3xl font-bold tracking-tight">Nenhuma tarefa ainda</h2>
@@ -202,7 +202,7 @@ const AsyncPokerRoomComponent = ({
                         >
                           <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                             <span className="flex items-center gap-2">
-                              {issue.key && <span className="text-xs font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{issue.key}</span>}
+                              {issue.key && <span className="text-xs font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{issue.key}</span>}
                               <span className="truncate text-base font-semibold">{issue.title}</span>
                               {myVoteValue && !isRevealed && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} aria-label="Você já votou" />}
                             </span>

@@ -113,7 +113,7 @@ export function TaskCardExecutionDetails({ task, onUpdate, sessionId, onUploadFi
                       onClick={() => setEvidence({ evidencePreference: opt.value })}
                       className={cn(
                         'flex h-7 items-center gap-1 rounded-md px-2 text-xs font-semibold transition-colors max-sm:h-11',
-                        on ? 'bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                        on ? 'bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                         FOCUS_RING
                       )}
                     >

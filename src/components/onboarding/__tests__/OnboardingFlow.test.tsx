@@ -62,7 +62,7 @@ beforeEach(() => {
   mocks.search.results = [roster];
   mocks.auth = {
     // Conta sem nenhuma squad: cai no onboarding.
-    session: { id: 'u1', name: 'Ana Souza', email: 'ana@totvs.com.br', role: 'MEMBER', activeProjectId: '' },
+    session: { id: 'u1', name: 'Ana Souza', email: 'ana@example.com', role: 'MEMBER', activeProjectId: '' },
     isLoading: false,
     logout: vi.fn(),
     createProject: mocks.createProject,

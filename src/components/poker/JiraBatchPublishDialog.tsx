@@ -209,7 +209,7 @@ export function JiraBatchPublishDialog({ roomId, issues, open, onOpenChange, job
                     />
                     <button type="button" onClick={() => setCurrentId(i.id)} aria-current={active} className={cn('flex min-w-0 flex-1 flex-col gap-1.5 rounded text-left', FOCUS_RING)}>
                       <span className="flex items-center gap-2 text-xs">
-                        <span className="font-bold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{i.key}</span>
+                        <span className="font-bold text-primary [.theme-azul:not(.dark)_&]:text-foreground">{i.key}</span>
                         <span className="flex-1" />
                         <span className={cn(BADGE, badge.cls)}>{badge.text}</span>
                       </span>
@@ -336,7 +336,7 @@ function SendingView({ open, onOpenChange, issues, sendingIndex, jobByIssue, job
                 <span aria-hidden="true" className={cn('flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] text-sm font-bold', tone.icon)}>
                   {state === 'done' ? <Check className="h-4 w-4" strokeWidth={2} /> : state === 'run' ? <Loader2 className="h-4 w-4 animate-spin" /> : state === 'err' ? '!' : '…'}
                 </span>
-                <span className="w-32 shrink-0 text-[13px] font-bold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{i.key}</span>
+                <span className="w-32 shrink-0 text-[13px] font-bold text-primary [.theme-azul:not(.dark)_&]:text-foreground">{i.key}</span>
                 <span className="min-w-0 flex-1 truncate text-sm" title={i.title}>{i.title}</span>
                 <span className="whitespace-nowrap text-xs text-muted-foreground">{steps.length > 0 ? `${doneSteps} de ${steps.length} passos` : state === 'wait' ? 'aguardando' : ''}</span>
                 <span className={cn(BADGE, tone.badge)}>{tone.text}</span>
@@ -369,7 +369,7 @@ function SendingView({ open, onOpenChange, issues, sendingIndex, jobByIssue, job
                       ? 'Não deu para começar o envio desta tarefa. Abra pelo relatório e tente de novo.'
                       : `${errorStep ? `${stepLabel(errorStep, steps)}: ` : ''}${errorStep?.errorMessage ?? job?.errorMessage ?? 'o Jira recusou o passo.'} Os passos já feitos ficam; a nova tentativa começa daqui.`}
                   </span>
-                  <Link href="/squad/configuracoes/sub-tarefas" className={cn('whitespace-nowrap text-[13px] font-medium text-primary underline-offset-2 hover:underline [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}>
+                  <Link href="/squad/configuracoes/sub-tarefas" className={cn('whitespace-nowrap text-[13px] font-medium text-primary underline-offset-2 hover:underline [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}>
                     Corrigir em Sub-tarefas do time
                   </Link>
                   {job && (

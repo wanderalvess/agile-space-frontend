@@ -38,7 +38,7 @@ export const COLUMN_TONES: Record<RetroColumnTheme, ColumnTone> = {
     icon: ListChecks,
     top: 'border-t-primary',
     text: BRAND_TEXT,
-    tint: 'bg-primary/10 dark:bg-primary/15 text-primary [.theme-totvs:not(.dark)_&]:text-foreground',
+    tint: 'bg-primary/10 dark:bg-primary/15 text-primary [.theme-azul:not(.dark)_&]:text-foreground',
     bar: 'bg-primary',
   },
   neutral: {

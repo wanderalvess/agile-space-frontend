@@ -212,7 +212,7 @@ export function TdnImportDialog({ open, onClose, onImportSuccess, importedIds = 
             exit={{ opacity: 0, y: -5 }}
             className="space-y-4"
           >
-            <div className="flex items-center gap-2 text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+            <div className="flex items-center gap-2 text-primary [.theme-azul:not(.dark)_&]:text-foreground">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               <span className="text-sm font-semibold">Credenciais de acesso</span>
             </div>
@@ -254,7 +254,7 @@ export function TdnImportDialog({ open, onClose, onImportSuccess, importedIds = 
                   >
                     <div className="min-w-0 flex-1 pr-4">
                       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-primary [.theme-totvs:not(.dark)_&]:text-foreground tracking-normal">
+                        <span className="text-xs font-bold text-primary [.theme-azul:not(.dark)_&]:text-foreground tracking-normal">
                           ID: {item.id}
                         </span>
                         {item.space && (
@@ -297,7 +297,7 @@ export function TdnImportDialog({ open, onClose, onImportSuccess, importedIds = 
                         title="Baixar Markdown (.md)"
                       >
                         {downloadingId === item.id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary [.theme-totvs:not(.dark)_&]:text-foreground" />
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary [.theme-azul:not(.dark)_&]:text-foreground" />
                         ) : (
                           <Download className="h-3.5 w-3.5" />
                         )}

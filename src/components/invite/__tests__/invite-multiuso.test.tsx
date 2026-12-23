@@ -27,14 +27,14 @@ describe('página do convite de equipe', () => {
 
   it('logado vê as vagas e aceita com um clique', () => {
     const onAccept = vi.fn();
-    render(<InviteAcceptView {...common} onAccept={onAccept} view="normal" invite={{ ...team, remainingUses: 1 }} email="ana@totvs.com.br" />);
+    render(<InviteAcceptView {...common} onAccept={onAccept} view="normal" invite={{ ...team, remainingUses: 1 }} email="ana@example.com" />);
     expect(screen.getAllByText(/1 vaga restante/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByText('Aceitar Convite'));
     expect(onAccept).toHaveBeenCalledOnce();
   });
 
   it('sem limite de pessoas', () => {
-    render(<InviteAcceptView {...common} view="normal" invite={{ ...team, remainingUses: null }} email="ana@totvs.com.br" />);
+    render(<InviteAcceptView {...common} view="normal" invite={{ ...team, remainingUses: null }} email="ana@example.com" />);
     expect(screen.getAllByText(/sem limite de pessoas/).length).toBeGreaterThan(0);
   });
 
@@ -55,7 +55,7 @@ describe('página do convite de equipe', () => {
   it('já é membro: avisa e leva à squad sem aceitar', () => {
     const onGoSquad = vi.fn();
     const onAccept = vi.fn();
-    render(<InviteAcceptView {...common} onAccept={onAccept} onGoSquad={onGoSquad} view="ja-membro" invite={{ ...team, alreadyMember: true }} email="ana@totvs.com.br" />);
+    render(<InviteAcceptView {...common} onAccept={onAccept} onGoSquad={onGoSquad} view="ja-membro" invite={{ ...team, alreadyMember: true }} email="ana@example.com" />);
     expect(screen.getByText('Você já faz parte desta squad')).toBeTruthy();
     expect(screen.queryByText('Aceitar Convite')).toBeNull();
     fireEvent.click(screen.getByText('Ir para a squad'));

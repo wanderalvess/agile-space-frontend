@@ -48,7 +48,7 @@ export function BrainstormGuide({ open, onOpenChange }: { open: boolean; onOpenC
           {BRAIN_STAGES.map((stage, i) => (
             <li key={stage.id} className="flex gap-3.5">
               <div className="flex flex-col items-center">
-                <span className="room-glow-ring flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground">{i + 1}</span>
+                <span className="room-glow-ring flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground">{i + 1}</span>
                 {i < BRAIN_STAGES.length - 1 && <span aria-hidden="true" className="min-h-4 w-0.5 flex-1 bg-border" />}
               </div>
               <div className="flex flex-col gap-1 pb-[18px]">

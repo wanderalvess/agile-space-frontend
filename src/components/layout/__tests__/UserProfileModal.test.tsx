@@ -78,7 +78,7 @@ vi.mock('@/components/layout/ChangePasswordSection', () => ({ ChangePasswordSect
 import { UserProfileModal } from '../UserProfileModal';
 import { requestProfileRow } from '@/components/profile/open-profile';
 
-const ana = { id: 'u1', name: 'Ana Ribeiro', email: 'ana@totvs.com.br', role: 'user', cargo: 'Developer', isGuest: false, squadId: 'FLUXOTST' };
+const ana = { id: 'u1', name: 'Ana Ribeiro', email: 'ana@example.com', role: 'user', cargo: 'Developer', isGuest: false, squadId: 'FLUXOTST' };
 
 beforeEach(() => {
   Object.values(h).forEach((v) => typeof v === 'function' && 'mockReset' in v && (v as ReturnType<typeof vi.fn>).mockReset());
@@ -109,7 +109,7 @@ describe('UserProfileModal: ficha única', () => {
     render(<UserProfileModal />);
     expect(screen.getByRole('button', { name: 'Trocar foto' })).toBeTruthy();
     expect(screen.getByText('Ana Ribeiro')).toBeTruthy();
-    expect(screen.getByText('ana@totvs.com.br')).toBeTruthy();
+    expect(screen.getByText('ana@example.com')).toBeTruthy();
     expect(screen.getByText('Developer')).toBeTruthy();
     expect(screen.getByText(/Fluxo Teste/).textContent).toContain('(ativa) e mais 1');
     expect(screen.getByText('Não conectado')).toBeTruthy();
@@ -270,11 +270,11 @@ describe('UserProfileModal: linha Jira', () => {
     h.getMyself.mockResolvedValue({ displayName: 'Ana R. Jira', accountId: 'acc1', emailAddress: 'ana@x.com', avatarUrls: {} });
     render(<UserProfileModal />);
     fireEvent.click(rowButton(/Conectar, Jira/));
-    fireEvent.change(screen.getByLabelText('Endereço do Jira'), { target: { value: 'totvs.atlassian.net' } });
+    fireEvent.change(screen.getByLabelText('Endereço do Jira'), { target: { value: 'empresa.atlassian.net' } });
     fireEvent.change(screen.getByLabelText('Token pessoal (PAT)'), { target: { value: 'segredo' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sincronizar com o Jira' }));
-    await waitFor(() => expect(h.getMyself).toHaveBeenCalledWith('totvs.atlassian.net', 'segredo'));
-    await waitFor(() => expect(h.saveSettings).toHaveBeenCalledWith({ domain: 'totvs.atlassian.net', token: 'segredo' }));
+    await waitFor(() => expect(h.getMyself).toHaveBeenCalledWith('empresa.atlassian.net', 'segredo'));
+    await waitFor(() => expect(h.saveSettings).toHaveBeenCalledWith({ domain: 'empresa.atlassian.net', token: 'segredo' }));
     expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Jira sincronizado' }));
     expect(await screen.findByText('Conta do Jira sincronizada')).toBeTruthy();
   });
@@ -350,12 +350,12 @@ describe('UserProfileModal: linha Jira', () => {
   });
 
   it('conectado: mostra "Conectado", "Gerenciar", o token salvo e remove o token', async () => {
-    h.jiraSettings = { domain: 'totvs.atlassian.net', token: 'tok' };
+    h.jiraSettings = { domain: 'empresa.atlassian.net', token: 'tok' };
     render(<UserProfileModal />);
     expect(screen.getByText('Conectado')).toBeTruthy();
     fireEvent.click(rowButton(/Gerenciar, Jira/));
     expect(screen.getByText('Token salvo')).toBeTruthy();
-    expect((screen.getByLabelText('Endereço do Jira') as HTMLInputElement).value).toBe('totvs.atlassian.net');
+    expect((screen.getByLabelText('Endereço do Jira') as HTMLInputElement).value).toBe('empresa.atlassian.net');
     fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
     await waitFor(() => expect(h.removeSettings).toHaveBeenCalled());
     expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Token do Jira removido' }));
@@ -384,8 +384,8 @@ describe('UserProfileModal: linhas Senha e Aparência', () => {
     fireEvent.click(rowButton(/Mudar, Aparência/));
     fireEvent.click(screen.getByRole('radio', { name: 'Escuro' }));
     expect(h.setMode).toHaveBeenCalledWith('dark');
-    fireEvent.click(screen.getByRole('radio', { name: /Corporativo/ }));
-    expect(h.setVariant).toHaveBeenCalledWith('totvs');
+    fireEvent.click(screen.getByRole('radio', { name: /Azul/ }));
+    expect(h.setVariant).toHaveBeenCalledWith('azul');
     expect(document.querySelector('a[href="/configuracoes"]')).toBeNull();
   });
 });

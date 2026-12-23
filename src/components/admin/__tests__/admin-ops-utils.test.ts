@@ -118,7 +118,7 @@ describe('Feedbacks: NPS e filtros', () => {
     { toolName: 'Portal', score: -1, comment: 'Filtrar por squad', userId: 'u3', status: 'OPEN' },
     { toolName: 'Poker', score: 8, comment: '', userId: 'u1', status: 'ARCHIVED' },
   ];
-  const names = buildNameIndex([{ id: 'u1', name: 'Ana Ribeiro', email: 'ana@totvs.com.br' }]);
+  const names = buildNameIndex([{ id: 'u1', name: 'Ana Ribeiro', email: 'ana@example.com' }]);
   const all = { search: '', status: 'all', tool: 'all', tab: 'all' as const };
   it('filtra por faixa, ferramenta, status e busca (inclusive pelo nome)', () => {
     expect(filterFeedbacks(items, { ...all, tab: 'promoters' }).length).toBe(1);
@@ -135,9 +135,9 @@ describe('Feedbacks: NPS e filtros', () => {
 
 describe('Auditoria: filtros no navegador', () => {
   const logs = [
-    { action: 'ApiKeys', performedBy: 'ana@totvs.com.br', details: 'NOVA API KEY CRIADA', createdAt: daysAgo(0.5) },
-    { action: 'ApiKeys', performedBy: 'bia@totvs.com.br', details: 'API KEY REVOGADA', createdAt: daysAgo(5) },
-    { action: 'SystemConfig', performedBy: 'ana@totvs.com.br', details: 'Manutenção ativada', createdAt: daysAgo(20) },
+    { action: 'ApiKeys', performedBy: 'ana@example.com', details: 'NOVA API KEY CRIADA', createdAt: daysAgo(0.5) },
+    { action: 'ApiKeys', performedBy: 'bia@example.com', details: 'API KEY REVOGADA', createdAt: daysAgo(5) },
+    { action: 'SystemConfig', performedBy: 'ana@example.com', details: 'Manutenção ativada', createdAt: daysAgo(20) },
     { action: 'admin', performedBy: 'system', details: '', createdAt: null },
   ];
   const base = { search: '', period: 'all', action: 'all', operator: 'all' };
@@ -149,14 +149,14 @@ describe('Auditoria: filtros no navegador', () => {
     expect(f({ period: '7d' }).length).toBe(2);
     expect(f({ period: '30d' }).length).toBe(3);
     expect(f({ action: 'ApiKeys' }).length).toBe(2);
-    expect(f({ operator: 'ana@totvs.com.br' }).length).toBe(2);
-    expect(f({ action: 'ApiKeys', operator: 'ana@totvs.com.br', period: '7d' })).toEqual(['NOVA API KEY CRIADA']);
+    expect(f({ operator: 'ana@example.com' }).length).toBe(2);
+    expect(f({ action: 'ApiKeys', operator: 'ana@example.com', period: '7d' })).toEqual(['NOVA API KEY CRIADA']);
   });
   it('a busca olha ação, operador, nome e detalhes', () => {
     expect(f({ search: 'revogada' }).length).toBe(1);
     expect(f({ search: 'systemconfig' }).length).toBe(1);
     expect(f({ search: 'bia@' }).length).toBe(1);
-    const names = buildNameIndex([{ id: 'x', email: 'bia@totvs.com.br', name: 'Bianca Dias' }]);
+    const names = buildNameIndex([{ id: 'x', email: 'bia@example.com', name: 'Bianca Dias' }]);
     expect(f({ search: 'bianca' }, names).length).toBe(1);
   });
   it('lista opções distintas e ordenadas', () => {
@@ -192,13 +192,13 @@ describe('CSV', () => {
 
 describe('Nomes no lugar de ID', () => {
   const idx = buildNameIndex([
-    { id: 'u1', name: 'Ana Ribeiro', email: 'Ana@totvs.com.br' },
+    { id: 'u1', name: 'Ana Ribeiro', email: 'Ana@example.com' },
     { id: 'u2', name: '  ' },
     { id: 'u3', name: 'Carla' },
   ]);
   it('resolve por id e por e-mail (sem diferenciar caixa)', () => {
     expect(resolveName(idx, 'u1')).toBe('Ana Ribeiro');
-    expect(resolveName(idx, 'ana@TOTVS.com.br')).toBe('Ana Ribeiro');
+    expect(resolveName(idx, 'ana@EXAMPLE.com')).toBe('Ana Ribeiro');
     expect(resolveName(idx, 'u2')).toBeNull();
     expect(resolveName(idx, 'zzz')).toBeNull();
   });
@@ -225,7 +225,7 @@ describe('Paginação e renovação de chave', () => {
 describe("creatorLabel: quem criou a sessão", () => {
   it("usa o nome; sem nome, o e-mail; sem nada resolvido, o começo do id", () => {
     expect(creatorLabel({ creatorId: "fc33a640-3a1b", creatorName: " Ana Souza " })).toBe("Ana Souza");
-    expect(creatorLabel({ creatorId: "helen.crystina@totvs.com.br", creatorName: null })).toBe("helen.crystina@totvs.com.br");
+    expect(creatorLabel({ creatorId: "helen.crystina@example.com", creatorName: null })).toBe("helen.crystina@example.com");
     expect(creatorLabel({ creatorId: "fc33a640-3a1b-4c2d", creatorName: "" })).toBe("fc33a640-3...");
     expect(creatorLabel({ creatorId: null })).toBe("origem desconhecida");
   });

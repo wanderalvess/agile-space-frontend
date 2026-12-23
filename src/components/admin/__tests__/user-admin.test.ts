@@ -24,16 +24,16 @@ const u = (over: Partial<UserProfile>): UserProfile =>
   ({ id: 'x', name: 'Ana', role: 'MEMBER', squadId: '', isGuest: false, ...over }) as UserProfile;
 
 const users = [
-  u({ id: '1', name: 'José Álvares', email: 'jose@totvs.com.br', role: 'ADMIN' as any, active: true }),
-  u({ id: '2', name: 'Maria', email: 'maria@ext.totvs.com.br', active: false, jobTitle: 'Developer' as any }),
-  u({ id: '3', name: 'Carlos', email: 'carlos@totvs.com.br', jiraAccountId: 'carlos.s' }),
+  u({ id: '1', name: 'José Álvares', email: 'jose@example.com', role: 'ADMIN' as any, active: true }),
+  u({ id: '2', name: 'Maria', email: 'maria@ext.example.com', active: false, jobTitle: 'Developer' as any }),
+  u({ id: '3', name: 'Carlos', email: 'carlos@example.com', jiraAccountId: 'carlos.s' }),
 ];
 
 describe('gestão de usuários (painel admin)', () => {
   it('busca por nome sem acento, e-mail e id do Jira', () => {
     const f = (search: string) => filterUsers(users, { search, status: 'all', role: 'all' }).map((x) => x.id);
     expect(f('jose')).toEqual(['1']);
-    expect(f('EXT.TOTVS')).toEqual(['2']);
+    expect(f('EXT.EXAMPLE')).toEqual(['2']);
     expect(f('carlos.s')).toEqual(['3']);
     expect(f('')).toEqual(['1', '2', '3']);
   });

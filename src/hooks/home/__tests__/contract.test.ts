@@ -144,7 +144,7 @@ describe('mensagens', () => {
 describe('avisos v2', () => {
   const dto = {
     id: 'a1', title: 'Atualize o vínculo', content: 'Até sexta.', type: 'IMPORTANT', audienceType: 'ROLES', audienceSquadIds: [], audienceRoles: ['AGILE_MASTER'],
-    validFrom: '2026-10-13T10:00:00Z', validUntil: null, link: 'https://exemplo.com/x', createdBy: 'tribe@totvs.com.br', createdByName: 'Tribe Lead', createdAt: '2026-10-13T10:00:00Z', dismissed: false,
+    validFrom: '2026-10-13T10:00:00Z', validUntil: null, link: 'https://exemplo.com/x', createdBy: 'tribe@example.com', createdByName: 'Tribe Lead', createdAt: '2026-10-13T10:00:00Z', dismissed: false,
   };
 
   it('tipo, público, link e autor (nunca o e-mail)', () => {

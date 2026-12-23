@@ -75,7 +75,7 @@ export function TagButton({
     'inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 text-xs transition-colors duration-fast',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     active
-      ? 'border-primary/50 bg-primary/10 font-semibold text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground'
+      ? 'border-primary/50 bg-primary/10 font-semibold text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground'
       : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground',
     className
   );

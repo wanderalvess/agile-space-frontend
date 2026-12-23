@@ -170,7 +170,7 @@ export function PokerSessionReport({ roomId, roomTitle, roomTeam, deck, issues, 
 
       {jira && jira.sent + jira.pending > 0 && (
         <section aria-label="Envio ao Jira" className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-primary/45 bg-primary/5 px-4 py-3.5 sm:px-5">
-          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary [.theme-azul:not(.dark)_&]:text-foreground">
             <Send className="h-[18px] w-[18px]" strokeWidth={1.5} />
           </span>
           <span className="flex min-w-0 flex-1 basis-[260px] flex-col gap-0.5">

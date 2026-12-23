@@ -278,7 +278,7 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
                 type="button"
                 onClick={toggleAllVisible}
                 disabled={visible.length === 0}
-                className={cn('ml-auto rounded px-1 text-[13px] font-semibold text-primary hover:underline disabled:opacity-50 [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
+                className={cn('ml-auto rounded px-1 text-[13px] font-semibold text-primary hover:underline disabled:opacity-50 [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
               >
                 {allVisibleSelected ? 'Desmarcar todas' : 'Marcar todas'}
               </button>
@@ -469,7 +469,7 @@ export function JiraImportModal({ open, onClose, onImport, existingKeys = NO_KEY
                             >
                               <Checkbox id={inputId} checked={checked} disabled={queued} onCheckedChange={() => toggle(r.key)} className="mt-0.5" />
                               <span className="flex min-w-0 flex-col gap-1 max-md:flex-row max-md:flex-1 max-md:items-center max-md:gap-2">
-                                <span className="whitespace-nowrap text-[13px] font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{r.key}</span>
+                                <span className="whitespace-nowrap text-[13px] font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{r.key}</span>
                                 <span className="truncate text-xs text-muted-foreground">{[r.type, r.priority].filter(Boolean).join(' · ')}</span>
                               </span>
                               <span className="flex min-w-0 flex-col gap-1 max-md:basis-full max-md:pl-7">

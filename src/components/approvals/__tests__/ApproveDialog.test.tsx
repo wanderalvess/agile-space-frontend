@@ -55,10 +55,10 @@ const ROWS = [
 // Sem linha e sem papel: o pedido antigo (V74).
 const old: SquadLinkRequest = {
   id: 'r1',
-  requester: { id: 'u1', name: 'Ana Paula', email: 'ana@totvs.com.br' },
+  requester: { id: 'u1', name: 'Ana Paula', email: 'ana@example.com' },
   projectKey: 'DDWMISSI',
   kind: 'CONTRIBUTOR',
-  emailInJira: 'ana@totvs.com.br',
+  emailInJira: 'ana@example.com',
   status: 'PENDING',
   createdAt: '2026-10-17T12:00:00Z',
 };

@@ -183,7 +183,7 @@ export function EstimationChip({ unitLabel }: { unitLabel: string | null }) {
         Unidade de estimativa
       </span>
       {unitLabel ? (
-        <span className="inline-flex h-9 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3.5 text-[13px] font-bold text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+        <span className="inline-flex h-9 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3.5 text-[13px] font-bold text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
           <Layers className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           {unitLabel}
         </span>

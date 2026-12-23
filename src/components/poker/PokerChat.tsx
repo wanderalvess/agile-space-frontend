@@ -278,7 +278,7 @@ export function PokerChat({ isOpen, onClose, activeTopic, activeIssue }: PokerCh
           className="fixed bottom-4 left-4 right-4 top-24 z-[100] flex w-auto flex-col overflow-x-hidden sm:left-auto sm:w-[420px] sm:max-w-[calc(100vw-2rem)]"
         >
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_30px_80px_rgba(15,23,42,0.18)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
-            <div aria-hidden="true" className="h-0.5 shrink-0 bg-gradient-to-r from-primary to-primary/40 [.theme-totvs_&]:bg-none [.theme-totvs_&]:bg-primary [.theme-leitura_&]:bg-none [.theme-leitura_&]:bg-primary" />
+            <div aria-hidden="true" className="h-0.5 shrink-0 bg-gradient-to-r from-primary to-primary/40 [.theme-azul_&]:bg-none [.theme-azul_&]:bg-primary [.theme-leitura_&]:bg-none [.theme-leitura_&]:bg-primary" />
 
             <header className="flex items-center gap-3 border-b border-border px-4 py-3.5">
               <IconTile icon={Sparkles} />
@@ -362,7 +362,7 @@ export function PokerChat({ isOpen, onClose, activeTopic, activeIssue }: PokerCh
                                 onClick={() => window.open(`/knowledge/kb?id=${doc.id}`, '_blank')}
                                 className="group w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card p-2.5 text-left transition-colors duration-fast hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
-                                <span className="mb-0.5 flex items-center justify-between text-xs font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+                                <span className="mb-0.5 flex items-center justify-between text-xs font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">
                                   <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> Wiki local · {doc.category || 'Geral'}</span>
                                   <ChevronRight className="h-3 w-3 transition-transform duration-fast group-hover:translate-x-0.5" strokeWidth={1.5} aria-hidden="true" />
                                 </span>

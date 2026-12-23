@@ -68,7 +68,7 @@ beforeEach(() => {
   mocks.search.results = [roster];
   mocks.auth = {
     // Conta sem nenhuma squad: cai no onboarding.
-    session: { id: 'u1', name: 'Ana Souza', email: 'ana@totvs.com.br', role: 'MEMBER', activeProjectId: '' },
+    session: { id: 'u1', name: 'Ana Souza', email: 'ana@example.com', role: 'MEMBER', activeProjectId: '' },
     isLoading: false,
     logout: vi.fn(),
     createProject: mocks.createProject,
@@ -137,7 +137,7 @@ describe('OnboardingFlow - acabamento do passo de papel e do pedido de vínculo'
     fireEvent.click(within(await screen.findByRole('alert')).getByRole('button', { name: 'Pedir vínculo' }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Desenvolvedor(a)' }));
     // O pedido enviado passa a vir da lista do servidor.
-    mocks.links.requests = [{ id: 'r1', projectKey: 'DDWMISSI', status: 'PENDING', createdAt: new Date().toISOString(), email: 'ana@totvs.com.br' }];
+    mocks.links.requests = [{ id: 'r1', projectKey: 'DDWMISSI', status: 'PENDING', createdAt: new Date().toISOString(), email: 'ana@example.com' }];
     fireEvent.click(screen.getByRole('button', { name: /Enviar pedido/ }));
 
     await screen.findByText('Pedido enviado');

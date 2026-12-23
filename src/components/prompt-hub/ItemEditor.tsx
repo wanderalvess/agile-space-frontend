@@ -268,7 +268,7 @@ export function ItemEditor({ id }: { id?: string }) {
                       on ? 'border-primary bg-primary/10 dark:bg-primary/15' : 'border-border bg-muted/30 hover:bg-accent'
                     )}
                   >
-                    <span className={cn('inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', on ? 'bg-primary/15 text-primary [.theme-totvs:not(.dark)_&]:text-foreground' : 'bg-muted text-muted-foreground')}>
+                    <span className={cn('inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', on ? 'bg-primary/15 text-primary [.theme-azul:not(.dark)_&]:text-foreground' : 'bg-muted text-muted-foreground')}>
                       <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                     <span className="text-sm font-bold text-foreground">{meta.label}</span>

@@ -161,7 +161,7 @@ export function SummaryPanels({ squadId, leadership = false }: { squadId: string
         <div className="flex items-center gap-3">
           <Link
             href={hubHref('metricas')}
-            className="inline-flex items-center gap-1 rounded-md text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground max-sm:min-h-11"
+            className="inline-flex items-center gap-1 rounded-md text-[13px] font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground max-sm:min-h-11"
           >
             Todos os relatórios <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </Link>

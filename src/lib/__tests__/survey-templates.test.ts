@@ -24,13 +24,13 @@ describe('modelos da pesquisa livre', () => {
   });
 
   it('mantém o que a pessoa já escreveu e o que não é do modelo', () => {
-    const base = { ...emptySurvey(), title: 'Meu título', intro: 'Minha abertura', closesAt: '2026-12-31', invitedCount: 20, reportViewerEmails: ['a@totvs.com.br'] };
+    const base = { ...emptySurvey(), title: 'Meu título', intro: 'Minha abertura', closesAt: '2026-12-31', invitedCount: 20, reportViewerEmails: ['a@example.com'] };
     const s = applyTemplate(base, 'nps');
     expect(s.title).toBe('Meu título');
     expect(s.intro).toBe('Minha abertura');
     expect(s.closesAt).toBe('2026-12-31');
     expect(s.invitedCount).toBe(20);
-    expect(s.reportViewerEmails).toEqual(['a@totvs.com.br']);
+    expect(s.reportViewerEmails).toEqual(['a@example.com']);
     expect(s.subjectKind).toBe('free');
     expect(s.questions.map((q) => q.type)).toEqual(['nps', 'text']);
   });

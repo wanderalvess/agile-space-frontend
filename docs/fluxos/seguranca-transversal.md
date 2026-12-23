@@ -40,7 +40,7 @@ Tudo o que está fora desta tabela e começa com `/api/` exige JWT. O prefixo s�
 | Rota | Método | Por que é pública | Risco / observação |
 |---|---|---|---|
 | `/api/auth/login` | POST | Entrar | Limite de 10/min por IP **só** em `login`, `register` e `forgot-password` (faixa apertada); mesma resposta para e-mail inexistente e senha errada. `/api/auth/me` e `/api/auth/switch-project` ficam na faixa geral (300/min por IP): antes, poucas navegações seguidas, ou um escritório inteiro atrás do mesmo IP, recebiam 429 e eram mandadas ao login (achado no teste ao vivo de 2026-10-09) |
-| `/api/auth/register` | POST | Cadastro | Restrito a `@totvs.com.br` e `@ext.totvs.com.br` (domínio exato); **sem verificação de e-mail** (risco alto aceito pelo produto, ver abaixo). Pode ser fechado com `APP_REGISTRATION_ENABLED=false` |
+| `/api/auth/register` | POST | Cadastro | Restrito a `@example.com` e `@ext.example.com` (domínio exato); **sem verificação de e-mail** (risco alto aceito pelo produto, ver abaixo). Pode ser fechado com `APP_REGISTRATION_ENABLED=false` |
 | `/api/auth/forgot-password` | POST | Pedir reset sem estar logado | Resposta sempre genérica; 1 pedido pendente por e-mail |
 | `/api/public/system-config` | GET | Marca/cor/logo/manutenção antes do login | Lê só 5 chaves fixas (`companyName`, `primaryColor`, `logoUrl`, `allowAnonymous`, `maintenanceMode`) |
 | `/api/public/announcements` | GET | Aviso global antes do login | Qualquer pessoa na internet lê os anúncios; **não colocar dado interno em anúncio** |
@@ -98,7 +98,7 @@ Cuidados:
 
 | # | Risco | Gravidade | Por que não foi mudado |
 |---|---|---|---|
-| 1 | Cadastro aberto (`totvs.com.br` e `ext.totvs.com.br`) sem verificação de e-mail permite assumir um e-mail ainda sem senha (e as equipes/cargos ligados a ele) | **Alta (aceito pelo produto)** | Exige SSO ou serviço de e-mail; fechar cadastro muda o comportamento de quem usa. Mitigação opt-in entregue (`APP_REGISTRATION_ENABLED`) |
+| 1 | Cadastro aberto (`example.com` e `ext.example.com`) sem verificação de e-mail permite assumir um e-mail ainda sem senha (e as equipes/cargos ligados a ele) | **Alta (aceito pelo produto)** | Exige SSO ou serviço de e-mail; fechar cadastro muda o comportamento de quem usa. Mitigação opt-in entregue (`APP_REGISTRATION_ENABLED`) |
 | 2 | Token de 24 h sem revogação individual (mitigado por desativar a conta: 30 s) | Média | Refresh/lista de revogação é projeto à parte |
 | 3 | Token e dados de sessão em `localStorage` | Média | Padrão atual do app; troca para cookie httpOnly muda toda a autenticação |
 | 4 | Token do WebSocket na URL | Baixa | Navegador não envia cabeçalho no handshake; alternativa é ticket de curta duração (mudança de contrato com o frontend) |

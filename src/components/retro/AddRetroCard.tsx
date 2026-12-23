@@ -160,7 +160,7 @@ export function AddRetroCard({ columnKey, isActionColumn, onAddCard, participant
           disabled={!content.trim() || submitting}
           className={cn(
             'absolute right-2 top-1/2 inline-flex h-9 w-9 max-sm:h-11 max-sm:w-11 -translate-y-1/2 items-center justify-center rounded-lg transition-[background-color,opacity] duration-fast',
-            content.trim() ? 'bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : 'bg-transparent text-muted-foreground opacity-50',
+            content.trim() ? 'bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : 'bg-transparent text-muted-foreground opacity-50',
             FOCUS_RING
           )}
         >

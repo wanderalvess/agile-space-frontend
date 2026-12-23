@@ -408,7 +408,7 @@ export function CollectionEditor({ id }: { id?: string }) {
               const added = itemIds.includes(item.id);
               return (
                 <li key={item.id} className="flex items-center gap-2.5 rounded-[10px] border border-border px-2.5 py-2">
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
                     <Icon className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">

@@ -37,7 +37,7 @@ export const isLightBackground = (bg?: string): boolean => {
  */
 /**
  * Link digitado por uma pessoa e aberto por outra (window.open, iframe, href): só http/https passa.
- * Sem esquema ("tdn.totvs.com/x") vira https://; esquemas que executam código (javascript:, data:...) viram ''.
+ * Sem esquema ("exemplo.com/x") vira https://; esquemas que executam código (javascript:, data:...) viram ''.
  */
 export const toSafeUrl = (raw?: string | null): string => {
   const value = (raw ?? '').trim();
@@ -137,7 +137,7 @@ export const isImageUrl = (url: string): boolean =>
 
 /**
  * Fundo da apresentação é imagem (vira `url(...)`) ou CSS puro (cor/gradiente). Além de links
- * http, aceita arquivos do próprio app em `public/` (ex.: `/showcase/fundo-totvs.webp`).
+ * http, aceita arquivos do próprio app em `public/` (ex.: `/showcase/fundo-sede.webp`).
  */
 export const isImageBackground = (value?: string): boolean =>
   !!value && (/^https?:\/\//i.test(value) || (value.startsWith('/') && !value.startsWith('//')));

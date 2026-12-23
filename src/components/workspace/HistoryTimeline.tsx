@@ -116,7 +116,7 @@ function HistoryEntry({ room, userId, showTeam }: { room: HistoryItem; userId: s
               {room.result && <><span aria-hidden="true">·</span><span>{room.result}</span></>}
             </div>
           </div>
-          <span className={cn('hidden h-[22px] shrink-0 items-center rounded-full border px-2.5 text-xs font-semibold sm:inline-flex', SESSION_CHIP_CLASSES[chip.tone], chip.tone === 'live' && '[.theme-totvs:not(.dark)_&]:text-foreground')}>{chip.label}</span>
+          <span className={cn('hidden h-[22px] shrink-0 items-center rounded-full border px-2.5 text-xs font-semibold sm:inline-flex', SESSION_CHIP_CLASSES[chip.tone], chip.tone === 'live' && '[.theme-azul:not(.dark)_&]:text-foreground')}>{chip.label}</span>
         </div>
       </AccordionTrigger>
 
@@ -124,7 +124,7 @@ function HistoryEntry({ room, userId, showTeam }: { room: HistoryItem; userId: s
         <div className="flex flex-col gap-5 pt-1">
           {!room.summary || !HAS_SUMMARY[room.type] ? (
             <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/30 p-4 text-muted-foreground">
-              <MessageSquare className="h-4 w-4 shrink-0 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+              <MessageSquare className="h-4 w-4 shrink-0 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
               <p className="text-[13px]">{room.result ? `${room.result}. Abra a sessão para ver tudo.` : 'Resumo indisponível. Esta cerimônia pode ainda estar ativa ou sem relatórios gerados.'}</p>
             </div>
           ) : (
@@ -182,7 +182,7 @@ function PokerSummary({ summary }: { summary: any }) {
       {summary.estimatedTasks && (
         <div className="flex flex-col gap-2.5">
           <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
-            <Target className="h-4 w-4 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" /> Estimativas
+            <Target className="h-4 w-4 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" /> Estimativas
           </h4>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {summary.estimatedTasks.slice(0, 4).map((t: any, i: number) => (
@@ -213,13 +213,13 @@ function RetroSummary({ summary }: { summary: any }) {
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-        <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+        <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary [.theme-azul:not(.dark)_&]:text-foreground">
           <Zap className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Plano de Ação Estratégico
         </h4>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
           {summary.actionItems?.map((a: string, i: number) => (
             <li key={i} className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-3">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{i + 1}</span>
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary [.theme-azul:not(.dark)_&]:text-foreground">{i + 1}</span>
               <span className="text-[13px] leading-relaxed text-foreground">{a}</span>
             </li>
           ))}

@@ -21,7 +21,7 @@ export function ReviewEmptyRoom({ onOpenJira, onAddManualTask }: { onOpenJira: (
       <ol className="m-0 mt-10 grid w-full list-none grid-cols-1 gap-4 p-0 text-left md:grid-cols-3">
         <li className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-5 dark:bg-primary/10">
           <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground">1</span>
+            <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground">1</span>
             <span className="text-sm font-bold">Importe as tarefas</span>
           </div>
           <p className="m-0 text-xs leading-relaxed text-muted-foreground">Traga as issues da sprint direto do Jira ou crie os cards à mão.</p>

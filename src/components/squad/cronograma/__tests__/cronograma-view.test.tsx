@@ -56,7 +56,7 @@ function setStore(issues: SquadIssueSnapshot[], extra: Record<string, unknown> =
   Object.assign(storeState, {
     issuesSnapshot: issues, viewingSprintId: null, viewedIssuesSnapshot: [], viewedRollup: null, isSyncing: false,
     rollup: { extraMetrics: { activeSprintStart: '2026-10-13', activeSprintEnd: '2026-10-30' }, sprintName: 'Sprint 42' },
-    config: { phases: undefined, lastSyncAt: '2026-10-20T11:00:00Z', jiraDomain: 'totvs.atlassian.net' },
+    config: { phases: undefined, lastSyncAt: '2026-10-20T11:00:00Z', jiraDomain: 'empresa.atlassian.net' },
     members: [{ dbId: '1', squadId: 'S', jiraAccountId: 'acc-ana', displayName: 'Ana', capacityHoursPerDay: 8.2 }],
     ...extra,
   });
@@ -126,12 +126,12 @@ describe('IssueSheet', () => {
   it('mostra data e hora do Jira, a sugestão do portal e a simulação', () => {
     const p = plannedOf(inferredIssues(), 'I-2');
     const onSim = vi.fn();
-    render(<IssueSheet task={p} story={null} jiraBaseUrl="totvs.atlassian.net" simDays={1} onSimDays={onSim} onClose={() => {}} />);
+    render(<IssueSheet task={p} story={null} jiraBaseUrl="empresa.atlassian.net" simDays={1} onSimDays={onSim} onClose={() => {}} />);
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Sugestão do portal')).toBeTruthy();
     expect(dialog.textContent).toMatch(/começa 20\/10 09:00 e termina 21\/10 18:00/);
     expect(dialog.textContent).toContain('Sem data no Jira');
-    expect(within(dialog).getByRole('link', { name: 'Abrir no Jira' }).getAttribute('href')).toBe('https://totvs.atlassian.net/browse/I-2');
+    expect(within(dialog).getByRole('link', { name: 'Abrir no Jira' }).getAttribute('href')).toBe('https://empresa.atlassian.net/browse/I-2');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Mais um dia' }));
     expect(onSim).toHaveBeenCalledWith(2);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Menos um dia' }));

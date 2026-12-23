@@ -55,7 +55,7 @@ export function RetroWelcome({ title, isFacilitator, disabled = false, templateK
       <ol className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 pt-1 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map(({ phase, icon: Icon, label, hint }, i) => (
           <li key={label} className="flex flex-col gap-1.5 rounded-xl border border-border bg-muted/40 p-3.5">
-            <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+            <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary [.theme-azul:not(.dark)_&]:text-foreground">
               <Icon className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
               <span className="sr-only">{i + 1}</span>
             </span>
@@ -71,7 +71,7 @@ export function RetroWelcome({ title, isFacilitator, disabled = false, templateK
       </ol>
       {theme && (
         <section aria-label="Quebra-gelo" className="mt-3 flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-3.5">
-          <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+          <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
             <Snowflake className="h-4 w-4" strokeWidth={1.5} />
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">

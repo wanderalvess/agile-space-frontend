@@ -278,7 +278,7 @@ export function ImportDialog({ open, onOpenChange, authorId, authorSnapshot, onI
               dragOver ? 'border-primary bg-primary/10' : 'border-primary/40 bg-primary/5'
             )}
           >
-            <Upload className="h-8 w-8 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <Upload className="h-8 w-8 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span className="text-base font-bold text-foreground">Arraste uma pasta ou arquivos .md para cá</span>
             <span className="max-w-xl text-sm text-muted-foreground">
               O portal reconhece as pastas com SKILL.md como skills. Os outros arquivos viram recursos.

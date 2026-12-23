@@ -84,7 +84,7 @@ export function ReviewCardsView(p: ReviewCardsViewProps) {
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtros ativos">
           <span className="text-xs font-semibold text-muted-foreground">Filtros ativos</span>
           {chips.map((c) => (
-            <span key={c.id} className="inline-flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-1 max-sm:h-11 max-sm:pr-0 text-xs font-semibold text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+            <span key={c.id} className="inline-flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-1 max-sm:h-11 max-sm:pr-0 text-xs font-semibold text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
               <span className="max-w-[16rem] truncate">{c.label}</span>
               <button
                 type="button"

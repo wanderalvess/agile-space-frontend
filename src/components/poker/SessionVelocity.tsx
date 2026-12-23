@@ -80,7 +80,7 @@ export function SessionVelocity({ currentRoomId, squadId }: { currentRoomId: str
         {rows.map((r, idx) => (
           <div key={r.roomId} className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_4rem_5rem] items-center gap-3">
             <span className={cn('truncate text-xs', r.isCurrent ? 'font-bold text-foreground' : 'text-muted-foreground')} title={r.title}>
-              {r.title}{r.isCurrent && <span className="text-primary [.theme-totvs:not(.dark)_&]:text-foreground"> (atual)</span>}
+              {r.title}{r.isCurrent && <span className="text-primary [.theme-azul:not(.dark)_&]:text-foreground"> (atual)</span>}
             </span>
             <div className="h-[22px] overflow-hidden rounded-md bg-muted/60">
               <div

@@ -29,7 +29,7 @@ export function ItemFields({
       <div className={cn('grid gap-3', grid)}>
         {fields.map(name => (
           <label key={name} className="flex flex-col gap-1.5 text-[13px] font-semibold text-muted-foreground">
-            <span className="font-mono text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{`{{${name}}}`}</span>
+            <span className="font-mono text-primary [.theme-azul:not(.dark)_&]:text-foreground">{`{{${name}}}`}</span>
             <input
               value={values[name] ?? ''}
               onChange={event => onChange(name, event.target.value)}

@@ -15,13 +15,13 @@ import {
 } from '../approvals/approvals-utils';
 
 function reset(id: string, status: PasswordResetRequest['status'], extra: Partial<PasswordResetRequest> = {}): PasswordResetRequest {
-  return { id, userEmail: `${id}@totvs.com.br`, status, requestedAt: '2026-10-14T10:00:00Z', ...extra };
+  return { id, userEmail: `${id}@example.com`, status, requestedAt: '2026-10-14T10:00:00Z', ...extra };
 }
 
 function link(id: string, status: LinkRequest['status'], extra: Partial<LinkRequest> = {}): LinkRequest {
   return {
     id,
-    requester: { id: 'u1', name: 'Elisa Prado', email: 'elisa.prado@totvs.com.br' },
+    requester: { id: 'u1', name: 'Elisa Prado', email: 'elisa.prado@example.com' },
     projectKey: 'DDWMISSI',
     emailInJira: 'elisa.prado@parceiro.com',
     status,
@@ -32,8 +32,8 @@ function link(id: string, status: LinkRequest['status'], extra: Partial<LinkRequ
 
 describe('resetLinkFrom', () => {
   it('monta o link com o token e a validade', () => {
-    const l = resetLinkFrom({ resetToken: 'abc', tokenExpiresAt: '2026-10-15T17:32:00Z' }, 'carla@totvs.com.br', 'https://app.exemplo.com/');
-    expect(l).toEqual({ email: 'carla@totvs.com.br', url: 'https://app.exemplo.com/reset-password?token=abc', expiresAt: '2026-10-15T17:32:00Z' });
+    const l = resetLinkFrom({ resetToken: 'abc', tokenExpiresAt: '2026-10-15T17:32:00Z' }, 'carla@example.com', 'https://app.exemplo.com/');
+    expect(l).toEqual({ email: 'carla@example.com', url: 'https://app.exemplo.com/reset-password?token=abc', expiresAt: '2026-10-15T17:32:00Z' });
   });
 
   it('sem token não há link', () => {
@@ -99,13 +99,13 @@ describe('buildApprovalRows / approvalCounts', () => {
 describe('linkRequestDetail', () => {
   it('cita o membro do Jira, o e-mail e a conta atual', () => {
     expect(linkRequestDetail(link('1', 'PENDING', { memberName: 'Elisa P.' }))).toBe(
-      'Pede vínculo com Elisa P. no Jira, e-mail elisa.prado@parceiro.com. Conta atual: elisa.prado@totvs.com.br.',
+      'Pede vínculo com Elisa P. no Jira, e-mail elisa.prado@parceiro.com. Conta atual: elisa.prado@example.com.',
     );
   });
 
   it('sem membro usa só o e-mail e junta a mensagem entre aspas', () => {
     expect(linkRequestDetail(link('1', 'PENDING', { message: ' Uso o e-mail do parceiro. ' }))).toBe(
-      'E-mail no Jira: elisa.prado@parceiro.com. Conta atual: elisa.prado@totvs.com.br. “Uso o e-mail do parceiro.”',
+      'E-mail no Jira: elisa.prado@parceiro.com. Conta atual: elisa.prado@example.com. “Uso o e-mail do parceiro.”',
     );
   });
 });
@@ -113,7 +113,7 @@ describe('linkRequestDetail', () => {
 describe('linkRequestDetail com papel pedido', () => {
   it('contribuidor sem linha: diz o papel que a pessoa pediu', () => {
     expect(linkRequestDetail(link('1', 'PENDING', { requestedRoleName: 'QA' }))).toBe(
-      'Pede entrada como QA, e-mail no Jira elisa.prado@parceiro.com. Conta atual: elisa.prado@totvs.com.br.',
+      'Pede entrada como QA, e-mail no Jira elisa.prado@parceiro.com. Conta atual: elisa.prado@example.com.',
     );
   });
 });

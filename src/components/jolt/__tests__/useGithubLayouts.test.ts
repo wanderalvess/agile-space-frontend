@@ -4,16 +4,16 @@ import { compareVersionsDesc, integrationsFromTree, isValidRepoName, routesFromT
 
 describe('isValidRepoName', () => {
   it('aceita usuário/repositório do GitHub', () => {
-    expect(isValidRepoName('totvs/winthor-smart-hub-layouts')).toBe(true);
+    expect(isValidRepoName('empresa/layouts-jolt')).toBe(true);
     expect(isValidRepoName('a.b_c/d-e.f')).toBe(true);
   });
 
   it('recusa caminhos, parâmetros e travessia que mudariam a URL consultada', () => {
-    expect(isValidRepoName('totvs')).toBe(false);
-    expect(isValidRepoName('totvs/repo/extra')).toBe(false);
+    expect(isValidRepoName('empresa')).toBe(false);
+    expect(isValidRepoName('empresa/repo/extra')).toBe(false);
     expect(isValidRepoName('../users/octocat')).toBe(false);
-    expect(isValidRepoName('totvs/repo?per_page=1')).toBe(false);
-    expect(isValidRepoName('totvs/repo#x')).toBe(false);
+    expect(isValidRepoName('empresa/repo?per_page=1')).toBe(false);
+    expect(isValidRepoName('empresa/repo#x')).toBe(false);
     expect(isValidRepoName('')).toBe(false);
   });
 });
@@ -87,7 +87,7 @@ describe('useGithubLayouts: o GitHub só é consultado quando a pessoa pede', ()
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0][0]).toContain('/repos/totvs/winthor-smart-hub-layouts/tags');
+    expect(fetchMock.mock.calls[0][0]).toContain('/repos/empresa/layouts-jolt/tags');
     expect(fetchMock.mock.calls[1][0]).toContain('/git/trees/1.10');
     expect(result.current.status).toBe('pronto');
     expect(result.current.version).toBe('1.10');
@@ -164,7 +164,7 @@ describe('useGithubLayouts: o GitHub só é consultado quando a pessoa pede', ()
       await result.current.loadSelected();
     });
     const url = fetchMock.mock.calls[fetchMock.mock.calls.length - 1][0] as string;
-    expect(url).toBe('https://raw.githubusercontent.com/totvs/winthor-smart-hub-layouts/2.0/protheus/rotas/pedido.json');
+    expect(url).toBe('https://raw.githubusercontent.com/empresa/layouts-jolt/2.0/protheus/rotas/pedido.json');
     expect(onLayoutLoaded).toHaveBeenCalledWith({ title: 'pedido', path: 'protheus/rotas/pedido.json', tag: '2.0', document: { tabela: { campos: [] } } });
     expect(result.current.loaded).toEqual({ path: 'protheus/rotas/pedido.json', tag: '2.0' });
   });

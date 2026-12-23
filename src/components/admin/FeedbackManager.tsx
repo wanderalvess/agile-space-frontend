@@ -61,7 +61,7 @@ function CommentCell({ comment, who }: { comment?: string | null; who: React.Rea
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className={cn('w-fit rounded text-xs font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
+          className={cn('w-fit rounded text-xs font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
         >
           {open ? 'Mostrar menos' : 'Mostrar tudo'}
         </button>

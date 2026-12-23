@@ -23,6 +23,6 @@ export function DetailItem({ icon: Icon, label, value, mono, leading }: { icon: 
 /** Botão de texto discreto (ação dentro de cartão), com alvo de 44 px no celular. */
 export const TEXT_ACTION = cn(
   'inline-flex items-center gap-1.5 rounded-md px-1 text-[13px] font-semibold text-primary underline-offset-2 hover:underline max-sm:min-h-11',
-  '[.theme-totvs:not(.dark)_&]:text-foreground',
+  '[.theme-azul:not(.dark)_&]:text-foreground',
   FOCUS_RING,
 );

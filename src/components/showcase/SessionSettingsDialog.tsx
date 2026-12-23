@@ -46,7 +46,7 @@ const JIRA_FIELD_SOURCES: [string, string][] = [
   ['Vídeo', 'Primeiro link do Google Drive nos comentários ou na descrição.'],
   ['Print', 'Primeira imagem ou anexo da descrição (ícones e emoticons do Jira são ignorados).'],
   ['Documento técnico', 'Link logo depois de "Documento técnico" ou "Documentação técnica"; senão, o primeiro link de Google Docs, SharePoint ou Confluence.'],
-  ['TDN', 'Primeiro link do tdn.totvs.com na descrição, nos comentários ou em campos da issue.'],
+  ['TDN', 'Primeiro link do TDN na descrição, nos comentários ou em campos da issue.'],
 ];
 
 const STYLES = [
@@ -115,7 +115,7 @@ function PresentationPreview({ background, theme, task }: { background?: string;
       )}>
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-bold', task ? 'bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : (isLight ? 'bg-muted text-foreground' : 'bg-foreground/10 text-muted-foreground'))}>
+            <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-bold', task ? 'bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : (isLight ? 'bg-muted text-foreground' : 'bg-foreground/10 text-muted-foreground'))}>
               {badgeKey}
             </span>
             <span className={cn('flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold', isLight ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-500/15 text-emerald-300')}>
@@ -374,7 +374,7 @@ export function SessionSettingsDialog({ open, onClose, session: initialSession, 
                     <span className="line-clamp-1 text-xs text-foreground">{p.description}</span>
                   </span>
                   {selected && (
-                    <span className="absolute right-1.5 top-1.5 rounded-md bg-primary p-0.5 text-primary-foreground shadow-lg [.theme-totvs:not(.dark)_&]:text-foreground">
+                    <span className="absolute right-1.5 top-1.5 rounded-md bg-primary p-0.5 text-primary-foreground shadow-lg [.theme-azul:not(.dark)_&]:text-foreground">
                       <Check className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
                     </span>
                   )}
@@ -448,7 +448,7 @@ export function SessionSettingsDialog({ open, onClose, session: initialSession, 
         onClick={() => setPresetFilter(id)}
         className={cn(
           'flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors max-sm:min-h-11',
-          presetFilter === id ? 'bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground' : 'text-muted-foreground hover:text-foreground',
+          presetFilter === id ? 'bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground' : 'text-muted-foreground hover:text-foreground',
           FOCUS_RING
         )}
       >
@@ -494,7 +494,7 @@ export function SessionSettingsDialog({ open, onClose, session: initialSession, 
                       className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg', p.isLight ? 'border-2 border-border' : 'border border-border')}
                     >
                       {isSelected && (
-                        <span className={cn('flex h-[18px] w-[18px] items-center justify-center rounded-full shadow-md', p.isLight ? 'bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : 'bg-card text-foreground')}>
+                        <span className={cn('flex h-[18px] w-[18px] items-center justify-center rounded-full shadow-md', p.isLight ? 'bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : 'bg-card text-foreground')}>
                           <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
                         </span>
                       )}
@@ -549,7 +549,7 @@ export function SessionSettingsDialog({ open, onClose, session: initialSession, 
                       onClick={() => onUpdate({ presentationBackground: chip.value })}
                       className={cn(
                         'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors max-sm:min-h-11',
-                        active ? 'border-primary bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border bg-card text-muted-foreground hover:border-foreground/30',
+                        active ? 'border-primary bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border bg-card text-muted-foreground hover:border-foreground/30',
                         FOCUS_RING
                       )}
                     >
@@ -584,7 +584,7 @@ export function SessionSettingsDialog({ open, onClose, session: initialSession, 
                   >
                     <span className="flex items-center justify-between text-[13px] font-semibold">
                       {t.label}
-                      {selected && <Check className="h-3.5 w-3.5 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={2} aria-hidden="true" />}
+                      {selected && <Check className="h-3.5 w-3.5 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={2} aria-hidden="true" />}
                     </span>
                     <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{t.desc}</span>
                   </button>

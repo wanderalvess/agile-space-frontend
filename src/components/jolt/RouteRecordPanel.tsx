@@ -60,7 +60,7 @@ function Rows({
         type="button"
         variant="ghost"
         size="xs"
-        className="w-fit gap-1.5 px-2 text-[13px] text-primary [.theme-totvs:not(.dark)_&]:text-foreground"
+        className="w-fit gap-1.5 px-2 text-[13px] text-primary [.theme-azul:not(.dark)_&]:text-foreground"
         onClick={() => onChange([...rows, { key: '', value: '' }])}
       >
         <Plus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Adicionar

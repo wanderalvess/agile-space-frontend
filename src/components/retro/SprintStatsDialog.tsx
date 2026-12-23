@@ -95,7 +95,7 @@ export function SprintStatsDialog({ open, onClose, squadId, sprintId }: SprintSt
     >
       {loading ? (
         <div role="status" className="flex flex-col items-center justify-center gap-3 py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
           <p className="m-0 text-sm text-muted-foreground">Carregando os números da sprint…</p>
         </div>
       ) : stats ? (

@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    env: { NEXT_PUBLIC_JOLT_LAYOUTS_REPO: 'empresa/layouts-jolt', NEXT_PUBLIC_TDN_HOST: 'tdn.example.com' },
     // Testes que varrem a árvore de fontes (classes-legadas) passam de 5 s na suíte completa sob carga.
     testTimeout: 20000,
     setupFiles: ['./src/test/clear-caches.ts', './src/test/jsdom-top-layer.ts'],

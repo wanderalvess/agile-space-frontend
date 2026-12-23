@@ -86,16 +86,16 @@ describe('formatSizeKb', () => {
 
 describe('buildTdnLink', () => {
   it('monta o link como o sincronizador faz', () => {
-    expect(buildTdnLink('tdn.totvs.com', '12345')).toBe('https://tdn.totvs.com/pages/viewpage.action?pageId=12345');
+    expect(buildTdnLink('tdn.example.com', '12345')).toBe('https://tdn.example.com/pages/viewpage.action?pageId=12345');
   });
   it('aceita URL base com protocolo e barra no fim', () => {
-    expect(buildTdnLink('https://tdn.totvs.com/', '9')).toBe('https://tdn.totvs.com/pages/viewpage.action?pageId=9');
+    expect(buildTdnLink('https://tdn.example.com/', '9')).toBe('https://tdn.example.com/pages/viewpage.action?pageId=9');
   });
   it('não inventa link sem URL base ou sem id', () => {
     expect(buildTdnLink('', '1')).toBeNull();
     expect(buildTdnLink(undefined, '1')).toBeNull();
-    expect(buildTdnLink('tdn.totvs.com', '')).toBeNull();
-    expect(buildTdnLink('tdn.totvs.com', undefined)).toBeNull();
+    expect(buildTdnLink('tdn.example.com', '')).toBeNull();
+    expect(buildTdnLink('tdn.example.com', undefined)).toBeNull();
   });
 });
 

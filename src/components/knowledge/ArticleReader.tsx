@@ -91,7 +91,7 @@ function Chip({ children, tone = 'muted', className }: { children: React.ReactNo
     <span
       className={cn(
         'inline-flex h-6 items-center rounded-full px-2.5 text-xs',
-        tone === 'brand' && 'bg-primary/10 font-bold text-primary [.theme-totvs:not(.dark)_&]:text-foreground',
+        tone === 'brand' && 'bg-primary/10 font-bold text-primary [.theme-azul:not(.dark)_&]:text-foreground',
         tone === 'status' && 'border border-border bg-accent font-semibold text-foreground',
         tone === 'muted' && 'border border-border bg-muted/50 text-muted-foreground',
         className,
@@ -383,7 +383,7 @@ export function ArticleReader({
 
               {isTdn && (
                 <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
-                  <Link2 className="h-4 w-4 shrink-0 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" aria-hidden="true" />
+                  <Link2 className="h-4 w-4 shrink-0 text-primary [.theme-azul:not(.dark)_&]:text-foreground" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     {origin}.
                   </span>
@@ -392,7 +392,7 @@ export function ArticleReader({
                       href={tdnLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={cn('inline-flex items-center gap-1 rounded-sm font-bold text-primary [.theme-totvs:not(.dark)_&]:text-foreground underline-offset-4 hover:underline', FOCUS)}
+                      className={cn('inline-flex items-center gap-1 rounded-sm font-bold text-primary [.theme-azul:not(.dark)_&]:text-foreground underline-offset-4 hover:underline', FOCUS)}
                     >
                       Abrir original <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
@@ -418,7 +418,7 @@ export function ArticleReader({
                 <button
                   type="button"
                   onClick={scrollToTop}
-                  className={cn('inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground underline-offset-4 hover:underline', FOCUS)}
+                  className={cn('inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground underline-offset-4 hover:underline', FOCUS)}
                 >
                   Voltar ao topo <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

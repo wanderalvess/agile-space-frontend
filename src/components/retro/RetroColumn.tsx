@@ -223,7 +223,7 @@ function RetroColumnComponent({
           <span
             title="Seus votos usados neste painel / limite por pessoa"
             aria-label={`Você usou ${votesUsed} de ${maxVotes} votos neste painel`}
-            className={cn('inline-flex items-center gap-1 text-xs font-semibold tabular-nums', votesUsed >= maxVotes ? 'text-amber-700 dark:text-amber-300' : 'text-primary [.theme-totvs:not(.dark)_&]:text-foreground')}
+            className={cn('inline-flex items-center gap-1 text-xs font-semibold tabular-nums', votesUsed >= maxVotes ? 'text-amber-700 dark:text-amber-300' : 'text-primary [.theme-azul:not(.dark)_&]:text-foreground')}
           >
             <Star className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             {votesUsed} de {maxVotes} {maxVotes === 1 ? 'voto' : 'votos'}
@@ -258,7 +258,7 @@ function RetroColumnComponent({
             onClick={(e) => { e.stopPropagation(); if (isCreator) onToggleColumnSort(columnKey, !sortedByVotes); }}
             className={cn(
               'inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:pointer-events-none max-sm:h-11 max-sm:w-11',
-              sortedByVotes ? 'border-primary/50 bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent',
+              sortedByVotes ? 'border-primary/50 bg-primary/10 text-primary [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent',
               FOCUS_RING
             )}
           >
@@ -275,7 +275,7 @@ function RetroColumnComponent({
             onClick={onToggleOnlyVoted}
             className={cn(
               'inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors max-sm:h-11 max-sm:w-11',
-              onlyVoted ? 'border-primary/50 bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent',
+              onlyVoted ? 'border-primary/50 bg-primary/10 text-primary [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:bg-accent',
               FOCUS_RING
             )}
           >
@@ -399,7 +399,7 @@ function RetroColumnComponent({
         <button
           type="button"
           onClick={onOpenImport}
-          className={cn('inline-flex h-9 items-center justify-center gap-2 rounded-[10px] max-sm:h-11 bg-primary/10 text-[13px] font-semibold text-primary transition-colors hover:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
+          className={cn('inline-flex h-9 items-center justify-center gap-2 rounded-[10px] max-sm:h-11 bg-primary/10 text-[13px] font-semibold text-primary transition-colors hover:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
         >
           <PackageOpen className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           Importar ações pendentes

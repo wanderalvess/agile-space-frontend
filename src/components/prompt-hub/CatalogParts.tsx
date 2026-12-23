@@ -116,7 +116,7 @@ export function TypePills({
       'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors duration-fast',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       on
-        ? 'border-primary/50 bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground'
+        ? 'border-primary/50 bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground'
         : 'border-border bg-card text-foreground hover:bg-accent',
       off && 'cursor-default border-dashed text-muted-foreground hover:bg-card'
     );
@@ -275,7 +275,7 @@ export function MostUsed({ items, onOpen }: { items: PromptItem[]; onOpen: (item
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
             >
-              <span className="min-w-[22px] text-xl font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{index + 1}</span>
+              <span className="min-w-[22px] text-xl font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{index + 1}</span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-sm font-bold text-foreground">{item.title?.trim() || 'Item sem título'}</span>
                 <span className="text-xs text-muted-foreground">

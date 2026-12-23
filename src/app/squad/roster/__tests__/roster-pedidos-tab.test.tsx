@@ -20,7 +20,7 @@ vi.mock('../../../../context/UserContext', () => ({
   useUserContext: () => ({
     isInitializing: false,
     isLeadership: state.role === 'admin' || isLeadershipRoleName(state.role),
-    userProfile: { id: 'u-me', role: state.role, squadId: 'DDWMISSI', email: 'me@totvs.com.br' },
+    userProfile: { id: 'u-me', role: state.role, squadId: 'DDWMISSI', email: 'me@example.com' },
   }),
 }));
 vi.mock('../../../../hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));

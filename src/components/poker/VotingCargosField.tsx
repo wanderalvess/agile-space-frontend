@@ -69,7 +69,7 @@ export function VotingCargosField({
           <button
             type="button"
             onClick={() => { setBlocked(false); onChange([...DEFAULT_VOTING_CARGOS]); }}
-            className="inline-flex min-h-11 items-center rounded-lg px-2 text-[13px] font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 [.theme-totvs:not(.dark)_&]:text-foreground"
+            className="inline-flex min-h-11 items-center rounded-lg px-2 text-[13px] font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 [.theme-azul:not(.dark)_&]:text-foreground"
           >
             Restaurar padrão
           </button>

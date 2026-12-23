@@ -76,7 +76,7 @@ function FlowTab() {
               <span className="text-[15px] font-bold">{s.title}</span>
               <span className="text-[13px] leading-relaxed text-muted-foreground">{s.desc}</span>
               {'code' in s && (
-                <code className="mt-1 self-start rounded-lg border border-border bg-muted px-2.5 py-1 text-[13px] font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{s.code}</code>
+                <code className="mt-1 self-start rounded-lg border border-border bg-muted px-2.5 py-1 text-[13px] font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{s.code}</code>
               )}
             </div>
           </li>

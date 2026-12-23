@@ -234,7 +234,7 @@ export function Discrepancies({ squadId, jiraDomain }: { squadId: string; jiraDo
                     <span className="text-lg font-bold tabular-nums text-foreground">{r.quantidade}</span>
                   </span>
                   <span className="text-[13px] text-muted-foreground">{r.descricao}</span>
-                  {active && <span className="text-[13px] font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">Filtro ativo</span>}
+                  {active && <span className="text-[13px] font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">Filtro ativo</span>}
                 </button>
               </li>
             );
@@ -327,7 +327,7 @@ export function Discrepancies({ squadId, jiraDomain }: { squadId: string; jiraDo
                       </td>
                       <th scope="row" className="min-w-0 break-words py-2 pr-3 font-medium text-foreground">
                         {url ? (
-                          <a href={url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground">
+                          <a href={url} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground">
                             {i.chave}<span className="sr-only"> (abre no Jira)</span>
                           </a>
                         ) : (

@@ -221,11 +221,11 @@ export interface PresentationPreset {
 }
 
 /** Imagem padrão da empresa: capa e fundo de toda Review nova. Arquivo em `public/`. */
-export const DEFAULT_SHOWCASE_IMAGE = '/showcase/fundo-totvs.webp';
+export const DEFAULT_SHOWCASE_IMAGE = '/showcase/fundo-sede.webp';
 
 export const PRESENTATION_PRESETS: PresentationPreset[] = [
   {
-    id: 'totvs',
+    id: 'sede',
     name: 'Sede (padrão)',
     category: 'dark',
     value: DEFAULT_SHOWCASE_IMAGE,
@@ -235,7 +235,7 @@ export const PRESENTATION_PRESETS: PresentationPreset[] = [
   },
   // --- TONS ESCUROS (CINEMATOGRÁFICO) ---
   {
-    id: 'totvs-azul',
+    id: 'azul-institucional',
     name: 'Azul institucional',
     category: 'dark',
     value: 'linear-gradient(135deg, #001824 0%, #002233 50%, #0A3048 100%)',
@@ -349,10 +349,10 @@ export const PRESENTATION_PRESETS: PresentationPreset[] = [
 
 /**
  * Capas prontas: arquivos do próprio app em `public/showcase/` (sem imagens de terceiros e sem logo de produto).
- * A primeira é o padrão da empresa; as outras são fundos abstratos na paleta TOTVS.
+ * A primeira é o padrão da empresa; as outras são fundos abstratos na paleta azul do portal.
  */
 export const PRESETS = [
-  { id: 'totvs-padrao', name: 'Sede (padrão)', url: DEFAULT_SHOWCASE_IMAGE, description: 'Padrão da empresa' },
+  { id: 'padrao', name: 'Sede (padrão)', url: DEFAULT_SHOWCASE_IMAGE, description: 'Padrão da empresa' },
   { id: 'azul-profundo', name: 'Azul profundo', url: '/showcase/fundo-azul.svg', description: 'Azul escuro com halos de luz' },
   { id: 'grade-clara', name: 'Grade clara', url: '/showcase/fundo-grade.svg', description: 'Fundo claro com grade suave' },
   { id: 'ondas', name: 'Ondas', url: '/showcase/fundo-ondas.svg', description: 'Linhas fluidas em azul e verde' },

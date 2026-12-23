@@ -22,7 +22,7 @@ const member = (over: Partial<SquadMember> = {}): SquadMember => ({
   squadId: 'S',
   jiraAccountId: 'ana',
   displayName: 'Ana Souza',
-  email: 'ana@totvs.com.br',
+  email: 'ana@example.com',
   role: 'Developer',
   ...over,
 });

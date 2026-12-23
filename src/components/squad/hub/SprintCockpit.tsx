@@ -36,7 +36,7 @@ export function LinkedText({ text, jiraDomain, projectKey }: { text: string; jir
         href={jiraIssueUrl(jiraDomain, m[0]) as string}
         target="_blank"
         rel="noopener noreferrer"
-        className="font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+        className="font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground"
       >
         {m[0]}
         <span className="sr-only"> (abre no Jira)</span>
@@ -120,7 +120,7 @@ export function SprintVerdict({ cockpit, jiraDomain, projectKey, children }: { c
                     {a.link && a.link.startsWith('/') && !a.link.startsWith('//') && (
                       <Link
                         href={a.link}
-                        className="mt-1 inline-block rounded text-[12px] font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+                        className="mt-1 inline-block rounded text-[12px] font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground"
                       >
                         Ver os itens
                       </Link>

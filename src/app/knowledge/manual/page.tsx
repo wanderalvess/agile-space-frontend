@@ -57,11 +57,11 @@ export default function ManualPage() {
       <div className="flex flex-col md:flex-row items-center gap-8 justify-between border-b border-border pb-8">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-card rounded-full">
-             <BookOpen className="h-3 w-3 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" />
+             <BookOpen className="h-3 w-3 text-primary [.theme-azul:not(.dark)_&]:text-foreground" />
              <span className="text-xs font-bold tracking-normal text-foreground">Manual do Operador</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tighter text-foreground leading-none">
-            Manual de <span className="text-primary [.theme-totvs:not(.dark)_&]:text-foreground not-italic">Operação v3.5</span>
+            Manual de <span className="text-primary [.theme-azul:not(.dark)_&]:text-foreground not-italic">Operação v3.5</span>
           </h1>
           <p className="text-xs text-muted-foreground font-bold tracking-normal leading-relaxed">
             Guia de operação e expansão da base de conhecimento.
@@ -79,7 +79,7 @@ export default function ManualPage() {
              <div className="space-y-6">
                 <div className="flex items-center gap-3">
                    <div className="w-10 h-10 bg-card rounded-xl flex items-center justify-center">
-                      <section.icon className="h-5 w-5 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" />
+                      <section.icon className="h-5 w-5 text-primary [.theme-azul:not(.dark)_&]:text-foreground" />
                    </div>
                    <div>
                      <h2 className="text-lg font-bold tracking-tighter text-foreground leading-none">{section.title}</h2>
@@ -105,7 +105,7 @@ export default function ManualPage() {
       {/* Final Call to Action */}
       <div className="p-12 bg-card rounded-[3.5rem] text-center space-y-8 shadow-3xl shadow-black/10 relative overflow-hidden group">
          <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-         <Zap className="h-12 w-12 text-primary [.theme-totvs:not(.dark)_&]:text-foreground mx-auto animate-pulse" />
+         <Zap className="h-12 w-12 text-primary [.theme-azul:not(.dark)_&]:text-foreground mx-auto animate-pulse" />
          <h3 className="text-4xl font-bold font-headline tracking-tighter text-foreground">Pronto para começar?</h3>
          <div className="flex flex-wrap justify-center gap-4">
            <Button onClick={() => router.push('/knowledge/kb')} className="h-14 px-8 rounded-2xl bg-card text-foreground font-bold text-xs tracking-normal hover:scale-105 transition-transform">Explorar Base</Button>

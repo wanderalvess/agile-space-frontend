@@ -89,8 +89,8 @@ describe('expiresInLabel', () => {
 
 describe('otherEmailText', () => {
   it('cita o e-mail mascarado quando o servidor o manda', () => {
-    const err = new InviteApiError('x', 403, 'INVITE_OTHER_EMAIL', 'c••••@totvs.com.br');
-    expect(otherEmailText('eu@totvs.com.br', err)).toBe('Você entrou como eu@totvs.com.br, mas o convite foi enviado para c••••@totvs.com.br.');
+    const err = new InviteApiError('x', 403, 'INVITE_OTHER_EMAIL', 'c••••@example.com');
+    expect(otherEmailText('eu@example.com', err)).toBe('Você entrou como eu@example.com, mas o convite foi enviado para c••••@example.com.');
   });
 
   it('sem o e-mail mascarado, fala em "outro e-mail"', () => {

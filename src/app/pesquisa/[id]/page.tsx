@@ -111,7 +111,7 @@ export default function AnswerSurveyPage() {
           <h2 className="m-0 text-lg font-bold">Obrigado!</h2>
           <p className="m-0 max-w-sm text-sm text-muted-foreground">Sua resposta foi enviada. Ela ajuda a decidir o que melhorar.</p>
           {isAuthenticated && (
-            <Link href="/" className={cn('text-[13px] font-semibold text-primary underline-offset-2 hover:underline [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}>Ir para a Home</Link>
+            <Link href="/" className={cn('text-[13px] font-semibold text-primary underline-offset-2 hover:underline [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}>Ir para a Home</Link>
           )}
         </section>
       ) : !survey.open ? (
@@ -142,7 +142,7 @@ export default function AnswerSurveyPage() {
               <li key={q.key}>
                 <section aria-label={q.title} className={cn(CARD, 'flex flex-col gap-4')}>
                   <div className="flex items-start gap-3">
-                    <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold tabular-nums text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">{i + 1}</span>
+                    <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold tabular-nums text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">{i + 1}</span>
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <h2 className="m-0 text-base font-bold leading-snug">
                         {q.title}{!q.required && <span className="ml-1.5 text-[13px] font-normal text-muted-foreground">(opcional)</span>}

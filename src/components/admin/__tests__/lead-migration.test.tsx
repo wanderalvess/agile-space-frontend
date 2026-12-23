@@ -16,11 +16,11 @@ import { LeadMigrationPanel } from '../LeadMigrationPanel';
 import { actionLabel, appliedMessage, restoredMessage, rosterHref, safeToDemote, withoutLeadership } from '../lead-migration';
 
 const ana: LeadUser = {
-  userId: 'uid-1', email: 'ana@totvs.com.br', name: 'Ana', active: true, classification: 'HAS_LEADERSHIP_LINK',
+  userId: 'uid-1', email: 'ana@example.com', name: 'Ana', active: true, classification: 'HAS_LEADERSHIP_LINK',
   leadershipSquads: ['DDWMISSI'], action: 'WOULD_DEMOTE', activeApiKeys: 2, apiKeysNote: null,
 };
 const bia: LeadUser = {
-  userId: 'uid-2', email: 'bia@totvs.com.br', name: 'Bia', active: true, classification: 'NO_LEADERSHIP_LINK',
+  userId: 'uid-2', email: 'bia@example.com', name: 'Bia', active: true, classification: 'NO_LEADERSHIP_LINK',
   leadershipSquads: [], action: 'KEPT_NO_LEADERSHIP_LINK', activeApiKeys: 0, apiKeysNote: null,
 };
 

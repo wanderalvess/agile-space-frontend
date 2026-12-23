@@ -16,7 +16,7 @@ const CHART_TYPE_OPTIONS: { value: ChartType; label: string; icon: React.Element
   { value: 'line', label: 'Linha', icon: LineChartIcon },
 ];
 
-const SEGMENT_ON = 'bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground';
+const SEGMENT_ON = 'bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground';
 const SEGMENT_OFF = 'text-muted-foreground hover:bg-accent hover:text-foreground';
 
 export function ChartTypePicker({ value, onChange }: { value: ChartType | undefined; onChange: (type: ChartType) => void }) {
@@ -65,7 +65,7 @@ export function ChartDisplayPicker({ value, onChange }: { value: 'compact' | 'fe
   );
 }
 
-const GHOST_ACTION = 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 max-sm:h-11 [.theme-totvs:not(.dark)_&]:text-foreground';
+const GHOST_ACTION = 'inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 max-sm:h-11 [.theme-azul:not(.dark)_&]:text-foreground';
 
 function PresetPicker({ onApply }: { onApply: (preset: typeof CHART_PRESETS[number]) => void }) {
   const [open, setOpen] = React.useState(false);

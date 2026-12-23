@@ -154,12 +154,12 @@ export function TaskDialog({ open, onOpenChange, card, initialStatus, onCreate, 
         >
           {card?.originLink && (
             <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-2.5">
-              <span className="text-xs font-bold uppercase tracking-wide text-primary [.theme-totvs:not(.dark)_&]:text-foreground">Vinculado a Cerimônia</span>
+              <span className="text-xs font-bold uppercase tracking-wide text-primary [.theme-azul:not(.dark)_&]:text-foreground">Vinculado a Cerimônia</span>
               <Link
                 href={card.originLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground"
               >
                 <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Ver sala
               </Link>

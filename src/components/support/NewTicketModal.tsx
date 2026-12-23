@@ -84,7 +84,7 @@ export function NewTicketModal({ open, onOpenChange, prefill, note, onSubmit }: 
                   on ? cn('border-primary', BRAND_TINT) : 'border-border bg-muted/40 hover:bg-muted/70',
                 )}
               >
-                <t.icon className={cn('h-[22px] w-[22px]', on ? 'text-primary [.theme-totvs:not(.dark)_&]:text-foreground' : 'text-muted-foreground')} strokeWidth={1.5} aria-hidden="true" />
+                <t.icon className={cn('h-[22px] w-[22px]', on ? 'text-primary [.theme-azul:not(.dark)_&]:text-foreground' : 'text-muted-foreground')} strokeWidth={1.5} aria-hidden="true" />
                 <span className="text-sm font-semibold">{t.label}</span>
               </button>
             );

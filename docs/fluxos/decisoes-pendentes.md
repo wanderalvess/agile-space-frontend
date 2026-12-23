@@ -11,7 +11,7 @@ Reunião, em 2026-10-09, do que as auditorias dos módulos deixaram **sem corrig
 | Biblioteca de IA sem login | Só para itens **públicos** (`/api/public/prompt-hub`); coleções e escrita exigem login |
 | Novidades em salas e cerimônias | Opt-in do facilitador; o comportamento padrão não muda |
 | Jolt (`/api/jolt/transform`) | **Continua público**, como as ferramentas do DevTools: transformar não exige senha, só salvar o projeto exige login. Mitigado por limites (10 s, 300 req/min por IP) |
-| Cadastro | **Autocadastro aberto**, só para e-mails `@totvs.com.br` e `@ext.totvs.com.br` (correspondência exata do domínio). Sem verificação de e-mail: risco aceito pelo produto. `APP_REGISTRATION_ENABLED=false` fecha o cadastro se for preciso (padrão `true`) |
+| Cadastro | **Autocadastro aberto**, só para e-mails `@example.com` e `@ext.example.com` (correspondência exata do domínio). Sem verificação de e-mail: risco aceito pelo produto. `APP_REGISTRATION_ENABLED=false` fecha o cadastro se for preciso (padrão `true`) |
 
 ## Segurança e acesso (`seguranca-transversal.md`, `autenticacao-e-sessao.md`)
 

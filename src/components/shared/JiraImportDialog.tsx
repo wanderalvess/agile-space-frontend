@@ -58,7 +58,7 @@ function statusClasses(s?: string) {
   if (/(done|conclu|fech|resolv|encerr)/.test(t)) return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
   if (/(progress|andamento|doing|desenvolv|execu)/.test(t)) return 'bg-blue-500/10 text-blue-700 dark:text-blue-300';
   if (/(block|imped|bloque)/.test(t)) return 'bg-red-500/10 text-red-700 dark:text-red-300';
-  if (/(review|revis|test|qa|homolog)/.test(t)) return 'bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground';
+  if (/(review|revis|test|qa|homolog)/.test(t)) return 'bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground';
   return 'bg-muted text-muted-foreground';
 }
 
@@ -481,7 +481,7 @@ export function JiraImportDialog({
                         key={preset.id}
                         type="button"
                         onClick={() => setJql(preset.jql)}
-                        className={cn(CHIP, 'border-primary/30 bg-primary/10 text-primary hover:bg-primary/15 dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
+                        className={cn(CHIP, 'border-primary/30 bg-primary/10 text-primary hover:bg-primary/15 dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
                       >
                         {preset.label}
                       </button>
@@ -498,7 +498,7 @@ export function JiraImportDialog({
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <span className="inline-flex h-6 items-center rounded-full bg-primary px-2.5 text-[13px] font-bold text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground">
+                  <span className="inline-flex h-6 items-center rounded-full bg-primary px-2.5 text-[13px] font-bold text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground">
                     {filteredResults.length === results.length ? `${results.length} itens` : `${filteredResults.length} de ${results.length}`}
                   </span>
                   <span className="inline-flex h-6 items-center rounded-full bg-emerald-500/10 px-2.5 text-[13px] font-bold text-emerald-700 dark:text-emerald-300">{selected.size} marcadas</span>
@@ -543,7 +543,7 @@ export function JiraImportDialog({
                           type="button"
                           aria-pressed={active}
                           onClick={() => toggleIn(setTypeFilter, tp)}
-                          className={cn(CHIP, active ? 'border-primary bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border bg-card text-muted-foreground hover:border-foreground/30', FOCUS_RING)}
+                          className={cn(CHIP, active ? 'border-primary bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border bg-card text-muted-foreground hover:border-foreground/30', FOCUS_RING)}
                         >
                           {tp} · {results.filter((r) => r.type === tp).length}
                         </button>
@@ -600,7 +600,7 @@ export function JiraImportDialog({
                         />
                         <div className="min-w-0 flex-1">
                           <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                            <span className="text-[13px] font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{r.key}</span>
+                            <span className="text-[13px] font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{r.key}</span>
                             {r.type && <span className="rounded-md border border-border px-1.5 text-[13px] text-muted-foreground">{r.type}</span>}
                             {r.status && <span className={cn('rounded-md px-1.5 text-[13px] font-semibold', statusClasses(r.status))}>{r.status}</span>}
                             {isKnown && <span className="rounded-md bg-amber-500/10 px-1.5 text-[13px] font-semibold text-amber-700 dark:text-amber-300">Já está na Review</span>}
@@ -651,7 +651,7 @@ export function JiraImportDialog({
                             </div>
                           )}
                           {r.url && (
-                            <a href={r.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline [.theme-totvs:not(.dark)_&]:text-foreground">
+                            <a href={r.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline [.theme-azul:not(.dark)_&]:text-foreground">
                               <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Abrir no Jira
                             </a>
                           )}
@@ -694,7 +694,7 @@ export function JiraImportDialog({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <span className={LABEL}>Prévia da consulta</span>
-            <div className="max-h-24 overflow-y-auto break-all rounded-xl border border-border bg-muted/40 p-2.5 font-mono text-[13px] leading-normal text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+            <div className="max-h-24 overflow-y-auto break-all rounded-xl border border-border bg-muted/40 p-2.5 font-mono text-[13px] leading-normal text-primary [.theme-azul:not(.dark)_&]:text-foreground">
               {jql || 'Nenhuma JQL preenchida'}
             </div>
           </div>

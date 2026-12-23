@@ -211,7 +211,7 @@ export function ApprovalsHub() {
                   'inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors duration-base',
                   FOCUS_RING,
                   on
-                    ? 'border-primary/40 bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground'
+                    ? 'border-primary/40 bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground'
                     : 'border-border text-muted-foreground hover:text-foreground',
                 )}
               >

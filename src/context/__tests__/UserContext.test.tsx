@@ -66,7 +66,7 @@ const data = (list: Membership[], over: Partial<MyMemberships> = {}): MyMembersh
 const sessionOf = (over: Record<string, unknown> = {}) => ({
   id: 'u1',
   name: 'Ana Souza',
-  email: 'ana@totvs.com.br',
+  email: 'ana@example.com',
   role: 'MEMBER',
   activeProjectId: 'DDWMISSI',
   activeProjectRole: 'Developer',
@@ -233,7 +233,7 @@ describe('UserProvider - updateProfile não grava squadId nem team', () => {
 
     await waitFor(() => expect(mocks.saveUser).toHaveBeenCalledTimes(1));
     const sent = mocks.saveUser.mock.calls[0][0] as Record<string, unknown>;
-    expect(sent).toMatchObject({ id: 'u1', name: 'Ana S.', email: 'ana@totvs.com.br' });
+    expect(sent).toMatchObject({ id: 'u1', name: 'Ana S.', email: 'ana@example.com' });
     expect(sent).not.toHaveProperty('squadId');
     expect(sent).not.toHaveProperty('team');
     // a squad ativa continua a dos vínculos
@@ -333,7 +333,7 @@ describe('UserProvider - salvar o nome', () => {
     const { rerender } = mount();
     await waitFor(() => expect(latest.userSquads).toHaveLength(1));
     byUser([]);
-    mocks.session = sessionOf({ id: 'u2', email: 'bia@totvs.com.br' });
+    mocks.session = sessionOf({ id: 'u2', email: 'bia@example.com' });
     rerender(<UserProvider><Probe /></UserProvider>);
     await waitFor(() => expect(latest.userSquads).toHaveLength(0));
   });

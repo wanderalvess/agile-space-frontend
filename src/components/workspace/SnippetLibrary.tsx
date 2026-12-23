@@ -196,7 +196,7 @@ export function SnippetLibrary({ openNew, onOpenNewHandled }: SnippetLibraryProp
             <article key={snippet.id} className={cn(PAGE_CARD, 'flex flex-col gap-3 rounded-2xl p-4 transition-[border-color,box-shadow] duration-fast hover:border-primary/40 hover:shadow-md')}>
               <header className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+                  <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
                     <FileCode className="h-5 w-5" strokeWidth={1.5} />
                   </span>
                   <div className="min-w-0">
@@ -266,7 +266,7 @@ export function SnippetLibrary({ openNew, onOpenNewHandled }: SnippetLibraryProp
           <div className="flex min-h-[320px] flex-col gap-1.5">
             <span className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-muted-foreground">
               Código fonte
-              <span className="font-semibold normal-case tracking-normal text-primary [.theme-totvs:not(.dark)_&]:text-foreground">Editor Monaco</span>
+              <span className="font-semibold normal-case tracking-normal text-primary [.theme-azul:not(.dark)_&]:text-foreground">Editor Monaco</span>
             </span>
             {/* Intencional: o Monaco usa o tema vs-dark fixo, então o contêiner e o texto de carregamento ficam escuros nos dois modos. */}
             <div className="min-h-[320px] flex-1 overflow-hidden rounded-xl border border-border bg-slate-950 p-2">

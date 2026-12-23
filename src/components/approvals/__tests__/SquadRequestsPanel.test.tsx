@@ -15,11 +15,11 @@ const peopleLead: ApprovalAccess = { canApprove: true, canApproveLeadership: tru
 
 const contributor: SquadLinkRequest = {
   id: 'r1',
-  requester: { id: 'u1', name: 'Ana Paula', email: 'ana@totvs.com.br' },
+  requester: { id: 'u1', name: 'Ana Paula', email: 'ana@example.com' },
   projectKey: 'DDWMISSI',
   kind: 'CONTRIBUTOR',
   requestedRoleName: 'Developer',
-  emailInJira: 'ana.n@totvs.com.br',
+  emailInJira: 'ana.n@example.com',
   message: 'Entrei no time esta semana',
   status: 'PENDING',
   createdAt: '2026-10-17T12:00:00Z',
@@ -27,7 +27,7 @@ const contributor: SquadLinkRequest = {
 const leadership: SquadLinkRequest = {
   ...contributor,
   id: 'r2',
-  requester: { id: 'u2', name: 'Bruno Lima', email: 'bruno@totvs.com.br' },
+  requester: { id: 'u2', name: 'Bruno Lima', email: 'bruno@example.com' },
   kind: 'LEADERSHIP',
   requestedRoleName: undefined,
   memberId: 'm9',
@@ -144,10 +144,10 @@ describe('SquadRequestsPanel: filtro e estados', () => {
   });
 
   it('Aprovados lista o histórico com quem decidiu', () => {
-    const done: SquadLinkRequest = { ...contributor, status: 'APPROVED', decidedBy: 'am@totvs.com.br', decidedAt: '2026-10-17T13:00:00Z' };
+    const done: SquadLinkRequest = { ...contributor, status: 'APPROVED', decidedBy: 'am@example.com', decidedAt: '2026-10-17T13:00:00Z' };
     renderPanel(requests({ filter: 'APPROVED', items: [done], pendingCount: 0 }));
     expect(screen.getByText(/Ana Paula · Developer/)).toBeTruthy();
-    expect(screen.getByText('am@totvs.com.br')).toBeTruthy();
+    expect(screen.getByText('am@example.com')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Aprovar' })).toBeNull();
   });
 

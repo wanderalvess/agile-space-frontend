@@ -164,7 +164,7 @@ export function CreateReviewDialog({ open, onOpenChange, onCreated, onCreatingCh
           <ol className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3">
             {STEPS.map((s) => (
               <li key={s.n} className="flex flex-col gap-1.5 rounded-xl border border-border bg-muted/40 p-3">
-                <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">{s.n}</span>
+                <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">{s.n}</span>
                 <span className="text-[13px] font-bold leading-tight">{s.t}</span>
                 <span className="text-xs leading-snug text-muted-foreground">{s.d}</span>
               </li>

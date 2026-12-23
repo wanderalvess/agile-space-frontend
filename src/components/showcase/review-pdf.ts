@@ -1,7 +1,7 @@
 /**
  * PDF dos slides da Review, montado com as APIs de texto do jsPDF (mesmo princípio do relatório do Scrum
  * Poker): o download acontece direto, o texto é real e selecionável e cada bloco é medido antes de
- * desenhar, então nada quebra ou é cortado. Paleta TOTVS (azul institucional e ciano), sem violeta.
+ * desenhar, então nada quebra ou é cortado. Paleta do portal (azul institucional e ciano), sem violeta.
  */
 import jsPDF from 'jspdf';
 import { showcaseApi } from '@/app/showcase/api';
@@ -11,7 +11,7 @@ import { getDirectImageUrl, stripNonLatin1ForPdf, stripWikiMarkup } from './util
 
 type RGB = [number, number, number];
 
-/** Paleta do PDF (RGB). Azul TOTVS #002233, ciano #00DBFF; verde, âmbar e vermelho só para a decisão. */
+/** Paleta do PDF (RGB). Azul escuro #002233, ciano #00DBFF; verde, âmbar e vermelho só para a decisão. */
 export const PDF_COLORS = {
   navy: [0, 34, 51] as RGB,
   navyLight: [10, 48, 72] as RGB,

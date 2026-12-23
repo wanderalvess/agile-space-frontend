@@ -14,7 +14,7 @@ const CARD_BACK =
 
 const CARD_PLAIN = 'border-2 border-foreground/20 bg-card text-card-foreground shadow-[0_6px_16px_rgba(15,23,42,0.08)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.35)]';
 const CARD_MODE =
-  'border border-primary bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground shadow-[0_12px_30px_hsl(var(--primary)/0.4)] [.theme-leitura_&]:shadow-none';
+  'border border-primary bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground shadow-[0_12px_30px_hsl(var(--primary)/0.4)] [.theme-leitura_&]:shadow-none';
 const CARD_WARN = 'border-2 border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-100 shadow-[0_0_18px_rgba(245,158,11,0.25)]';
 const CARD_CRITICAL = 'border-2 border-red-500 bg-red-500/15 text-red-800 dark:text-red-100 shadow-[0_0_18px_rgba(239,68,68,0.28)]';
 
@@ -315,7 +315,7 @@ export function DeckCard({
         disabled && 'pointer-events-none opacity-40 grayscale',
         selected
           ? cn(
-              'z-10 border-primary-foreground/30 bg-gradient-to-br from-primary via-primary to-primary/75 text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground',
+              'z-10 border-primary-foreground/30 bg-gradient-to-br from-primary via-primary to-primary/75 text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground',
               'shadow-xl shadow-primary/45 ring-4 ring-primary/25 motion-safe:-translate-y-5 motion-safe:scale-110',
               '[.theme-leitura_&]:bg-none [.theme-leitura_&]:bg-primary [.theme-leitura_&]:shadow-none [.theme-leitura_&]:ring-0'
             )

@@ -142,7 +142,7 @@ export function IdeaCard({
         <span
           className={cn(
             'absolute -top-2.5 right-3 inline-flex h-[22px] items-center rounded-full px-2.5 text-xs font-semibold',
-            isMergingSource ? TONES.warn.chip : 'bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground'
+            isMergingSource ? TONES.warn.chip : 'bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground'
           )}
         >
           {isMergingSource ? 'Será juntada' : 'Juntar aqui'}
@@ -176,7 +176,7 @@ export function IdeaCard({
             type="button"
             onClick={(e) => { e.stopPropagation(); setIsExpanded((v) => !v); }}
             aria-expanded={isExpanded}
-            className={cn('mt-1.5 rounded text-xs font-semibold text-primary hover:underline [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
+            className={cn('mt-1.5 rounded text-xs font-semibold text-primary hover:underline [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
           >
             {isExpanded ? 'Ver menos' : 'Ver mais'}
           </button>
@@ -194,7 +194,7 @@ export function IdeaCard({
             onClick={(e) => { e.stopPropagation(); onVote(idea.id); }}
             className={cn(
               'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[13px] font-semibold tabular-nums transition-colors max-sm:h-11 max-sm:px-3 disabled:cursor-not-allowed disabled:opacity-60',
-              hasVoted ? 'border-transparent bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground enabled:hover:bg-accent enabled:hover:text-foreground',
+              hasVoted ? 'border-transparent bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground enabled:hover:bg-accent enabled:hover:text-foreground',
               FOCUS_RING
             )}
           >

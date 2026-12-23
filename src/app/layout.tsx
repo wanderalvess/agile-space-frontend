@@ -83,7 +83,10 @@ export default function RootLayout({
                   } else {
                     root.classList.remove('dark');
                   }
-                  ['default', 'nebula', 'cyberpunk', 'midnight', 'nordic', 'totvs', 'leitura'].forEach(function(v) {
+                  var themes = ['default', 'nebula', 'cyberpunk', 'midnight', 'nordic', 'azul', 'leitura'];
+                  // Nome que não existe mais é o do tema azul, renomeado: quem o escolheu continua com ele.
+                  if (themes.indexOf(variant) < 0) { variant = 'azul'; localStorage.setItem('theme-variant', variant); }
+                  themes.forEach(function(v) {
                     root.classList.remove('theme-' + v);
                   });
                   root.classList.add('theme-' + variant);

@@ -2,7 +2,7 @@
 
 ## Objetivo e quem usa
 
-Ferramenta para **transformar um JSON em outro** usando uma especificação Jolt (a "spec"). Serve a quem monta e mantém os layouts de integração (TOTVS SmartHub / PDVSync): ou escreve a spec à mão (Sandbox), ou dá um exemplo e a spec é gerada (Gerador).
+Ferramenta para **transformar um JSON em outro** usando uma especificação Jolt (a "spec"). Serve a quem monta e mantém os layouts de integração (SmartHub / PDVSync): ou escreve a spec à mão (Sandbox), ou dá um exemplo e a spec é gerada (Gerador).
 
 - Qualquer pessoa **logada** usa tudo. Não há papel específico.
 - **Visitante** (sem login) abre `/jolt`, `/jolt/sandbox` e `/jolt/gerador` (rotas abertas no `AuthGuard`): lê o Hub e a folha "Como funciona" e pode editar entrada e spec. **Executar, Salvar e Gerar** abrem o diálogo "Entre para executar" (o servidor exige login para executar e gerar). O rascunho de visitante fica na chave `visitante` e passa para a conta ao entrar.

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export const DEFAULT_LAYOUTS_REPO = 'totvs/winthor-smart-hub-layouts';
+/** Repositório de layouts da empresa (configuração do servidor). Vazio = a pessoa informa o dela. */
+export const DEFAULT_LAYOUTS_REPO = process.env.NEXT_PUBLIC_JOLT_LAYOUTS_REPO || '';
 
 export interface GithubRoute {
   name: string;
@@ -191,6 +192,7 @@ export function useGithubLayouts({ onLayoutLoaded, onNotify }: Options) {
       setStatus('buscando');
       setErrorMessage(null);
       try {
+        if (!repoName) throw new GithubFailure('Informe o repositório dos layouts (usuário/repositório) e tente de novo.', 'outro');
         const list = await fetchTags(repoName);
         if (req !== queryReq.current) return false;
         if (list.length === 0) throw new GithubFailure('O repositório não tem versões publicadas (tags).', 'outro');
@@ -310,7 +312,7 @@ export function useGithubLayouts({ onLayoutLoaded, onNotify }: Options) {
     const next = repoInput.trim();
     setRepoError(null);
     if (!isValidRepoName(next)) {
-      setRepoError('Use o formato usuário/repositório, por exemplo totvs/winthor-smart-hub-layouts.');
+      setRepoError('Use o formato usuário/repositório, por exemplo empresa/layouts-jolt.');
       return false;
     }
     if (next === state.current.repo && status === 'pronto') return true;

@@ -24,7 +24,7 @@ export interface OnboardingCandidate {
   claimedByMe: boolean;
   /** Dá pra clicar em "sou eu". */
   claimable: boolean;
-  /** Ex: "w*******n@totvs.com.br" — ajuda a desempatar homônimos sem expor contato. */
+  /** Ex: "w*******n@example.com" — ajuda a desempatar homônimos sem expor contato. */
   emailHint?: string;
 }
 

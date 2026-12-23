@@ -114,7 +114,7 @@ export function ItemCard({
         <button
           type="button"
           onClick={() => handlers.onOpen(item)}
-          className="rounded-md text-left transition-colors duration-fast hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:hover:text-foreground"
+          className="rounded-md text-left transition-colors duration-fast hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:hover:text-foreground"
         >
           <Highlight text={item.title?.trim() || 'Item sem título'} query={query} />
         </button>
@@ -130,7 +130,7 @@ export function ItemCard({
         {hasFields ? (
           <div className="flex flex-wrap items-center gap-1.5">
             {fields.slice(0, MAX_FIELDS).map(field => (
-              <span key={field} className="inline-flex h-6 items-center rounded-md bg-primary/10 px-2 font-mono text-xs text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+              <span key={field} className="inline-flex h-6 items-center rounded-md bg-primary/10 px-2 font-mono text-xs text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
                 {`{{${field}}}`}
               </span>
             ))}

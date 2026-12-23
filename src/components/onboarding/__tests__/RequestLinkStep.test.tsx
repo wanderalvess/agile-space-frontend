@@ -25,7 +25,7 @@ afterEach(cleanup);
 const submit = () => fireEvent.click(screen.getByRole('button', { name: /Enviar pedido/ }));
 
 describe('RequestLinkStep: pessoa que não aparece na lista', () => {
-  const renderStep = () => render(<RequestLinkStep target={{ projectKey: 'DDWMISSI' }} defaultEmail="ana@totvs.com.br" onBack={() => {}} onSent={onSent} />);
+  const renderStep = () => render(<RequestLinkStep target={{ projectKey: 'DDWMISSI' }} defaultEmail="ana@example.com" onBack={() => {}} onSent={onSent} />);
 
   it('oferece só os papéis de contribuidor da lista permitida, nunca liderança', () => {
     renderStep();
@@ -52,7 +52,7 @@ describe('RequestLinkStep: pessoa que não aparece na lista', () => {
     expect(mocks.createLinkRequest).toHaveBeenCalledWith({
       projectKey: 'DDWMISSI',
       memberId: undefined,
-      emailInJira: 'ana@totvs.com.br',
+      emailInJira: 'ana@example.com',
       message: '',
       kind: 'CONTRIBUTOR',
       requestedRoleName: 'Analista de QA',
@@ -76,10 +76,10 @@ describe('RequestLinkStep: linha da lista (fluxo de antes)', () => {
   const member = { memberId: 'm1', displayName: 'Bruno Lima', roleName: 'Agile Master' };
 
   it('não pede papel e envia a linha, sem kind nem requestedRoleName', async () => {
-    render(<RequestLinkStep target={{ projectKey: 'DDWMISSI', member }} defaultEmail="bruno@totvs.com.br" onBack={() => {}} onSent={onSent} />);
+    render(<RequestLinkStep target={{ projectKey: 'DDWMISSI', member }} defaultEmail="bruno@example.com" onBack={() => {}} onSent={onSent} />);
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     submit();
     await waitFor(() => expect(mocks.createLinkRequest).toHaveBeenCalledTimes(1));
-    expect(mocks.createLinkRequest.mock.calls[0][0]).toEqual({ projectKey: 'DDWMISSI', memberId: 'm1', emailInJira: 'bruno@totvs.com.br', message: '' });
+    expect(mocks.createLinkRequest.mock.calls[0][0]).toEqual({ projectKey: 'DDWMISSI', memberId: 'm1', emailInJira: 'bruno@example.com', message: '' });
   });
 });

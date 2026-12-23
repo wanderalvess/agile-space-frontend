@@ -167,7 +167,7 @@ Total ≈ 7.700 linhas próprias + 2.000 compartilhadas.
 
 **Fake / hardcoded**
 - `'DDWMISSI'` como squad padrão (`page.tsx:81`).
-- Domínio `jiraproducao.totvs.com.br` padrão; 8 presets JQL fixos com `sprint = 52188`.
+- Domínio `jiraproducao.example.com` padrão; 8 presets JQL fixos com `sprint = 52188`.
 - JQL "Pública — compartilhada com toda a squad" é só localStorage.
 - Prévia com "DEMO-101"/"Ana Silva".
 - Capa chama de "Entregas Prontas" o total de cards.

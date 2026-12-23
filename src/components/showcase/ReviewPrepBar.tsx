@@ -68,7 +68,7 @@ function Readiness({ readiness, isFiltered, sessionTotal, onToggleTaskStatus }: 
             <div className="h-full rounded-full bg-emerald-600 transition-all dark:bg-emerald-400" style={{ width: `${percent}%` }} />
           </div>
           {isFiltered && (
-            <p className="m-0 mt-2 flex items-center gap-1.5 text-xs font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+            <p className="m-0 mt-2 flex items-center gap-1.5 text-xs font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">
               <Filter className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               Filtro da lista ativo: mostrando {total} de {sessionTotal} cards.
             </p>

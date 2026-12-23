@@ -46,7 +46,7 @@ export function ActionPlanGuide({ open, onOpenChange }: { open: boolean; onOpenC
           {STEPS.map((step, i) => (
             <li key={step.title} className="flex gap-3.5">
               <div className="flex flex-col items-center">
-                <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-primary-foreground room-glow-ring [.theme-totvs:not(.dark)_&]:text-foreground">
+                <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-primary-foreground room-glow-ring [.theme-azul:not(.dark)_&]:text-foreground">
                   {i + 1}
                 </span>
                 {i < STEPS.length - 1 && <span aria-hidden="true" className="min-h-4 w-0.5 flex-1 bg-border" />}

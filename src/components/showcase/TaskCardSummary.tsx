@@ -44,7 +44,7 @@ export function TaskCardSummary({ task, isMetricsCard, onExpand }: TaskCardSumma
         )}
       </span>
       {!isMetricsCard && task.acceptanceCriteria && (
-        <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+        <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">
           <CheckSquare className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> Critérios
         </span>
       )}

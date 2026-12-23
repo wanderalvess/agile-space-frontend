@@ -237,7 +237,7 @@ export function CollectionsList() {
                       <button
                         type="button"
                         onClick={() => router.push(`/prompt-hub/colecoes/${encodeURIComponent(collection.id)}`)}
-                        className="rounded-md text-left hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:hover:text-foreground"
+                        className="rounded-md text-left hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:hover:text-foreground"
                       >
                         {collection.name}
                       </button>

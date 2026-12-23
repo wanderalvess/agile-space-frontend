@@ -10,7 +10,7 @@ import type { SurveyQuestion } from '@/lib/surveys-api';
 import { cn } from '@/lib/utils';
 
 const BASE = 'flex min-h-12 items-center justify-center gap-2 rounded-[10px] border px-3 text-sm font-semibold transition-colors duration-fast';
-const ON = 'border-primary bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground';
+const ON = 'border-primary bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground';
 const OFF = 'border-border bg-muted/40 text-foreground hover:bg-accent';
 
 /** Botão de resposta do Radar: 48 px de altura, marcado com borda e fundo de marca (ou o tom, no semáforo e nos rostos). */

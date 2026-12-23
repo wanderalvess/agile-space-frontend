@@ -52,7 +52,7 @@ export function ReviewGuide({ open, onOpenChange, onRedoTour }: { open: boolean;
           <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-3 rounded-xl border border-border px-3.5 py-3">
-                <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">{i + 1}</span>
+                <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">{i + 1}</span>
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-bold">{s.title}</span>
                   <span className="text-[13px] leading-relaxed text-muted-foreground">{s.desc}</span>

@@ -11,7 +11,7 @@ import { ModalButton } from '@/components/room-kit/Modal';
 export function ApprovalSpinner() {
   return (
     <div className="flex items-center justify-center py-7" role="status" aria-label="Carregando">
-      <Loader2 className="h-7 w-7 animate-spin text-primary motion-reduce:animate-none [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} />
+      <Loader2 className="h-7 w-7 animate-spin text-primary motion-reduce:animate-none [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} />
     </div>
   );
 }

@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       'Authorization': `Bearer ${pat}`,
     };
 
-    // Fazer a chamada ao Jira TOTVS. Redirecionamento não é seguido: um 30x poderia levar o PAT a outro host.
+    // Fazer a chamada ao Jira da empresa. Redirecionamento não é seguido: um 30x poderia levar o PAT a outro host.
     const response = await fetch(jiraUrl, {
       method: 'GET',
       headers,

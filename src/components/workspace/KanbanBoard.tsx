@@ -277,7 +277,7 @@ function KanbanColumn({
             <Clock className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             <p className="text-[13px] font-semibold">{filtered ? 'Nenhuma tarefa neste filtro' : 'Sem tarefas aqui'}</p>
             {!filtered && (
-              <ModalButton variant="ghost" className="h-9 px-3 text-[13px] text-primary [.theme-totvs:not(.dark)_&]:text-foreground" onClick={onAddTask}>
+              <ModalButton variant="ghost" className="h-9 px-3 text-[13px] text-primary [.theme-azul:not(.dark)_&]:text-foreground" onClick={onAddTask}>
                 <Plus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Criar tarefa
               </ModalButton>
             )}
@@ -382,7 +382,7 @@ function KanbanCard({ card, onClick, isOverlay }: { card: KanbanCardData; onClic
           {card.workKey && <StatusChip tone="success">Registrado · {card.workKey}</StatusChip>}
           <span className="flex-1" />
           {card.originLink && (
-            <span title="Vem de uma cerimônia" className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+            <span title="Vem de uma cerimônia" className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary [.theme-azul:not(.dark)_&]:text-foreground">
               <ExternalLink className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
               <span className="sr-only">Vem de uma cerimônia</span>
             </span>

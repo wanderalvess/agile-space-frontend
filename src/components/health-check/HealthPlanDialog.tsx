@@ -304,7 +304,7 @@ export function HealthPlanDialog({ open, onOpenChange, radarId, radarTitle, team
                     <span className="text-sm font-bold">{o.name}</span>
                     <span className="text-xs text-muted-foreground">{o.desc}</span>
                   </span>
-                  {on && <Check className="h-4 w-4 shrink-0 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={2} aria-hidden="true" />}
+                  {on && <Check className="h-4 w-4 shrink-0 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={2} aria-hidden="true" />}
                 </button>
               );
             })}

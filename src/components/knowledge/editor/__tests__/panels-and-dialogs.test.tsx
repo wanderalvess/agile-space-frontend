@@ -130,9 +130,9 @@ describe('LinkDialog', () => {
 
   it('aplica com o endereço normalizado e o texto', () => {
     const { onApply, onOpenChange } = setup();
-    fireEvent.change(screen.getByLabelText('Endereço'), { target: { value: 'tdn.totvs.com' } });
+    fireEvent.change(screen.getByLabelText('Endereço'), { target: { value: 'tdn.example.com' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
-    expect(onApply).toHaveBeenCalledWith({ href: 'https://tdn.totvs.com', text: 'glossário' });
+    expect(onApply).toHaveBeenCalledWith({ href: 'https://tdn.example.com', text: 'glossário' });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 

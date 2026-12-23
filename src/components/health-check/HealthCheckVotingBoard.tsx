@@ -72,7 +72,7 @@ function VoteButtons({ dim, scale, current, onPick }: { dim: HealthCheckDimensio
               aria-label={`Nota ${o.value} de 5`}
               className={cn(
                 'flex h-12 items-center justify-center rounded-[10px] border text-base font-bold tabular-nums transition-colors duration-fast max-sm:h-12',
-                current === o.value ? 'border-primary bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border bg-muted/40 text-foreground hover:bg-accent',
+                current === o.value ? 'border-primary bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border bg-muted/40 text-foreground hover:bg-accent',
                 FOCUS_RING
               )}
             >
@@ -266,7 +266,7 @@ export function HealthCheckVotingBoard({
     >
       <div className="mx-auto flex w-full max-w-[1750px] flex-col gap-4 px-4 py-4 md:px-6 md:py-5">
         <p className="m-0 flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-[13px] leading-relaxed dark:bg-primary/15">
-          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
           <span>
             <strong>Votos anônimos.</strong> Você só vê os seus até o facilitador encerrar; no resultado, votos e comentários aparecem sem nome.
             {responseCounts && <> O facilitador vê quem ainda não votou, nunca o que cada pessoa votou.</>}

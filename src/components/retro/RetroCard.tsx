@@ -292,10 +292,10 @@ export function RetroCard({
     <div ref={setNodeRef} style={style} className={cn('select-none', isDragging && 'scale-95 opacity-50')}>
       <article onClick={onCardClick} className={shell}>
         {isMergeSource && (
-          <span className="pointer-events-none absolute -top-2 right-3 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground">Origem</span>
+          <span className="pointer-events-none absolute -top-2 right-3 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground">Origem</span>
         )}
         {isMergeTarget && (
-          <span className="pointer-events-none absolute -top-2 right-3 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground opacity-0 transition-opacity group-hover:opacity-100 [.theme-totvs:not(.dark)_&]:text-foreground">Destino</span>
+          <span className="pointer-events-none absolute -top-2 right-3 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground opacity-0 transition-opacity group-hover:opacity-100 [.theme-azul:not(.dark)_&]:text-foreground">Destino</span>
         )}
 
         {/* Texto */}
@@ -311,7 +311,7 @@ export function RetroCard({
               className={cn(
                 // after:-inset-3 amplia a área de toque para 44 px sem mudar o desenho de 20 px.
                 "relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-[1.5px] transition-colors after:absolute after:-inset-3 after:content-[''] disabled:cursor-default",
-                card.isDone ? 'border-primary bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-muted-foreground/50 hover:border-primary',
+                card.isDone ? 'border-primary bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : 'border-muted-foreground/50 hover:border-primary',
                 FOCUS_RING
               )}
             >
@@ -406,7 +406,7 @@ export function RetroCard({
                 <span className="truncate">{showAuthorInfo && authorName ? authorName : 'Anônimo'}</span>
               </span>
               {isAuthor && !isCardsRevealed && (
-                <span className="inline-flex h-5 items-center rounded-md bg-primary/10 px-2 text-xs font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">só você vê</span>
+                <span className="inline-flex h-5 items-center rounded-md bg-primary/10 px-2 text-xs font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">só você vê</span>
               )}
               <span className="flex-1" />
               {showVotes && (
@@ -420,7 +420,7 @@ export function RetroCard({
                   className={cn(
                     "relative inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold tabular-nums transition-colors max-sm:h-9 max-sm:min-w-11 max-sm:justify-center max-sm:before:absolute max-sm:before:-inset-y-1 max-sm:before:inset-x-0 max-sm:before:content-['']",
                     hasVoted
-                      ? 'bg-primary/15 text-primary ring-1 ring-primary/40 [.theme-totvs:not(.dark)_&]:text-foreground'
+                      ? 'bg-primary/15 text-primary ring-1 ring-primary/40 [.theme-azul:not(.dark)_&]:text-foreground'
                       : 'bg-muted text-muted-foreground enabled:hover:bg-accent',
                     'disabled:cursor-default',
                     FOCUS_RING

@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  profile: { id: 'u1', email: 'a@totvs.com.br', name: 'Ana', photoUrl: null as string | null },
+  profile: { id: 'u1', email: 'a@example.com', name: 'Ana', photoUrl: null as string | null },
   team: undefined as string | undefined,
   uploaded: { url: undefined as string | undefined, loading: false, failed: false },
 }));

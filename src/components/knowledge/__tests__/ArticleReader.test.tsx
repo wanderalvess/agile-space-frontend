@@ -44,7 +44,7 @@ function setup(over: Partial<ArticleReaderProps> = {}, docOver: Partial<Knowledg
     isSyncing: false,
     onExport: vi.fn(),
     onEdit: vi.fn(),
-    tdnBaseUrl: 'tdn.totvs.com',
+    tdnBaseUrl: 'tdn.example.com',
     onRestored: vi.fn(),
     ...over,
   };
@@ -96,7 +96,7 @@ describe('ArticleReader', () => {
   it('artigo do TDN mostra o aviso e o link "Abrir original" montado com a URL base', () => {
     setup();
     const link = screen.getByRole('link', { name: /Abrir original/ });
-    expect(link.getAttribute('href')).toBe('https://tdn.totvs.com/pages/viewpage.action?pageId=777');
+    expect(link.getAttribute('href')).toBe('https://tdn.example.com/pages/viewpage.action?pageId=777');
     expect(link.getAttribute('rel')).toContain('noopener');
   });
 

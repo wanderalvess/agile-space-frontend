@@ -154,7 +154,7 @@ export function WorkspaceHome({
                   <span className="truncate text-sm font-semibold text-foreground">{h.title || 'Cerimônia sem título'}</span>
                   <span className="text-xs text-muted-foreground" suppressHydrationWarning>{HISTORY_TYPE_LABELS[h.type]} · {historyDate(h.createdAt)}</span>
                 </span>
-                <span className={cn(CHIP, SESSION_CHIP_CLASSES[chip.tone], chip.tone === 'live' && '[.theme-totvs:not(.dark)_&]:text-foreground')}>{chip.label}</span>
+                <span className={cn(CHIP, SESSION_CHIP_CLASSES[chip.tone], chip.tone === 'live' && '[.theme-azul:not(.dark)_&]:text-foreground')}>{chip.label}</span>
               </Link>
             );
           })}

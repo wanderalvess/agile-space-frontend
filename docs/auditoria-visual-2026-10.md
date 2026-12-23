@@ -7,7 +7,7 @@ Alvo: https://app.espacoagil.com.br (versão no rodapé v4.24.0), logado como ad
 - 81 rotas navegáveis (as 95 `page.tsx` menos as dinâmicas sem id real) abertas em iframe same-origin (sandbox) a 1440 px e a 375 px. Por rota: `header`/`footer`/`#conteudo` (marcadores do PageShell), overflow horizontal da página, alvos < 24 px, texto com degradê (`background-clip:text`), termos em inglês, "engenharia" na copy.
 - Contraste de texto (razão < 3:1) em 3 combinações em todas as 81 rotas: Leitura escuro, Padrão claro, Leitura claro. O tema original (Padrão, escuro, sem chaves `theme`/`theme-variant` no localStorage) foi restaurado e o viewport voltou a desktop.
 - Capturas de tela só em amostra: /manual, /jolt/sandbox, /knowledge/kb, /devtools/json, /squad (Leitura escuro; mobile e desktop). Os demais vereditos vêm de DOM + varredura de classes legadas no código (`slate-*`, `bg-white`, `text-[8px]`).
-- Os 7 temas não foram percorridos um a um: só Padrão e Leitura (claro/escuro). Midnight, Nebula, Cyberpunk, Nordic e TOTVS: NÃO VISTO.
+- Os 7 temas não foram percorridos um a um: só Padrão e Leitura (claro/escuro). Midnight, Nebula, Cyberpunk, Nordic e Azul: NÃO VISTO.
 - Console: o buffer do navegador só guarda os últimos eventos e não separa por rota. Só apareceram 6 "Failed to load resource 404" repetidos, que não reaparecem em `performance.getEntriesByType('resource')` de /room, ou seja, não atribuíveis a uma rota. Console por rota: NÃO VERIFICADO de forma confiável.
 - Animação de entrada: com o painel do navegador oculto, `animate-in fade-in` pode ficar parado em opacity 0 (vi isso em /knowledge/kb e a hero de /manual esmaecida). Pode ser artefato do painel oculto; vale rever com a janela visível (ver D3).
 
@@ -111,7 +111,7 @@ D9 - Baixa. Inglês residual: "Upload" em /prompt-hub/tutorial; "Error" em /devt
 - Telas ao vivo de sala: /room/{id}, /retro/{id}, /brainstorming/{id}, /health-check/{id}, /showcase/{id}, /action-plan/{id}, /prompt-hub/{id}, /prompt-hub/autor/{id}, /prompt-hub/colecoes/{id}, /manual/{topic}. Existem sessões de Poker e Retro reais na homologação, mas abrir uma sala registra participação.
 - /onboarding e fluxo de aceite de /invite/{token}: admin é redirecionado. Só o estado de erro com token inválido foi visto; o resto pelo código.
 - /login e /reset-password: exigiriam sair da sessão.
-- Temas Midnight, Nebula, Cyberpunk, Nordic e TOTVS (claro e escuro); Padrão escuro só em amostra por captura.
+- Temas Midnight, Nebula, Cyberpunk, Nordic e Azul (claro e escuro); Padrão escuro só em amostra por captura.
 - Tablet (768 a 1279 px) e 1024 px (o app-shell.md manda conferir).
 - Console de erros por rota e estados de erro/loading/vazio por tela.
 - Capturas completas por rota (só 5 amostras); o restante é DOM, contraste automático e varredura de código.

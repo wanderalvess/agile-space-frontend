@@ -265,7 +265,7 @@ export function ShareRoomDialog({
                 </span>
                 {issues.length > 0 && (
                   <span className="flex items-center gap-3">
-                    <button type="button" onClick={toggleSelectAllIssues} className="text-xs font-semibold text-primary hover:underline [.theme-totvs:not(.dark)_&]:text-foreground">
+                    <button type="button" onClick={toggleSelectAllIssues} className="text-xs font-semibold text-primary hover:underline [.theme-azul:not(.dark)_&]:text-foreground">
                       {selectedIssueIds.length === issues.length ? 'Desmarcar todas' : 'Marcar todas'}
                     </button>
                     <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">

@@ -56,8 +56,8 @@ describe('fetchApprovalAccess (can-approve)', () => {
 
 describe('listSquadLinkRequests', () => {
   const dto = {
-    id: 'r1', requester: { id: 'u1', name: 'Ana Paula', email: 'ana@totvs.com.br' }, projectKey: 'DDWMISSI', memberId: null, memberName: null,
-    emailInJira: 'ana.n@totvs.com.br', message: null, status: 'PENDING', createdAt: '2026-10-17T12:00:00Z', decidedAt: null, decidedBy: null,
+    id: 'r1', requester: { id: 'u1', name: 'Ana Paula', email: 'ana@example.com' }, projectKey: 'DDWMISSI', memberId: null, memberName: null,
+    emailInJira: 'ana.n@example.com', message: null, status: 'PENDING', createdAt: '2026-10-17T12:00:00Z', decidedAt: null, decidedBy: null,
     decisionNote: null, kind: 'CONTRIBUTOR', requestedRoleName: 'Developer', canDecide: true,
   };
 

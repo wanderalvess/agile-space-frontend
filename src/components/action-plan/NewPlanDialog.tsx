@@ -87,7 +87,7 @@ export function NewPlanDialog({ open, onOpenChange, squads, defaultSquadId, init
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         {initialSprintId && (
           <div role="note" className="flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-3 dark:bg-primary/15">
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span className="flex flex-col gap-0.5 text-sm">
               <span className="font-semibold text-foreground">Vindo do ciclo da sprint.</span>
               <span className="text-muted-foreground">O plano fica ligado à sprint {initialSprintId} e a squad já vem escolhida.</span>

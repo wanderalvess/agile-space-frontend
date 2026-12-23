@@ -266,7 +266,7 @@ export function CommunicationsManager() {
                         'h-8 rounded-full border px-3 text-[13px] font-semibold transition-colors max-sm:h-11',
                         FOCUS_RING,
                         on
-                          ? 'border-primary/50 bg-primary/10 text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground'
+                          ? 'border-primary/50 bg-primary/10 text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground'
                           : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                       )}
                     >

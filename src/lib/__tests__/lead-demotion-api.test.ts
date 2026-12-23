@@ -28,10 +28,10 @@ const REPORT = {
   summary: { leadUsers: 3, hasLeadershipLink: 1, noLeadershipLink: 2, wouldDemote: 1, demoted: 0, keptNoLeadershipLink: 2, overLimit: 0 },
   users: [
     {
-      userId: 'uid-1', email: 'ana@totvs.com.br', name: 'Ana', active: true, classification: 'HAS_LEADERSHIP_LINK',
+      userId: 'uid-1', email: 'ana@example.com', name: 'Ana', active: true, classification: 'HAS_LEADERSHIP_LINK',
       leadershipSquads: ['DDWMISSI', 'DDWPRIME'], action: 'WOULD_DEMOTE', activeApiKeys: 2, apiKeysNote: 'x',
     },
-    { userId: 'uid-2', email: 'bia@totvs.com.br', name: 'Bia', active: true, classification: 'NO_LEADERSHIP_LINK', leadershipSquads: [], action: 'KEPT_NO_LEADERSHIP_LINK', activeApiKeys: 0, apiKeysNote: null },
+    { userId: 'uid-2', email: 'bia@example.com', name: 'Bia', active: true, classification: 'NO_LEADERSHIP_LINK', leadershipSquads: [], action: 'KEPT_NO_LEADERSHIP_LINK', activeApiKeys: 0, apiKeysNote: null },
   ],
   warnings: ['aviso'],
 };

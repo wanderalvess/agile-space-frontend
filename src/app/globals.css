@@ -297,13 +297,13 @@ html, body {
   --input: 217 35% 89%;
 }
 
-/* 5. TOTVS (marca oficial: azul escuro #002233 + azul #00DBFF) */
-.theme-totvs {
-  --primary: 189 100% 50%; /* Azul TOTVS #00DBFF */
+/* 5. Azul (azul escuro #002233 + azul claro #00DBFF) */
+.theme-azul {
+  --primary: 189 100% 50%; /* Azul claro #00DBFF */
   --primary-foreground: 200 100% 10%; /* texto escuro sobre o azul */
   --ring: 189 100% 50%;
 }
-.theme-totvs:not(.dark) {
+.theme-azul:not(.dark) {
   --background: 200 28% 96%;
   --foreground: 200 100% 10%;
   --card: 0 0% 100%;
@@ -319,7 +319,7 @@ html, body {
   --border: 199 25% 86%;
   --input: 199 25% 86%;
 }
-.dark.theme-totvs {
+.dark.theme-azul {
   --background: 200 100% 10%; /* Azul escuro #002233 */
   --foreground: 195 80% 97%;
   --card: 203 75% 16%;
@@ -336,10 +336,10 @@ html, body {
   --input: 201 55% 25%;
 }
 
-/* Corporativo claro: o azul TOTVS (#00DBFF) sobre branco dá 1,6:1 e não lê como texto.
+/* Corporativo claro: o azul claro (#00DBFF) sobre branco dá 1,6:1 e não lê como texto.
    Regra central: qualquer `text-primary` (inclusive `text-primary/80`; variantes com prefixo, como hover:, ficam de fora) vira o texto padrão.
    Fundos e bordas em primary não mudam; só a cor de texto/ícone. */
-.theme-totvs:not(.dark) :is([class~="text-primary"], [class^="text-primary/"], [class*=" text-primary/"]) {
+.theme-azul:not(.dark) :is([class~="text-primary"], [class^="text-primary/"], [class*=" text-primary/"]) {
   color: hsl(var(--foreground));
 }
 
@@ -659,42 +659,42 @@ html, body {
    Mirrors the .dark remapping block so hardcoded neutral surfaces inherit the variant palette. */
 
 /* White surfaces -> variant card color */
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white\/95,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white\/90,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white\/80,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white\/75,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white\/70,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white\/60,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white\/50,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-white\/40,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-\[\#fbfdff\],
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-\[\#fbfdff\]\/50,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-\[\#fbfdff\]\/80 {
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white\/95,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white\/90,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white\/80,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white\/75,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white\/70,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white\/60,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white\/50,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-white\/40,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-\[\#fbfdff\],
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-\[\#fbfdff\]\/50,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-\[\#fbfdff\]\/80 {
   background-color: hsl(var(--card) / var(--tw-bg-opacity, 1)) !important;
 }
 
 /* Off-white / slate page surfaces -> variant background color */
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-\[\#fafafa\],
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-\[\#fcfcfc\],
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-\[\#f8fafc\],
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-\[\#F8FAFC\],
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-slate-50,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-slate-50\/30,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-slate-50\/50,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-slate-50\/55,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-slate-100,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-slate-100\/50,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .bg-slate-100\/60 {
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-\[\#fafafa\],
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-\[\#fcfcfc\],
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-\[\#f8fafc\],
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-\[\#F8FAFC\],
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-slate-50,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-slate-50\/30,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-slate-50\/50,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-slate-50\/55,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-slate-100,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-slate-100\/50,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .bg-slate-100\/60 {
   background-color: hsl(var(--background) / var(--tw-bg-opacity, 1)) !important;
 }
 
 /* Neutral slate borders -> variant border color */
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .border-slate-100,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .border-slate-200,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .border-slate-200\/60,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .border-slate-200\/40,
-:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-totvs, .theme-leitura):not(.dark) .border-slate-300 {
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .border-slate-100,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .border-slate-200,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .border-slate-200\/60,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .border-slate-200\/40,
+:is(.theme-nebula, .theme-cyberpunk, .theme-midnight, .theme-nordic, .theme-azul, .theme-leitura):not(.dark) .border-slate-300 {
   border-color: hsl(var(--border) / var(--tw-border-opacity, 1)) !important;
 }
 

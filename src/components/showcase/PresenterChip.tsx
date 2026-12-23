@@ -16,9 +16,9 @@ export interface PresenterChipProps {
 }
 
 const SURFACE = {
-  room: { wrap: 'border-border bg-card text-foreground', name: 'text-foreground', icon: TONES.brand.text, idle: 'border-border bg-muted text-foreground hover:bg-accent', on: 'border-transparent bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' },
-  'stage-dark': { wrap: 'border-border bg-foreground/[0.06] text-foreground', name: 'text-foreground', icon: 'text-cyan-300', idle: 'border-border bg-foreground/10 text-foreground hover:bg-foreground/20', on: 'border-transparent bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' },
-  'stage-light': { wrap: 'border-border bg-muted text-foreground', name: 'text-foreground', icon: 'text-foreground', idle: 'border-border bg-card text-foreground hover:bg-muted', on: 'border-transparent bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' },
+  room: { wrap: 'border-border bg-card text-foreground', name: 'text-foreground', icon: TONES.brand.text, idle: 'border-border bg-muted text-foreground hover:bg-accent', on: 'border-transparent bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' },
+  'stage-dark': { wrap: 'border-border bg-foreground/[0.06] text-foreground', name: 'text-foreground', icon: 'text-cyan-300', idle: 'border-border bg-foreground/10 text-foreground hover:bg-foreground/20', on: 'border-transparent bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' },
+  'stage-light': { wrap: 'border-border bg-muted text-foreground', name: 'text-foreground', icon: 'text-foreground', idle: 'border-border bg-card text-foreground hover:bg-muted', on: 'border-transparent bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' },
 } as const;
 
 /** "Apresentando: Ana" com o botão Acompanhar (liga e desliga). Só para quando OUTRA pessoa apresenta. */

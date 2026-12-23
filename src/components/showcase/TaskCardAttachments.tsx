@@ -130,7 +130,7 @@ export function TaskCardAttachments({ task, sessionId, onUploadFile, onDeleteFil
                   type="button"
                   onClick={() => openFile(file)}
                   title={`Abrir ${file.name}`}
-                  className={cn('min-w-0 flex-1 truncate rounded text-left text-xs font-medium max-sm:min-h-11 hover:text-primary [.theme-totvs:not(.dark)_&]:hover:text-foreground [.theme-totvs:not(.dark)_&]:hover:underline', FOCUS_RING)}
+                  className={cn('min-w-0 flex-1 truncate rounded text-left text-xs font-medium max-sm:min-h-11 hover:text-primary [.theme-azul:not(.dark)_&]:hover:text-foreground [.theme-azul:not(.dark)_&]:hover:underline', FOCUS_RING)}
                 >
                   {file.name}
                 </button>
@@ -190,7 +190,7 @@ export function TaskCardAttachments({ task, sessionId, onUploadFile, onDeleteFil
         className={cn(
           'flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-xs font-semibold transition-colors max-sm:min-h-11',
           'disabled:cursor-not-allowed disabled:opacity-60',
-          dragOver ? 'border-primary bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:border-primary/50 hover:text-foreground',
+          dragOver ? 'border-primary bg-primary/10 text-primary [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border text-muted-foreground hover:border-primary/50 hover:text-foreground',
           FOCUS_RING
         )}
       >

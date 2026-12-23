@@ -152,7 +152,7 @@ export function TeamChat({
           className="fixed bottom-4 left-4 right-4 top-24 z-[100] flex w-auto flex-col overflow-x-hidden sm:left-auto sm:w-[400px] sm:max-w-[calc(100vw-2rem)]"
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_30px_80px_rgba(15,23,42,0.18)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
-            <div aria-hidden="true" className="h-0.5 shrink-0 bg-gradient-to-r from-primary to-primary/40 [.theme-totvs_&]:bg-none [.theme-totvs_&]:bg-primary [.theme-leitura_&]:bg-none [.theme-leitura_&]:bg-primary" />
+            <div aria-hidden="true" className="h-0.5 shrink-0 bg-gradient-to-r from-primary to-primary/40 [.theme-azul_&]:bg-none [.theme-azul_&]:bg-primary [.theme-leitura_&]:bg-none [.theme-leitura_&]:bg-primary" />
             <div className="flex items-center gap-2 px-4 pt-3">
               <div role="tablist" aria-label="Canais" className="flex flex-1 gap-5">
                 {tabs.map(t => (

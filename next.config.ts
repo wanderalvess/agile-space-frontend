@@ -48,7 +48,9 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return LEGACY_REDIRECTS;
+    // A foto de capa mudou de nome; Reviews antigas guardam o endereço anterior.
+    const capaAntiga = { source: '/showcase/fundo-:nome(t\\w+)\\.webp', destination: '/showcase/fundo-sede.webp', permanent: false };
+    return [capaAntiga, ...LEGACY_REDIRECTS];
   },
   async headers() {
     const extraConnectSources: string[] = [];

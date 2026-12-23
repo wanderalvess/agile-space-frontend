@@ -28,7 +28,7 @@ function parseBlocks(css: string): Map<string, Record<string, string>> {
 }
 
 const BLOCKS = parseBlocks(CSS);
-const THEMES = ['default', 'nebula', 'cyberpunk', 'midnight', 'nordic', 'totvs', 'leitura'] as const;
+const THEMES = ['default', 'nebula', 'cyberpunk', 'midnight', 'nordic', 'empresa', 'leitura'] as const;
 
 /** Tokens efetivos no <html>, na ordem da cascata do globals.css: :root, .dark, .theme-x, .dark.theme-x / .theme-x:not(.dark). */
 function tokensOf(theme: (typeof THEMES)[number], dark: boolean): SceneTokens {

@@ -40,7 +40,7 @@ interface TaskContext {
  * Resolve o model da IA pro provider pedido. "lynn" é credencial global da empresa
  * (env var, não BYOK por usuário — decisão registrada no plano desta feature), e
  * assume compatibilidade OpenAI (createOpenAICompatible) por ser o formato mais comum
- * em gateways corporativos de IA — a TOTVS ainda não entregou o contrato real da Lynn,
+ * em gateways corporativos de IA — a empresa ainda não entregou o contrato real da Lynn,
  * então só a instanciação do client muda quando isso acontecer, não esta função inteira.
  */
 function resolveModel(provider: AiProvider, clientApiKey?: string): { model: LanguageModel; fallbackModel?: LanguageModel } | { error: string } {

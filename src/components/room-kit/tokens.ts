@@ -4,7 +4,7 @@
  * Tudo sai dos tokens do shadcn (`primary`, `card`, `muted`...) para valer nos
  * 7 temas x claro/escuro. Os tons de estado (sucesso, alerta, perigo) usam a
  * paleta do Tailwind com par claro/escuro, porque os temas não definem cores de
- * estado. Regras do tema "TOTVS" claro (azul-claro sobre branco não lê como
+ * estado. Regras do tema "Azul" claro (azul-claro sobre branco não lê como
  * texto) e "Leitura confortável" (sem gradiente nem brilho) entram por variantes
  * arbitrárias do Tailwind, sem tocar nos blocos de tema do globals.css.
  *
@@ -26,8 +26,8 @@ export const MOTION = {
 
 export type Tone = 'brand' | 'success' | 'warn' | 'danger' | 'neutral';
 
-/** Texto "de marca" legível: no TOTVS claro o azul-claro vira o texto padrão. */
-export const BRAND_TEXT = 'text-primary [.theme-totvs:not(.dark)_&]:text-foreground';
+/** Texto "de marca" legível: no Azul claro o azul-claro vira o texto padrão. */
+export const BRAND_TEXT = 'text-primary [.theme-azul:not(.dark)_&]:text-foreground';
 
 /** Fundo suave de marca (placas, chips ativos, linha selecionada). */
 export const BRAND_TINT = 'bg-primary/10 dark:bg-primary/15';
@@ -45,11 +45,11 @@ interface ToneStyle {
 
 export const TONES: Record<Tone, ToneStyle> = {
   brand: {
-    tile: 'bg-primary/10 dark:bg-primary/15 text-primary [.theme-totvs:not(.dark)_&]:text-foreground ring-1 ring-inset ring-primary/25',
+    tile: 'bg-primary/10 dark:bg-primary/15 text-primary [.theme-azul:not(.dark)_&]:text-foreground ring-1 ring-inset ring-primary/25',
     text: BRAND_TEXT,
-    chip: 'bg-primary/10 dark:bg-primary/15 text-primary [.theme-totvs:not(.dark)_&]:text-foreground',
+    chip: 'bg-primary/10 dark:bg-primary/15 text-primary [.theme-azul:not(.dark)_&]:text-foreground',
     hairline:
-      'bg-gradient-to-r from-primary to-primary/40 [.theme-totvs_&]:bg-none [.theme-totvs_&]:bg-primary [.theme-leitura_&]:bg-none [.theme-leitura_&]:bg-primary',
+      'bg-gradient-to-r from-primary to-primary/40 [.theme-azul_&]:bg-none [.theme-azul_&]:bg-primary [.theme-leitura_&]:bg-none [.theme-leitura_&]:bg-primary',
   },
   success: {
     tile: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-500/30',

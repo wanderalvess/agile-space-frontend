@@ -30,7 +30,7 @@ Várias sessões de agentes podem trabalhar nos mesmos checkouts ao mesmo tempo.
 7. **Mudou o `Caddyfile`? Reiniciar o proxy.** A rota `GET /api/v1/knowledge/docs/{id}/download` foi acrescentada à lista `@nextApi`; o deploy desta rodada exige reiniciar o contêiner do proxy (ver armadilha 2).
 8. **Chaves de configuração novas (todas com padrão que não muda o comportamento atual):**
    - `APP_REGISTRATION_ENABLED` (padrão `true`): em `false`, fecha o cadastro de novas contas.
-   - `app.jira.allow-private-hosts` (padrão `false`): o backend agora bloqueia redes privadas como destino do Jira; quem tiver Jira em rede interna precisa ligar. Para o Jira público da TOTVS nada muda. `app.jira.allowed-domains` limita os domínios aceitos.
+   - `app.jira.allow-private-hosts` (padrão `false`): o backend agora bloqueia redes privadas como destino do Jira; quem tiver Jira em rede interna precisa ligar. Para o Jira público da empresa nada muda. `app.jira.allowed-domains` limita os domínios aceitos.
 9. **Chave do Gemini só no servidor:** use `GEMINI_API_KEY` no `.env` da VM. `NEXT_PUBLIC_GEMINI_API_KEY` não entra mais no build; o compose ainda lê o nome antigo e o repassa como variável só do servidor.
 10. **O login é do próprio Portal (e-mail e senha no Spring)**, não Firebase nem Google. Mensagens antigas e a memória de sessões falavam em Firebase; o frontend não depende dele. O SSO corporativo está só planejado (`DOCUMENTACAO_SSO.md` no backend).
 11. **Fuso da JVM fixo em UTC:** o `Dockerfile` do backend define `TZ=UTC` e `-Duser.timezone=UTC`. As datas do servidor (`createdAt`, `updatedAt`, `lastLoginAt`) são `LocalDateTime` gravados com `now()` e a API as envia com `Z`; a JVM precisa estar em UTC para o navegador mostrar a hora certa. Rodando o backend fora do Docker (desenvolvimento), passe `-Duser.timezone=UTC` (por exemplo `-Dspring-boot.run.jvmArguments=-Duser.timezone=UTC`), senão as datas aparecem 3 h atrás em horário de Brasília.
@@ -67,7 +67,7 @@ O contêiner `agile-space-db` (Postgres 17, porta 5432) costuma estar de pé. **
 1. `docker exec agile-space-db psql -U postgres -c "CREATE DATABASE portal_test;"`
 2. Backend (porta 8002), apontando para o banco de teste: variáveis `DB_URL=jdbc:postgresql://localhost:5432/portal_test` e `APP_ENCRYPTION_SECRET` (o valor de desenvolvimento está em `run-backend.cmd`), `JAVA_HOME` do JDK 21, e `mvn -o spring-boot:run`. Sobe em ~20-30 s; a primeira subida aplica V1 a V65 e a validação do Hibernate roda de verdade.
 3. Frontend (porta 9002): `npm run dev` na pasta do frontend (o CORS do backend já aceita `http://localhost:9002`).
-4. Contas de teste: `POST /api/auth/register` com e-mail `@totvs.com.br` e senha de teste. Para papéis: `update users set role='ADMIN'` direto no banco de teste; para AM/PL, inserir linha em `project_member_roles` com `role_key` `AGILE_MASTER` ou `PEOPLE_LEAD`.
+4. Contas de teste: `POST /api/auth/register` com e-mail `@example.com` e senha de teste. Para papéis: `update users set role='ADMIN'` direto no banco de teste; para AM/PL, inserir linha em `project_member_roles` com `role_key` `AGILE_MASTER` ou `PEOPLE_LEAD`.
 5. Para entrar no navegador sem digitar senha: guardar o JWT em `localStorage['agileSpace_auth_token']` e abrir a rota.
 
 Cuidados que já custaram tempo:

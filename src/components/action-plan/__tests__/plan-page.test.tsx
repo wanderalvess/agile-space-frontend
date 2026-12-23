@@ -80,8 +80,8 @@ beforeEach(() => {
   Object.values(h.api).forEach((f) => f.mockReset());
   h.getMembers.mockReset();
   h.getMembers.mockResolvedValue([
-    { displayName: 'Ana Ribeiro', email: 'ana@totvs.com.br', claimedByUid: 'u-ana' },
-    { displayName: 'Diego Alves', email: 'diego@totvs.com.br' },
+    { displayName: 'Ana Ribeiro', email: 'ana@example.com', claimedByUid: 'u-ana' },
+    { displayName: 'Diego Alves', email: 'diego@example.com' },
   ]);
   h.auth.session = { id: 'me', role: 'user' };
   h.user.userProfile = { id: 'me', name: 'Ana Souza', role: 'user' };

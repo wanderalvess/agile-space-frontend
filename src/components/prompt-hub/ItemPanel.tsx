@@ -46,7 +46,7 @@ export function ItemPanel({
                 <>
                   <Link
                     href={`/prompt-hub/${encodeURIComponent(item.id)}`}
-                    className="rounded-md text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+                    className="rounded-md text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground"
                   >
                     Abrir como página
                   </Link>

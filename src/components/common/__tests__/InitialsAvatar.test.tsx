@@ -9,7 +9,7 @@ describe('InitialsAvatar', () => {
   });
 
   it('usa o e-mail quando falta o nome', () => {
-    render(<InitialsAvatar email="carlos.souza@totvs.com.br" />);
+    render(<InitialsAvatar email="carlos.souza@example.com" />);
     expect(screen.getByText('CS')).toBeTruthy();
   });
 

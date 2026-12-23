@@ -39,7 +39,7 @@ import { UserExplorer } from '../UserExplorer';
 const ana = {
   id: 'u-ana',
   name: 'Ana Souza',
-  email: 'ana@totvs.com.br',
+  email: 'ana@example.com',
   role: 'MEMBER',
   active: true,
   jobTitle: 'Desenvolvedor(a)',

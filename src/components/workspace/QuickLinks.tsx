@@ -176,7 +176,7 @@ export function QuickLinks({ links, loadError, onRetry, onSaveLink, onDeleteLink
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-semibold text-foreground">{link.name}</span>
-                    <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">
+                    <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">
                       Acessar <ExternalLink className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                   </span>

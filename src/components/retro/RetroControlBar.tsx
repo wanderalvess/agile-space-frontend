@@ -147,7 +147,7 @@ function SuggestedTime({ minutes, phaseLabel, current, onApply }: { minutes: num
       ) : (
         <>
           <span>Sugerido<span className="max-2xl:hidden"> para {phaseLabel}</span>: <strong className="font-semibold text-foreground">{minutes} min</strong></span>
-          <span className="font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">Aplicar ao timer</span>
+          <span className="font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">Aplicar ao timer</span>
         </>
       )}
     </button>

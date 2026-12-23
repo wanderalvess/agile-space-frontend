@@ -147,7 +147,7 @@ export function FormatToolbar({ editor, onLinkClick, className }: { editor: Edit
                 className={cn(
                   'inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-bold transition-colors duration-fast',
                   'text-foreground hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40',
-                  'aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [.theme-totvs:not(.dark)_&]:aria-pressed:text-foreground',
+                  'aria-pressed:bg-primary/10 aria-pressed:text-primary dark:aria-pressed:bg-primary/15 [.theme-azul:not(.dark)_&]:aria-pressed:text-foreground',
                   FOCUS_RING,
                 )}
               >

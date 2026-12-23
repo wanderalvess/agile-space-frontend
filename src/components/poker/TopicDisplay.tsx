@@ -111,7 +111,7 @@ export function TopicDisplay({
           ) : (
             <span className="inline-flex h-[22px] items-center rounded-full border border-dashed border-border px-2 text-xs font-semibold text-muted-foreground">Mesa livre</span>
           )}
-          {!showFinished && topic && issueKey && <span className="text-xs font-bold tabular-nums text-primary [.theme-totvs:not(.dark)_&]:text-foreground">{issueKey}</span>}
+          {!showFinished && topic && issueKey && <span className="text-xs font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{issueKey}</span>}
           {!showFinished && topic && issueType && <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{issueType}</span>}
           {!showFinished && topic && !!round && round > 0 && (
             <span className={cn('text-xs', maxRounds && round >= maxRounds ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-muted-foreground')}>

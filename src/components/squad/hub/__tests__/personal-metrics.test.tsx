@@ -47,7 +47,7 @@ describe('formatação', () => {
 describe('MyWork — O que está comigo?', () => {
   it('mostra a leitura, os números, os itens e o que está fora do normal; chave vira link do Jira', async () => {
     meuTrabalho.mockResolvedValue(trabalho());
-    render(<MyWork squadId="S1" jiraDomain="totvs.atlassian.net" />);
+    render(<MyWork squadId="S1" jiraDomain="empresa.atlassian.net" />);
     await screen.findByText(/2 itens seus em aberto/);
     expect(meuTrabalho).toHaveBeenCalledWith('S1');
     expect(screen.getByText('Horas livres até o fim')).toBeTruthy();
@@ -55,7 +55,7 @@ describe('MyWork — O que está comigo?', () => {
     expect(screen.getByText('33,3%')).toBeTruthy();
     expect(screen.getByText(/Fora do normal: Sem estimativa, Parado além do normal/)).toBeTruthy();
     const link = screen.getByRole('link', { name: /ABC-3/ });
-    expect(link.getAttribute('href')).toBe('https://totvs.atlassian.net/browse/ABC-3');
+    expect(link.getAttribute('href')).toBe('https://empresa.atlassian.net/browse/ABC-3');
     expect(screen.getAllByText('—').length).toBeGreaterThan(0); // restante do concluído
   });
 
@@ -90,7 +90,7 @@ describe('MyWork — O que está comigo?', () => {
 describe('EstimateAccuracy — Estamos estimando bem?', () => {
   it('mostra a razão, os contadores, o quadro por tipo e os maiores desvios, sem nomes de pessoas', async () => {
     estimativas.mockResolvedValue(precisao());
-    render(<EstimateAccuracy squadId="S1" jiraDomain="totvs.atlassian.net" />);
+    render(<EstimateAccuracy squadId="S1" jiraDomain="empresa.atlassian.net" />);
     await screen.findByText(/a estimativa está perto do real/);
     expect(screen.getAllByText('Lançado ÷ estimado').length).toBe(2); // cartão e coluna da tabela
     expect(screen.getAllByText('100%').length).toBeGreaterThan(0);
@@ -98,7 +98,7 @@ describe('EstimateAccuracy — Estamos estimando bem?', () => {
     expect(screen.getByText('1 acima · 1 abaixo')).toBeTruthy();
     expect(screen.getByRole('rowheader', { name: 'Story' })).toBeTruthy();
     expect(screen.getByText('Onde a estimativa mais errou')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /D-2/ }).getAttribute('href')).toBe('https://totvs.atlassian.net/browse/D-2');
+    expect(screen.getByRole('link', { name: /D-2/ }).getAttribute('href')).toBe('https://empresa.atlassian.net/browse/D-2');
     expect(screen.getByText(/estimado 10 h · lançado 15 h \(150%\)/)).toBeTruthy();
     expect(screen.getByText(/Não mostra nomes de pessoas/)).toBeTruthy();
   });

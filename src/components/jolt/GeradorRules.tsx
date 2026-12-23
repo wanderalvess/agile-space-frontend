@@ -115,7 +115,7 @@ export function RuleEditorPanel({
                 placeholder="valor na entrada"
                 className={cn(FIELD, 'h-9 w-[180px] font-code text-[13px]')}
               />
-              <ArrowRight className="h-4 w-4 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-primary [.theme-azul:not(.dark)_&]:text-foreground" aria-hidden="true" />
               <input
                 aria-label={`Valor na saída ${i + 1}`}
                 value={row.to}
@@ -210,7 +210,7 @@ export function RuleRow({
         <span className={cn('font-code text-[13px] leading-snug', pendingOpen ? 'text-amber-800 dark:text-amber-300' : 'text-foreground')}>{source}</span>
         <span className="flex flex-col items-start gap-1">
           <KindChip kind={kind} />
-          {adjusted && <span className="text-xs font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground">ajustado</span>}
+          {adjusted && <span className="text-xs font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">ajustado</span>}
         </span>
         <span className="truncate font-code text-[13px] text-muted-foreground" title={rule.example ?? ''}>{rule.example ?? ''}</span>
         <span className="flex items-center justify-end gap-2">

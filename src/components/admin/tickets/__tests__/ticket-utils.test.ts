@@ -22,7 +22,7 @@ const t = (over: Partial<SupportTicket>): SupportTicket => ({
   status: 'OPEN',
   requesterId: 'u1',
   requesterName: 'Ana Ribeiro',
-  requesterEmail: 'ana.ribeiro@totvs.com.br',
+  requesterEmail: 'ana.ribeiro@example.com',
   createdAt: '2026-10-15T09:41:00',
   ...over,
 });
@@ -30,7 +30,7 @@ const t = (over: Partial<SupportTicket>): SupportTicket => ({
 const list = [
   t({ id: 'a1', createdAt: '2026-10-10T10:00:00', status: 'CLOSED', subject: '[Elogio] Poker ficou rápido', requesterName: 'Gabriela' }),
   t({ id: 'b2', createdAt: '2026-10-15T09:00:00', status: 'OPEN' }),
-  t({ id: 'c3', createdAt: '2026-10-13T11:30:00', status: 'IN_PROGRESS', subject: 'Sem prefixo', requesterEmail: 'diego@totvs.com.br' }),
+  t({ id: 'c3', createdAt: '2026-10-13T11:30:00', status: 'IN_PROGRESS', subject: 'Sem prefixo', requesterEmail: 'diego@example.com' }),
 ];
 
 describe('chamados (admin)', () => {

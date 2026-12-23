@@ -2,7 +2,7 @@
 
 // Peças dos painéis por papel: cartão, medidor, barras, rosca, número grande e linhas de issue.
 // Só tokens semânticos (vale nos 7 temas x claro/escuro), cor chapada (sem degradê) e texto de 12 px para cima.
-// As séries dos gráficos usam `currentColor`: a cor vem de uma classe de texto (`INK`), então o TOTVS claro troca
+// As séries dos gráficos usam `currentColor`: a cor vem de uma classe de texto (`INK`), então o Azul claro troca
 // o azul-claro da marca pelo texto padrão, como no resto do portal.
 import * as React from 'react';
 import type { LucideIcon } from 'lucide-react';

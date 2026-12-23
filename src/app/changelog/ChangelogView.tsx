@@ -336,7 +336,7 @@ export function ChangelogView({
                               onClick={() => setOpen((o) => ({ ...o, [e.tag]: !expanded }))}
                               aria-expanded={expanded}
                               aria-controls={expanded ? panelId : undefined}
-                              className={cn('-ml-1 h-8 self-start rounded-lg px-3 text-[13px] font-bold text-primary hover:bg-accent max-sm:h-11 [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
+                              className={cn('-ml-1 h-8 self-start rounded-lg px-3 text-[13px] font-bold text-primary hover:bg-accent max-sm:h-11 [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
                             >
                               {expanded ? 'Ocultar mudanças' : `Ver mais (${e.changes.length} ${e.changes.length === 1 ? 'mudança' : 'mudanças'})`}
                             </button>

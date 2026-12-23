@@ -54,7 +54,7 @@ export function ViewersField({ emails, onChange, error }: { emails: string[]; on
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
-          placeholder="email@totvs.com.br (pode colar vários)"
+          placeholder="email@suaempresa.com.br (pode colar vários)"
           className={cn(FIELD, 'h-10 min-w-0 flex-1 max-sm:h-11')}
         />
         <ModalButton className="h-10 gap-1.5 max-sm:h-11" onClick={add} disabled={!text.trim()}>
@@ -218,7 +218,7 @@ function QuestionItem({ q, index, total, error, onChange, onMove, onRemove }: {
   const ICON_BTN = cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent disabled:opacity-40 max-sm:h-11 max-sm:w-11', FOCUS_RING);
   return (
     <li className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-3">
-      <span aria-hidden="true" className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold tabular-nums text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">{index + 1}</span>
+      <span aria-hidden="true" className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold tabular-nums text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">{index + 1}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <input
           value={q.title}

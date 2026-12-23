@@ -100,7 +100,7 @@ export function JiraImportConferir({ issues, choices, onChoose }: Props) {
               href={active.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn('ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary [.theme-totvs:not(.dark)_&]:text-foreground', FOCUS_RING)}
+              className={cn('ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
             >
               <ExternalLink className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Abrir no Jira
             </a>

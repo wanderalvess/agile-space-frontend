@@ -15,7 +15,7 @@ function setup(over: Partial<IdentityHeroProps> = {}) {
   const props: IdentityHeroProps = {
     userId: 'u1',
     name: 'Ana Ribeiro',
-    email: 'ana@totvs.com.br',
+    email: 'ana@example.com',
     photo: undefined,
     hasUploaded: false,
     onPhotoError: vi.fn(),

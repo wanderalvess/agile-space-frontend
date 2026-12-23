@@ -477,7 +477,7 @@ function ActiveFilterLine({
       </span>
       {show &&
         chips.map(chip => (
-          <span key={chip.label} className="inline-flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-1 text-[13px] text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+          <span key={chip.label} className="inline-flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-1 text-[13px] text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
             {chip.label}
             <button
               type="button"
@@ -493,7 +493,7 @@ function ActiveFilterLine({
         <button
           type="button"
           onClick={onClear}
-          className="h-7 rounded-full px-3 text-[13px] font-bold text-primary underline underline-offset-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground"
+          className="h-7 rounded-full px-3 text-[13px] font-bold text-primary underline underline-offset-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground"
         >
           Limpar filtros
         </button>

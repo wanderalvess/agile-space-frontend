@@ -259,7 +259,7 @@ function CeremonyBody({
               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
               : countdown.isSoon
                 ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-                : 'bg-primary/10 text-primary [.theme-totvs:not(.dark)_&]:text-foreground'
+                : 'bg-primary/10 text-primary [.theme-azul:not(.dark)_&]:text-foreground'
           )}
         >
           {countdown.label}

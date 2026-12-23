@@ -21,7 +21,7 @@ function IssueKey({ k, jiraDomain }: { k: string; jiraDomain?: string | null }) 
   const href = jiraIssueUrl(jiraDomain, k);
   if (!href) return <span className="font-semibold">{k}</span>;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-totvs:not(.dark)_&]:text-foreground">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [.theme-azul:not(.dark)_&]:text-foreground">
       {k}<span className="sr-only"> (abre no Jira)</span>
     </a>
   );

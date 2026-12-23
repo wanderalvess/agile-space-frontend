@@ -46,7 +46,7 @@ export function TaskCardHeader({ task, index, isManual, isMetricsCard, canCollap
           <span className="inline-flex h-7 shrink-0 items-center rounded-lg bg-amber-500/10 px-2 text-xs font-semibold text-amber-700 dark:text-amber-300">Manual</span>
         )}
         {isMetricsCard && (
-          <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-primary/10 px-2 text-xs font-semibold text-primary dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground">
+          <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-primary/10 px-2 text-xs font-semibold text-primary dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground">
             <TrendingUp className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> Métrica
           </span>
         )}
@@ -150,7 +150,7 @@ export function TaskCardHeader({ task, index, isManual, isMetricsCard, canCollap
         value={task.title}
         onChange={(v: string) => onUpdate({ title: v })}
         placeholder="Título da entrega"
-        className="min-h-6 max-sm:min-h-11 w-full border-none bg-transparent text-base font-bold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:text-primary [.theme-totvs:not(.dark)_&]:focus:text-foreground"
+        className="min-h-6 max-sm:min-h-11 w-full border-none bg-transparent text-base font-bold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:text-primary [.theme-azul:not(.dark)_&]:focus:text-foreground"
       />
     </div>
   );

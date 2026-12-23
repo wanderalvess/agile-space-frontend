@@ -29,13 +29,13 @@ vi.mock('next/link', () => ({ default: ({ children, href }: { children: React.Re
 
 import { UserExplorer } from '../UserExplorer';
 
-const ativa = { id: 'u-ana', name: 'Ana Souza', email: 'ana@totvs.com.br', role: 'MEMBER', active: true };
-const inativa = { id: 'u-bia', name: 'Bia Lima', email: 'BIA@totvs.com.br', role: 'MEMBER', active: false };
-const eu = { id: 'admin-1', name: 'Admin', email: 'admin@totvs.com.br', role: 'ADMIN', active: false };
+const ativa = { id: 'u-ana', name: 'Ana Souza', email: 'ana@example.com', role: 'MEMBER', active: true };
+const inativa = { id: 'u-bia', name: 'Bia Lima', email: 'BIA@example.com', role: 'MEMBER', active: false };
+const eu = { id: 'admin-1', name: 'Admin', email: 'admin@example.com', role: 'ADMIN', active: false };
 
 beforeEach(() => {
   h.listUsersOrThrow.mockReset().mockResolvedValue([ativa, inativa, eu]);
-  h.deleteUser.mockReset().mockResolvedValue({ id: 'u-bia', email: 'BIA@totvs.com.br', removidos: {} });
+  h.deleteUser.mockReset().mockResolvedValue({ id: 'u-bia', email: 'BIA@example.com', removidos: {} });
   h.toastSuccess.mockReset();
   h.toastError.mockReset();
 });
@@ -54,9 +54,9 @@ describe('Admin › Usuários › Apagar conta', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Apagar a conta de Bia Lima' }));
     const apagar = screen.getByRole('button', { name: 'Apagar de vez' }) as HTMLButtonElement;
     expect(apagar.disabled).toBe(true);
-    fireEvent.change(screen.getByRole('textbox', { name: 'E-mail da conta a apagar' }), { target: { value: 'outra@totvs.com.br' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'E-mail da conta a apagar' }), { target: { value: 'outra@example.com' } });
     expect(apagar.disabled).toBe(true);
-    fireEvent.change(screen.getByRole('textbox', { name: 'E-mail da conta a apagar' }), { target: { value: ' bia@totvs.com.br ' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'E-mail da conta a apagar' }), { target: { value: ' bia@example.com ' } });
     expect(apagar.disabled).toBe(false);
     fireEvent.click(apagar);
     await waitFor(() => expect(h.deleteUser).toHaveBeenCalledWith('u-bia'));
@@ -68,7 +68,7 @@ describe('Admin › Usuários › Apagar conta', () => {
     h.deleteUser.mockRejectedValue(new Error('Desative a conta antes de apagar.'));
     render(<UserExplorer />);
     fireEvent.click(await screen.findByRole('button', { name: 'Apagar a conta de Bia Lima' }));
-    fireEvent.change(screen.getByRole('textbox', { name: 'E-mail da conta a apagar' }), { target: { value: 'BIA@totvs.com.br' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'E-mail da conta a apagar' }), { target: { value: 'BIA@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apagar de vez' }));
     await waitFor(() => expect(h.toastError).toHaveBeenCalled());
     expect(screen.getAllByText('Bia Lima').length).toBeGreaterThan(0);

@@ -289,7 +289,7 @@ export function OnboardingFlow() {
     return (
       <div className="flex min-h-[60dvh] flex-1 items-center justify-center p-6">
         <div role="status" className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
-          <Spinner className="h-5 w-5 text-primary [.theme-totvs:not(.dark)_&]:text-foreground" /> Procurando você nas squads…
+          <Spinner className="h-5 w-5 text-primary [.theme-azul:not(.dark)_&]:text-foreground" /> Procurando você nas squads…
         </div>
       </div>
     );

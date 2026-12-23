@@ -77,7 +77,7 @@ function MetricsCard({ sessions }: { sessions: ShowcaseSession[] }) {
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeDasharray={`${t.acceptanceRate}, 100`}
-              className="stroke-primary transition-[stroke-dasharray] duration-slow motion-reduce:transition-none [.theme-totvs:not(.dark)_&]:stroke-foreground"
+              className="stroke-primary transition-[stroke-dasharray] duration-slow motion-reduce:transition-none [.theme-azul:not(.dark)_&]:stroke-foreground"
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -170,7 +170,7 @@ function ChecklistCard({ last }: { last: ShowcaseSession | null }) {
                 onClick={() => toggle(i)}
                 className={cn('flex min-h-10 w-full items-start gap-3 rounded-lg px-1.5 py-2 text-left transition-colors hover:bg-accent/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent max-sm:min-h-11', FOCUS_RING)}
               >
-                <span aria-hidden="true" className={cn('mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border-2 transition-colors', done ? 'border-primary bg-primary text-primary-foreground [.theme-totvs:not(.dark)_&]:text-foreground' : 'border-border')}>
+                <span aria-hidden="true" className={cn('mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border-2 transition-colors', done ? 'border-primary bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground' : 'border-border')}>
                   {done && <Check className="h-3 w-3" strokeWidth={3} />}
                 </span>
                 <span className={cn('text-[13px] leading-snug', done ? 'text-muted-foreground line-through' : 'text-foreground')}>{item}</span>

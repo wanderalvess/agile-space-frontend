@@ -112,8 +112,8 @@ describe('ação de cada linha da lista da squad', () => {
 
 describe('endereço do Jira', () => {
   it('limpa protocolo e barra final', () => {
-    expect(jiraHostOf('https://jiraproducao.totvs.com.br/')).toBe('jiraproducao.totvs.com.br');
-    expect(jiraHostOf('  jiraproducao.totvs.com.br  ')).toBe('jiraproducao.totvs.com.br');
+    expect(jiraHostOf('https://jiraproducao.example.com/')).toBe('jiraproducao.example.com');
+    expect(jiraHostOf('  jiraproducao.example.com  ')).toBe('jiraproducao.example.com');
   });
   it('rejeita o que não parece endereço', () => {
     expect(jiraHostOf('')).toBe('');
@@ -122,13 +122,13 @@ describe('endereço do Jira', () => {
     expect(jiraHostOf('a b.com')).toBe('');
   });
   it('link do perfil só com endereço válido', () => {
-    expect(jiraProfileUrl('https://jiraproducao.totvs.com.br/')).toBe('https://jiraproducao.totvs.com.br/secure/ViewProfile.jspa');
+    expect(jiraProfileUrl('https://jiraproducao.example.com/')).toBe('https://jiraproducao.example.com/secure/ViewProfile.jspa');
     expect(jiraProfileUrl('x')).toBe('');
   });
 });
 
 describe('formulário do Jira', () => {
-  const ok = { domain: 'jiraproducao.totvs.com.br', keys: 'DDWMISSI', token: 'abc' };
+  const ok = { domain: 'jiraproducao.example.com', keys: 'DDWMISSI', token: 'abc' };
   it('completo não tem erro', () => {
     expect(hasJiraFormErrors(validateJiraForm(ok))).toBe(false);
   });

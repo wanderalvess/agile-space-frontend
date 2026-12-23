@@ -12,8 +12,8 @@ import { passwordStrength, type StrengthTone } from './login-utils';
  * Em tela baixa (notebook 1366x768) os campos encolhem para o cartão caber sem rolagem.
  */
 
-/** Texto na cor de destaque. No TOTVS claro (ciano) não tem contraste: cai para o texto padrão. */
-export const TINT_TEXT = 'text-primary [.theme-totvs:not(.dark)_&]:text-foreground';
+/** Texto na cor de destaque. No Azul claro (ciano) não tem contraste: cai para o texto padrão. */
+export const TINT_TEXT = 'text-primary [.theme-azul:not(.dark)_&]:text-foreground';
 
 export const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';

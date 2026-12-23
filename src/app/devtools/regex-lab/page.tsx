@@ -58,7 +58,7 @@ export default function RegexLabPage() {
   const loadSample = () => {
     setPattern('(\\w+)@(\\w+)\\.com');
     setFlags('gi');
-    setText('Contatos: ana@totvs.com, bruno@agile.com e carlos@exemplo.org');
+    setText('Contatos: ana@example.com, bruno@agile.com e carlos@exemplo.org');
   };
 
   return (

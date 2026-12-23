@@ -28,12 +28,12 @@ describe('initialsOf', () => {
     expect(initialsOf('\tcarla\n')).toBe('C');
   });
   it('sem nome, usa o e-mail', () => {
-    expect(initialsOf('', 'ana.silva@totvs.com.br')).toBe('AS');
-    expect(initialsOf(undefined, 'carlos@totvs.com.br')).toBe('C');
+    expect(initialsOf('', 'ana.silva@example.com')).toBe('AS');
+    expect(initialsOf(undefined, 'carlos@example.com')).toBe('C');
     expect(initialsOf(null, 'carlos_souza@x.com')).toBe('CS');
   });
   it('e-mail no lugar do nome também funciona', () => {
-    expect(initialsOf('ana.silva@totvs.com.br')).toBe('AS');
+    expect(initialsOf('ana.silva@example.com')).toBe('AS');
   });
   it('o nome tem prioridade sobre o e-mail', () => {
     expect(initialsOf('Bruno Lima', 'zeca@x.com')).toBe('BL');

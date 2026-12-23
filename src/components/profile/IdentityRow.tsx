@@ -66,7 +66,7 @@ export function IdentityRow({ id, icon: Icon, label, value, actionLabel, open, o
           onClick={toggle}
           className={cn(
             'inline-flex h-11 shrink-0 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-primary transition-colors duration-fast hover:bg-accent',
-            '[.theme-totvs:not(.dark)_&]:text-foreground',
+            '[.theme-azul:not(.dark)_&]:text-foreground',
             // No celular a linha toda responde ao toque.
             'max-sm:after:absolute max-sm:after:inset-0 max-sm:after:content-[""]',
             FOCUS_RING,

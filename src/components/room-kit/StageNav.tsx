@@ -62,7 +62,7 @@ export function StageNav({
               'inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold uppercase tracking-wide transition-[background-color,color,box-shadow] duration-base max-sm:h-11',
               FOCUS_RING,
               on
-                ? 'bg-primary/10 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.4)] dark:bg-primary/15 [.theme-totvs:not(.dark)_&]:text-foreground'
+                ? 'bg-primary/10 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.4)] dark:bg-primary/15 [.theme-azul:not(.dark)_&]:text-foreground'
                 : 'text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:text-muted-foreground'
             )}
           >
