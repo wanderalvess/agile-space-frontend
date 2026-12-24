@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.62.0",
+    "date": "24 de Dezembro, 2026",
+    "title": "Portal mais fácil de usar no celular",
+    "description": "Navegação ao alcance do polegar e telas da squad que cabem inteiras no celular.",
+    "changes": [
+      "No celular, uma barra embaixo leva a Início, Squad, Rituais e Meu espaço. Em Menu ficam todos os outros módulos e o tema.",
+      "O cabeçalho do celular ocupa uma linha só, com a squad ativa, a busca, o sino e a sua conta.",
+      "Métricas, Pessoas e Configurações da squad: parte do conteúdo ficava cortada no celular, sem como rolar. Agora cabe na tela.",
+      "Nas fileiras de abas que rolam para o lado, a aba aberta já aparece à vista.",
+      "No iPhone, tocar em um campo não amplia mais a tela."
+    ]
+  },
+  {
     "tag": "v4.61.0",
     "date": "23 de Dezembro, 2026",
     "title": "Avisos no celular e no computador, com o portal fechado",

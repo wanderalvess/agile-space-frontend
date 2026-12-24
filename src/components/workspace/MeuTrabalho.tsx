@@ -332,13 +332,13 @@ export function MeuTrabalho() {
         subtitle="As tarefas em que você lançou horas no Jira e o que fez fora dele. Prontas para a daily, o 1:1 e o seu controle."
         action={
           <>
-            <Button type="button" variant="outline" onClick={() => setImportOpen(true)} className="max-sm:h-11">
+            <Button type="button" variant="outline" onClick={() => setImportOpen(true)} className="max-sm:h-11 max-sm:flex-1 max-sm:px-2 max-sm:[&>svg]:hidden">
               <FileSpreadsheet className="mr-1.5 h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Importar planilha
             </Button>
-            <Button type="button" variant="outline" onClick={exportCsv} disabled={visible.length === 0 || loading} className="max-sm:h-11">
+            <Button type="button" variant="outline" onClick={exportCsv} disabled={visible.length === 0 || loading} className="max-sm:h-11 max-sm:flex-1 max-sm:px-2 max-sm:[&>svg]:hidden">
               <Download className="mr-1.5 h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Exportar para Excel
             </Button>
-            <Button type="button" onClick={() => openManual(null)} className="max-sm:h-11">
+            <Button type="button" onClick={() => openManual(null)} className="max-sm:h-11 max-sm:w-full">
               <Plus className="mr-1.5 h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Adicionar trabalho fora do Jira
             </Button>
           </>

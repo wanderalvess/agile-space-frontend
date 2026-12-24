@@ -43,6 +43,11 @@ export const PRIMEIROS_PASSOS_CONTENT: ManualBlock[] = [
     kind: 'li',
     text: '**Papéis que você escolhe sozinho:** só os de contribuidor: Desenvolvedor(a), Analista de QA, Designer e Stakeholder ou Observador. Os papéis de liderança não podem ser escolhidos por conta própria.',
   },
+  { kind: 'h2', text: 'No celular' },
+  {
+    kind: 'p',
+    text: 'A barra de baixo leva a **Início**, **Squad**, **Rituais** e **Meu espaço**. Em **Menu** ficam todos os outros módulos e o tema. No alto você troca de squad, busca um módulo, vê os avisos e abre a sua conta. Dentro das salas ao vivo a barra some, para a sala usar a tela toda.',
+  },
   { kind: 'h2', text: 'Dúvidas comuns' },
   {
     kind: 'faq',

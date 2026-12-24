@@ -50,7 +50,7 @@ export function SquadSwitcher({ squads, scope, isMulti, switchingTo, onPick, all
       ) : (
         <SquadIcon aria-hidden="true" className={`h-4 w-4 ${TINT_TEXT}`} strokeWidth={1.5} />
       )}
-      <span className="max-w-[160px] truncate max-lg:max-w-[120px] lg:max-xl:max-w-[110px]">{label}</span>
+      <span className="min-w-0 max-w-[160px] truncate max-lg:max-w-[120px] lg:max-xl:max-w-[110px]">{label}</span>
       {(isMulti || !!onImportSquad) && <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.5} />}
     </>
   );

@@ -581,7 +581,7 @@ export default function JoltGeneratorPage() {
           <div
             role="region"
             aria-label="Resumo e ações"
-            className="sticky bottom-3 z-10 mt-auto flex w-full flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_10px_28px_rgba(0,0,0,0.18)]"
+            className="sticky bottom-[calc(var(--barra-inferior)+0.75rem)] z-10 mt-auto flex w-full flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_10px_28px_rgba(0,0,0,0.18)]"
           >
             <span className="text-sm font-bold text-foreground">{rules.length} campos</span>
             <StatusChip tone={pendingOpen ? 'warn' : 'success'} className="h-[26px] px-2.5 text-[13px] font-bold">{pendingOpen} a confirmar</StatusChip>

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { CalendarClock, ChevronDown, Menu } from 'lucide-react';
 import { SimboloDaEpoca } from '@/components/epoca/Enfeite';
 import { BrandWordmark } from '@/components/layout/BrandWordmark';
+import { BottomNav } from '@/components/layout/BottomNav';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { ModuleSearch, ModuleSearchButton } from '@/components/layout/ModuleSearch';
 import { useSquadSwitcher } from '@/components/layout/useSquadSwitcher';
@@ -105,7 +106,7 @@ const SHEET_LINK =
   'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted/60 aria-[current=page]:bg-muted';
 const SHEET_GROUP = 'mt-2 px-3 text-xs font-bold uppercase tracking-wide text-muted-foreground';
 
-/** Menu das telas estreitas (< 1024 px): a mesma navegação do cabeçalho, em alvos de 44 px. */
+/** Menu dos tablets (768 a 1023 px; no celular vale a barra inferior): a mesma navegação do cabeçalho, em alvos de 44 px. */
 function MobileNav({ active, isAdmin }: { active: PrimaryNavKey | null; isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
   const link = (key: ModuleKey, current: boolean) => {
@@ -127,7 +128,7 @@ function MobileNav({ active, isAdmin }: { active: PrimaryNavKey | null; isAdmin:
           type="button"
           aria-label="Abrir menu"
           className={cn(
-            'flex h-10 w-10 items-center justify-center rounded-[10px] border border-border text-foreground transition-colors hover:bg-muted/60 max-sm:h-11 max-sm:w-11 lg:hidden',
+            'flex h-10 w-10 items-center justify-center rounded-[10px] border border-border text-foreground transition-colors hover:bg-muted/60 max-md:hidden lg:hidden',
             FOCUS_RING,
           )}
         >
@@ -165,6 +166,8 @@ function MobileNav({ active, isAdmin }: { active: PrimaryNavKey | null; isAdmin:
  * Rituais, Admin só para admin), seletor da squad ativa (só com 2+ vínculos), busca de módulo, sino, tema e
  * menu da conta. A squad ativa é trocada aqui e em mais nenhum lugar, e o nome dela não se repete no resto do
  * cabeçalho. Salas ao vivo continuam com o `RoomTopBar`.
+ * No celular (< 768 px) fica em uma linha: a squad ativa no lugar da marca, busca, sino e conta; a navegação e o tema
+ * vão para a `BottomNav`. A Home mantém a marca e a caixa de busca na linha de baixo.
  */
 export function AppHeader({ squadControl, search, sticky = true, minimal = false, signInHref = '/login', className }: AppHeaderProps) {
   const pathname = usePathname();
@@ -173,6 +176,8 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
   const own = useSquadSwitcher();
   const importOther = useImportOtherSquad();
   const active = primaryNavFor(pathname ?? '/');
+  // Com `search` (Home) a caixa filtra a página e fica à vista; nas outras telas a busca vira a lupa.
+  const umaLinha = !search;
 
   const control: AppHeaderSquadControl | null =
     squadControl === undefined
@@ -197,7 +202,10 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
     );
   }
 
+  const temSquad = !!control && control.squads.length > 0;
+
   return (
+    <>
     <header
       className={cn(
         'z-40 border-b border-border bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/80',
@@ -206,7 +214,7 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
       )}
     >
       <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:px-8 2xl:px-12">
-        <Link href="/" aria-label="Portal Tech V&D, página inicial" className={cn('order-1 -my-2 inline-flex items-center rounded-md py-2', FOCUS_RING)}>
+        <Link href="/" aria-label="Portal Tech V&D, página inicial" className={cn('order-1 -my-2 inline-flex items-center rounded-md py-2', umaLinha && temSquad && 'max-md:hidden', FOCUS_RING)}>
           <BrandWordmark className="max-[1359px]:[&>span:last-child]:hidden" />
           <SimboloDaEpoca className="ml-2 max-sm:hidden" />
         </Link>
@@ -221,8 +229,8 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
           {isAdmin && <NavLink moduleKey="admin" active={active === 'admin'} label="Admin" />}
         </nav>
 
-        {control && control.squads.length > 0 && (
-          <div className="order-4 lg:order-3">
+        {control && temSquad && (
+          <div className={cn('order-4 lg:order-3', umaLinha && 'max-md:order-1 max-md:min-w-0 max-md:flex-1')}>
             <SquadSwitcher
               squads={control.squads}
               scope={control.scope}
@@ -231,13 +239,14 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
               onPick={control.onPick}
               allowAll={control.allowAll}
               onImportSquad={importOther.canImport ? importOther.openDialog : undefined}
+              className={umaLinha ? 'max-md:max-w-full max-md:[&>span:not(.sr-only)]:max-w-none' : undefined}
             />
             {importOther.dialog}
           </div>
         )}
 
         {/* Telas estreitas: a busca ocupa a linha de baixo, ao lado da squad. */}
-        <div className="order-5 min-w-0 flex-1 lg:hidden">
+        <div className={cn('order-5 min-w-0 flex-1 lg:hidden', umaLinha && 'max-md:hidden')}>
           <ModuleSearch query={search?.query} onQueryChange={search?.onQueryChange} id="app-module-search-narrow" />
         </div>
         {/* 1360 px ou mais: a busca fica inteira no cabeçalho; de 1024 a 1359 vira o botão de lupa. */}
@@ -245,16 +254,19 @@ export function AppHeader({ squadControl, search, sticky = true, minimal = false
           <ModuleSearch query={search?.query} onQueryChange={search?.onQueryChange} id="app-module-search" />
         </div>
 
-        <div className="order-3 ml-auto flex items-center gap-2.5 lg:order-5">
-          <div className="hidden lg:block min-[1360px]:hidden">
-            <ModuleSearchButton query={search?.query} onQueryChange={search?.onQueryChange} />
+        <div className="order-3 ml-auto flex items-center gap-2.5 max-md:gap-2 lg:order-5">
+          <div className={cn('hidden lg:block min-[1360px]:hidden', umaLinha && 'max-md:block')}>
+            <ModuleSearchButton query={search?.query} onQueryChange={search?.onQueryChange} className="max-md:h-11 max-md:w-11" />
           </div>
           <NotificationCenter />
-          <ThemeToggle className="h-10 w-10 rounded-[10px] max-sm:h-11 max-sm:w-11" />
+          <ThemeToggle className="h-10 w-10 rounded-[10px] max-md:hidden" />
           <ProfileMenu compact />
           <MobileNav active={active} isAdmin={isAdmin} />
         </div>
       </div>
     </header>
+    {/* Fora do <header>: o desfoque dele prenderia a barra no topo em vez de embaixo. */}
+    <BottomNav active={active} pathname={pathname ?? '/'} isAdmin={isAdmin} />
+    </>
   );
 }

@@ -74,7 +74,7 @@ export function Notice({
       />
       <div className={cn('flex min-w-0 flex-1 flex-col', compact ? 'text-[13px]' : 'gap-0.5')}>
         {compact ? (
-          <p className="truncate font-semibold sm:whitespace-normal">
+          <p className="line-clamp-3 font-semibold sm:line-clamp-none">
             {title}
             {text ? <span className="font-normal text-muted-foreground"> {text}</span> : null}
           </p>

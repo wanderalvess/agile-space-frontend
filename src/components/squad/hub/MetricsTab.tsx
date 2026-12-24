@@ -18,6 +18,7 @@ import { useUserContext } from '@/context/UserContext';
 import { resolvePanelsAccess } from '@/lib/dashboard-roles';
 import { QUESTION_GROUPS, isSuggestedFor, questionById, questionHref, visibleQuestions, type MetricQuestionId } from '@/lib/squad-metrics-questions';
 import { useSquadStore } from '@/store/useSquadStore';
+import { useAbaAtivaVisivel } from '@/hooks/useAbaAtivaVisivel';
 import { cn } from '@/lib/utils';
 import { MINHAS_SQUADS_HREF } from '@/lib/squad-link';
 import { MyWork } from '@/components/squad/hub/MyWork';
@@ -83,12 +84,13 @@ export function MetricsTab({ question, squadId, onOpenSettings }: MetricsTabProp
   // Pergunta que a pessoa não pode ver (link de outro papel): abre a primeira, sem tela de erro.
   // A pergunta de avisos não está na lista (só diz que eles mudaram para Meu espaço), mas o endereço antigo ainda abre.
   const current = questionById(list.some((q) => q.id === question) || questionById(question).hidden ? question : list[0].id);
+  const fila = useAbaAtivaVisivel<HTMLElement>(current.id);
   const groups = QUESTION_GROUPS.map((g) => ({ ...g, items: list.filter((q) => q.group === g.id) })).filter((g) => g.items.length > 0);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
       <Card className="p-2 lg:sticky lg:top-4 lg:self-start">
-        <nav aria-label="Perguntas" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+        <nav ref={fila} aria-label="Perguntas" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
           {groups.map((g) => (
             <div key={g.id} role="group" aria-label={g.label} className="flex shrink-0 gap-1 lg:flex-col lg:[&:not(:first-of-type)]:pt-2">
               <p className="hidden px-3 pb-1 pt-2 text-xs font-semibold text-muted-foreground lg:block">{g.label}</p>

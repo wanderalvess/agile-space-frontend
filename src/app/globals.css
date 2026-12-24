@@ -705,6 +705,33 @@ html, body {
 
   body {
     @apply bg-background text-foreground;
+    padding-bottom: var(--barra-inferior);
+  }
+
+  /* Altura da barra de navegação do celular (BottomNav). Zero onde ela não aparece: salas, login, tablet e computador. */
+  :root {
+    --barra-inferior: 0px;
+  }
+
+  @media (max-width: 767.98px) {
+    :root:has([data-barra-inferior]) {
+      --barra-inferior: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media print {
+    :root:has([data-barra-inferior]) {
+      --barra-inferior: 0px;
+    }
+  }
+
+  /* iPhone e iPad: campo com letra menor que 16 px faz o Safari ampliar a tela ao tocar. */
+  @supports (-webkit-touch-callout: none) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [class*='text-xl'], [class*='text-2xl'], [class*='text-3xl'], [class*='text-lg']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 }
 

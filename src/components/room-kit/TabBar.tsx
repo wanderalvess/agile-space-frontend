@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { cn } from '@/lib/utils';
+import { useAbaAtivaVisivel } from '@/hooks/useAbaAtivaVisivel';
 import { FOCUS_RING } from './tokens';
 
 export interface TabBarItem<T extends string = string> {
@@ -34,6 +35,7 @@ export function TabBar<T extends string>({
   /** Classes extras em cada aba (ex.: altura de toque no celular). */
   tabClassName?: string;
 }) {
+  const fila = useAbaAtivaVisivel<HTMLDivElement>(value);
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const i = tabs.findIndex((t) => t.id === value);
@@ -42,7 +44,7 @@ export function TabBar<T extends string>({
     e.preventDefault();
   };
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className={cn('flex gap-5 border-b border-border px-6', className)}>
+    <div ref={fila} role="tablist" aria-label={label} onKeyDown={onKeyDown} className={cn('flex gap-5 border-b border-border px-6', className)}>
       {tabs.map((t) => {
         const on = t.id === value;
         return (

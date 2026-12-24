@@ -45,7 +45,7 @@ export function RitualEntry({ ritual, phrase, createLabel, onCreate, isCreating,
           <h1 className="m-0 text-[28px] font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">{label}</h1>
           <p className="m-0 text-sm text-muted-foreground">{phrase}</p>
         </div>
-        <div className="flex gap-2.5 max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:order-last max-sm:-mx-4 max-sm:border-t max-sm:border-border max-sm:bg-background max-sm:px-4 max-sm:py-3">
+        <div className="flex gap-2.5 max-sm:sticky max-sm:bottom-[var(--barra-inferior)] max-sm:z-20 max-sm:order-last max-sm:-mx-4 max-sm:border-t max-sm:border-border max-sm:bg-background max-sm:px-4 max-sm:py-3">
           <ModalButton className="h-11 gap-2 font-semibold" onClick={onGuide}>
             <BookOpen className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Guia
           </ModalButton>

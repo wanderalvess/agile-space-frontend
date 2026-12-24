@@ -135,7 +135,7 @@ export function CollectionDetail({ id }: { id: string }) {
         {adminOverride && <AdminSeal>Admin: você pode editar e excluir</AdminSeal>}
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-4">
           <section className="flex flex-col gap-2.5">
             <div className="flex gap-1.5">

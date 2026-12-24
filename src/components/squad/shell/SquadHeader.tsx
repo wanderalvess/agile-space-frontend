@@ -67,7 +67,7 @@ export function SquadHeader({
           <RefreshCw className={isSyncing ? 'h-4 w-4 animate-spin motion-reduce:animate-none' : 'h-4 w-4'} strokeWidth={1.5} aria-hidden="true" />
           Sincronizar
         </Button>
-        <span role="status" className="text-[13px] text-muted-foreground">{isSyncing ? 'Sincronizando…' : syncLabel}</span>
+        <span role="status" className="max-sm:order-last max-sm:basis-full text-[13px] text-muted-foreground">{isSyncing ? 'Sincronizando…' : syncLabel}</span>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

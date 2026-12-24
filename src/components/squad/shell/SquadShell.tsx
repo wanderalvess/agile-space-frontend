@@ -22,6 +22,7 @@ import { squadPhrase } from '@/lib/squad-link';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUserContext } from '@/context/UserContext';
+import { useAbaAtivaVisivel } from '@/hooks/useAbaAtivaVisivel';
 import { useActiveSquad } from '@/hooks/useActiveSquad';
 import { jiraPublishApi } from '@/app/room/jira-publish-api';
 import { countByFilter } from '@/app/envios-jira/queue-helpers';
@@ -50,9 +51,10 @@ export interface SquadAreaTabsProps {
 export function SquadAreaTabs({ area, isLeadership }: SquadAreaTabsProps) {
   const router = useRouter();
   const areas = visibleAreas(isLeadership);
+  const fila = useAbaAtivaVisivel<HTMLDivElement>(area);
   return (
     <Tabs value={area} onValueChange={(next) => { const hit = SQUAD_AREAS.find((a) => a.id === next); if (hit) router.push(hit.href, { scroll: false }); }}>
-      <TabsList aria-label="Áreas da squad" className="h-auto max-w-full justify-start gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <TabsList ref={fila} aria-label="Áreas da squad" className="h-auto max-w-full justify-start gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {areas.map((a) => (
           <TabsTrigger key={a.id} value={a.id} className="shrink-0 px-4 max-sm:min-h-11">
             {a.label}
@@ -71,9 +73,10 @@ export interface SectionMenuItem extends SquadSection {
 
 /** Menu de seções (à esquerda, dentro de um Card). */
 export function SquadSectionMenu({ label, items, activeId }: { label: string; items: SectionMenuItem[]; activeId: string }) {
+  const fila = useAbaAtivaVisivel<HTMLElement>(activeId);
   return (
     <Card className="p-2 lg:self-start">
-      <nav aria-label={label} className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+      <nav ref={fila} aria-label={label} className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
         {items.map((item) => {
           const active = item.id === activeId;
           return (
@@ -226,7 +229,7 @@ export function SquadShell({ area, children, header, hideTabs }: SquadShellProps
           <Link href="/squad" className="font-semibold text-primary hover:underline">Voltar ao Resumo</Link>
         </Card>
       ) : menu ? (
-        <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
           {menu}
           <div className="flex min-w-0 flex-col gap-5">
             <EmbeddedPageProvider value>{children}</EmbeddedPageProvider>

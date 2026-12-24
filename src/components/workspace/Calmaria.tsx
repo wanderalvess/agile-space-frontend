@@ -138,7 +138,7 @@ export function Calmaria() {
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="fixed bottom-6 right-6 z-[9999] w-[350px] max-w-[calc(100vw-2rem)] bg-card/95 backdrop-blur-xl text-card-foreground rounded-3xl border border-border shadow-[0_24px_64px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)] p-5 overflow-hidden flex flex-col justify-between select-none cursor-default"
+        className="fixed bottom-[calc(var(--barra-inferior)+1.5rem)] right-6 z-[9999] w-[350px] max-w-[calc(100vw-2rem)] bg-card/95 backdrop-blur-xl text-card-foreground rounded-3xl border border-border shadow-[0_24px_64px_rgba(15,23,42,0.18)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)] p-5 overflow-hidden flex flex-col justify-between select-none cursor-default"
         style={{ touchAction: 'none' }}
       >
         {/* Header */}

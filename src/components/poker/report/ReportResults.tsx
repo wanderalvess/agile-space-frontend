@@ -71,7 +71,7 @@ export function ReportResults({
         ))}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-4">
           {d.roleBars.length > 0 && (
             <section aria-label="Horas por papel" className={cn(CARD, 'flex flex-col gap-3 p-5')}>

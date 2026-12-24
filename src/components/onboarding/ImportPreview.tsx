@@ -327,7 +327,7 @@ export function ImportPreview({ project, isMe, busy, onBack, onConfirm, blocked,
         </section>
       </div>
 
-      <div className="sticky bottom-0 flex flex-col-reverse items-stretch gap-2 rounded-2xl border border-border bg-background/95 p-3 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky bottom-[var(--barra-inferior)] flex flex-col-reverse items-stretch gap-2 rounded-2xl border border-border bg-background/95 p-3 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[13px] leading-relaxed text-muted-foreground">
           {selectedCount === 0
             ? 'Nenhuma pessoa marcada: a squad será criada só com você. Marque quem deve entrar ou ajuste depois no roster da squad.'

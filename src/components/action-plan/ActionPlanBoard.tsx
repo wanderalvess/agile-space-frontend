@@ -388,7 +388,7 @@ export function ActionPlanBoard({ board, tasks, onRefresh, people = [], refreshS
       )}
 
       {/* Celular: Nova ação fixa no pé */}
-      <div className={cn('fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 py-3 backdrop-blur md:hidden', readOnly && 'hidden')}>
+      <div className={cn('fixed inset-x-0 bottom-[var(--barra-inferior)] z-30 border-t border-border bg-card/95 px-4 py-3 backdrop-blur md:hidden', readOnly && 'hidden')}>
         <ModalButton variant="primary" className="h-12 w-full gap-2 text-base" onClick={handleOpenNew}>
           <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Nova ação
         </ModalButton>

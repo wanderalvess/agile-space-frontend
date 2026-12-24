@@ -347,7 +347,7 @@ export function SessionMonitor() {
         <div
           role="region"
           aria-label="Seleção ativa"
-          className="fixed bottom-6 left-1/2 z-40 flex w-[calc(100vw-1.5rem)] max-w-xl -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-3.5 text-card-foreground shadow-[0_20px_50px_rgba(15,23,42,0.25)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+          className="fixed bottom-[calc(var(--barra-inferior)+1.5rem)] left-1/2 z-40 flex w-[calc(100vw-1.5rem)] max-w-xl -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-3.5 text-card-foreground shadow-[0_20px_50px_rgba(15,23,42,0.25)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
         >
           <div className="flex flex-col">
             <span className="text-xs font-semibold text-muted-foreground">Seleção ativa</span>

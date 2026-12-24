@@ -119,7 +119,7 @@ export function CapacityStep({ plan, onUpdatePerson, onPatch, onAddAbsence, onRe
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
         <Card id="cap-ausencias" title="Ausências e folgas" description="Cada pessoa combina com o PL; o PL lança aqui. Feriados já saem dos dias úteis de todos.">
           <AbsencesPanel
             absences={plan.absences}

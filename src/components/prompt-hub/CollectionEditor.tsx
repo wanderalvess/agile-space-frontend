@@ -259,7 +259,7 @@ export function CollectionEditor({ id }: { id?: string }) {
         </div>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px]">
         <div className="flex min-w-0 flex-col gap-4">
           <section className={cn(PAGE_CARD, 'flex flex-col gap-3.5 p-5')}>
             <label className={label}>

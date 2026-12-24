@@ -30,7 +30,7 @@ export function ConviteAvisos() {
     <Notice
       compact
       icon={BellRing}
-      title="Receba convites, votações e tarefas neste aparelho, mesmo com o portal fechado."
+      title="Receba os avisos neste aparelho."
       action={{ label: 'Ligar avisos', href: '/workspace?aba=conta&sub=notificacoes' }}
       dismissLabel="Dispensar convite"
       onDismiss={() => {

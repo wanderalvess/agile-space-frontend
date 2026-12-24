@@ -124,7 +124,7 @@ export default function RootLayout({
           <MonacoConfig />
         </ThemeProvider>
 
-        <Toaster position="bottom-right" richColors closeButton theme="system" />
+        <Toaster position="bottom-right" mobileOffset={{ bottom: 'calc(var(--barra-inferior) + 16px)' }} richColors closeButton theme="system" />
       </body>
     </html>
   );

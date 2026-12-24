@@ -246,7 +246,7 @@ export function ItemEditor({ id }: { id?: string }) {
         </div>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="flex min-w-0 flex-col gap-4">
           <section aria-label="Tipo" className={cn(PAGE_CARD, 'flex flex-col gap-3.5 p-5')}>
             <h2 className="text-base font-bold text-foreground">Que tipo de item é este?</h2>

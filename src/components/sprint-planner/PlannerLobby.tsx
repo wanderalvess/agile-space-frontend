@@ -146,7 +146,7 @@ export function PlannerLobby({ squadId, canCreate, onCreate, reloadKey = 0 }: Pl
         subtitle="Capacidade do time, escopo da sprint e quem faz o quê, antes de iniciar a sprint no Jira."
         actions={load.state === 'ok' && load.plans.length > 0 ? createButton : null}
       />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">{body}</div>
         <aside className={cn(PAGE_CARD, 'flex h-fit flex-col gap-3 p-5')} aria-labelledby="como-funciona">
           <h2 id="como-funciona" className="text-base font-bold text-foreground">Como funciona</h2>
