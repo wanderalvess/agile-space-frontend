@@ -59,6 +59,12 @@ export const notificationPreferencesApi = {
       await authFetch(`${BASE}/${encodeURIComponent(tipo)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ativo }) }),
       'Não foi possível salvar a escolha.',
     ),
+  /** Liga ou desliga um tipo só nos aparelhos; o sino não muda. */
+  setNoAparelho: async (tipo: string, ativo: boolean) =>
+    parse(
+      await authFetch(`${BASE}/${encodeURIComponent(tipo)}/aparelho`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ativo }) }),
+      'Não foi possível salvar a escolha.',
+    ),
 };
 
 const ALERTS = `${API_BASE_URL}/me/avisos-pessoais`;

@@ -59,17 +59,20 @@ export function NotificationSettings() {
     return () => { alive = false; };
   }, [attempt]);
 
-  async function toggle(tipo: string, ativo: boolean) {
-    setSaving(tipo);
+  async function toggle(tipo: string, ativo: boolean, onde: 'sino' | 'aparelho' = 'sino') {
+    setSaving(onde === 'sino' ? tipo : `${tipo}:aparelho`);
     setError(null);
     try {
-      setLoad({ kind: 'ready', items: await notificationPreferencesApi.set(tipo, ativo) });
+      setLoad({ kind: 'ready', items: await (onde === 'sino' ? notificationPreferencesApi.set(tipo, ativo) : notificationPreferencesApi.setNoAparelho(tipo, ativo)) });
     } catch (e) {
       setError((e as Error)?.message || 'Não foi possível salvar a escolha.');
     } finally {
       setSaving(null);
     }
   }
+
+  // Servidor antigo não manda o campo: a coluna nem aparece.
+  const comAparelho = load.kind === 'ready' && load.items.some((i) => typeof i.noAparelho === 'boolean');
 
   let body: React.ReactNode;
   if (load.kind === 'loading') {
@@ -92,6 +95,7 @@ export function NotificationSettings() {
       <div className="flex flex-col gap-5">
         <div aria-hidden="true" className="flex justify-end gap-3 border-b border-border pb-2 text-xs font-semibold text-muted-foreground max-sm:hidden">
           <span className="w-24 text-center">Google Chat</span>
+          {comAparelho && <span className="w-20 text-center">Aparelho</span>}
           <span className="w-36 text-right">Sino</span>
         </div>
         {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
@@ -105,7 +109,7 @@ export function NotificationSettings() {
                 const id = `notif-${i.tipo}`;
                 return (
                   <li key={i.tipo} className="flex flex-wrap items-start justify-between gap-3 py-3">
-                    <div className="min-w-0 flex-1">
+                    <div className={cn('min-w-0 flex-1', comAparelho && 'max-sm:basis-full')}>
                       <label htmlFor={elsewhere ? undefined : id} className={cn('text-sm font-semibold text-foreground', !fixed && !elsewhere && 'cursor-pointer')}>
                         {i.titulo}
                       </label>
@@ -114,7 +118,20 @@ export function NotificationSettings() {
                     <span className="w-24 shrink-0 text-center text-[13px] text-muted-foreground max-sm:hidden">
                       <span className="sr-only">Google Chat: </span>{VAI_PARA_O_CHAT.has(i.tipo) ? 'Também' : 'Não vai'}
                     </span>
-                    <span className="flex shrink-0 justify-end sm:w-36">
+                    {comAparelho && (
+                      // Desligado no sino, o aviso nem é criado: não há o que mandar ao aparelho.
+                      <span className="flex shrink-0 items-center gap-2 sm:w-20 sm:justify-center">
+                        <span aria-hidden="true" className="text-[13px] text-muted-foreground sm:hidden">No aparelho</span>
+                        <Switch
+                          checked={!!i.noAparelho && (i.ativo || elsewhere)}
+                          disabled={saving === `${i.tipo}:aparelho` || (!i.ativo && !elsewhere)}
+                          onCheckedChange={(v) => void toggle(i.tipo, v, 'aparelho')}
+                          aria-label={`${i.titulo}: no aparelho`}
+                        />
+                      </span>
+                    )}
+                    <span className="flex shrink-0 items-center justify-end gap-2 sm:w-36">
+                    {comAparelho && !fixed && !elsewhere && <span aria-hidden="true" className="text-[13px] text-muted-foreground sm:hidden">No sino</span>}
                     {elsewhere ? (
                       <Link
                         href={elsewhereHref(i.gerenciadoEm as string)}
@@ -143,7 +160,7 @@ export function NotificationSettings() {
       <div className="mb-3">
         <h3 className="text-base font-bold text-foreground">Notificações</h3>
         <p className="text-[13px] text-muted-foreground">
-          Escolha o que chega no seu sino e veja o que vai também para o seu Google Chat. A escolha vale na hora. Avisos essenciais ficam sempre ligados, e os que dependem da squad você escolhe por squad em Minhas squads, logo abaixo.
+          Escolha o que chega no seu sino e no aparelho (se você ligou os avisos nele) e veja o que vai também para o seu Google Chat. A escolha vale na hora. Avisos essenciais ficam sempre ligados, e os que dependem da squad você escolhe por squad em Minhas squads, logo abaixo.
         </p>
       </div>
       {body}

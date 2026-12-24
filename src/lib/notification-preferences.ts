@@ -12,6 +12,8 @@ export interface NotificationPreferenceItem {
   ativo: boolean;
   /** Caminho da tela que escolhe este aviso (quando não é a central). */
   gerenciadoEm: string | null;
+  /** Vai também aos aparelhos em que a pessoa ligou os avisos. Ausente em servidor antigo. */
+  noAparelho?: boolean;
 }
 
 /** "Meu Google Chat": o que a tela pode saber do webhook pessoal (a URL nunca volta do servidor). */

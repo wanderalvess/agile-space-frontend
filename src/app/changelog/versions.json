@@ -1,5 +1,18 @@
 [
   {
+    "tag": "v4.61.0",
+    "date": "23 de Dezembro, 2026",
+    "title": "Avisos no celular e no computador, com o portal fechado",
+    "description": "O portal agora pode ser instalado e avisa você mesmo quando não está aberto.",
+    "changes": [
+      "Em Meu espaço › Conta › Notificações, clique em Receber neste aparelho. Dá para enviar um teste, ver os seus aparelhos e tirar os que não usa mais.",
+      "Você escolhe o que vai para o aparelho. De início vão só os avisos que pedem uma ação sua: convite, votação, tarefa, lembrete e resposta do suporte.",
+      "Na tela bloqueada aparece só o tipo do aviso, sem nomes nem horas.",
+      "Como instalar o portal: passo a passo para iPhone, Android e computador. No iPhone, instalar é necessário para receber avisos.",
+      "Scrum Poker: o aviso É a sua vez de votar passa a funcionar também no Chrome do Android, com a sala aberta em segundo plano."
+    ]
+  },
+  {
     "tag": "v4.60.0",
     "date": "23 de Dezembro, 2026",
     "title": "Tema Azul e textos neutros",

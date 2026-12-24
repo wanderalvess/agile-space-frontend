@@ -115,6 +115,11 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // O serviço dos avisos tem de ser conferido a cada abertura: guardado, uma correção não chegaria.
+        source: '/sw.js',
+        headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }],
+      },
     ];
   },
 };

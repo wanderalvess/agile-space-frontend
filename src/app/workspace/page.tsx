@@ -27,6 +27,7 @@ import { HistoryTimeline } from '@/components/workspace/HistoryTimeline';
 import { KanbanBoard } from '@/components/workspace/KanbanBoard';
 import { MyPrompts } from '@/components/workspace/MyPrompts';
 import { MyChatSettings } from '@/components/workspace/MyChatSettings';
+import { AparelhosCard } from '@/components/push/AparelhosCard';
 import { NotificationSettings } from '@/components/workspace/NotificationSettings';
 import { MySquadsAlerts } from '@/components/workspace/MySquadsAlerts';
 import { MeuTrabalho } from '@/components/workspace/MeuTrabalho';
@@ -305,6 +306,7 @@ function WorkspaceView() {
               {location.sub === 'perfil' && <ProfileSettings />}
               {location.sub === 'notificacoes' && (
                 <div className="flex min-w-0 flex-col gap-4">
+                  <AparelhosCard />
                   <NotificationSettings />
                   <MySquadsAlerts />
                   <PersonalAlerts />

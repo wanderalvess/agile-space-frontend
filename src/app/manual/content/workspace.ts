@@ -80,6 +80,10 @@ export const WORKSPACE_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'p',
+    text: '**Avisos no aparelho:** no mesmo lugar, clique em **Receber neste aparelho** para os avisos chegarem no celular ou no computador mesmo com o portal fechado, e em **Enviar teste** para conferir. Na coluna **Aparelho** você escolhe quais tipos vão: de início, só os que pedem uma ação sua, como convite, votação, tarefa e resposta do suporte. Na tela bloqueada aparece só o tipo do aviso, sem nomes nem horas. No iPhone é preciso instalar o portal na tela de início primeiro; **Como instalar o portal** mostra o passo a passo de cada aparelho. Ao sair da conta, os avisos param; ao entrar de novo no mesmo aparelho, eles voltam.',
+  },
+  {
+    kind: 'p',
     text: 'Em **Minhas squads** há um bloco para cada squad em que você está, com o nome dela, então a escolha vale sempre para a squad certa, qualquer que seja a squad aberta no cabeçalho.',
   },
   {

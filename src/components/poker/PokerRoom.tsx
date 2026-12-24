@@ -26,6 +26,7 @@ import type { JiraTaskStatus } from './report/ReportTaskTable';
 import { FacilitatorPanel } from './FacilitatorPanel';
 import { pokerApi } from '../../app/room/api';
 import { TopicQueue } from './TopicQueue';
+import { mostrarAvisoLocal } from '@/lib/push/push';
 import { cn } from '@/lib/utils';
 import { PokerGuide } from './PokerGuide';
 import { PokerChat } from './PokerChat';
@@ -348,18 +349,9 @@ const PokerRoomComponent = ({
         audio.play().catch(() => {});
       } catch { /* ignore */ }
     }
-    if (typeof document !== 'undefined' && document.hidden && typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+    if (typeof document !== 'undefined' && document.hidden) {
       const issueTitle = issuesQueue.find(i => i.id === activeIssueId)?.title;
-      try {
-        const notification = new Notification('É a sua vez de votar!', {
-          body: issueTitle ? `Nova rodada aberta: ${issueTitle}` : 'Uma nova rodada foi aberta no Scrum Poker.',
-          tag: 'poker-turn-notification',
-        });
-        notification.onclick = () => {
-          window.focus();
-          notification.close();
-        };
-      } catch { /* ignore */ }
+      void mostrarAvisoLocal('É a sua vez de votar!', issueTitle ? `Nova rodada aberta: ${issueTitle}` : 'Uma nova rodada foi aberta no Scrum Poker.', `poker-vez-${activeIssueId}`);
     }
   }, [settings?.turnNotification, votingCargos, sessionStartedAt, activeIssueId, votesRevealed, currentUserVote, currentUser, isSoundEnabled, toast, issuesQueue]);
 

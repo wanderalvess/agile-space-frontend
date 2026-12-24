@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { FeedbackWidget } from '@/components/feedback-widget';
+import { ConviteAvisos } from '@/components/push/ConviteAvisos';
 import { AnnouncementBanner } from '@/components/home/AnnouncementBanner';
 import { VaralDaEpoca } from '@/components/epoca/Enfeite';
 import { HomeHero } from '@/components/home/HomeHero';
@@ -98,6 +99,7 @@ export default function Home() {
       <AnnouncementBanner />
       <LinkedTeamWelcome />
       <NewSquadWelcome />
+      <ConviteAvisos />
 
       <HomeHero firstName={firstName(userProfile?.name || session?.name)} chips={chips} />
 

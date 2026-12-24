@@ -4,6 +4,7 @@ import './globals.css';
 import { Toaster } from 'sonner'
 import { Calmaria } from '@/components/workspace/Calmaria';
 import { NovoChamadoHost } from '@/components/support/NovoChamadoHost';
+import { PushHost } from '@/components/push/PushHost';
 import { UserProvider } from '@/context/UserContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { AuthGuard } from '@/components/auth/AuthGuard';
@@ -104,6 +105,7 @@ export default function RootLayout({
         <ThemeProvider>
           <SystemConfigProvider>
             <AuthProvider>
+              <PushHost />
               <AuthGuard>
                 <UserProvider>
                   <BackendHealthGatekeeper>
