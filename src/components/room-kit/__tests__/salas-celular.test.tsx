@@ -5,6 +5,8 @@ import { RevoteControl } from '@/components/poker/RevoteMenu';
 import { TaskActionsBar } from '@/components/poker/TaskActionsBar';
 import { TaskCardHeader } from '@/components/showcase/TaskCardHeader';
 import { ShowcaseTour } from '@/components/showcase/ShowcaseTour';
+import { StageNav } from '@/components/room-kit/StageNav';
+import { labelLines } from '@/components/health-check/HealthCheckRadarChart';
 import type { ShowcaseTask } from '@/components/showcase/types';
 
 afterEach(cleanup);
@@ -47,5 +49,27 @@ describe('salas no celular', () => {
     expect(parseFloat(style.left)).toBeGreaterThanOrEqual(0);
     expect(parseFloat(style.left) + parseFloat(style.width)).toBeLessThanOrEqual(320);
     Object.defineProperty(window, 'innerWidth', { value: before, configurable: true });
+  });
+});
+
+describe('Radar e Brainstorming no celular', () => {
+  it('a etapa atual fica à vista quando a barra de etapas não cabe na largura', () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200);
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(500);
+    const left = vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockReturnValue(400);
+    const own = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(80);
+    render(<StageNav label="Etapas" items={[{ id: 'a', label: 'Mural' }, { id: 'b', label: 'Plano' }]} value="b" onChange={vi.fn()} />);
+    expect(screen.getByRole('navigation', { name: 'Etapas' }).scrollLeft).toBe(340);
+    [width, scroll, left, own].forEach((s) => s.mockRestore());
+  });
+
+  it('nomes das dimensões quebram em até duas linhas curtas', () => {
+    expect(labelLines('Qualidade do Código')).toEqual(['Qualidade do', 'Código']);
+    expect(labelLines('Velocidade')).toEqual(['Velocidade']);
+    expect(labelLines('Diversão/Moral')).toEqual(['Diversão/Moral']);
+    const long = labelLines('Comunicação com as outras equipes da empresa');
+    expect(long).toHaveLength(2);
+    expect(long[1].endsWith('…')).toBe(true);
+    expect(Math.max(...long.map((l) => l.length))).toBeLessThanOrEqual(14);
   });
 });

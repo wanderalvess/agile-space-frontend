@@ -83,11 +83,11 @@ export function MuralPhase({
             aria-label="Escreva uma ideia"
             maxLength={IDEA_MAX_LENGTH}
             disabled={readOnly}
-            placeholder={readOnly ? 'Encerrado: só leitura' : 'O que você está pensando? Escreva e lance'}
-            className={cn(FIELD, 'h-11 min-w-0 flex-1 border-transparent bg-transparent disabled:cursor-not-allowed')}
+            placeholder={readOnly ? 'Encerrado: só leitura' : 'Escreva uma ideia e lance'}
+            className={cn(FIELD, 'h-11 min-w-0 flex-1 border-transparent bg-transparent disabled:cursor-not-allowed max-sm:px-2')}
           />
-          <ModalButton type="submit" variant="primary" className="h-11 shrink-0 gap-1.5 px-5" disabled={!newIdea.trim() || isSubmitting || readOnly}>
-            Lançar ideia <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          <ModalButton type="submit" variant="primary" className="h-11 shrink-0 gap-1.5 px-5 max-sm:px-3.5" disabled={!newIdea.trim() || isSubmitting || readOnly}>
+            Lançar<span className="max-sm:sr-only"> ideia</span> <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </ModalButton>
         </form>
       )}
@@ -116,7 +116,7 @@ export function MuralPhase({
       {mergingSourceId && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/50 bg-primary/10 p-3.5 dark:bg-primary/15">
           <IconTile icon={GitMerge} size="sm" />
-          <div className="min-w-[14rem] flex-1">
+          <div className="min-w-[12rem] flex-1">
             <p className="m-0 text-sm font-semibold text-foreground">Modo de fusão ativo</p>
             <p className="m-0 text-[13px] text-muted-foreground">Escolha a ideia de destino: os textos e os votos das duas se combinam. A ideia de origem some.</p>
           </div>

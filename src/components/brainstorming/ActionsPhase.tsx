@@ -92,11 +92,11 @@ export function ActionsPhase({ ideas, groups, boardData, onUpdateIdea, onMoveIde
           <StatusChip tone="neutral">{Math.min(RANK_SIZE, sorted.length)} primeiras</StatusChip>
         </div>
         <div className={cn(SECTION_CARD, 'overflow-x-auto p-0')}>
-          <table className="w-full min-w-[640px] border-collapse text-left">
+          <table className="w-full sm:min-w-[640px] border-collapse text-left">
             <thead className="bg-muted/60">
               <tr>
                 {['Posição', 'Ideia', 'Grupo', 'Votos', 'Retorno e esforço'].map((h) => (
-                  <th key={h} scope="col" className="px-4 py-3 text-xs font-bold text-muted-foreground">{h}</th>
+                  <th key={h} scope="col" className={cn('px-4 py-3 text-xs font-bold text-muted-foreground max-sm:px-3', (h === 'Grupo' || h === 'Retorno e esforço') && 'max-sm:hidden')}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -105,11 +105,13 @@ export function ActionsPhase({ ideas, groups, boardData, onUpdateIdea, onMoveIde
                 const group = groupOf(idea);
                 return (
                   <tr key={idea.id} className="border-t border-border">
-                    <td className="px-4 py-3 text-sm font-bold tabular-nums text-muted-foreground">#{i + 1}</td>
-                    <td className="max-w-md px-4 py-3 text-[13px] font-medium text-foreground">
-                      <span className="line-clamp-2">{ideaText(idea)}</span>
+                    <td className="px-4 py-3 text-sm font-bold tabular-nums text-muted-foreground max-sm:px-3">#{i + 1}</td>
+                    <td className="max-w-md px-4 py-3 max-sm:px-3 text-[13px] font-medium text-foreground">
+                      <span className="line-clamp-2 max-sm:line-clamp-3">{ideaText(idea)}</span>
+                      {/* Celular: grupo e retorno descem para baixo da ideia, em vez de uma tabela que rola para o lado. */}
+                      <span className="mt-1 block text-xs font-normal text-muted-foreground sm:hidden">{group?.title ?? 'Sem grupo'} · {quadrantLabel(idea.qualifiers)}</span>
                     </td>
-                    <td className="px-4 py-3 text-[13px]">
+                    <td className="px-4 py-3 text-[13px] max-sm:hidden">
                       {group ? (
                         <span className="inline-flex items-center gap-1.5 text-foreground">
                           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: groupColorOf(group) }} />
@@ -120,7 +122,7 @@ export function ActionsPhase({ ideas, groups, boardData, onUpdateIdea, onMoveIde
                       )}
                     </td>
                     <td className="px-4 py-3 text-[13px] font-semibold tabular-nums text-foreground">{idea.hidden ? '—' : votesOf(idea).length}</td>
-                    <td className="px-4 py-3 text-[13px] text-muted-foreground">{quadrantLabel(idea.qualifiers)}</td>
+                    <td className="px-4 py-3 text-[13px] text-muted-foreground max-sm:hidden">{quadrantLabel(idea.qualifiers)}</td>
                   </tr>
                 );
               })}
@@ -231,7 +233,7 @@ function ActionCard({
           </button>
         )}
         {!hidden && !isEditing && idea.content.length > 100 && (
-          <button type="button" onClick={() => setIsExpanded((v) => !v)} aria-expanded={isExpanded} className="mt-1.5 rounded text-xs font-semibold text-primary hover:underline [.theme-azul:not(.dark)_&]:text-foreground">
+          <button type="button" onClick={() => setIsExpanded((v) => !v)} aria-expanded={isExpanded} className="mt-1.5 rounded text-xs font-semibold text-primary max-sm:-my-1 max-sm:py-2.5 hover:underline [.theme-azul:not(.dark)_&]:text-foreground">
             {isExpanded ? 'Ver menos' : 'Ver tudo'}
           </button>
         )}
@@ -246,7 +248,7 @@ function ActionCard({
             onChange={(v) => onMove(idea.id, v === NO_GROUP ? null : v)}
             options={options}
             disabled={readOnly}
-            className="h-8 min-w-0 max-w-[10rem] border-transparent bg-transparent px-2 text-xs"
+            className="h-8 min-w-0 max-w-[10rem] border-transparent bg-transparent px-2 text-xs max-sm:h-11 max-sm:max-w-[14rem] [&>span]:text-left"
           />
         </div>
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground" title={`${votes} ${votes === 1 ? 'voto' : 'votos'}`}>

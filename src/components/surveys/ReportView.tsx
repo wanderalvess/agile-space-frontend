@@ -14,9 +14,9 @@ const fmtNum = (n: number) => String(n).replace('.', ',');
 
 function CardTitle({ icon, title, aside }: { icon: LucideIcon; title: string; aside?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3 max-sm:flex-wrap max-sm:gap-y-2">
       <IconTile icon={icon} size="md" />
-      <h2 className="m-0 min-w-0 flex-1 text-base font-bold leading-tight">{title}</h2>
+      <h2 className="m-0 min-w-0 flex-1 text-base max-sm:basis-[60%] font-bold leading-tight">{title}</h2>
       {aside}
     </div>
   );

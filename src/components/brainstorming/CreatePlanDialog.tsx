@@ -193,7 +193,7 @@ export function CreatePlanDialog({ open, onOpenChange, boardId, boardTitle, team
               Abrir o plano <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </ModalButton>
           ) : !hiddenConflict && (
-            <ModalButton variant="primary" className="gap-2" onClick={() => void create()} disabled={creating || blockedByExisting || !session}>
+            <ModalButton variant="primary" className="gap-2 max-sm:px-2.5 max-sm:[&>svg]:hidden" onClick={() => void create()} disabled={creating || blockedByExisting || !session}>
               <ListChecks className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               {creating ? 'Criando…' : chosen.length === 0 ? 'Criar plano sem ações' : `Criar plano com ${chosen.length} ${chosen.length === 1 ? 'ação' : 'ações'}`}
             </ModalButton>

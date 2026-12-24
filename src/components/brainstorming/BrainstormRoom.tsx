@@ -129,9 +129,9 @@ const hasOverlayOpen = () => !!document.querySelector('[role="dialog"], [role="a
 
 function Notice({ icon: Icon, children, action }: { icon: React.ElementType; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div role="status" className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/40 px-3 py-2 text-[13px] text-muted-foreground sm:px-4 xl:px-6">
+    <div role="status" className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2 text-[13px] text-muted-foreground sm:px-4 xl:px-6">
       <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-      <span className="min-w-0">{children}</span>
+      <span className="min-w-0 max-sm:flex-1">{children}</span>
       {action && <span className="ml-auto flex shrink-0 items-center">{action}</span>}
     </div>
   );
@@ -315,7 +315,8 @@ function BrainstormRoomComponent(props: BrainstormRoomProps) {
 
   return (
     <IdeaViewProvider value={viewValue}>
-      <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
+      {/* Tela muito baixa (celular deitado): a página inteira rola e só as etapas ficam presas embaixo. A Teia não: ela usa o dedo para mover o quadro. */}
+      <div className={cn('flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground', phase !== 'diagram' && '[@media(max-height:480px)]:h-auto [@media(max-height:480px)]:min-h-dvh [@media(max-height:480px)]:overflow-visible')}>
         {presenting ? (
           <PresentationBar title={boardData.title || 'Brainstorming'} onExit={props.onTogglePresentation}>
             {timerNode}
@@ -393,12 +394,12 @@ function BrainstormRoomComponent(props: BrainstormRoomProps) {
         )}
 
         <div className="relative flex min-h-0 flex-1">
-          <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <main className={cn('relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden', phase !== 'diagram' && '[@media(max-height:480px)]:overflow-visible')}>
             <div aria-hidden="true" className="room-halo pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" />
-            <div className={cn('min-h-0 flex-1 p-3 lg:px-5', phase === 'diagram' ? 'overflow-hidden' : 'overflow-y-auto')}>{stage}</div>
-            <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 px-3 pb-3 pt-1">
+            <div className={cn('min-h-0 flex-1 p-3 lg:px-5', phase === 'diagram' ? 'overflow-hidden' : 'overflow-y-auto [@media(max-height:480px)]:overflow-visible')}>{stage}</div>
+            <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 px-3 pb-3 pt-1 [@media(max-height:480px)]:sticky [@media(max-height:480px)]:bottom-0 [@media(max-height:480px)]:z-10 [@media(max-height:480px)]:pb-1.5">
               {quota.limit !== null && !finished && (
-                <StatusChip tone={quota.reached ? 'warn' : 'neutral'} className="h-8 px-3 text-[13px]">
+                <StatusChip tone={quota.reached ? 'warn' : 'neutral'} className={cn('h-8 px-3 text-[13px]', (phase === 'prioritization' || phase === 'actions') && 'max-sm:hidden')}>
                   <span role="status" aria-live="polite">{quotaLabel(quota)}</span>
                 </StatusChip>
               )}

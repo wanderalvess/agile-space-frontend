@@ -1,5 +1,20 @@
 [
   {
+    "tag": "v4.64.0",
+    "date": "24 de Dezembro, 2026",
+    "title": "Radar e Brainstorming cabem no celular",
+    "description": "As duas últimas salas ao vivo foram ajustadas para a tela do celular.",
+    "changes": [
+      "Brainstorming: as cinco etapas aparecem juntas na barra de baixo. Antes, a etapa Plano ficava escondida.",
+      "Brainstorming: o campo de escrever a ideia ficou mais largo, e o ranking do Plano cabe na tela sem rolar para o lado.",
+      "Brainstorming: na Matriz, o texto agora explica como mudar uma ideia de coluna pelos botões.",
+      "Radar de clima: as perguntas aparecem antes, e o andamento da squad fica no fim da página.",
+      "Radar de clima: os nomes das dimensões não são mais cortados no gráfico.",
+      "Janelas de confirmação: com textos longos, o botão de cancelar ficava cortado. Agora os botões se ajustam à largura.",
+      "Com o celular deitado, a sala do Brainstorming rola por inteiro."
+    ]
+  },
+  {
     "tag": "v4.63.0",
     "date": "24 de Dezembro, 2026",
     "title": "Poker, Retro e Review cabem no celular",

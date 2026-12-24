@@ -139,13 +139,16 @@ export function IdeaCard({
   return (
     <article className={surface} onClick={() => { if (canMerge) onMerge?.(idea.id); }}>
       {(isMergingSource || canMerge) && (
+        // Fundo sólido por baixo: o tom do selo é translúcido e a borda do card aparecia riscando o texto.
+        <span className="absolute -top-2.5 right-3 inline-flex rounded-full bg-card">
         <span
           className={cn(
-            'absolute -top-2.5 right-3 inline-flex h-[22px] items-center rounded-full px-2.5 text-xs font-semibold',
+            'inline-flex h-[22px] items-center rounded-full px-2.5 text-xs font-semibold',
             isMergingSource ? TONES.warn.chip : 'bg-primary text-primary-foreground [.theme-azul:not(.dark)_&]:text-foreground'
           )}
         >
           {isMergingSource ? 'Será juntada' : 'Juntar aqui'}
+        </span>
         </span>
       )}
 
@@ -162,7 +165,7 @@ export function IdeaCard({
           )}
           <span className="truncate text-xs font-semibold text-muted-foreground">{author.label}</span>
         </span>
-        {hot && (
+        {hot && !isMergingSource && !canMerge && (
           <span className={cn('inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full px-2 text-xs font-semibold', TONES.warn.chip)}>
             <Flame className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> Em alta
           </span>
@@ -176,7 +179,7 @@ export function IdeaCard({
             type="button"
             onClick={(e) => { e.stopPropagation(); setIsExpanded((v) => !v); }}
             aria-expanded={isExpanded}
-            className={cn('mt-1.5 rounded text-xs font-semibold text-primary hover:underline [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
+            className={cn('mt-1.5 rounded text-xs font-semibold text-primary max-sm:relative max-sm:-my-1 max-sm:py-2.5 hover:underline [.theme-azul:not(.dark)_&]:text-foreground', FOCUS_RING)}
           >
             {isExpanded ? 'Ver menos' : 'Ver mais'}
           </button>

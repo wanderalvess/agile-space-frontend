@@ -74,7 +74,8 @@ export function ConfirmDialog({
             )}
             {children}
           </div>
-          <div className="flex shrink-0 items-center justify-end gap-2 px-6 pb-5 pt-4">
+          {/* Celular: os botões dividem a linha e quebram quando não cabem ("Continuar votando" + "Encerrar e ver o resultado" passava da borda). */}
+          <div className="flex shrink-0 items-center justify-end gap-2 px-6 pb-5 pt-4 max-sm:flex-wrap-reverse max-sm:[&>*]:flex-auto">
             <AlertDialogPrimitive.Cancel asChild>
               <ModalButton variant="secondary" disabled={loading}>{cancelLabel}</ModalButton>
             </AlertDialogPrimitive.Cancel>

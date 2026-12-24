@@ -265,7 +265,7 @@ export function HealthCheckVotingBoard({
       }
     >
       <div className="mx-auto flex w-full max-w-[1750px] flex-col gap-4 px-4 py-4 md:px-6 md:py-5">
-        <p className="m-0 flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-[13px] leading-relaxed dark:bg-primary/15">
+        <p className="m-0 flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-[13px] leading-relaxed max-sm:px-3 max-sm:py-2.5 max-sm:leading-snug dark:bg-primary/15">
           <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-primary [.theme-azul:not(.dark)_&]:text-foreground" strokeWidth={1.5} aria-hidden="true" />
           <span>
             <strong>Votos anônimos.</strong> Você só vê os seus até o facilitador encerrar; no resultado, votos e comentários aparecem sem nome.
@@ -273,7 +273,7 @@ export function HealthCheckVotingBoard({
           </span>
         </p>
 
-        <section aria-label="Seu progresso" className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-border bg-card px-5 py-4">
+        <section aria-label="Seu progresso" className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-border bg-card px-5 py-4 max-sm:gap-y-2 max-sm:px-4 max-sm:py-3">
           <div className="flex min-w-[14rem] flex-1 flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm font-bold">{allDone ? 'Você respondeu todas as dimensões' : `Você respondeu ${answered} de ${total}`}</span>
@@ -294,7 +294,7 @@ export function HealthCheckVotingBoard({
           {!isCreator && <span className="basis-full text-xs text-muted-foreground sm:basis-auto">O resultado é liberado quando o facilitador encerrar.</span>}
         </section>
 
-        {responseCounts && <ResponseProgress counts={responseCounts} pending={pendingPeople} />}
+        {responseCounts && <ResponseProgress counts={responseCounts} pending={pendingPeople} className="max-sm:order-last" />}
 
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-4 p-0">
           {dimensions.map((dim) => {

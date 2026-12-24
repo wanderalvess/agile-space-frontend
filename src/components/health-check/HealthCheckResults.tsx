@@ -315,7 +315,7 @@ export function HealthCheckResults({
                   <h2 className="m-0 text-base font-bold">Mapa de sentimento da squad</h2>
                   <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums">{summary.totalVotes} {summary.totalVotes === 1 ? 'voto' : 'votos'}</span>
                 </header>
-                <TabBar label="Visões do resultado" idPrefix="health-map" tabs={MAP_TABS} value={tab} onChange={setTab} className="mt-3 px-5 sm:px-6" />
+                <TabBar label="Visões do resultado" idPrefix="health-map" tabs={MAP_TABS} value={tab} onChange={setTab} className="mt-3 px-5 sm:px-6" tabClassName="max-sm:h-auto max-sm:min-h-11 max-sm:py-1" />
                 <div id={`health-map-panel-${tab}`} role="tabpanel" aria-labelledby={`health-map-tab-${tab}`} className="px-5 py-5 sm:px-6">
                   {tab === 'freq' && <FrequencyChart stats={summary.stats} scale={scale} />}
                   {tab === 'radar' && <HealthCheckRadarChart stats={summary.stats} currentLabel={title} />}

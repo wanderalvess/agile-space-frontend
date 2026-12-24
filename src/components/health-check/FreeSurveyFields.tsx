@@ -66,9 +66,9 @@ export function ViewersField({ emails, onChange, error }: { emails: string[]; on
       {emails.length > 0 && (
         <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
           {emails.map((e) => (
-            <li key={e} className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 py-0.5 pl-3 pr-0.5 text-xs">
-              {e}
-              <button type="button" aria-label={`Remover ${e}`} onClick={() => onChange(emails.filter((x) => x !== e))} className={cn('inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent max-sm:h-11 max-sm:w-11', FOCUS_RING)}>
+            <li key={e} className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted/40 py-0.5 pl-3 pr-0.5 text-xs">
+              <span className="min-w-0 truncate" title={e}>{e}</span>
+              <button type="button" aria-label={`Remover ${e}`} onClick={() => onChange(emails.filter((x) => x !== e))} className={cn('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent max-sm:h-11 max-sm:w-11', FOCUS_RING)}>
                 <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </li>

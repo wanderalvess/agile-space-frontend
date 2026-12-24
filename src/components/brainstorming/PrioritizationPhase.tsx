@@ -85,7 +85,7 @@ export function PrioritizationPhase({ ideas, groups, onUpdateQualifiers }: Prior
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="m-0 text-xl font-bold text-foreground">Matriz de priorização</h2>
-          <p className="m-0 mt-1 text-sm text-muted-foreground">{readOnly ? 'Brainstorming encerrado: só leitura.' : <>Arraste as ideias para a coluna certa{compact ? ' ou use o botão de mover' : ''}.</>}</p>
+          <p className="m-0 mt-1 text-sm text-muted-foreground">{readOnly ? 'Brainstorming encerrado: só leitura.' : compact ? 'Use os botões de cada ideia para mudar a coluna.' : 'Arraste as ideias para a coluna certa.'}</p>
         </div>
         <StatusChip tone="brand" className="h-8 gap-1.5 px-3 text-[13px]">
           <Info className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> Dica: o foco do time são os Quick wins
@@ -152,7 +152,7 @@ export function PrioritizationPhase({ ideas, groups, onUpdateQualifiers }: Prior
                       )}
                     >
                       <div className="flex items-start gap-2">
-                        <GripVertical className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                        {!compact && <GripVertical className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />}
                         <p className={cn('m-0 min-w-0 flex-1 whitespace-pre-wrap break-words text-[13px] font-medium leading-snug text-foreground', hidden && 'text-muted-foreground')}>
                           {hidden && <Lock className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" strokeWidth={1.5} aria-hidden="true" />}
                           {ideaText(idea)}
@@ -185,7 +185,7 @@ export function PrioritizationPhase({ ideas, groups, onUpdateQualifiers }: Prior
                   );
                 })}
                 {colIdeas.length === 0 && (
-                  <li className="flex min-h-[120px] flex-1 items-center justify-center rounded-xl border border-dashed border-border text-[13px] text-muted-foreground">Solte aqui</li>
+                  <li className="flex min-h-[120px] flex-1 items-center justify-center rounded-xl border border-dashed border-border text-[13px] text-muted-foreground">{compact ? 'Nenhuma ideia nesta coluna' : 'Solte aqui'}</li>
                 )}
               </ul>
             </section>
