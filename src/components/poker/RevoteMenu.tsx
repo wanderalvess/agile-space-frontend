@@ -15,10 +15,10 @@ export interface RevoteControlProps {
   onSelectiveRevote: (category: string) => void;
 }
 
-const SHELL = 'inline-flex overflow-hidden rounded-lg border max-sm:w-full';
+const SHELL = 'inline-flex overflow-hidden rounded-lg border';
 const ENABLED = 'border-amber-500/60 bg-amber-500/10 text-amber-900 dark:text-amber-200';
 const DISABLED = 'border-border bg-transparent text-muted-foreground';
-const BUTTON = 'inline-flex h-9 items-center gap-2 whitespace-nowrap px-3 text-sm font-semibold max-sm:h-11 max-sm:flex-1 max-sm:justify-center';
+const BUTTON = 'inline-flex h-9 items-center gap-2 whitespace-nowrap px-3 text-sm font-semibold max-sm:h-11 max-sm:px-2.5';
 
 /**
  * Revotar, junto do Salvar/Revelar no cabeçalho da sala (quem facilita olha para um canto só). O botão grande

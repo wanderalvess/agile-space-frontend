@@ -162,12 +162,12 @@ export function PokerRoomBar(p: PokerRoomBarProps) {
         type="button"
         onClick={p.save.onSave}
         className={cn(
-          'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground room-glow transition-[background-color,opacity] duration-fast hover:bg-primary/90 max-sm:h-11',
+          'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground room-glow transition-[background-color,opacity] duration-fast hover:bg-primary/90 max-sm:h-11 max-sm:flex-1 max-sm:justify-center max-sm:px-2',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
         )}
       >
         {p.save.label}
-        <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+        <ArrowRight className="h-4 w-4 max-[359px]:hidden" strokeWidth={1.75} aria-hidden="true" />
       </button>
     ) : p.isFacilitator && p.showReveal ? (
       <button
@@ -175,7 +175,7 @@ export function PokerRoomBar(p: PokerRoomBarProps) {
         onClick={p.onReveal}
         disabled={!p.canReveal}
         className={cn(
-          'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground room-glow transition-[background-color,opacity] duration-fast hover:bg-primary/90 max-sm:h-11',
+          'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground room-glow transition-[background-color,opacity] duration-fast hover:bg-primary/90 max-sm:h-11 max-sm:flex-1 max-sm:justify-center max-sm:px-2',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           'disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none'
         )}
@@ -220,7 +220,7 @@ export function PokerRoomBar(p: PokerRoomBarProps) {
       }
       primaryAction={
         primary || revoteNode ? (
-          <div className="flex items-center gap-2 max-sm:flex-wrap">
+          <div className="flex items-center gap-2">
             {primary}
             {revoteNode}
           </div>

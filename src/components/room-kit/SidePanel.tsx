@@ -65,7 +65,7 @@ export function SidePanel({
               type="button"
               onClick={onClose}
               aria-label="Fechar painel"
-              className={cn('inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-accent-foreground', FOCUS_RING)}
+              className={cn('inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground max-sm:-my-1.5 max-sm:-mr-2 max-sm:h-11 max-sm:w-11 transition-colors duration-fast hover:bg-accent hover:text-accent-foreground', FOCUS_RING)}
             >
               <X className="h-4 w-4" strokeWidth={1.5} />
             </button>

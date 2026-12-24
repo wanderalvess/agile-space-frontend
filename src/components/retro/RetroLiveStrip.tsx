@@ -30,7 +30,9 @@ export function RetroLiveStrip({
     <div
       role="status"
       aria-label="Contribuições ao vivo"
-      className={cn('flex shrink-0 flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border bg-card px-3 py-2 sm:px-4 xl:px-6', className)}
+      className={cn('flex shrink-0 flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border bg-card px-3 py-2 sm:px-4 xl:px-6',
+        // Celular: uma linha só, que rola de lado; em três linhas ela empurrava os cartões para fora da tela.
+        'max-sm:flex-nowrap max-sm:gap-x-2 max-sm:overflow-x-auto max-sm:py-1.5 max-sm:[scrollbar-width:none] max-sm:[&>*]:shrink-0 max-sm:[&>*]:whitespace-nowrap', className)}
     >
       <span className="inline-flex items-center gap-2 text-[13px] font-semibold">
         <span aria-hidden="true" className="relative inline-flex h-2 w-2">
@@ -56,7 +58,7 @@ export function RetroLiveStrip({
         </span>
       )}
 
-      <span className="flex-1" />
+      <span className="flex-1 max-sm:hidden" />
       <span className="text-xs text-muted-foreground">
         {authorsRevealed ? 'Autores visíveis para todos' : 'Cartões anônimos: só o servidor sabe quem escreveu'}
       </span>

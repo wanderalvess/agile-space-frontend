@@ -36,7 +36,7 @@ function Readiness({ readiness, isFiltered, sessionTotal, onToggleTaskStatus }: 
         <button
           type="button"
           aria-label={`Prontidão: ${readyCount} de ${total} cards prontos${mismatchCount ? `, ${mismatchCount} com status divergente` : ''}. Abrir a lista`}
-          className={cn('group flex items-center gap-3 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-accent/40 max-sm:min-h-11', FOCUS_RING)}
+          className={cn('group flex items-center gap-3 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-accent/40 max-sm:min-h-11 max-sm:w-full max-sm:px-0', FOCUS_RING)}
         >
           <span className="flex flex-col">
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -46,11 +46,11 @@ function Readiness({ readiness, isFiltered, sessionTotal, onToggleTaskStatus }: 
               {readyCount}/{total}
             </span>
           </span>
-          <span className="h-2 w-28 overflow-hidden rounded-full bg-muted sm:w-40" aria-hidden="true">
+          <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted sm:w-40 sm:flex-none" aria-hidden="true">
             <span className="block h-full rounded-full bg-emerald-600 transition-[width] duration-slow motion-reduce:transition-none dark:bg-emerald-400" style={{ width: `${percent}%` }} />
           </span>
           {mismatchCount > 0 && (
-            <span className="inline-flex h-[22px] items-center gap-1 rounded-full bg-amber-500/10 px-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <span className="inline-flex h-[22px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-amber-500/10 px-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
               <AlertTriangle className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
               {mismatchCount} {mismatchCount === 1 ? 'divergente' : 'divergentes'}
             </span>
@@ -175,7 +175,7 @@ export function AddCardsMenu({ onOpenJira, onAddManualTask }: Pick<ReviewPrepBar
           type="button"
           data-tour="jira-import"
           title="Importar do Jira ou criar card"
-          className={cn('inline-flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-sm font-semibold transition-colors max-sm:h-11', OUTLINE_BUTTON, FOCUS_RING)}
+          className={cn('inline-flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-sm max-sm:ml-auto max-sm:gap-1.5 max-sm:px-3 font-semibold transition-colors max-sm:h-11', OUTLINE_BUTTON, FOCUS_RING)}
         >
           <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Adicionar <ChevronDown className="h-3.5 w-3.5 opacity-60" strokeWidth={1.5} aria-hidden="true" />
         </button>
@@ -204,7 +204,7 @@ export function AddCardsMenu({ onOpenJira, onAddManualTask }: Pick<ReviewPrepBar
 /** Faixa abaixo do cabeçalho da sala: prontidão, esforço total, conexão e gravação, e o menu Adicionar. */
 export function ReviewPrepBar(p: ReviewPrepBarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-border bg-card/50 px-3 py-3 sm:px-4 xl:px-6">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-border bg-card/50 px-3 py-3 max-sm:gap-x-3 max-sm:gap-y-1.5 max-sm:py-2 sm:px-4 xl:px-6">
       <Readiness readiness={p.readiness} isFiltered={p.isFiltered} sessionTotal={p.sessionTotal} onToggleTaskStatus={p.onToggleTaskStatus} />
       <div className="flex flex-col" title="Horas gastas / horas estimadas, somadas dos cards">
         <span className="text-xs text-muted-foreground">Esforço total</span>

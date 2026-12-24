@@ -34,7 +34,7 @@ export function RetroPhaseActions({ boardData, onToggleCardsRevealed, onSetVotin
   const phase: RetroPhase = retroPhase(boardData);
 
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', className)}>
+    <div className={cn('flex flex-wrap items-center gap-2 max-sm:basis-full max-sm:[&>button]:grow max-sm:[&>button]:px-3', className)}>
       {phase === 'write' && (
         <ModalButton variant="primary" className="gap-2" onClick={onToggleCardsRevealed}>
           <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Revelar cartões
@@ -147,7 +147,7 @@ function SuggestedTime({ minutes, phaseLabel, current, onApply }: { minutes: num
       ) : (
         <>
           <span>Sugerido<span className="max-2xl:hidden"> para {phaseLabel}</span>: <strong className="font-semibold text-foreground">{minutes} min</strong></span>
-          <span className="font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">Aplicar ao timer</span>
+          <span className="font-semibold text-primary [.theme-azul:not(.dark)_&]:text-foreground">Aplicar<span className="max-sm:sr-only"> ao timer</span></span>
         </>
       )}
     </button>
@@ -195,7 +195,7 @@ export function RetroControlBar({
   const status = STATUS_COPY[phase];
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-3 py-2 sm:px-4 xl:px-6">
+    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 max-sm:gap-x-2 border-b border-border bg-background px-3 py-2 sm:px-4 xl:px-6">
       {isFacilitator ? (
         <RetroPhaseActions boardData={boardData} onToggleCardsRevealed={onToggleCardsRevealed} onSetVotingStatus={onSetVotingStatus} />
       ) : (
@@ -211,7 +211,7 @@ export function RetroControlBar({
             value={String(maxVotes)}
             onChange={(v) => onSetMaxVotesPerParticipant(Number(v))}
             options={voteLimitOptions(maxVotes)}
-            className="h-9 w-[7.5rem] max-sm:h-11 max-sm:w-[6.5rem]"
+            className="h-9 w-[7.5rem] max-sm:h-11 max-sm:w-[6rem]"
           />
         </label>
       ) : (
@@ -241,23 +241,23 @@ export function RetroControlBar({
         <SuggestedTime minutes={suggestedMinutes} phaseLabel={RETRO_PHASES.find((p) => p.id === phase)?.label ?? ''} current={timer.initialDuration} onApply={onSetTimerDuration} />
       )}
 
-      {isFinished && <StatusChip tone="neutral" className="h-8 px-3 text-[13px]">Encerrada</StatusChip>}
+      {isFinished && <StatusChip tone="neutral" className={cn('h-8 px-3 text-[13px]', isFacilitator && onReopenRetro && 'max-sm:hidden')}>Encerrada</StatusChip>}
 
       {isFacilitator && onFinishRetro && onReopenRetro && (
         isFinished ? (
-          <ModalButton className="gap-2" disabled={lifecycleBusy} onClick={() => setConfirm('reopen')}>
+          <ModalButton className="gap-2 max-sm:order-last max-sm:gap-1.5 max-sm:px-2.5" disabled={lifecycleBusy} onClick={() => setConfirm('reopen')}>
             <Unlock className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Reabrir
           </ModalButton>
         ) : (
-          <ModalButton className="gap-2" disabled={lifecycleBusy} onClick={() => setConfirm('finish')}>
-            <Flag className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Encerrar retro
+          <ModalButton className="gap-2 max-sm:order-last max-sm:gap-1.5 max-sm:px-2.5" disabled={lifecycleBusy} onClick={() => setConfirm('finish')}>
+            <Flag className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> <span>Encerrar<span className="max-sm:sr-only"> retro</span></span>
           </ModalButton>
         )
       )}
 
-      <span className="flex-1" />
+      <span className="flex-1 max-sm:hidden" />
 
-      <div className="max-sm:w-full max-sm:[&>div]:flex max-sm:[&>div]:w-full max-sm:[&_button]:flex-1">
+      <div className="max-sm:flex-1 max-sm:[&>div]:flex max-sm:[&>div]:w-full max-sm:[&_button]:flex-1 max-sm:[&_button]:px-2">
         <Segmented
           label="Visualização"
           options={LAYOUT_OPTIONS}

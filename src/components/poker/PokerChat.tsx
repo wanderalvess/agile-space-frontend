@@ -289,12 +289,13 @@ export function PokerChat({ isOpen, onClose, activeTopic, activeIssue }: PokerCh
                   {tdnSettings?.token && <StatusChip tone="success">Motor ativo</StatusChip>}
                 </span>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-muted-foreground" aria-label="Fechar base de conhecimento">
+              <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 rounded-lg text-muted-foreground max-sm:h-11 max-sm:w-11" aria-label="Fechar base de conhecimento">
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </Button>
             </header>
 
-            <ScrollArea className="min-h-0 flex-1">
+            {/* O Radix mede o miolo com display:table, que cresce com o título longo e cortava o texto na borda. */}
+            <ScrollArea className="min-h-0 flex-1 [&>[data-radix-scroll-area-viewport]>div]:!block">
               <div className="flex flex-col gap-4 overflow-x-hidden p-4">
                 {activeIssue && (
                   <div className="room-rise rounded-xl border border-border bg-muted/40 p-3">

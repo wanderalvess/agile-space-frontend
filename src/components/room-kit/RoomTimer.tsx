@@ -196,9 +196,9 @@ export function RoomTimer({
   }
 
   return (
-    <div className={cn('flex h-9 items-center gap-1 rounded-lg border border-border pl-3 pr-1 max-sm:h-12', phase === 'expired' && 'room-alarm', className)}>
+    <div className={cn('flex h-9 items-center gap-1 rounded-lg border border-border pl-3 pr-1 max-sm:h-12 max-sm:gap-0.5 max-sm:pl-2 max-sm:pr-0.5', phase === 'expired' && 'room-alarm', className)}>
       <TimerIcon aria-hidden="true" className={cn('h-4 w-4', PHASE_TEXT[phase], phase === 'stopped' ? 'opacity-60' : '')} strokeWidth={1.5} />
-      <span role="timer" aria-label={`Tempo restante ${formatTimer(remaining)}`} className={cn('min-w-[3.25rem] text-sm font-semibold tabular-nums', PHASE_TEXT[phase])}>
+      <span role="timer" aria-label={`Tempo restante ${formatTimer(remaining)}`} className={cn('min-w-[3.25rem] text-sm max-sm:ml-1 max-sm:min-w-[2.75rem] font-semibold tabular-nums', PHASE_TEXT[phase])}>
         {formatTimer(remaining)}
       </span>
       {controls}

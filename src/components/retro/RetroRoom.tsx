@@ -301,7 +301,8 @@ function RetroRoomComponent(props: RetroRoomProps) {
   ));
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
+    // Tela muito baixa (celular deitado): a página inteira rola, senão as barras não deixam espaço para os cartões.
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground [@media(max-height:480px)]:h-auto [@media(max-height:480px)]:min-h-dvh [@media(max-height:480px)]:overflow-visible">
       {presenting ? (
         <PresentationBar title={boardData.title || 'Retrospectiva'} onExit={() => setPresenting(false)}>
           <RoomTimer
@@ -328,7 +329,7 @@ function RetroRoomComponent(props: RetroRoomProps) {
                 value={String(boardData.maxVotesPerParticipant || 0)}
                 onChange={(v) => props.onSetMaxVotesPerParticipant(Number(v))}
                 options={voteLimitOptions(boardData.maxVotesPerParticipant || 0)}
-                className="h-9 w-[7.5rem] max-sm:h-11"
+                className="h-9 w-[7.5rem] max-sm:h-11 max-sm:w-[6rem]"
               />
               <RetroPhaseActions boardData={boardData} onToggleCardsRevealed={onToggleCardsRevealed} onSetVotingStatus={onSetVotingStatus} />
             </>
@@ -353,10 +354,10 @@ function RetroRoomComponent(props: RetroRoomProps) {
           </div>
           <div className="flex items-center gap-1.5">
             <ModalButton className="gap-1.5 px-3" disabled={navLocked} onClick={() => onStageChange(neighborStage(columns, stage, -1))}>
-              <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Anterior
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> <span className="max-sm:sr-only">Anterior</span>
             </ModalButton>
             <ModalButton className="gap-1.5 px-3" disabled={navLocked} onClick={() => onStageChange(neighborStage(columns, stage, 1))}>
-              Próxima coluna <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              <span className="max-sm:sr-only">Próxima coluna</span> <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </ModalButton>
           </div>
         </PresentationBar>
@@ -414,11 +415,11 @@ function RetroRoomComponent(props: RetroRoomProps) {
       )}
 
       <div className="relative flex min-h-0 flex-1">
-        <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden [@media(max-height:480px)]:overflow-visible">
           <RetroScene templateKey={boardData.templateKey} mode={scene.mode} />
           {!sceneOn && <div aria-hidden="true" className="room-halo pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" />}
 
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 lg:px-5 [&>*]:shrink-0">
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [@media(max-height:480px)]:overflow-visible p-3 lg:px-5 [&>*]:shrink-0">
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={props.onDragEnd}>
               {view === 'board' && <div className="flex snap-x snap-mandatory items-start gap-3.5 overflow-x-auto pb-2 sm:snap-none">{columnNodes}</div>}
               {view === 'focus' && <div className="mx-auto flex w-full max-w-[1680px] flex-col">{columnNodes}</div>}

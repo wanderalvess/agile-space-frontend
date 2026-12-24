@@ -76,7 +76,7 @@ export function TeatroHeader({
           animate={{ y: 0 }}
           exit={{ y: -100 }}
           className={cn(
-            'z-50 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2 backdrop-blur-xl xl:gap-x-6 xl:px-6 lg:min-h-16 lg:flex-nowrap',
+            'z-50 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2 backdrop-blur-xl max-sm:gap-x-2 max-sm:px-3 xl:gap-x-6 xl:px-6 lg:min-h-16 lg:flex-nowrap',
             isLight ? 'border-border bg-card/85' : 'border-border bg-[#001824]/90'
           )}
         >
@@ -145,10 +145,11 @@ export function TeatroHeader({
           </div>
 
           {/* Decisões e utilitários */}
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            {presenterChip}
+          {/* Celular: o grupo se desfaz (contents) para tela cheia e sair subirem para a linha da navegação; decisões e Encerrar ficam na segunda. */}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:contents">
+            <div className="empty:hidden max-sm:order-2">{presenterChip}</div>
             {task && (
-              <div className="flex items-center gap-1.5" title={canDecide ? undefined : DECISION_LOCK_HINT}>
+              <div className="flex items-center gap-1.5 max-sm:order-1" title={canDecide ? undefined : DECISION_LOCK_HINT}>
                 {!canDecide && (
                   <span className={cn('hidden h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold xl:flex', isLight ? 'bg-muted text-muted-foreground' : 'bg-foreground/5 text-muted-foreground')}>
                     <Lock className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" /> Decisão restrita
@@ -192,7 +193,7 @@ export function TeatroHeader({
               onClick={onFinish}
               title="Encerrar a Review e abrir o resumo"
               className={cn(
-                'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors max-sm:h-11',
+                'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors max-sm:order-1 max-sm:ml-auto max-sm:h-11',
                 isLast ? 'border-transparent bg-primary text-primary-foreground hover:opacity-90' : subtle,
                 FOCUS
               )}
@@ -202,7 +203,7 @@ export function TeatroHeader({
 
             <div className={cn('mx-1 hidden h-6 w-px sm:block', isLight ? 'bg-muted' : 'bg-foreground/15')} aria-hidden="true" />
 
-            <button type="button" onClick={onToggleSidebar} title={sidebarCollapsed ? 'Mostrar painel lateral' : 'Recolher painel lateral'} aria-label={sidebarCollapsed ? 'Mostrar painel lateral' : 'Recolher painel lateral'} className={iconBtn}>
+            <button type="button" onClick={onToggleSidebar} title={sidebarCollapsed ? 'Mostrar painel lateral' : 'Recolher painel lateral'} aria-label={sidebarCollapsed ? 'Mostrar painel lateral' : 'Recolher painel lateral'} className={cn(iconBtn, 'max-sm:ml-auto')}>
               {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> : <PanelLeftClose className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
             </button>
             <button type="button" onClick={onToggleFullscreen} title={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'} aria-label={isFullscreen ? 'Sair da tela cheia' : 'Tela cheia'} className={iconBtn}>

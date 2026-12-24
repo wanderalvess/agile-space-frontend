@@ -199,7 +199,7 @@ function RetroColumnComponent({
           />
         ) : (
           <>
-            <h2 title={title} className={cn('m-0 min-w-0 flex-1 basis-[5.5rem] break-words font-bold leading-tight text-foreground', identity ? 'line-clamp-2' : 'truncate', present ? 'text-xl' : 'text-[15px]')}>{title}</h2>
+            <h2 title={title} className={cn('m-0 min-w-0 flex-1 basis-[5.5rem] break-words font-bold leading-tight text-foreground', identity ? 'line-clamp-2' : 'truncate max-sm:line-clamp-2 max-sm:whitespace-normal', big && 'max-sm:basis-[60%]', present ? 'text-xl' : 'text-[15px]')}>{title}</h2>
             {!big && <span className="text-xs font-semibold tabular-nums text-muted-foreground">{cards.length}</span>}
             {isCreator && !present && (
               <button
@@ -226,7 +226,7 @@ function RetroColumnComponent({
             className={cn('inline-flex items-center gap-1 text-xs font-semibold tabular-nums', votesUsed >= maxVotes ? 'text-amber-700 dark:text-amber-300' : 'text-primary [.theme-azul:not(.dark)_&]:text-foreground')}
           >
             <Star className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-            {votesUsed} de {maxVotes} {maxVotes === 1 ? 'voto' : 'votos'}
+            {votesUsed} de {maxVotes}<span className="max-sm:sr-only"> {maxVotes === 1 ? 'voto' : 'votos'}</span>
           </span>
         )}
 

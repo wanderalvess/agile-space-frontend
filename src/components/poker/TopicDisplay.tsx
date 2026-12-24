@@ -75,7 +75,7 @@ export function TopicDisplay({
     if (event.key === 'Escape') setIsEditing(false);
   };
 
-  const card = 'rounded-[14px] border border-border bg-card px-5 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] sm:px-6 sm:py-3.5';
+  const card = 'rounded-[14px] border border-border bg-card px-4 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] sm:px-6 sm:py-3.5';
 
   if (isFacilitator && isEditing) {
     return (
@@ -101,7 +101,7 @@ export function TopicDisplay({
   const showFinished = isSessionFinished && !isEditing;
 
   return (
-    <section aria-label="Tarefa na mesa" className={cn(card, 'flex flex-wrap items-start justify-between gap-4')}>
+    <section aria-label="Tarefa na mesa" className={cn(card, 'flex flex-wrap items-start justify-between gap-4 max-sm:gap-3')}>
       <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {showFinished ? (
@@ -151,7 +151,7 @@ export function TopicDisplay({
         )}
       </div>
 
-      <div className="relative flex flex-wrap items-center gap-2">
+      <div className="relative flex flex-wrap items-center gap-2 max-sm:[&_button]:gap-1.5 max-sm:[&_button]:px-3">
         {isFacilitator && !showFinished && (
           <ModalButton
             aria-label="Editar tarefa"

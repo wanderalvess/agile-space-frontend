@@ -329,17 +329,17 @@ export function Controls({
 
   return (
     <section aria-label="Seu voto" className={cn(BAR, 'flex flex-col gap-1')}>
-      <div className="mx-auto flex w-full max-w-[1500px] flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <div className="flex min-w-0 flex-1 items-center gap-x-4">
+      <div className="mx-auto flex w-full max-w-[1500px] flex-wrap items-center justify-between gap-x-6 gap-y-1 max-sm:flex-nowrap max-sm:gap-x-2">
+        <div className="flex min-w-0 flex-1 items-center gap-x-4 max-sm:flex-col max-sm:items-start">
           <h2 className="m-0 shrink-0 text-[15px] font-semibold" title={`Digite o valor${specialCards.includes('☕') ? ' · C café' : ''} · ? indefinido`}>Seu voto</h2>
-          <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
+          <span className="max-w-full shrink-0 truncate whitespace-nowrap text-xs text-muted-foreground">
             {DECK_UNIT[deck] ?? ''}{myCategory ? ` · ${formatRoleForCopy(myCategory)}` : ''}
           </span>
           {hasVoted && activePhrase && <p className="m-0 hidden min-w-0 truncate text-[13px] text-muted-foreground md:block">{activePhrase}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-x-4 gap-y-1 text-[13px] max-sm:gap-x-1 text-muted-foreground">
           {confidenceEnabled && onSetConfidence && (
-            <fieldset title={hasVoted ? undefined : 'Vale para o voto que você der em seguida'} className="m-0 flex items-center gap-2 border-0 p-0 [&_button]:h-7">
+            <fieldset title={hasVoted ? undefined : 'Vale para o voto que você der em seguida'} className="m-0 flex items-center gap-2 border-0 p-0 [&_button]:h-7 max-sm:[&_button]:h-9 max-sm:[&_button]:px-2.5">
               <legend className="sr-only">Confiança (opcional)</legend>
               <span aria-hidden="true" className="hidden sm:inline">Confiança</span>
               <Segmented
@@ -357,7 +357,7 @@ export function Controls({
               aria-pressed={hideVote}
               aria-label={hideVote ? 'Mostrar meu voto' : 'Ocultar meu voto'}
               title={hideVote ? 'Mostrar meu voto' : 'Ocultar meu voto (ao apresentar a tela)'}
-              className={cn('inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground', FOCUS_RING)}
+              className={cn('inline-flex h-8 w-8 items-center justify-center rounded-md max-sm:h-11 max-sm:w-11 text-muted-foreground hover:bg-accent hover:text-foreground', FOCUS_RING)}
             >
               {hideVote ? <Eye className="h-4 w-4" strokeWidth={1.5} /> : <EyeOff className="h-4 w-4" strokeWidth={1.5} />}
             </button>
@@ -371,7 +371,8 @@ export function Controls({
           style={singleRowScroll ? undefined : { maxWidth: deckGrid.width || undefined }}
           className={cn(
             'mx-auto flex items-end gap-x-2 gap-y-4 pb-1.5 pt-7 md:gap-x-3',
-            singleRowScroll ? '-mx-3 justify-start overflow-x-auto px-3 [scrollbar-width:none] sm:mx-auto sm:justify-center' : 'max-sm:-mx-3 max-sm:justify-start max-sm:overflow-x-auto max-sm:px-3 max-sm:[scrollbar-width:none] sm:flex-wrap sm:justify-center'
+            // Centraliza com margem automática nas pontas: com justify-center, o que sobra à esquerda (cartas 0 e 1) fica fora do alcance da rolagem.
+            singleRowScroll ? '-mx-3 justify-start overflow-x-auto px-3 max-sm:[scrollbar-width:none] sm:mx-auto sm:[scrollbar-width:thin] sm:[&>*:first-child]:ml-auto sm:[&>*:last-child]:mr-auto' : 'max-sm:-mx-3 max-sm:justify-start max-sm:overflow-x-auto max-sm:px-3 max-sm:[scrollbar-width:none] sm:flex-wrap sm:justify-center'
           )}
         >
           {numberCards.map((v) => (

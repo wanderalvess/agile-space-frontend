@@ -198,12 +198,12 @@ const AsyncPokerRoomComponent = ({
                           type="button"
                           onClick={() => toggleExpand(issue.id)}
                           aria-expanded={isExpanded}
-                          className="flex w-full flex-wrap items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                          className="flex w-full flex-wrap items-center justify-between gap-4 px-5 py-4 text-left max-sm:gap-3 max-sm:px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                         >
-                          <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                            <span className="flex items-center gap-2">
-                              {issue.key && <span className="text-xs font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{issue.key}</span>}
-                              <span className="truncate text-base font-semibold">{issue.title}</span>
+                          <span className="flex min-w-0 flex-1 flex-col gap-1.5 max-sm:basis-full">
+                            <span className="flex items-center gap-2 max-sm:flex-wrap max-sm:gap-y-1">
+                              {issue.key && <span className="shrink-0 whitespace-nowrap text-xs font-bold tabular-nums text-primary [.theme-azul:not(.dark)_&]:text-foreground">{issue.key}</span>}
+                              <span className="truncate text-base font-semibold max-sm:line-clamp-3 max-sm:basis-full max-sm:whitespace-normal">{issue.title}</span>
                               {myVoteValue && !isRevealed && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} aria-label="Você já votou" />}
                             </span>
                             <span className="flex flex-wrap items-center gap-2">
@@ -222,7 +222,7 @@ const AsyncPokerRoomComponent = ({
                               )}
                             </span>
                           </span>
-                          <span className={cn('inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold', isExpanded ? 'bg-primary text-primary-foreground' : 'border border-border')}>
+                          <span className={cn('inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold max-sm:h-11 max-sm:w-full max-sm:justify-center', isExpanded ? 'bg-primary text-primary-foreground' : 'border border-border')}>
                             {isExpanded ? 'Recolher' : 'Votar agora'}
                             <ChevronDown className={cn('h-4 w-4 transition-transform duration-base', isExpanded && 'rotate-180')} strokeWidth={1.5} />
                           </span>
@@ -316,9 +316,9 @@ const AsyncPokerRoomComponent = ({
                           const roles = deck === 'hours' ? Object.entries(rp).filter(([, v]) => v && v !== '0') : [];
                           return (
                             <li key={issue.id} className={cn(CARD, 'flex flex-wrap items-center justify-between gap-3 px-5 py-4')}>
-                              <span className="flex min-w-0 flex-1 items-center gap-3">
+                              <span className="flex min-w-0 flex-1 items-center gap-3 max-sm:basis-full">
                                 <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} aria-hidden="true" />
-                                <span className="truncate text-[15px] font-semibold text-muted-foreground line-through">{issue.title}</span>
+                                <span className="truncate text-[15px] font-semibold text-muted-foreground line-through max-sm:line-clamp-2 max-sm:whitespace-normal">{issue.title}</span>
                               </span>
                               <span className="flex items-center gap-3">
                                 {roles.length > 0 && (

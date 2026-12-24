@@ -105,7 +105,7 @@ export function ParticipantList({
         {!isFacilitator && !hostOnline && item.isYou && onClaimFacilitator && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Assumir o controle da sala" onClick={() => setClaimOpen(true)} className="h-7 w-7 shrink-0 text-amber-600 dark:text-amber-300">
+              <Button variant="ghost" size="icon" aria-label="Assumir o controle da sala" onClick={() => setClaimOpen(true)} className="h-7 w-7 shrink-0 text-amber-600 max-sm:h-11 max-sm:w-11 dark:text-amber-300">
                 <Crown className="h-3.5 w-3.5" strokeWidth={1.5} />
               </Button>
             </TooltipTrigger>
@@ -120,7 +120,7 @@ export function ParticipantList({
                 size="icon"
                 aria-label={`Remover ${item.name} da sala`}
                 onClick={() => setToRemove(person)}
-                className="h-7 w-7 shrink-0 text-muted-foreground opacity-0 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-red-300"
+                className="h-7 w-7 shrink-0 text-muted-foreground opacity-0 hover:text-red-600 max-sm:h-11 max-sm:w-11 [@media(hover:none)]:opacity-100 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-red-300"
               >
                 <UserX className="h-3.5 w-3.5" strokeWidth={1.5} />
               </Button>

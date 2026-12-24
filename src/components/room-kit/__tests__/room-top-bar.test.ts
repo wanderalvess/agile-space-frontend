@@ -40,7 +40,7 @@ describe('presenceStack', () => {
   it('limite de avatares por largura: 4 acima de 1536 px, 3 abaixo e 2 no celular', () => {
     expect(presenceMaxAvatars(true, false)).toBe(4);
     expect(presenceMaxAvatars(false, false)).toBe(3);
-    expect(presenceMaxAvatars(false, true)).toBe(2);
+    expect(presenceMaxAvatars(false, true)).toBe(0);
   });
 
   it('sala vazia não quebra', () => {

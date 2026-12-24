@@ -333,10 +333,10 @@ export function CeremonySettingsDialog({ open, onOpenChange, onRestoreDefaults, 
       title="Configurações da cerimônia"
       footerStart={
         <>
-          <ModalButton variant="ghost" onClick={onRestoreDefaults}>Restaurar padrão</ModalButton>
+          <ModalButton variant="ghost" className="max-sm:px-1.5" onClick={onRestoreDefaults}>Restaurar padrão</ModalButton>
           {onSaveTemplate && (
-            <ModalButton variant="ghost" className="gap-2" onClick={onSaveTemplate}>
-              <Save className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Salvar como template
+            <ModalButton variant="ghost" className="gap-2 max-sm:px-1.5" onClick={onSaveTemplate}>
+              <Save className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> <span>Salvar <span className="max-sm:sr-only">como </span>template</span>
             </ModalButton>
           )}
         </>

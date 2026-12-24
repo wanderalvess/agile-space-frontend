@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import './globals.css';
-import { Toaster } from 'sonner'
+import { AppToaster } from '@/components/common/AppToaster'
 import { Calmaria } from '@/components/workspace/Calmaria';
 import { NovoChamadoHost } from '@/components/support/NovoChamadoHost';
 import { PushHost } from '@/components/push/PushHost';
@@ -124,7 +124,7 @@ export default function RootLayout({
           <MonacoConfig />
         </ThemeProvider>
 
-        <Toaster position="bottom-right" mobileOffset={{ bottom: 'calc(var(--barra-inferior) + 16px)' }} richColors closeButton theme="system" />
+        <AppToaster />
       </body>
     </html>
   );

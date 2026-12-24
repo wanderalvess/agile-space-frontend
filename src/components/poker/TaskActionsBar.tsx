@@ -43,7 +43,7 @@ export function TaskActionsBar(p: TaskActionsBarProps) {
           className={btn}
         >
           <SkipForward className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-          Pular
+          <span className="max-sm:sr-only">Pular</span>
         </ModalButton>
       )}
       {hasMenu && (

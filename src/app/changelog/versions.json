@@ -1,5 +1,20 @@
 [
   {
+    "tag": "v4.63.0",
+    "date": "24 de Dezembro, 2026",
+    "title": "Poker, Retro e Review cabem no celular",
+    "description": "As salas ao vivo mostram mais conteúdo e menos barras na tela do celular.",
+    "changes": [
+      "Scrum Poker: tempo, revelar, revotar e salvar ocupam menos espaço, e as horas finais de DEV e QA ficam lado a lado com botões maiores.",
+      "Scrum Poker: a confiança do voto não cobre mais o texto, e os avisos descem do topo em vez de tapar as cartas.",
+      "Scrum Poker: quem facilita consegue tirar alguém da sala pelo celular. O botão existia, mas não aparecia.",
+      "Retro: controles e contribuições em menos linhas, com o nome das colunas inteiro. A apresentação deixou de ocupar meia tela com botões.",
+      "Review: o título de cada card aparece inteiro, o Modo Teatro ganhou espaço e o tour não abre mais fora da tela.",
+      "Scrum Poker em notebook de tela baixa: as primeiras cartas do baralho ficavam fora da tela. Agora a fileira rola até elas.",
+      "Com o celular deitado, a sala do Poker e a da Retro rolam por inteiro, e os menus longos também rolam."
+    ]
+  },
+  {
     "tag": "v4.62.0",
     "date": "24 de Dezembro, 2026",
     "title": "Portal mais fácil de usar no celular",

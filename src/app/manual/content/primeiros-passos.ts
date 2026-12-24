@@ -46,7 +46,7 @@ export const PRIMEIROS_PASSOS_CONTENT: ManualBlock[] = [
   { kind: 'h2', text: 'No celular' },
   {
     kind: 'p',
-    text: 'A barra de baixo leva a **Início**, **Squad**, **Rituais** e **Meu espaço**. Em **Menu** ficam todos os outros módulos e o tema. No alto você troca de squad, busca um módulo, vê os avisos e abre a sua conta. Dentro das salas ao vivo a barra some, para a sala usar a tela toda.',
+    text: 'A barra de baixo leva a **Início**, **Squad**, **Rituais** e **Meu espaço**. Em **Menu** ficam todos os outros módulos e o tema. No alto você troca de squad, busca um módulo, vê os avisos e abre a sua conta. Dentro das salas ao vivo a barra some, para a sala usar a tela toda: fila, chat, participantes, configurações e apresentação ficam no botão **…**, no alto.',
   },
   { kind: 'h2', text: 'Dúvidas comuns' },
   {

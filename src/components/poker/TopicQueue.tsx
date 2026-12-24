@@ -253,7 +253,7 @@ export function TopicQueue({
             <button
               type="button"
               aria-label={`Mais ações: ${issue.title}`}
-              className={cn('mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground data-[state=open]:bg-accent', FOCUS_RING)}
+              className={cn("relative mt-0.5 inline-flex h-7 w-7 shrink-0 max-sm:before:absolute max-sm:before:-inset-2 max-sm:before:content-[''] items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-foreground data-[state=open]:bg-accent", FOCUS_RING)}
             >
               <MoreHorizontal className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </button>

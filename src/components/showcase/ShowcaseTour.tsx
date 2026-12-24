@@ -44,6 +44,7 @@ export const TOUR_STORAGE_KEY = 'agileSpace_showcase_tour_v1';
 
 const PAD = 8;
 const TOOLTIP_WIDTH = 320;
+const TOOLTIP_MAX_HEIGHT = 340;
 
 interface ShowcaseTourProps {
   open: boolean;
@@ -117,13 +118,17 @@ export function ShowcaseTour({ open, onClose }: ShowcaseTourProps) {
   const prev = () => { dirRef.current = -1; setStepIndex((i) => Math.max(0, i - 1)); };
 
   let tooltipStyle: React.CSSProperties;
+  const width = Math.min(TOOLTIP_WIDTH, window.innerWidth - 32);
   if (rect) {
     const spaceBelow = window.innerHeight - rect.bottom;
-    const top = spaceBelow > 220 ? rect.bottom + 16 : Math.max(16, rect.top - 216);
-    const left = Math.min(Math.max(rect.left, 16), window.innerWidth - TOOLTIP_WIDTH - 16);
-    tooltipStyle = { top, left, width: TOOLTIP_WIDTH };
+    const left = Math.min(Math.max(rect.left, 16), window.innerWidth - width - 16);
+    // Embaixo do alvo; sem espaço, em cima; sem espaço em nenhum, colado no rodapé da tela.
+    tooltipStyle = spaceBelow > TOOLTIP_MAX_HEIGHT
+      ? { top: rect.bottom + 16, left, width }
+      : { bottom: rect.top > TOOLTIP_MAX_HEIGHT ? window.innerHeight - rect.top + 16 : 16, left, width };
   } else {
-    tooltipStyle = { top: '50%', left: '50%', width: TOOLTIP_WIDTH, transform: 'translate(-50%, -50%)' };
+    // Sem transform: o framer-motion usa o dele para a animação e jogava o balão para fora da tela.
+    tooltipStyle = { top: '30%', left: (window.innerWidth - width) / 2, width };
   }
 
   return (

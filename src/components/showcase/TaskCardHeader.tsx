@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ExternalLink, Maximize2, Minimize2, Trash2, TrendingUp } from 'lucide-react';
 import { FOCUS_RING, IconButton, SelectField } from '@/components/room-kit';
 import { cn } from '@/lib/utils';
 import { ShowcaseTask, PreparationStatus, DECISION, ISSUE_TYPES, PREPARATION_STATUS } from './types';
-import { ControlledInput } from './ControlledFields';
+import { ControlledInput, ControlledTextarea } from './ControlledFields';
 import { toSafeUrl } from './utils';
 
 interface TaskCardHeaderProps {
@@ -38,6 +38,21 @@ export function TaskCardHeader({ task, index, isManual, isMetricsCard, canCollap
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const jiraUrl = toSafeUrl(task.url);
   const typeOptions = ISSUE_TYPES.includes(task.type) || !task.type ? ISSUE_TYPES : [task.type, ...ISSUE_TYPES];
+
+  // O título quebra linha e cresce com o texto: num campo de uma linha só, no celular aparecia pela metade.
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  const fitTitle = () => {
+    const el = titleRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    if (el.scrollHeight > 0) el.style.height = `${el.scrollHeight}px`;
+  };
+  useLayoutEffect(() => {
+    fitTitle();
+    const frame = requestAnimationFrame(fitTitle);
+    window.addEventListener('resize', fitTitle);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', fitTitle); };
+  }, [task.title]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -144,13 +159,17 @@ export function TaskCardHeader({ task, index, isManual, isMetricsCard, canCollap
       </div>
 
       {/* Título */}
-      <ControlledInput
+      <ControlledTextarea
+        ref={titleRef}
+        rows={1}
+        onInput={fitTitle}
+        onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter') e.preventDefault(); }}
         id={`title-${task.id}`}
         aria-label="Título da entrega"
         value={task.title}
-        onChange={(v: string) => onUpdate({ title: v })}
+        onChange={(v: string) => onUpdate({ title: v.replace(/\s*\n\s*/g, ' ') })}
         placeholder="Título da entrega"
-        className="min-h-6 max-sm:min-h-11 w-full border-none bg-transparent text-base font-bold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:text-primary [.theme-azul:not(.dark)_&]:focus:text-foreground"
+        className="min-h-6 w-full resize-none overflow-hidden border-none p-0 max-sm:py-2 bg-transparent text-base font-bold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:text-primary [.theme-azul:not(.dark)_&]:focus:text-foreground"
       />
     </div>
   );

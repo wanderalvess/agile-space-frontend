@@ -193,7 +193,7 @@ export function CopyEstimateButton({ summary, deck, values }: { summary: RoundSu
       )}
     >
       {copied ? <Check className="room-pop h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /> : <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />}
-      <span className="truncate">{copied ? 'Copiado' : <>Copiar <span className="tabular-nums">{text || 'estimativa'}</span></>}</span>
+      <span className="truncate">{copied ? 'Copiado' : <>Copiar <span className="tabular-nums max-sm:sr-only">{text || 'estimativa'}</span></>}</span>
     </button>
   );
 }

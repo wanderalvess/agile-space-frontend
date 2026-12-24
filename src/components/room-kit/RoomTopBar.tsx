@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, LifeBuoy, MessageSquareHeart, MoreHorizontal, Palette, Pencil, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Check, LifeBuoy, MessageSquareHeart, MoreHorizontal, Palette, Pencil, Users, type LucideIcon } from 'lucide-react';
 import { abrirChamado, usePodeAbrirChamado } from '@/components/support/novo-chamado';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/context/ThemeContext';
@@ -225,7 +225,7 @@ function RoomTitle({ title, onTitleChange }: { title: string; onTitleChange?: (t
 function PresenceStack({ people, open, onClick, unknown }: { people: readonly TopBarPerson[]; open?: boolean; onClick: () => void; unknown?: boolean }) {
   // Pilha menor quando a barra está apertada; o "+N" acompanha.
   const wide = useMediaQuery('(min-width: 1536px)');
-  const phone = !useMediaQuery('(min-width: 640px)');
+  const phone = useMediaQuery('(max-width: 639.98px)');
   const stack = presenceStack(people, presenceMaxAvatars(wide, phone));
   // Sala sem presença (o servidor não informa quem está online): só o total, sem "N online".
   const presenceKnown = !unknown && people.some((p) => p.online !== undefined);
@@ -255,12 +255,19 @@ function PresenceStack({ people, open, onClick, unknown }: { people: readonly To
           </span>
         ))}
       </span>
-      {stack.extra > 0 && (
+      {phone && (
+        <span aria-hidden="true" className="relative inline-flex items-center gap-1.5 px-1 text-sm font-semibold tabular-nums text-foreground">
+          <Users className="h-4 w-4" strokeWidth={1.5} />
+          {stack.total}
+          {presenceKnown && stack.onlineCount > 0 && <span className="absolute -top-0.5 left-3.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-card" />}
+        </span>
+      )}
+      {!phone && stack.extra > 0 && (
         <span aria-hidden="true" className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-muted px-1.5 text-xs font-semibold tabular-nums text-muted-foreground">
           +{stack.extra}
         </span>
       )}
-      {stack.visible.length === 0 && <span aria-hidden="true" className="px-1 text-xs text-muted-foreground">0</span>}
+      {!phone && stack.visible.length === 0 && <span aria-hidden="true" className="px-1 text-xs text-muted-foreground">0</span>}
     </button>
   );
 }
@@ -270,19 +277,19 @@ function ThemeSubmenu() {
   const { mode, variant, setMode, setVariant } = useTheme();
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger className="gap-2 3xl:hidden">
+      <DropdownMenuSubTrigger className="gap-2 max-sm:min-h-11 3xl:hidden">
         <Palette className="h-4 w-4" strokeWidth={1.5} /> Aparência
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-56">
         {THEME_MODES.map((m) => (
-          <DropdownMenuItem key={m.id} onSelect={() => setMode(m.id)} className="gap-2">
+          <DropdownMenuItem key={m.id} onSelect={() => setMode(m.id)} className="gap-2 max-sm:min-h-11">
             <m.icon className="h-4 w-4" strokeWidth={1.5} /> <span className="flex-1">{m.name}</span>
             {mode === m.id && <Check className="h-3.5 w-3.5" strokeWidth={1.5} />}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
         {THEME_VARIANTS.map((v) => (
-          <DropdownMenuItem key={v.id} onSelect={() => setVariant(v.id)} className="gap-2">
+          <DropdownMenuItem key={v.id} onSelect={() => setVariant(v.id)} className="gap-2 max-sm:min-h-11">
             <v.icon className="h-4 w-4" strokeWidth={1.5} /> <span className="flex-1">{v.name}</span>
             {variant === v.id && <Check className="h-3.5 w-3.5" strokeWidth={1.5} />}
           </DropdownMenuItem>
@@ -331,7 +338,7 @@ export function RoomTopBar({
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 shrink-0 border-b border-border bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/80',
+        'sticky top-0 z-40 shrink-0 [@media(max-height:480px)]:static border-b border-border bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/80',
         className
       )}
     >
@@ -396,7 +403,7 @@ export function RoomTopBar({
             )}
             {timer}
             {primaryAction && (
-              <div className="ml-auto flex items-center max-sm:basis-full max-sm:[&>*]:w-full max-sm:[&>*]:justify-center xl:ml-0">{primaryAction}</div>
+              <div className="ml-auto flex items-center max-sm:order-last max-sm:flex-1 max-sm:[&>*]:w-full max-sm:[&>*]:justify-center xl:ml-0">{primaryAction}</div>
             )}
             {secondaryActions}
           </div>
@@ -438,7 +445,7 @@ export function RoomTopBar({
               </span>
               <DropdownMenuContent align="end" className="w-60">
                 {actions.map((a) => (
-                  <DropdownMenuItem key={a.id} onClick={a.onClick} className={cn('gap-2', TIER_MENU_ITEM[a.tier ?? 'core'])}>
+                  <DropdownMenuItem key={a.id} onClick={a.onClick} className={cn('gap-2 max-sm:min-h-11', TIER_MENU_ITEM[a.tier ?? 'core'])}>
                     <a.icon className="h-4 w-4" strokeWidth={1.5} /> <span className="flex-1">{a.label}</span>
                     {!!a.badge && a.badge > 0 && (
                       <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground">{a.badge > 99 ? '99+' : a.badge}</span>
@@ -446,18 +453,18 @@ export function RoomTopBar({
                   </DropdownMenuItem>
                 ))}
                 {onOpenFeedback && (
-                  <DropdownMenuItem onClick={onOpenFeedback} className="gap-2">
+                  <DropdownMenuItem onClick={onOpenFeedback} className="gap-2 max-sm:min-h-11">
                     <MessageSquareHeart className="h-4 w-4" strokeWidth={1.5} /> Sugerir melhoria
                   </DropdownMenuItem>
                 )}
                 {podeAbrirChamado && (
-                  <DropdownMenuItem onClick={() => abrirChamado()} className="gap-2">
+                  <DropdownMenuItem onClick={() => abrirChamado()} className="gap-2 max-sm:min-h-11">
                     <LifeBuoy className="h-4 w-4" strokeWidth={1.5} /> Abrir chamado
                   </DropdownMenuItem>
                 )}
                 {(actions.length > 0 || feedbackInMenu) && menuItems.length > 0 && <DropdownMenuSeparator />}
                 {menuItems.map((m) => (
-                  <DropdownMenuItem key={m.id} onClick={m.onClick} className="gap-2">
+                  <DropdownMenuItem key={m.id} onClick={m.onClick} className="gap-2 max-sm:min-h-11">
                     <m.icon className="h-4 w-4" strokeWidth={1.5} /> {m.label}
                   </DropdownMenuItem>
                 ))}

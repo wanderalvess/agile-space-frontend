@@ -905,12 +905,12 @@ const PokerRoomComponent = ({
         : null;
 
   const theaterBar = (
-    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5 md:px-6">
+    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5 max-sm:gap-2 max-sm:px-3 max-sm:py-2 md:px-6">
       <div className="flex min-w-0 items-center gap-3">
-        <StatusChip tone="danger" dot className="uppercase tracking-wide">Apresentando</StatusChip>
+        <StatusChip tone="danger" dot className="uppercase tracking-wide max-sm:hidden">Apresentando</StatusChip>
         <span className="truncate text-sm font-semibold">{roomTitle || 'Scrum Poker'}</span>
       </div>
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex shrink-0 items-center gap-3 max-sm:gap-2">
         {timerVisible && timer && (
           <RoomTimer
             timer={timer}
@@ -926,8 +926,8 @@ const PokerRoomComponent = ({
             lateGraceMs={3000}
           />
         )}
-        <Button variant="outline" size="sm" onClick={() => setIsTheaterMode(false)} className="h-9 gap-2 rounded-lg">
-          <X className="h-4 w-4" strokeWidth={1.5} /> Sair da apresentação <kbd className="hidden rounded border border-border px-1 text-xs md:inline">Esc</kbd>
+        <Button variant="outline" size="sm" onClick={() => setIsTheaterMode(false)} className="h-9 gap-2 rounded-lg max-sm:h-11">
+          <X className="h-4 w-4" strokeWidth={1.5} /> <span>Sair<span className="max-sm:sr-only"> da apresentação</span></span> <kbd className="hidden rounded border border-border px-1 text-xs md:inline">Esc</kbd>
         </Button>
       </div>
     </header>
@@ -968,7 +968,8 @@ const PokerRoomComponent = ({
   }
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground">
+    // Tela muito baixa (celular deitado): a página inteira rola e só o baralho ou a decisão fica preso embaixo.
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground [@media(max-height:480px)]:h-auto [@media(max-height:480px)]:min-h-dvh [@media(max-height:480px)]:overflow-visible">
       {isTheaterMode ? theaterBar : (
         <>
           <PokerRoomBar
@@ -1038,11 +1039,11 @@ const PokerRoomComponent = ({
           </ResponsivePanel>
         )}
 
-        <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <main className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden [@media(max-height:480px)]:overflow-visible">
           <div aria-hidden="true" className="room-halo pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]" />
 
           {/* Miolo rolável: os filhos não encolhem (sem isso a mesa, com overflow oculto, era espremida e cortada); só a mesa estica. */}
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 lg:px-5 [&>*]:shrink-0">
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [@media(max-height:480px)]:overflow-visible p-3 lg:px-5 [&>*]:shrink-0">
           {isInitialState || showReadyScreen ? (
             <div className="flex flex-1 items-start justify-center py-1">
               {isCurrentUserFacilitator ? (
@@ -1190,7 +1191,7 @@ const PokerRoomComponent = ({
 
           {/* Rodada revelada: a faixa de decisão toma o lugar do baralho, fixa embaixo. */}
           {!isInitialState && !(isSessionFinished && stats) && votesRevealed && summary && (
-            <div className="shrink-0">
+            <div className="shrink-0 [@media(max-height:480px)]:sticky [@media(max-height:480px)]:bottom-0 [@media(max-height:480px)]:z-10">
               <DecisionBar
                 deck={deck}
                 summary={summary}
@@ -1209,7 +1210,7 @@ const PokerRoomComponent = ({
 
           {/* Baralho fixo embaixo: nunca cobre a mesa, que rola por cima dele se precisar. */}
           {!isInitialState && !showReadyScreen && !(isSessionFinished && stats) && !(votesRevealed && summary) && (
-            <div className="shrink-0">
+            <div className="shrink-0 [@media(max-height:480px)]:sticky [@media(max-height:480px)]:bottom-0 [@media(max-height:480px)]:z-10">
               {activeIssueId && currentUser.role !== 'spectator' ? (
                 <Controls
                   deck={deck}
@@ -1288,7 +1289,7 @@ const PokerRoomComponent = ({
             icon={HistoryIcon}
             count={(votingRounds || []).length}
           >
-            <section className="mb-3" aria-labelledby="jira-queue-title">
+            <section className="mb-3 px-4" aria-labelledby="jira-queue-title">
               <h3 id="jira-queue-title" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <Send className="h-3.5 w-3.5" aria-hidden /> Envios para o Jira
               </h3>

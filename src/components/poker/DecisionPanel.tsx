@@ -39,15 +39,15 @@ function Stepper({ role, value, suggested, onChange }: { role: string; value: st
   const shown = isNaN(n) ? '–' : `${value}h`;
   const set = (next: number) => onChange(String(Math.max(0, next)));
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-2.5 max-sm:flex-1 max-sm:basis-[8.5rem] max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-1.5">
       <RoleChip category={role} label={label} />
       <span className="whitespace-nowrap text-xs text-muted-foreground">{isNaN(Number(suggested)) ? 'sem sugestão' : `sugerido ${suggested}h`}</span>
-      <div className="flex h-9 items-center overflow-hidden rounded-[10px] border border-border">
-        <button type="button" aria-label={`Diminuir horas do ${label}`} onClick={() => set((isNaN(n) ? 0 : n) - 1)} className={cn('flex h-9 w-8 items-center justify-center hover:bg-accent', FOCUS_RING)}>
+      <div className="flex h-9 items-center overflow-hidden rounded-[10px] border border-border max-sm:h-11 max-sm:basis-full">
+        <button type="button" aria-label={`Diminuir horas do ${label}`} onClick={() => set((isNaN(n) ? 0 : n) - 1)} className={cn('flex h-9 w-8 items-center justify-center hover:bg-accent max-sm:h-11 max-sm:w-11', FOCUS_RING)}>
           <Minus className="h-4 w-4" strokeWidth={1.5} />
         </button>
-        <span className="flex h-9 w-14 items-center justify-center border-x border-border bg-background text-[15px] font-bold tabular-nums" aria-live="polite" aria-label={`Horas finais do ${label}: ${isNaN(n) ? 'sem estimativa' : value}`}>{shown}</span>
-        <button type="button" aria-label={`Aumentar horas do ${label}`} onClick={() => set((isNaN(n) ? 0 : n) + 1)} className={cn('flex h-9 w-8 items-center justify-center hover:bg-accent', FOCUS_RING)}>
+        <span className="flex h-9 w-14 items-center justify-center border-x max-sm:h-11 max-sm:flex-1 border-border bg-background text-[15px] font-bold tabular-nums" aria-live="polite" aria-label={`Horas finais do ${label}: ${isNaN(n) ? 'sem estimativa' : value}`}>{shown}</span>
+        <button type="button" aria-label={`Aumentar horas do ${label}`} onClick={() => set((isNaN(n) ? 0 : n) + 1)} className={cn('flex h-9 w-8 items-center justify-center hover:bg-accent max-sm:h-11 max-sm:w-11', FOCUS_RING)}>
           <Plus className="h-4 w-4" strokeWidth={1.5} />
         </button>
       </div>
@@ -64,8 +64,8 @@ export function DecisionBar({ deck, summary, canDecide, showRevote = true, adjus
   const values = deck === 'hours' ? adjusted : undefined;
   return (
     <section aria-label="Decidir a estimativa" className={cn(BAR, 'flex flex-col gap-2.5')}>
-      <div className="mx-auto flex w-full max-w-[1500px] flex-wrap items-center gap-x-5 gap-y-2.5">
-        <h2 className="m-0 whitespace-nowrap text-sm font-semibold">{adjustable ? 'Horas finais' : 'Resultado'}</h2>
+      <div className="mx-auto flex w-full max-w-[1500px] flex-wrap items-center gap-x-5 gap-y-2.5 max-sm:gap-x-2.5 max-sm:gap-y-2">
+        <h2 className={cn('m-0 whitespace-nowrap text-sm font-semibold', adjustable && 'max-sm:sr-only')}>{adjustable ? 'Horas finais' : 'Resultado'}</h2>
         {adjustable ? (
           summary.activeRoles.map(role => {
             const suggested = summary.byRole[role]!.resultValue;
@@ -75,7 +75,7 @@ export function DecisionBar({ deck, summary, canDecide, showRevote = true, adjus
           <span className="text-xs text-muted-foreground">Quem facilita decide as horas finais e salva.</span>
         ) : null}
 
-        <span className="flex-1" />
+        <span className="flex-1 max-sm:basis-full" />
 
         {canDecide && showRevote && (
           <div className="inline-flex overflow-hidden rounded-[10px] border border-border">
@@ -113,21 +113,21 @@ export function DecisionBar({ deck, summary, canDecide, showRevote = true, adjus
               onChange={(e) => jiraOnSave.onChange(e.target.checked)}
               className="h-4 w-4 accent-[hsl(var(--primary))]"
             />
-            Enviar ao Jira ao salvar
+            <span>Enviar ao Jira<span className="max-sm:sr-only"> ao salvar</span></span>
           </label>
         )}
       </div>
 
       {canDecide && decisionNote && (
         <div className="mx-auto flex w-full max-w-[1500px] items-center gap-3">
-          <label htmlFor="decision-note" className="whitespace-nowrap text-[13px] font-semibold">Nota de decisão</label>
+          <label htmlFor="decision-note" className="whitespace-nowrap text-[13px] font-semibold max-sm:sr-only">Nota de decisão</label>
           <input
             id="decision-note"
             key={decisionNote.key}
             defaultValue={decisionNote.value}
             onBlur={(e) => { if (e.target.value.trim() !== decisionNote.value.trim()) decisionNote.onSave(e.target.value); }}
             placeholder="Por que essa estimativa? Ex.: depende de integração externa ainda instável"
-            className={cn(FIELD, 'h-9 flex-1')}
+            className={cn(FIELD, 'h-9 flex-1 max-sm:h-11')}
           />
         </div>
       )}

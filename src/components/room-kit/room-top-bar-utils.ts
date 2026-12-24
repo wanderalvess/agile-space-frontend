@@ -56,7 +56,8 @@ export function presenceStack(people: readonly TopBarPerson[], max = 3): Presenc
  */
 export function presenceMaxAvatars(wide: boolean, phone: boolean): number {
   if (wide) return 4;
-  return phone ? 2 : 3;
+  // No celular a pilha tomava o lugar do nome da sala: fica só o ícone com o total.
+  return phone ? 0 : 3;
 }
 
 /** Texto acessível do botão de presença: "3 online de 5 participantes". */
