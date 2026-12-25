@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { anoDaTela, anoDoNosso, cartoesDaHistoria, ceu, cidade, lugaresNoCeu, resumoDoCartao, type HistoriaDaSquad } from '../nosso-ano';
-import { cena, encaixarTitulo, FUNDOS, lerEscolhas, PALETAS, type EscolhasDaImagem } from '../nosso-ano-imagem';
+import { AJUSTE_INICIAL, areaDaFoto, arrastar, cena, encaixarTitulo, FUNDOS, lerEscolhas, PALETAS, recorte, type EscolhasDaImagem } from '../nosso-ano-imagem';
 
 export const HISTORIA: HistoriaDaSquad = {
   squadId: 'ALFA', nome: 'Squad Alfa', ano: 2026, compartilhada: true, daSquad: true, podeMontar: true, aberto: true, ocultos: [], destaques: null,
@@ -52,6 +52,25 @@ describe('desenhos', () => {
   });
 });
 
+describe('foto', () => {
+  const foto = { url: '', largura: 2000, altura: 1000 };
+  it.each([[true, true], [true, false], [false, true], [false, false]])('em pé %s, inteira %s: cobre a área em qualquer ajuste', (v, cheia) => {
+    const area = areaDaFoto(v, cheia);
+    for (const x of [0, 0.5, 1]) for (const y of [0, 1]) for (const zoom of [1, 3]) {
+      const r = recorte(foto, area, { x, y, zoom });
+      expect(r.esquerda <= 0.01 && r.topo <= 0.01 && r.esquerda + r.largura >= area.largura - 0.01 && r.topo + r.altura >= area.altura - 0.01).toBe(true);
+    }
+  });
+  it('arrastar acompanha o dedo e para na borda', () => {
+    const area = areaDaFoto(false, true);
+    const antes = recorte(foto, area, AJUSTE_INICIAL);
+    const a = arrastar(foto, area, AJUSTE_INICIAL, 100, 50);
+    expect(recorte(foto, area, a).esquerda - antes.esquerda).toBeCloseTo(100);
+    expect(a.y).toBe(0.5);
+    expect(arrastar(foto, area, a, 9999, 0).x).toBe(0);
+  });
+});
+
 describe('imagem', () => {
   it('título em duas linhas, sem passar da área', () => {
     expect(encaixarTitulo('Nosso 2026', false).linhas).toEqual(['Nosso', '2026']);
@@ -62,7 +81,7 @@ describe('imagem', () => {
     for (const [f] of FUNDOS) for (const v of [true, false]) expect(JSON.stringify(cena(f, PALETAS.noite, v))).not.toMatch(/NaN|undefined|Infinity/);
   });
   it('escolha guardada estragada volta ao padrão', () => {
-    const padrao: EscolhasDaImagem = { fundo: 'cidade', paleta: 'noite', emPe: false, titulo: 'T', modo: 'nada', numeros: [], frase: '' };
+    const padrao: EscolhasDaImagem = { fundo: 'cidade', paleta: 'noite', emPe: false, fotoCheia: false, titulo: 'T', modo: 'nada', numeros: [], frase: '' };
     expect(lerEscolhas({ fundo: 'x', paleta: 'toString', titulo: 5, modo: 'z', numeros: 'a' }, padrao)).toEqual(padrao);
     expect(lerEscolhas(null, padrao)).toEqual(padrao);
     expect(lerEscolhas({ fundo: 'praia', emPe: true }, padrao)).toMatchObject({ fundo: 'praia', emPe: true });

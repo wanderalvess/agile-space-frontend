@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Dices, Download, ImagePlus, Link2, MessageSquare, Share2 } from 'lucide-react';
+import { Crosshair, Dices, Download, ImagePlus, Link2, MessageSquare, Share2 } from 'lucide-react';
 import { toBlob } from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, LoadingSkeleton, PageHeader, PageShell } from '
 import { FOCUS_RING, PRIMARY_BUTTON } from '@/components/room-kit/tokens';
 import { useToast } from '@/hooks/use-toast';
 import type { HistoriaDaSquad } from '@/lib/nosso-ano';
-import { FUNDOS, lerEscolhas, MAX_FRASE_DA_IMAGEM, MAX_TITULO, PALETAS, type EscolhasDaImagem, type FundoId, type PaletaId } from '@/lib/nosso-ano-imagem';
+import { AJUSTE_INICIAL, areaDaFoto, arrastar, FUNDOS, lerEscolhas, MAX_FRASE_DA_IMAGEM, MAX_TITULO, PALETAS, ZOOM_MAX, type Ajuste, type EscolhasDaImagem, type Foto, type FundoId, type PaletaId } from '@/lib/nosso-ano-imagem';
 import { cn } from '@/lib/utils';
 import { ImagemDoAno, type NumeroDaImagem } from './ImagemDoAno';
 import { nossoAnoApi } from './nosso-ano-api';
@@ -49,15 +49,19 @@ export function numerosDaImagem(h: HistoriaDaSquad): NumeroDaImagem[] {
 }
 
 /** Reduz a foto e devolve um data: URL. Nada sai do aparelho. */
-async function prepararFoto(arquivo: File): Promise<string> {
+async function prepararFoto(arquivo: File): Promise<Foto> {
   const bmp = await createImageBitmap(arquivo);
-  const escala = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const escala = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
   const tela = document.createElement('canvas');
   tela.width = Math.round(bmp.width * escala);
   tela.height = Math.round(bmp.height * escala);
-  tela.getContext('2d')!.drawImage(bmp, 0, 0, tela.width, tela.height);
+  const lapis = tela.getContext('2d')!;
+  // Imagem com fundo transparente viraria preta no JPG.
+  lapis.fillStyle = '#fff';
+  lapis.fillRect(0, 0, tela.width, tela.height);
+  lapis.drawImage(bmp, 0, 0, tela.width, tela.height);
   bmp.close();
-  return tela.toDataURL('image/jpeg', 0.88);
+  return { url: tela.toDataURL('image/jpeg', 0.88), largura: tela.width, altura: tela.height };
 }
 
 const semAssinatura = () => () => {};
@@ -78,10 +82,11 @@ function Editor({ h }: { h: HistoriaDaSquad }) {
   const chave = `nosso-ano-imagem:${h.ano}:${h.squadId}`;
   const numeros = useMemo(() => numerosDaImagem(h), [h]);
   const [e, setE] = useState<EscolhasDaImagem>(() => lerEscolhas(lerGuardado(chave), {
-    fundo: 'cidade', paleta: 'noite', emPe: false, titulo: `Nosso ${h.ano}`, modo: numeros.length ? 'numeros' : 'nada',
+    fundo: 'cidade', paleta: 'noite', emPe: false, fotoCheia: false, titulo: `Nosso ${h.ano}`, modo: numeros.length ? 'numeros' : 'nada',
     numeros: numeros.slice(0, 3).map((n) => n.id), frase: (h.ocultos.includes('desejo') ? '' : h.desejo ?? '').slice(0, MAX_FRASE_DA_IMAGEM),
   }));
-  const [foto, setFoto] = useState<string | null>(null);
+  const [foto, setFoto] = useState<Foto | null>(null);
+  const [ajuste, setAjuste] = useState<Ajuste>(AJUSTE_INICIAL);
   const podeCompartilhar = useSyncExternalStore(semAssinatura, compartilhaArquivo, () => false);
   const mudar = (parte: Partial<EscolhasDaImagem>) => {
     const novo = { ...e, ...parte };
@@ -89,11 +94,12 @@ function Editor({ h }: { h: HistoriaDaSquad }) {
     try { localStorage.setItem(chave, JSON.stringify(novo)); } catch { /* navegador sem espaço: vale só nesta visita */ }
   };
   const escolhidos = numeros.filter((n) => e.numeros.includes(n.id));
+  const comFoto = e.fundo === 'foto' && !!foto;
   const faltaFoto = e.fundo === 'foto' && !foto;
 
   // O arquivo fica pronto antes do toque: o celular só abre a lista de aplicativos se a resposta ao toque for imediata.
   const real = useRef<HTMLDivElement>(null);
-  const versao = JSON.stringify([e, foto?.length, escolhidos.length]);
+  const versao = JSON.stringify([e, comFoto && [foto.url.length, foto.url.slice(-40), ajuste], escolhidos.length]);
   const [pronta, setPronta] = useState<{ versao: string; arquivo: File | null }>({ versao: '', arquivo: null });
   useEffect(() => {
     if (faltaFoto) return;
@@ -105,7 +111,7 @@ function Editor({ h }: { h: HistoriaDaSquad }) {
         await document.fonts?.ready;
         const opcoes = { width: 1080, height: e.emPe ? 1920 : 1080, pixelRatio: 1, style: { transform: 'none' } };
         // Com foto, o Safari só pinta a imagem na segunda passada.
-        if (foto) await toBlob(no, opcoes);
+        if (comFoto) await toBlob(no, opcoes);
         const blob = await toBlob(no, opcoes);
         if (vivo) setPronta({ versao, arquivo: blob && new File([blob], `nosso-${h.ano}.png`, { type: 'image/png' }) });
       } catch (err) {
@@ -161,23 +167,54 @@ function Editor({ h }: { h: HistoriaDaSquad }) {
   };
   const receberFoto = async (f: File | undefined) => {
     if (!f) return;
-    try { setFoto(await prepararFoto(f)); } catch { toast({ title: 'Esta foto não abriu', description: 'Use uma imagem JPG ou PNG.', variant: 'destructive' }); }
+    try { setFoto(await prepararFoto(f)); setAjuste(AJUSTE_INICIAL); } catch { toast({ title: 'Esta foto não abriu', description: 'Use uma imagem JPG ou PNG.', variant: 'destructive' }); }
   };
 
   const lado = useSyncExternalStore(assinarLargura, ladoDaPrevia, () => LADO_MAX);
   const escala = lado / (e.emPe ? 1920 : 1080);
+  const mover = (dx: number, dy: number) => { if (foto) setAjuste((a) => arrastar(foto, areaDaFoto(e.emPe, e.fotoCheia), a, dx, dy)); };
+  const dedo = useRef<{ id: number; x: number; y: number } | null>(null);
+  const soltar = () => { dedo.current = null; };
+  const arraste = !comFoto ? {} : {
+    tabIndex: 0,
+    onPointerDown: (ev: PointerEvent<HTMLDivElement>) => { if (dedo.current || ev.button !== 0) return; ev.currentTarget.setPointerCapture?.(ev.pointerId); dedo.current = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; },
+    onPointerMove: (ev: PointerEvent<HTMLDivElement>) => {
+      const d = dedo.current;
+      if (!d || d.id !== ev.pointerId) return;
+      mover((ev.clientX - d.x) / escala, (ev.clientY - d.y) / escala);
+      dedo.current = { id: d.id, x: ev.clientX, y: ev.clientY };
+    },
+    onPointerUp: soltar,
+    onPointerCancel: soltar,
+    onKeyDown: (ev: KeyboardEvent<HTMLDivElement>) => {
+      const passo = ({ ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] } as Record<string, [number, number]>)[ev.key];
+      if (!passo) return;
+      ev.preventDefault();
+      mover(...passo);
+    },
+  };
   return (
     <>
       <PageHeader title="Levar para um grupo" subtitle="A imagem não leva nome de pessoas nem as frases do time." breadcrumb={[{ label: 'Mural da Virada', href: linkNossoAno('', h.ano) }, { label: 'Imagem' }]} />
       <div className="grid items-start gap-x-14 gap-y-8 max-lg:grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3 lg:sticky lg:top-24">
           <div className="flex justify-center rounded-2xl bg-muted p-3 sm:p-7">
-            <div className="overflow-hidden rounded-xl" style={{ width: 1080 * escala, height: lado }}>
+            <div {...arraste} role={comFoto ? 'group' : undefined} aria-label={comFoto ? 'Prévia. Use as setas do teclado para mover a foto' : undefined} className={cn('overflow-hidden rounded-xl', comFoto && 'cursor-grab touch-none select-none active:cursor-grabbing', comFoto && FOCUS_RING)} style={{ width: 1080 * escala, height: lado }}>
               <div aria-label="Prévia da imagem" role="img" style={{ width: 1080, transform: `scale(${escala})`, transformOrigin: '0 0' }}>
-                <ImagemDoAno ref={real} ano={h.ano} squad={h.nome} escolhas={e} numeros={escolhidos} foto={foto} />
+                <ImagemDoAno ref={real} ano={h.ano} squad={h.nome} escolhas={e} numeros={escolhidos} foto={foto} ajuste={ajuste} />
               </div>
             </div>
           </div>
+          {comFoto && (
+            <div className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3">
+              <p className="m-0 text-sm text-muted-foreground">Arraste a foto na prévia para escolher o que aparece.</p>
+              <div className="flex h-11 items-center gap-3 text-sm font-semibold text-foreground">
+                <span aria-hidden="true">Zoom</span>
+                <input type="range" aria-label="Zoom da foto" min={1} max={ZOOM_MAX} step={0.05} value={ajuste.zoom} onChange={(ev) => { const zoom = Number(ev.target.value); setAjuste((a) => ({ ...a, zoom })); }} className={cn('h-11 min-w-0 flex-1 cursor-pointer accent-primary', FOCUS_RING)} />
+                <Button variant="ghost" className="h-11 gap-2 px-3" onClick={() => setAjuste(AJUSTE_INICIAL)}><Crosshair aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />Centralizar</Button>
+              </div>
+            </div>
+          )}
           {podeCompartilhar && <Button className={cn(PRIMARY_BUTTON, 'h-12 gap-2 text-base')} disabled={!arquivo} onClick={() => void escolherGrupo()}><Share2 aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.5} />{arquivo || faltaFoto || falhou ? 'Escolher o grupo' : 'Preparando a imagem…'}</Button>}
           <Button variant={podeCompartilhar ? 'outline' : 'default'} className={cn('h-12 gap-2', !podeCompartilhar && cn(PRIMARY_BUTTON, 'text-base'))} disabled={!arquivo} onClick={baixar}><Download aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.5} />{arquivo || faltaFoto || falhou || podeCompartilhar ? 'Baixar imagem' : 'Preparando a imagem…'}</Button>
           <div className="grid grid-cols-2 gap-2">
@@ -185,7 +222,7 @@ function Editor({ h }: { h: HistoriaDaSquad }) {
             <Button variant="outline" className="h-11 gap-2" onClick={sortear}><Dices aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />Sortear</Button>
           </div>
           {h.podeMontar && h.aberto && <Button variant="outline" className="h-auto min-h-12 gap-2 whitespace-normal py-2" disabled={enviando} onClick={() => void noChat()}><MessageSquare aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.5} />Mandar o link no Google Chat da squad</Button>}
-          <p role="status" className="m-0 text-sm text-muted-foreground">{faltaFoto ? 'Escolha a foto do time para baixar a imagem.' : falhou ? 'A imagem não pôde ser montada neste navegador.' : ''}</p>
+          <p role="status" className="m-0 text-sm text-muted-foreground">{faltaFoto ? 'Escolha uma foto para baixar a imagem.' : falhou ? 'A imagem não pôde ser montada neste navegador.' : ''}</p>
         </div>
 
         <div className="flex min-w-0 flex-col gap-7">
@@ -193,17 +230,18 @@ function Editor({ h }: { h: HistoriaDaSquad }) {
             <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-x-3 gap-y-3.5">
               {FUNDOS.map(([id, nome]) => (
                 <button key={id} type="button" aria-pressed={e.fundo === id} onClick={() => mudar({ fundo: id })} className={cn('flex flex-col gap-1.5 rounded-xl text-left text-sm font-semibold text-foreground', FOCUS_RING)}>
-                  <Miniatura h={h} fundo={id} paleta={e.paleta} ativa={e.fundo === id} foto={id === 'foto' ? foto : null} />{nome}
+                  <Miniatura h={h} fundo={id} paleta={e.paleta} ativa={e.fundo === id} foto={id === 'foto' ? foto : null} fotoCheia={e.fotoCheia} />{nome}
                 </button>
               ))}
             </div>
             {e.fundo === 'foto' && (
-              <div className="flex flex-col items-start gap-2 rounded-xl border border-border bg-card p-4">
+              <div className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-4">
                 <label className={cn('inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 font-semibold text-foreground hover:bg-muted/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring')}>
                   <ImagePlus aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />{foto ? 'Trocar a foto' : 'Escolher a foto'}
                   <input type="file" accept="image/*" className="sr-only" onChange={(ev) => { void receberFoto(ev.target.files?.[0]); ev.target.value = ''; }} />
                 </label>
-                <p className="m-0 text-sm text-muted-foreground">A foto não vai para o portal: a imagem é montada no seu aparelho. Confira se todo mundo que aparece concorda.</p>
+                <Chips opcoes={[['parte', 'Foto e texto separados'], ['cheia', 'Foto na imagem inteira']]} ligado={(id) => (id === 'cheia') === e.fotoCheia} onEscolher={(id) => mudar({ fotoCheia: id === 'cheia' })} />
+                <p className="m-0 text-sm text-muted-foreground">Vale qualquer foto: do time, de um evento, da loja. A foto não vai para o portal: a imagem é montada no seu aparelho. Confira se todo mundo que aparece concorda.</p>
               </div>
             )}
           </Grupo>
@@ -254,11 +292,11 @@ function Chips({ opcoes, ligado, onEscolher }: { opcoes: readonly (readonly [str
   );
 }
 
-function Miniatura({ h, fundo, paleta, ativa, foto }: { h: HistoriaDaSquad; fundo: FundoId; paleta: PaletaId; ativa: boolean; foto: string | null }) {
+function Miniatura({ h, fundo, paleta, ativa, foto, fotoCheia }: { h: HistoriaDaSquad; fundo: FundoId; paleta: PaletaId; ativa: boolean; foto: Foto | null; fotoCheia: boolean }) {
   return (
     <span aria-hidden="true" className={cn('block h-[92px] w-[92px] overflow-hidden rounded-xl ring-offset-2 ring-offset-background', ativa && 'ring-[3px] ring-primary')}>
       <span className="block" style={{ width: 1080, transform: `scale(${92 / 1080})`, transformOrigin: '0 0' }}>
-        <ImagemDoAno ano={h.ano} squad="" numeros={[]} foto={foto} escolhas={{ fundo, paleta, emPe: false, titulo: `Nosso ${h.ano}`, modo: 'nada', numeros: [], frase: '' }} />
+        <ImagemDoAno ano={h.ano} squad="" numeros={[]} foto={foto} escolhas={{ fundo, paleta, emPe: false, fotoCheia, titulo: `Nosso ${h.ano}`, modo: 'nada', numeros: [], frase: '' }} />
       </span>
     </span>
   );

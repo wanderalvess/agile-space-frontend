@@ -3,7 +3,7 @@ import { ceu, fogo } from './nosso-ano';
 
 export const FUNDOS = [
   ['cidade', 'Cidade'], ['fogos', 'Fogos'], ['amanhecer', 'Amanhecer'], ['praia', 'Praia'],
-  ['confete', 'Confete'], ['brinde', 'Brinde'], ['gigante', 'Ano gigante'], ['foto', 'Foto do time'],
+  ['confete', 'Confete'], ['brinde', 'Brinde'], ['gigante', 'Ano gigante'], ['foto', 'Sua foto'],
 ] as const;
 export type FundoId = (typeof FUNDOS)[number][0];
 
@@ -25,6 +25,8 @@ export interface EscolhasDaImagem {
   fundo: FundoId;
   paleta: PaletaId;
   emPe: boolean;
+  /** Só para o fundo "Sua foto": ela ocupa a imagem inteira, com o texto por cima. */
+  fotoCheia: boolean;
   titulo: string;
   modo: 'numeros' | 'frase' | 'nada';
   numeros: string[];
@@ -38,11 +40,40 @@ export function lerEscolhas(cru: unknown, padrao: EscolhasDaImagem): EscolhasDaI
     fundo: FUNDOS.some(([id]) => id === o.fundo) ? o.fundo! : padrao.fundo,
     paleta: typeof o.paleta === 'string' && Object.hasOwn(PALETAS, o.paleta) ? o.paleta : padrao.paleta,
     emPe: typeof o.emPe === 'boolean' ? o.emPe : padrao.emPe,
+    fotoCheia: typeof o.fotoCheia === 'boolean' ? o.fotoCheia : padrao.fotoCheia,
     titulo: typeof o.titulo === 'string' ? o.titulo.slice(0, MAX_TITULO) : padrao.titulo,
     modo: o.modo === 'numeros' || o.modo === 'frase' || o.modo === 'nada' ? o.modo : padrao.modo,
     numeros: Array.isArray(o.numeros) ? o.numeros.filter((x) => typeof x === 'string').slice(0, 3) : padrao.numeros,
     frase: typeof o.frase === 'string' ? o.frase.slice(0, MAX_FRASE_DA_IMAGEM) : padrao.frase,
   };
+}
+
+/** A foto já reduzida, só na memória do navegador. */
+export interface Foto { url: string; largura: number; altura: number }
+/** x e y vão de 0 a 1: qual ponta da sobra aparece. zoom vai de 1 (a foto só cobre a área) a 3. */
+export interface Ajuste { x: number; y: number; zoom: number }
+export const AJUSTE_INICIAL: Ajuste = { x: 0.5, y: 0.5, zoom: 1 };
+export const ZOOM_MAX = 3;
+
+/** Faixa de baixo, em cor sólida, quando a foto ocupa a imagem inteira: assim o texto não cai sobre os rostos. */
+export const RODAPE_DA_FOTO = 260;
+
+export function areaDaFoto(emPe: boolean, cheia: boolean) {
+  return { largura: 1080, altura: cheia ? (emPe ? 1920 : 1080) - RODAPE_DA_FOTO : emPe ? 940 : 380 };
+}
+
+/** Onde a foto fica dentro da área: sempre cobre tudo, sem faixa vazia. */
+export function recorte(foto: Foto, area: { largura: number; altura: number }, a: Ajuste) {
+  const k = Math.max(area.largura / foto.largura, area.altura / foto.altura) * a.zoom;
+  const largura = foto.largura * k, altura = foto.altura * k;
+  return { largura, altura, esquerda: -(largura - area.largura) * a.x, topo: -(altura - area.altura) * a.y };
+}
+
+/** Arrastar (px da imagem real) leva a foto junto, até a borda dela. */
+export function arrastar(foto: Foto, area: { largura: number; altura: number }, a: Ajuste, dx: number, dy: number): Ajuste {
+  const r = recorte(foto, area, a);
+  const eixo = (v: number, d: number, sobra: number) => (sobra < 1 ? v : Math.min(1, Math.max(0, v - d / sobra)));
+  return { ...a, x: eixo(a.x, dx, r.largura - area.largura), y: eixo(a.y, dy, r.altura - area.altura) };
 }
 
 /** Título em até duas linhas equilibradas, no maior tamanho que cabe na área livre do fundo. */
