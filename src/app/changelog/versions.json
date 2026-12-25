@@ -1,5 +1,19 @@
 [
   {
+    "tag": "v4.65.0",
+    "date": "25 de Dezembro, 2026",
+    "title": "Nosso 2026 e o Mural da Virada",
+    "description": "Cada squad pode contar o seu ano em poucos cartões e mostrar para as outras.",
+    "changes": [
+      "Na Home, o botão \"Nosso 2026\" abre o Mural da Virada. Ele aparece de 15 de dezembro a 15 de janeiro.",
+      "A história da squad tem até seis cartões: abertura, tarefas entregues, estimativas, retros, agradecimentos e o desejo para 2027. Cartão sem dado não aparece.",
+      "Qualquer pessoa da squad escreve frases para a história. A liderança escolhe quais entram, o que mostrar e quando compartilhar.",
+      "No mural, as squads aparecem em ordem alfabética, sem ranking. Cada reação acende uma estrela no mesmo céu, e dá para deixar recados.",
+      "A liderança e o time podem levar uma imagem para um grupo: oito fundos, cinco combinações de cores, quadrada ou em pé, com números, uma frase ou só o título. A foto do time não é enviada ao portal.",
+      "Horas, atrasos e notas do Radar não entram na história."
+    ]
+  },
+  {
     "tag": "v4.64.0",
     "date": "24 de Dezembro, 2026",
     "title": "Radar e Brainstorming cabem no celular",

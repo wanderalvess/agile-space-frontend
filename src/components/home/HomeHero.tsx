@@ -6,6 +6,7 @@ import { Plus } from 'lucide-react';
 import { greetingFor, type HeroChip } from '@/hooks/home/derive';
 import { FraseDaEpoca } from '@/components/epoca/Enfeite';
 import { RetrospectivaDoAno } from '@/components/epoca/RetrospectivaDoAno';
+import { ChipNossoAno } from '@/components/nosso-ano/ChipNossoAno';
 import { cn } from '@/lib/utils';
 import { FOCUS_RING, LIFT, TINT_BG, TINT_TEXT } from './home-ui';
 
@@ -32,6 +33,7 @@ export function HomeHero({ firstName, chips }: Props) {
         <ul className="flex flex-wrap gap-2 text-[13px] empty:hidden">
           <FraseDaEpoca />
           <Suspense fallback={null}><RetrospectivaDoAno nome={firstName} /></Suspense>
+          <ChipNossoAno />
           {chips.map((c) => (
             <li
               key={c.text}
