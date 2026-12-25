@@ -74,7 +74,7 @@ describe('mural', () => {
   });
   it('recado: enviar e apagar relê o mural', async () => {
     render(<MuralDaVirada />);
-    fireEvent.click(await screen.findByLabelText('Recados para Squad Beta'));
+    fireEvent.click(await screen.findByLabelText('Recados para Squad Beta, já tem recado'));
     fireEvent.change(screen.getByLabelText('Seu recado'), { target: { value: 'Parabéns' } });
     fireEvent.click(screen.getByText('Enviar'));
     await waitFor(() => expect(api.mural).toHaveBeenCalledTimes(2));
@@ -116,6 +116,15 @@ describe('montagem', () => {
     render(<MontagemDaHistoria />);
     expect((await screen.findByLabelText('Mostrar o cartão Decidimos')).hasAttribute('disabled')).toBe(true);
     expect(screen.getByText('Menos fila')).toBeTruthy();
+  });
+  it('só com a capa não dá para compartilhar; escrever o desejo libera', async () => {
+    api.historia.mockResolvedValue({ ...H, numeros: { ...H.numeros, entregues: 0, retros: 0 } });
+    render(<MontagemDaHistoria />);
+    const botao = await screen.findByText('Compartilhar com as squads');
+    expect(botao.hasAttribute('disabled')).toBe(true);
+    fireEvent.change(screen.getByLabelText('Desejo para 2027'), { target: { value: 'Paz' } });
+    expect(botao.hasAttribute('disabled')).toBe(false);
+    expect(screen.queryByText(/falta mais um cartão/)).toBeNull();
   });
   it('sem gestão, só o convite para escrever a frase', async () => {
     api.historia.mockResolvedValue({ ...H, podeMontar: false });

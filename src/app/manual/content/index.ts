@@ -8,6 +8,7 @@ import { INTEGRACOES_CONTENT } from './integracoes';
 import { JOLT_CONTENT } from './jolt';
 import { KNOWLEDGE_CONTENT } from './knowledge';
 import { MANIFESTO_CONTENT } from './manifesto';
+import { NOSSO_ANO_CONTENT } from './nosso-ano';
 import { PAINEL_CONTENT } from './painel';
 import { PESQUISAS_CONTENT } from './pesquisas';
 import { PLANNER_CONTENT } from './planner';
@@ -33,6 +34,7 @@ export const TOPIC_CONTENT: Record<string, ManualBlock[]> = {
   'action-plan': ACTION_PLAN_CONTENT,
   painel: PAINEL_CONTENT,
   workspace: WORKSPACE_CONTENT,
+  'nosso-ano': NOSSO_ANO_CONTENT,
   qualidade: QUALIDADE_CONTENT,
   knowledge: KNOWLEDGE_CONTENT,
   'prompt-hub': PROMPT_HUB_CONTENT,

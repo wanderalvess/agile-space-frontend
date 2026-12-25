@@ -103,7 +103,10 @@ function Editor({ inicial, onServidor }: { inicial: HistoriaDaSquad; onServidor:
     }
   };
 
-  const nada = cartoesDaHistoria(h).length === 0;
+  const cartoes = cartoesDaHistoria(h);
+  const nada = cartoes.length === 0;
+  // Só a capa não conta história nenhuma: pede mais um cartão antes de ir ao mural.
+  const falta = !h.compartilhada && !cartoes.some((c) => c !== 'abertura');
   return (
     <>
       <PageHeader
@@ -113,7 +116,7 @@ function Editor({ inicial, onServidor }: { inicial: HistoriaDaSquad; onServidor:
         actions={
           <>
             <Button variant="outline" className="h-11 gap-2" onClick={() => setAssistindo(true)} disabled={nada}><Play aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />Assistir</Button>
-            <Button className={cn('h-11 px-6', !h.compartilhada && PRIMARY_BUTTON)} variant={h.compartilhada ? 'secondary' : 'default'} disabled={compartilhando || (nada && !h.compartilhada)} onClick={() => void compartilhar()}>
+            <Button className={cn('h-11 px-6', !h.compartilhada && PRIMARY_BUTTON)} variant={h.compartilhada ? 'secondary' : 'default'} disabled={compartilhando || falta} onClick={() => void compartilhar()}>
               {h.compartilhada ? 'Tirar do mural' : 'Compartilhar com as squads'}
             </Button>
           </>
@@ -125,6 +128,7 @@ function Editor({ inicial, onServidor }: { inicial: HistoriaDaSquad; onServidor:
           <span className="flex gap-5"><Link href={linkNossoAno('', ano)} className={LINK}>Abrir o mural</Link><Link href={linkNossoAno('/imagem', ano)} className={LINK}>Levar para um grupo</Link></span>
         </div>
       )}
+      {falta && <p className="m-0 rounded-xl border border-border bg-card px-5 py-4 text-foreground">Para compartilhar, falta mais um cartão além da abertura. O jeito mais rápido é escrever o desejo para {ano + 1}.</p>}
       {h.desejoAnterior && <p className="m-0 rounded-xl border border-border bg-card px-5 py-4 text-foreground"><span className="text-muted-foreground">O desejo que a squad deixou para {ano}:</span> {h.desejoAnterior}</p>}
 
       <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_312px]">

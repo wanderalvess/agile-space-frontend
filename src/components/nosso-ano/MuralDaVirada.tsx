@@ -134,7 +134,7 @@ function CartaoDaSquad({ s, i, ano, aberto, onReagir, onMudou }: { s: NoMural; i
         {aberto && botao('COMEMORAR', 'Comemorar', 'Comemorar com', PartyPopper)}
         {aberto && botao('AMEI', 'Amei', 'Amei a história de', Heart)}
         {(aberto || s.recados.length > 0) && (
-          <button type="button" aria-expanded={recados} aria-label={`Recados para ${s.nome}`} onClick={() => setRecados(!recados)} className={cn(PILULA, 'ml-auto bg-[#24346a] hover:bg-[#2f4283]')}><MessageSquare aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.5} /></button>
+          <button type="button" aria-expanded={recados} aria-label={`Recados para ${s.nome}${s.recados.length > 0 ? ', já tem recado' : ''}`} onClick={() => setRecados(!recados)} className={cn(PILULA, 'relative ml-auto bg-[#24346a] hover:bg-[#2f4283]')}><MessageSquare aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.5} />{/* Só diz que há recado; contar viraria comparação entre squads. */}{s.recados.length > 0 && <span aria-hidden="true" className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full ring-2 ring-[#17244c]" style={{ background: c }} />}</button>
         )}
       </div>
       {recados && <Recados s={s} ano={ano} aberto={aberto} onMudou={onMudou} />}

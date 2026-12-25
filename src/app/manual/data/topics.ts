@@ -1,4 +1,4 @@
-import { Compass, Handshake, Plug, TestTube, type LucideIcon } from 'lucide-react';
+import { Compass, Handshake, Plug, TestTube, PartyPopper, type LucideIcon } from 'lucide-react';
 import { moduleIcon, moduleLabel, type ModuleKey } from '@/lib/modules-registry';
 
 export type ManualCategoryId = 'ceremonies' | 'team' | 'knowledge' | 'tools' | 'account';
@@ -27,7 +27,7 @@ export interface ManualTopic {
   /** A frase do cartão do índice e do cabeçalho do tópico. */
   summary: string;
   category: ManualCategoryId;
-  /** Ícone do tópico: o do módulo, vindo do registro único. Só 3 tópicos sem módulo têm ícone próprio. */
+  /** Ícone do tópico: o do módulo, vindo do registro único. Só os tópicos sem módulo têm ícone próprio. */
   icon: LucideIcon;
   /** Módulo do registro que o tópico explica (de onde saem o ícone e, em geral, o nome). */
   module?: ModuleKey;
@@ -122,6 +122,13 @@ const DEFS: TopicDef[] = [
     actionUrl: '/workspace', actionLabel: 'Abrir o Meu espaço',
     keywords: ['meu espaço', 'kanban', 'notas', 'atalhos', 'snippets', 'conectividade', 'perfil'],
     related: ['painel', 'prompt-hub', 'integracoes'],
+  },
+  {
+    id: 'nosso-ano', icon: PartyPopper, title: 'Nosso ano e Mural da Virada', category: 'team', updatedIn: 'v4.65.0', isNew: true,
+    summary: 'Conte o ano da squad em poucos cartões e veja a história das outras.',
+    actionUrl: '/nosso-ano', actionLabel: 'Abrir o Mural da Virada',
+    keywords: ['nosso 2026', 'retrospectiva do ano', 'virada', 'fim de ano', 'mural', 'agradecimento', 'recado'],
+    related: ['painel', 'workspace', 'retro'],
   },
 
   // Conhecimento e IA
