@@ -11,9 +11,11 @@ A Review substitui os slides da cerimônia de Sprint Review. A squad importa as 
 | Facilitador / AM | Cria a Review, configura capa e apresentação, importa cards, conduz o Modo Teatro e finaliza. Não é um papel gravado na Review: é quem a cria e apresenta. |
 | PO e SME | Registram a decisão (aprovar, pedir ajuste, rejeitar) no Modo Teatro. O botão só fica ativo para quem tem o papel global "Product Owner", "Product Owner (PO)" ou "SME" no perfil. |
 | Participantes (devs, QA) | Completam problema, solução, evidências e anexos dos próprios cards; marcam o card como "Pronta". |
-| Quem só recebe o link | Entra, vê e edita como qualquer participante. Não vê o botão de decisão ativo se não tiver papel de PO/SME. |
+| Quem só recebe o link | Entra, vê, edita e adiciona cards e anexos. **Não apaga** cards nem anexos de outra pessoa e não troca a Review de squad. Não vê o botão de decisão ativo se não tiver papel de PO/SME. |
 
 **Regra de produto (decidida pelo usuário):** a Review pertence a uma squad, mas **quem recebe o link pode acessar**. Não há bloqueio por pertencimento à squad. Isso é intencional e não deve ser "corrigido" com um gate por squad. Exige apenas estar logado (token válido); o endereço da Review, que contém um identificador longo e aleatório, funciona como a chave de acesso.
+
+**O link não dá direito de apagar (decidido pelo usuário em 2026-12-25).** Apagar card, apagar anexo de outra pessoa e trocar a squad da Review é só de quem tem vínculo na squad, de quem criou a Review e de administradores. Cada pessoa pode tirar o anexo que ela mesma enviou. Review sem squad: criador e administrador.
 
 A **listagem** do hub é a exceção: só devolve Reviews da squad à qual a pessoa pertence (ou administradores e lideranças).
 
@@ -117,7 +119,8 @@ sequenceDiagram
 - Facilitação não é um papel: qualquer pessoa com o link vê e usa Configurações, Importar, Adicionar card, Iniciar e Finalizar.
 
 **No servidor**
-- Exige apenas token válido. **Não** verifica squad, criador ou papel para ler, gravar, enviar/baixar/apagar anexos nem para ouvir o WebSocket. Isso segue a regra de acesso por link (seção 1).
+- Exige apenas token válido. **Não** verifica squad, criador ou papel para ler, gravar, enviar/baixar anexos nem para ouvir o WebSocket. Isso segue a regra de acesso por link (seção 1).
+- **Exceção: apagar.** Gravação que deixa de fora um card já salvo, ou que troca a squad, por quem só tem o link é recusada inteira com `403 REMOVAL_RESTRICTED`; apagar anexo de outra pessoa também dá 403. Na tela, os botões de remover não aparecem para essa pessoa e o campo Squad fica bloqueado.
 - **O gate PO/SME é imposto pelo servidor só no backend com a V81** (`403 DECISION_RESTRICTED`: administrador, liderança da squad ou PO/SME por vínculo; Review sem squad: administrador e criador). No backend antigo, qualquer usuário autenticado com o link pode gravar uma decisão chamando a API diretamente. O que o cliente faz nos dois casos está em `docs/redesign/review-cerimonias-backend.md`.
 - O que o servidor passou a impor (v4.19.0): `decidedBy`, `decidedByName`, `decidedAt` e `approvedAt` de uma decisão **nova ou trocada** vêm do login de quem gravou (o nome vem do cadastro do usuário), ignorando o que o navegador mandou; uma decisão **mantida** preserva quem decidiu e quando; voltar a `open` limpa tudo. Ou seja, não dá mais para forjar *quem* decidiu, mas continua dando para decidir sem ser PO.
 - Ids de cards e integrantes enviados pelo cliente que já pertençam a outra Review são recusados (409).

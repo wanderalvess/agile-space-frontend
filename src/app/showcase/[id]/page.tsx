@@ -38,6 +38,7 @@ import {
   REOPENED_STATUS,
   buildInviteText,
   canDecide as canDecideInReview,
+  canRemove as canRemoveInReview,
   cleanRoomUrl,
   clearAllFilters,
   clearFilterChip,
@@ -142,6 +143,17 @@ export default function ShowcaseRoomPage({ params }: { params: Promise<{ id: str
   const canDecide = useMemo(
     () => canDecideInReview({
       role: userProfile?.role,
+      isAdmin: userProfile?.role === 'admin',
+      memberships: memberships ?? staleMemberships,
+      squadId: session?.squadName,
+      isCreator: !!authSession?.id && !!session?.createdBy && session.createdBy === authSession.id,
+    }),
+    [userProfile?.role, memberships, staleMemberships, session?.squadName, session?.createdBy, authSession?.id]
+  );
+
+  // Quem apaga cards e anexos ou troca a squad: ter o link dá para editar, não para apagar.
+  const canRemove = useMemo(
+    () => canRemoveInReview({
       isAdmin: userProfile?.role === 'admin',
       memberships: memberships ?? staleMemberships,
       squadId: session?.squadName,
@@ -463,6 +475,8 @@ export default function ShowcaseRoomPage({ params }: { params: Promise<{ id: str
               onUploadFile={uploadTaskFile}
               onDeleteFile={deleteTaskFile}
               canDecide={canDecide}
+              canRemove={canRemove}
+              meId={authSession?.id}
             />
           </>
         )}
@@ -505,6 +519,7 @@ export default function ShowcaseRoomPage({ params }: { params: Promise<{ id: str
         session={session}
         onUpdate={(updates: Partial<ShowcaseSession>) => { void persist(updates); }}
         presentWarning={settingsWarningActive}
+        canChangeSquad={canRemove}
         taskCount={tasks.length}
         onOpenJira={() => setIsJiraOpen(true)}
         onAddManualTask={addManualTask}

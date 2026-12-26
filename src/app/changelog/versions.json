@@ -1,5 +1,16 @@
 [
   {
+    "tag": "v4.65.1",
+    "date": "25 de Dezembro, 2026",
+    "title": "Review: o link edita, mas não apaga",
+    "description": "Quem recebe o link de uma Review continua ajudando a preencher, sem o risco de apagar o trabalho da squad.",
+    "changes": [
+      "Quem é de fora da squad e abre a Review pelo link continua editando, adicionando cards e enviando anexos.",
+      "Apagar cards, apagar anexos de outras pessoas e trocar a squad da Review agora é só da squad, de quem criou a Review ou de um administrador.",
+      "Cada pessoa pode tirar o anexo que ela mesma enviou."
+    ]
+  },
+  {
     "tag": "v4.65.0",
     "date": "25 de Dezembro, 2026",
     "title": "Nosso 2026 e o Mural da Virada",

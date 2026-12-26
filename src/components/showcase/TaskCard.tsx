@@ -41,9 +41,12 @@ interface TaskCardProps {
   onDeleteFile?: (fileId: string) => Promise<void>;
   /** Quem pode registrar veredito e feedback (regra do servidor). Sem isso o feedback do PO fica só para leitura. */
   canDecide?: boolean;
+  /** Quem apaga cards e anexos (regra do servidor). Quem só tem o link tira apenas o anexo que enviou. */
+  canRemove?: boolean;
+  meId?: string;
 }
 
-function TaskCardComponent({ task, index, onUpdateTask, onRemoveTask, sessionId, onUploadFile, onDeleteFile, canDecide = true }: TaskCardProps) {
+function TaskCardComponent({ task, index, onUpdateTask, onRemoveTask, sessionId, onUploadFile, onDeleteFile, canDecide = true, canRemove = true, meId }: TaskCardProps) {
   const onUpdate = React.useCallback(
     (updates: Partial<ShowcaseTask> | ((prev: ShowcaseTask) => ShowcaseTask)) => { void onUpdateTask(task.id, updates); },
     [task.id, onUpdateTask]
@@ -108,7 +111,7 @@ function TaskCardComponent({ task, index, onUpdateTask, onRemoveTask, sessionId,
             collapsed={collapsed}
             onToggleCollapse={() => canCollapse && setCollapsed(c => !c)}
             onUpdate={onUpdate}
-            onRemove={onRemove}
+            onRemove={canRemove ? onRemove : undefined}
           />
 
           {collapsed ? (
@@ -131,7 +134,7 @@ function TaskCardComponent({ task, index, onUpdateTask, onRemoveTask, sessionId,
                   />
                 </div>
               ) : (
-                <TaskCardExecutionDetails task={task} onUpdate={onUpdate} sessionId={sessionId} onUploadFile={onUploadFile} onDeleteFile={onDeleteFile} />
+                <TaskCardExecutionDetails task={task} onUpdate={onUpdate} sessionId={sessionId} onUploadFile={onUploadFile} onDeleteFile={onDeleteFile} canRemove={canRemove} meId={meId} />
               )}
 
               {/* Métrica de impacto avulsa: só no card padrão (no card de métricas isso já é a seção acima). */}

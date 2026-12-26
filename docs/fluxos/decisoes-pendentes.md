@@ -7,7 +7,7 @@ Reunião, em 2026-10-09, do que as auditorias dos módulos deixaram **sem corrig
 | Decisão | Valor |
 |---|---|
 | Quem cadastra equipes | Só Agile Master, People Lead e admin; ninguém ganha papel por criar ou importar (o Jira diz) |
-| Acesso à Review | A Review é da squad, mas **quem recebe o link acessa**; sem trava por squad |
+| Acesso à Review | A Review é da squad, mas **quem recebe o link acessa e edita**. Apagar card ou anexo alheio e trocar a squad: só a squad, quem criou ou administrador |
 | Biblioteca de IA sem login | Só para itens **públicos** (`/api/public/prompt-hub`); coleções e escrita exigem login |
 | Novidades em salas e cerimônias | Opt-in do facilitador; o comportamento padrão não muda |
 | Jolt (`/api/jolt/transform`) | **Continua público**, como as ferramentas do DevTools: transformar não exige senha, só salvar o projeto exige login. Mitigado por limites (10 s, 300 req/min por IP) |

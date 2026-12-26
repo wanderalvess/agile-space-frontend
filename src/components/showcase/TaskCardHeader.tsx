@@ -17,7 +17,8 @@ interface TaskCardHeaderProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   onUpdate: (updates: Partial<ShowcaseTask>) => void;
-  onRemove: () => void;
+  /** Ausente = a pessoa não pode apagar o card (só tem o link): o botão não aparece. */
+  onRemove?: () => void;
 }
 
 const PREP_OPTIONS = (Object.keys(PREPARATION_STATUS) as PreparationStatus[]).map((k) => ({ value: k, label: PREPARATION_STATUS[k].label }));
@@ -135,7 +136,7 @@ export function TaskCardHeader({ task, index, isManual, isMetricsCard, canCollap
             disabled={!canCollapse}
             className="border-transparent max-sm:h-11 max-sm:w-11"
           />
-          {confirmingRemove ? (
+          {onRemove && (confirmingRemove ? (
             <span className="flex items-center gap-2 pl-1" role="group" aria-label="Confirmar remoção do card">
               <button
                 type="button"
@@ -154,7 +155,7 @@ export function TaskCardHeader({ task, index, isManual, isMetricsCard, canCollap
             </span>
           ) : (
             <IconButton size="sm" label="Remover card" icon={Trash2} onClick={() => setConfirmingRemove(true)} className="border-transparent hover:text-red-700 dark:hover:text-red-300 max-sm:h-11 max-sm:w-11" />
-          )}
+          ))}
         </div>
       </div>
 

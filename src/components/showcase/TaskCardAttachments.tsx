@@ -16,6 +16,9 @@ interface TaskCardAttachmentsProps {
   /** Envia o arquivo e recarrega a Review; lança erro com mensagem em português se o servidor recusar. */
   onUploadFile: (taskId: string, file: File) => Promise<void>;
   onDeleteFile: (fileId: string) => Promise<void>;
+  /** Quem apaga cards e anexos (regra do servidor). Quem só tem o link tira apenas o anexo que enviou. */
+  canRemove?: boolean;
+  meId?: string;
 }
 
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'application/pdf'];
@@ -30,7 +33,7 @@ export function validateTaskFile(file: File): string | null {
   return null;
 }
 
-export function TaskCardAttachments({ task, sessionId, onUploadFile, onDeleteFile }: TaskCardAttachmentsProps) {
+export function TaskCardAttachments({ task, sessionId, onUploadFile, onDeleteFile, canRemove = true, meId }: TaskCardAttachmentsProps) {
   const { toast } = useToast();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const files: TaskFile[] = task.attachments || [];
@@ -149,7 +152,7 @@ export function TaskCardAttachments({ task, sessionId, onUploadFile, onDeleteFil
                       Manter
                     </button>
                   </span>
-                ) : (
+                ) : (canRemove || (!!meId && file.uploadedBy === meId)) && (
                   <button
                     type="button"
                     onClick={() => setConfirmingId(file.id)}

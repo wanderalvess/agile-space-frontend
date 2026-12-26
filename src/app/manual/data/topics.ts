@@ -66,7 +66,7 @@ const DEFS: TopicDef[] = [
     related: ['action-plan', 'brainstorming', 'painel'],
   },
   {
-    id: 'showcase', module: 'showcase', category: 'ceremonies', updatedIn: 'v4.22.0',
+    id: 'showcase', module: 'showcase', category: 'ceremonies', updatedIn: 'v4.65.1',
     summary: 'Apresente a entrega da sprint sem montar slides.',
     actionUrl: '/showcase', actionLabel: 'Abrir a Review',
     keywords: ['showcase', 'sprint review', 'demo', 'modo teatro'],

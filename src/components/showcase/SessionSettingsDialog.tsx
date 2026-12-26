@@ -30,6 +30,8 @@ interface SessionSettingsDialogProps {
   onOpenJira?: () => void;
   onAddManualTask?: (cardKind: CardKind) => void;
   onCopyLink?: () => void;
+  /** Quem só tem o link não troca a Review de squad. */
+  canChangeSquad?: boolean;
 }
 
 type TabType = 'geral' | 'tarefas' | 'identidade' | 'apresentacao';
@@ -144,7 +146,7 @@ function PresentationPreview({ background, theme, task }: { background?: string;
   );
 }
 
-export function SessionSettingsDialog({ open, onClose, session: initialSession, onUpdate: onCommit, presentWarning, onPresentAnyway, taskCount = 0, onOpenJira, onAddManualTask, onCopyLink }: SessionSettingsDialogProps) {
+export function SessionSettingsDialog({ open, onClose, session: initialSession, onUpdate: onCommit, presentWarning, onPresentAnyway, taskCount = 0, onOpenJira, onAddManualTask, onCopyLink, canChangeSquad = true }: SessionSettingsDialogProps) {
   const [activeTab, setActiveTab] = useState<TabType>('geral');
   const [linkCopied, setLinkCopied] = useState(false);
   const shareUrl = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '';
@@ -239,8 +241,8 @@ export function SessionSettingsDialog({ open, onClose, session: initialSession, 
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="cfg-squad" className={LABEL}>Squad</label>
-          <SelectField id="cfg-squad" aria-label="Squad da Review" value={session?.squadName || ''} onChange={(squadName) => onUpdate({ squadName })} options={squads} placeholder="Escolha a squad" className="h-10 max-sm:h-11" />
-          <p className={HELP}>É o nome que a lista do hub usa para achar a Review. Escolha entre as squads do seu vínculo.</p>
+          <SelectField id="cfg-squad" aria-label="Squad da Review" value={session?.squadName || ''} onChange={(squadName) => onUpdate({ squadName })} options={squads} placeholder="Escolha a squad" disabled={!canChangeSquad} className="h-10 max-sm:h-11" />
+          <p className={HELP}>{canChangeSquad ? 'É o nome que a lista do hub usa para achar a Review. Escolha entre as squads do seu vínculo.' : 'Só a squad da Review, quem a criou ou um administrador troca a squad.'}</p>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="cfg-period" className={LABEL}>Data ou ciclo</label>

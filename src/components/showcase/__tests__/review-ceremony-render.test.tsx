@@ -100,3 +100,24 @@ describe('feedback do PO no card', () => {
     expect(field.value).toBe('Ajustar a ordem');
   });
 });
+
+describe('apagar card e anexo', () => {
+  const file = (id: string, uploadedBy: string) => ({ id, taskId: 'PTV-4', name: `${id}.png`, contentType: 'image/png', size: 10, uploadedBy });
+  const card = task('PTV-4', { attachments: [file('meu', 'eu'), file('dela', 'ana')] });
+  const renderCard = (canRemove?: boolean) =>
+    render(<TaskCard task={card} index={0} members={[]} onUpdateTask={() => {}} onRemoveTask={() => {}} sessionId="s1" onUploadFile={async () => {}} onDeleteFile={async () => {}} canRemove={canRemove} meId="eu" />);
+
+  it('quem só tem o link não vê "Remover card" e tira apenas o anexo que enviou', () => {
+    renderCard(false);
+    expect(screen.queryByRole('button', { name: 'Remover card' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remover meu.png' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remover dela.png' })).toBeNull();
+    expect((screen.getByLabelText('Título da entrega') as HTMLTextAreaElement).readOnly).toBe(false);
+  });
+
+  it('a squad (e o padrão) continua apagando', () => {
+    renderCard(undefined);
+    expect(screen.getByRole('button', { name: 'Remover card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remover dela.png' })).toBeTruthy();
+  });
+});

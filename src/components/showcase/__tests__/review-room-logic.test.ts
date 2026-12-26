@@ -8,6 +8,7 @@ import {
   activeFilterChips,
   buildInviteText,
   canDecide,
+  canRemove,
   cleanRoomUrl,
   clearAllFilters,
   clearFilterChip,
@@ -421,5 +422,26 @@ describe('convite e endereço', () => {
   it('o endereço copiado não leva ?setup=1 nem ?resumo=1', () => {
     expect(cleanRoomUrl('https://x.com/showcase/abc?setup=1')).toBe('https://x.com/showcase/abc');
     expect(cleanRoomUrl('https://x.com/showcase/abc?resumo=1#a')).toBe('https://x.com/showcase/abc');
+  });
+});
+
+describe('canRemove: ter o link dá para editar, não para apagar', () => {
+  const linked = (projectId: string) => ({ memberships: [{ projectId, roles: [] }] }) as unknown as Parameters<typeof canRemove>[0]['memberships'];
+  const none = { memberships: [] } as unknown as Parameters<typeof canRemove>[0]['memberships'];
+
+  it('squad da Review, criador e administrador podem', () => {
+    expect(canRemove({ memberships: linked('DDW'), squadId: 'ddw' })).toBe(true);
+    expect(canRemove({ memberships: none, squadId: 'DDW', isCreator: true })).toBe(true);
+    expect(canRemove({ memberships: none, squadId: 'DDW', isAdmin: true })).toBe(true);
+  });
+
+  it('outra squad, conta sem vínculo e Review sem squad: não', () => {
+    expect(canRemove({ memberships: linked('OUTRA'), squadId: 'DDW' })).toBe(false);
+    expect(canRemove({ memberships: none, squadId: 'DDW' })).toBe(false);
+    expect(canRemove({ memberships: linked('DDW'), squadId: '' })).toBe(false);
+  });
+
+  it('sem dados de vínculos não esconde nada: o servidor decide', () => {
+    expect(canRemove({ memberships: null, squadId: 'DDW' })).toBe(true);
   });
 });

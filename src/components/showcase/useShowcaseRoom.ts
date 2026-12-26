@@ -22,6 +22,7 @@ import {
   mergeChanges,
   parseCardConflict,
   parseDecisionRestricted,
+  parseRemovalRestricted,
   revertDecisions,
   staleCardsMessage,
   supportsPatch,
@@ -401,9 +402,10 @@ export function useShowcaseRoom(id: string) {
           batch.forEach((change) => change.resolve(false));
           if (isMounted.current) {
             setSaveState('error');
+            const removalMessage = parseRemovalRestricted(err);
             toast({
               title: 'Não foi possível salvar a última alteração',
-              description: 'Sua alteração foi desfeita para a tela voltar ao que está gravado. Tente de novo.',
+              description: removalMessage ? `${removalMessage} A tela voltou ao que está gravado.` : 'Sua alteração foi desfeita para a tela voltar ao que está gravado. Tente de novo.',
               variant: 'destructive',
             });
             if (pendingRef.current.length === 0 && cardOpsRef.current.length === 0) {

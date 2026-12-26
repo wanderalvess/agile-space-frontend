@@ -59,6 +59,10 @@ export const SHOWCASE_CONTENT: ManualBlock[] = [
   },
   {
     kind: 'li',
+    text: '**Apagar:** remover cards, remover anexos de outras pessoas e trocar a squad da Review é da squad, de quem criou a Review e de administradores. Quem só tem o link tira apenas o anexo que enviou.',
+  },
+  {
+    kind: 'li',
     text: '**Decidir:** aprovar, pedir ajuste ou rejeitar é de quem tem o papel Product Owner ou SME no perfil. Os demais participantes veem o botão desativado.',
   },
   { kind: 'h2', text: 'Dúvidas comuns' },

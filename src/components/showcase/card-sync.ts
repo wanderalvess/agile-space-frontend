@@ -203,6 +203,14 @@ export function parseDecisionRestricted(error: unknown): { cardIds: string[] } |
   return { cardIds: Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : [] };
 }
 
+/** 403 `REMOVAL_RESTRICTED`: quem só tem o link tentou apagar card ou trocar a squad. Devolve a mensagem do servidor. */
+export function parseRemovalRestricted(error: unknown): string | null {
+  const e = error as ApiErrorLike | null | undefined;
+  if (!e || e.status !== 403 || e.code !== 'REMOVAL_RESTRICTED') return null;
+  const message = e.body?.message;
+  return typeof message === 'string' && message ? message : 'Só a squad da Review, quem a criou ou um administrador pode fazer isso.';
+}
+
 /** 409 `CARD_VERSION_CONFLICT`: o card atual do servidor, já normalizado. */
 export function parseCardConflict(error: unknown): ShowcaseTask | null {
   const e = error as ApiErrorLike | null | undefined;

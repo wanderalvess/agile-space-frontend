@@ -113,6 +113,17 @@ export function canDecide(input?: string | null | DecideContext): boolean {
   return isDeciderRole(membership.roleKey, membership.roleName) || membership.roles.some((r) => isDeciderRole(r.roleKey, r.roleName));
 }
 
+/**
+ * Quem apaga card ou anexo e troca a squad da Review. Mesma regra do servidor (`REMOVAL_RESTRICTED`): administrador, quem
+ * criou a Review ou qualquer vínculo na squad dela. Quem só tem o link edita e adiciona. Sem dados de vínculos
+ * (carregando ou backend antigo) não esconde nada: o servidor decide.
+ */
+export function canRemove(ctx: Omit<DecideContext, 'role'>): boolean {
+  if (ctx.isAdmin || ctx.isCreator || !ctx.memberships) return true;
+  const squad = (ctx.squadId ?? '').trim();
+  return !!squad && !!findMembership(ctx.memberships, squad);
+}
+
 /** Por que o veredito está travado, para o aviso ao lado dos botões. */
 export const DECISION_LOCK_HINT = 'Só o PO, o SME, a liderança da squad ou um administrador registra decisão.';
 

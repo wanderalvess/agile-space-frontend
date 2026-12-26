@@ -41,6 +41,9 @@ export interface ReviewCardsViewProps {
   onDeleteFile?: (fileId: string) => Promise<void>;
   /** Quem registra veredito e feedback; quem não pode vê o feedback do PO só para leitura. */
   canDecide?: boolean;
+  /** Quem apaga cards e anexos (regra do servidor). Quem só tem o link tira apenas o anexo que enviou. */
+  canRemove?: boolean;
+  meId?: string;
 }
 
 /** Opções de um filtro: "Todos…" mais as do próprio conjunto de cards (o valor escolhido entra mesmo que tenha sumido). */
@@ -116,6 +119,8 @@ export function ReviewCardsView(p: ReviewCardsViewProps) {
               onUploadFile={p.onUploadFile}
               onDeleteFile={p.onDeleteFile}
               canDecide={p.canDecide}
+              canRemove={p.canRemove}
+              meId={p.meId}
             />
           ))}
         </div>

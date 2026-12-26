@@ -17,6 +17,8 @@ interface TaskCardExecutionDetailsProps {
   sessionId?: string;
   onUploadFile?: (taskId: string, file: File) => Promise<void>;
   onDeleteFile?: (fileId: string) => Promise<void>;
+  canRemove?: boolean;
+  meId?: string;
 }
 
 const SMALL = 'text-xs font-semibold text-muted-foreground';
@@ -37,7 +39,7 @@ function LinkRow({ value, onChange, placeholder, openLabel, icon: Icon }: { valu
   );
 }
 
-export function TaskCardExecutionDetails({ task, onUpdate, sessionId, onUploadFile, onDeleteFile }: TaskCardExecutionDetailsProps) {
+export function TaskCardExecutionDetails({ task, onUpdate, sessionId, onUploadFile, onDeleteFile, canRemove, meId }: TaskCardExecutionDetailsProps) {
   const setEvidence = (patch: Partial<ShowcaseTask['evidence']>) => onUpdate((prev) => ({ ...prev, evidence: { ...prev.evidence, ...patch } }));
   return (
     <div className={cn(CARD_PANEL, 'grid grid-cols-1 gap-4 md:grid-cols-3')}>
@@ -92,7 +94,7 @@ export function TaskCardExecutionDetails({ task, onUpdate, sessionId, onUploadFi
           <LinkRow value={task.evidence.tdnUrl || ''} onChange={(v) => setEvidence({ tdnUrl: v })} placeholder="Link do TDN" openLabel="Abrir TDN em nova aba" icon={BookOpen} />
           {sessionId && onUploadFile && onDeleteFile && (
             <div className="mt-1 border-t border-border pt-2">
-              <TaskCardAttachments task={task} sessionId={sessionId} onUploadFile={onUploadFile} onDeleteFile={onDeleteFile} />
+              <TaskCardAttachments task={task} sessionId={sessionId} onUploadFile={onUploadFile} onDeleteFile={onDeleteFile} canRemove={canRemove} meId={meId} />
             </div>
           )}
           {/* Alternador de evidência principal quando ambas existem */}
